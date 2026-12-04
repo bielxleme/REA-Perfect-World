@@ -1,8 +1,14 @@
 # Estado documental — REA Perfect World
 
-**Versão do corpus:** 0.1.9-export01  
+**Versão do corpus:** 0.1.10-lot002
 **Atualizado em:** 04/12/2026  
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Checkpoint LOTE-002
+
+GOV-003 e DEC-027–DEC-030 foram registrados como `APPROVED` a partir de instrução explícita do responsável (SRC-007), sempre com registro `PARTIAL`: faltam mensagens literais, critérios de aceite completos, diagramas, protótipos e validação técnica. A cópia oficial está em `D:\Claude\REA-Perfect-World`, branch `main`; nenhuma implementação de jogo, instalação, acesso ao laboratório ou engenharia reversa foi iniciada.
+
+O próximo trabalho técnico autorizado, quando solicitado, começa por inventário seguro e isolado de materiais autorizados, incluindo procedência, hashes e licenciamento. Não há autorização atual para acessar esses materiais.
 
 ## Recuperação autenticada
 

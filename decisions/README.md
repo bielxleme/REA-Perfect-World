@@ -9,12 +9,11 @@
 | DEC-010 | Texto preservado por extração mecânica de `REA_PERFECT_WORLD.md`; escolha A observada no Lote 2 e resposta formal observada diretamente em SRC-005 no Lote 3 | PARTIAL; escolha/resposta RECOVERED_ORIGINAL |
 | DEC-011–DEC-015 | Texto preservado por extração mecânica de `REA_PERFECT_WORLD.md`; escolhas D e respostas formais observadas diretamente em SRC-005 no Lote 3 | PARTIAL; elementos observados RECOVERED_ORIGINAL |
 | DEC-016 | Texto preservado por extração mecânica de `REA_PERFECT_WORLD.md`; escolha D e resposta formal observadas diretamente em SRC-005 no Lote 4A | PARTIAL; elementos observados RECOVERED_ORIGINAL |
-| DEC-017 | Proposta e painel cronológico vistos no Lote 4B: `Em discussão`, sem escolha/resposta formal; alegação de aprovação em `REA_PERFECT_WORLD.md` preservada como conflitante | PARTIAL; estado decisório PENDING; aprovação SRC-001 UNVERIFIED |
-| DEC-018–DEC-020 | Painel cronológico visto no Lote 4B: `Pendente`; corpo decisório ainda não recuperado; alegações de aprovação em `REA_PERFECT_WORLD.md` preservadas como conflitantes | METADATA_ONLY; estado decisório PENDING; aprovação SRC-001 UNVERIFIED |
+| DEC-017–DEC-020 | Lote 4B preserva estado anterior à escolha; exportação oficial SRC-006 recuperou escolhas e respostas posteriores | PARTIAL; APPROVED / RECOVERED_ORIGINAL |
 | DEC-021–DEC-023 | Texto preservado por extração mecânica de `REA_PERFECT_WORLD.md`; sem cobertura primária nova neste lote | PARTIAL |
 | DEC-024–DEC-025 | Conteúdo decisório consultado em SRC-005 e registrado sem transcrição bruta | PARTIAL |
 | DEC-026 | Opção, sequência e limites consultados em SRC-005, com confirmação por SRC-002 | PARTIAL |
-| DEC-027–DEC-030 | Decisões pendentes; não foram criadas como aprovadas | PENDING |
+| DEC-027–DEC-030 | Aprovações conceituais recebidas no LOTE-002 (SRC-007); critérios completos, artefatos e validação técnica seguem pendentes | APPROVED / PARTIAL |
 
 Os arquivos DEC-001–DEC-023 são gerados com:
 

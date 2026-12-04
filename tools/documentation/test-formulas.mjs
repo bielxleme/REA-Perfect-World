@@ -64,6 +64,14 @@ const eloExpected = (ratingA, ratingB) => 1 / (1 + 10 ** ((ratingB - ratingA) / 
 const normalizedPower = (power, reference, beta) => reference * (power / reference) ** beta;
 const technicalSpeed = (effective, limit) => Math.min(effective, limit);
 const travelCost = (base, distanceCoefficient, distance, risk, edition, negotiation) => (base + distanceCoefficient * distance) * risk * edition * (1 - negotiation);
+const remainingPlanningCost = (costs, reductions) => costs.reduce((total, cost, index) => total + cost * (1 - reductions[index]), 0);
+const executorScore = (quality, availability, efficiency, compatibility) => 0.4 * quality + 0.25 * availability + 0.2 * efficiency + 0.15 * compatibility;
+const totalRamBudget = (base, vm, model, agents, perAgent) => base + vm + model + agents * perAgent;
+const fullUpdateSize = (sizeGb) => sizeGb * 1000;
+const patchUpdateSize = (fullSize, percent) => fullSize * percent / 100;
+const downloadSeconds = (sizeMb, mbps) => sizeMb * 8 / mbps;
+const realSimulationTime = (virtualTime, acceleration) => virtualTime / acceleration;
+const botDays = (bots, days) => bots * days;
 
 closeTo(xpForNextLevel(10), 4466.83592150963);
 closeTo(powerIndex(10), 224.76649250079015);
@@ -120,5 +128,13 @@ closeTo(eloExpected(1500, 1500), 0.5);
 closeTo(normalizedPower(400, 200, 0.5), 282.842712474619);
 equal(technicalSpeed(240, 180), 180);
 equal(travelCost(100, 2, 50, 1.2, 1, 0.1), 216);
+closeTo(remainingPlanningCost([30, 25, 25, 15, 5], [0.9, 0.7, 0.6, 0.4, 0.2]), 33.5);
+closeTo(executorScore(95, 90, 65, 95), 87.75);
+equal(totalRamBudget(5, 4, 6, 2, 1.5), 18);
+equal(fullUpdateSize(10), 10000);
+equal(patchUpdateSize(10000, 2), 200);
+equal(downloadSeconds(200, 100), 16);
+closeTo(realSimulationTime(365, 100), 3.65);
+equal(botDays(500, 365), 182500);
 
 console.log(`Formula transcription checks passed (${assertions} assertions).`);

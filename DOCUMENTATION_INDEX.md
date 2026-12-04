@@ -10,7 +10,7 @@
 - [Auditoria do link compartilhado](history/SHARED_LINK_ACCESS_AUDIT.md)
 - [Matriz de rastreabilidade](history/TRACEABILITY_MATRIX.md)
 - [Checkpoints de recuperação](history/RECOVERY_CHECKPOINTS.md)
-- [Reconciliação de cobertura até DEC-026 e governança](history/COVERAGE_RECONCILIATION.md)
+- [Reconciliação de cobertura até DEC-030 e governança](history/COVERAGE_RECONCILIATION.md)
 - [Inventário do Lote 1](history/recovery_batches/LOT-01.md)
 - [Inventário do Lote 2](history/recovery_batches/LOT-02.md)
 - [Inventário do Lote 3](history/recovery_batches/LOT-03.md)
@@ -33,6 +33,7 @@
 - [Modelo independente de estabilidade econômica](simulations/SIM-ECONOMY-STABILITY-001.md)
 - [Laboratório independente de fabricação](simulations/SIM-CRAFTING-BALANCE-001.md)
 - [Laboratório independente de recuperação](simulations/SIM-RECOVERY-BALANCE-001.md)
+- [Especificações dos laboratórios de autonomia e release](simulations/SIM-LOT-002.md)
 - [Registro de referências visuais](visual_references/RECOVERY_REGISTER.md)
 - [Relatório de cobertura](audit/COVERAGE_REPORT.md)
 - [Relatório final da etapa](audit/FINAL_REPORT.md)
@@ -44,6 +45,10 @@
 - [DEC-024 — Arquitetura do REA Game Studio](decisions/DEC-024.md)
 - [DEC-025 — Arquitetura tecnológica](decisions/DEC-025.md)
 - [DEC-026 — Engenharia reversa e investigação de referências](decisions/DEC-026.md)
+- [DEC-027 — Escopo da primeira versão jogável](decisions/DEC-027.md)
+- [DEC-028 — Desenvolvimento com múltiplas IAs](decisions/DEC-028.md)
+- [DEC-029 — Execução autônoma supervisionada](decisions/DEC-029.md)
+- [DEC-030 — Testes, distribuição e atualizações](decisions/DEC-030.md)
 
 Os registros DEC-001–DEC-023 são extraídos do documento mestre por `tools/documentation/build-recovered-index.mjs`. DEC-001–DEC-016 trazem adendas de aprovação primária recuperada nos Lotes 1–4A. O Lote 4B acrescenta evidência primária de que DEC-017 estava `PENDING` e DEC-018–DEC-020 estavam `PENDING` no painel cronológico visível; as alegações conflitantes do texto mecânico permanecem preservadas como não confirmadas. Isso conserva o texto recuperado sem apresentá-lo como transcrição cronológica integral da conversa.
 
@@ -52,6 +57,7 @@ Os registros DEC-001–DEC-023 são extraídos do documento mestre por `tools/do
 - [Instruções para agentes](AGENTS.md)
 - [GOV-001 — Preservação documental](governance/GOV-001.md)
 - [GOV-002 — Sincronização e execução documental](governance/GOV-002.md)
+- [GOV-003 — Eficiência adaptativa de planejamento](governance/GOV-003.md)
 - [Templates reutilizáveis](templates/README.md)
 - [Ferramentas de documentação](tools/documentation/README.md)
 

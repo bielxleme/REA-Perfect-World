@@ -1,6 +1,6 @@
 # Catálogo matemático recuperado
 
-**Cobertura:** cento e quatro expressões explícitas recuperadas de SRC-001, SRC-005 e SRC-006.  
+**Cobertura:** cento e onze entradas de catálogo; FML-001–FML-104 recuperadas de SRC-001/SRC-005/SRC-006 e FML-105–FML-111 documentadas de SRC-007.
 **Limite:** uma fonte interativa não equivale a exportação matemática original. Todas as expressões abaixo são EXPERIMENTAL; nenhuma é fórmula de produção, medição de desempenho ou parâmetro definitivamente aprovado.
 
 ## FML-001 — Experiência para o próximo nível
@@ -1002,7 +1002,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-071 — Perda limitada de experiência por derrota
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, proposta e Defeat Balance Lab visíveis no Lote 4B.
 
 `XPperdida = min(XPatual, p × XPnecessária)`
@@ -1015,7 +1015,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-072 — Experiência restante após derrota
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, proposta e Defeat Balance Lab visíveis no Lote 4B.
 
 `XPnovo = XPatual − XPperdida`
@@ -1027,7 +1027,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-073 — Janela de incapacitação por vitalidade
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, Incapacitation Lab visível no Lote 4B.
 
 `Ti = Tb × (1 + Bmax × VIT / (VIT + K))`
@@ -1040,7 +1040,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-074 — Recuperação de HP
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, tabela de recuperação de recursos visível no Lote 4B.
 
 `HPr = HPmax × FHP`
@@ -1052,7 +1052,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-075 — Recuperação de EP
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, tabela de recuperação de recursos visível no Lote 4B.
 
 `EPr = EPmax × FEP`
@@ -1064,7 +1064,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-076 — Durabilidade após derrota
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, proposta e Defeat Balance Lab visíveis no Lote 4B.
 
 `Df = max(0, Da − Dmax × pd)`
@@ -1077,7 +1077,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-077 — Custo de reparação
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, Equipment Repair Lab visível no Lote 4B.
 
 `Cr = Ve × kr × (Dmax − Da) / Dmax`
@@ -1090,7 +1090,7 @@ T_{frame} = \frac{1000}{FPS}
 
 ## FML-078 — Utilidade de atividade com risco de derrota
 
-**Estado:** EXPERIMENTAL — proposta da DEC-017, cuja decisão permanece `PENDING`.  
+**Estado:** EXPERIMENTAL — proposta observada antes da aprovação posterior da DEC-017; a fórmula não foi validada.
 **Fonte:** SRC-005, proposta sobre comportamento de jogadores artificiais visível no Lote 4B.
 
 `Ua = E[R] − Pd × Cd − Ca`
@@ -1204,3 +1204,31 @@ T_{frame} = \frac{1000}{FPS}
 ## FML-104 — Pré-carregamento espacial
 **Estado:** EXPERIMENTAL. **Decisão:** DEC-020. **Fonte:** SRC-006.  
 `Dp = VTc + Ds` — distância de pré-carregamento proposta para mobilidade.
+
+## FML-105 — Custo relativo restante de planejamento
+**Estado:** EXPERIMENTAL. **Governança:** GOV-003. **Fonte:** SRC-007.
+`R = Σ ci(1 − ri)` — custo relativo remanescente após reduções hipotéticas. Com `c = [30,25,25,15,5]` e `r = [0,90; 0,70; 0,60; 0,40; 0,20]`, resulta em `33,5` e redução teórica de `66,5%`. Não mede economia real.
+
+## FML-106 — Pontuação de seleção de executor
+**Estado:** EXPERIMENTAL. **Decisão:** DEC-029. **Fonte:** SRC-007.
+`S = 0,40Q + 0,25A + 0,20E + 0,15C` — combinação de qualidade, disponibilidade, eficiência e compatibilidade, cada uma na escala 0–100. Permissões, orçamento e compatibilidade obrigatória são filtros eliminatórios, não pesos compensáveis.
+
+## FML-107 — Orçamento de RAM de agentes
+**Estado:** EXPERIMENTAL. **Decisão:** DEC-029. **Fonte:** SRC-007.
+`RAMtotal = RAMbase + RAMvm + RAMmodelo + Nagentes × RAMporAgente` — exemplo: `5 + 4 + 6 + 2 × 1,5 = 18 GB`; capacidade nominal ilustrativa de 24 GB não é benchmark.
+
+## FML-108 — Tamanho completo de atualização
+**Estado:** EXPERIMENTAL. **Decisão:** DEC-030. **Fonte:** SRC-007.
+`Dfull = S × 1000 MB` — usa unidades decimais e não considera compressão ou overhead.
+
+## FML-109 — Patch, economia e tempo de download
+**Estado:** EXPERIMENTAL. **Decisão:** DEC-030. **Fonte:** SRC-007.
+`Dpatch = Dfull × p/100`; `economia = 100 − p`; `t = D × 8/v`, com `D` em MB e `v` em Mbps. Exemplo ilustrativo: 10 GB, 2% e 100 Mbps.
+
+## FML-110 — Tempo real de simulação acelerada
+**Estado:** EXPERIMENTAL. **Decisão:** DEC-030. **Fonte:** SRC-007.
+`Treal = Tvirtual/Fsim` — traduz período virtual por fator hipotético de aceleração.
+
+## FML-111 — Volume de simulação em bot-dias
+**Estado:** EXPERIMENTAL. **Decisão:** DEC-030. **Fonte:** SRC-007.
+`V = quantidadeDeBots × diasVirtuais` — métrica de volume conceitual, não de desempenho.

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.9-export01",
+  "documentationVersion": "0.1.10-lot002",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
       "id": "SRC-001",
       "path": "REA_PERFECT_WORLD.md",
       "accessibility": "AVAILABLE",
-      "sha256": "e3785247032886695944e1c051c51564d5dec3cb709ce8a314025616d17a9c50"
+      "sha256": "A34068D196D6D1480654A1AFFF576A0C1692065AF8C5B441BDA2E270FDCC96BB"
     },
     {
       "id": "SRC-002",
@@ -42,12 +42,19 @@
       "reviewedOn": "2026-12-04",
       "result": "The official export was read locally from an archive outside the repository. One canonical REA conversation was identified with 82 messages; a sanitized, local-only evidence set preserves chronological order, authors, and message identifiers. Raw export files are not incorporated.",
       "auditPath": "history/recovery_batches/LOT-EXPORT-01.md"
+    },
+    {
+      "id": "SRC-007",
+      "kind": "lot-002-explicit-user-instruction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-04",
+      "result": "Explicit approval and conceptual scope for GOV-003 and DEC-027–DEC-030. It does not provide original prototypes, technical test results, attachments, or licencing evidence."
     }
   ],
   "provenance": {
     "sourceId": "SRC-001",
     "sourcePath": "REA_PERFECT_WORLD.md",
-    "sha256": "e3785247032886695944e1c051c51564d5dec3cb709ce8a314025616d17a9c50",
+    "sha256": "A34068D196D6D1480654A1AFFF576A0C1692065AF8C5B441BDA2E270FDCC96BB",
     "decisionExtraction": "mechanical-heading-split for DEC-001–DEC-023; SRC-005 primary addenda for DEC-001–DEC-016; SRC-006 official-export addenda for DEC-017–DEC-023; source-reviewed manual records supplemented by SRC-006 for DEC-024–DEC-026",
     "limitations": "The original planning conversation was reviewed interactively in an authenticated session, but no complete transcript, attachment set, source code, or asset archive was exported to this workspace."
   },
@@ -437,6 +444,46 @@
       "decisionState": "APPROVED",
       "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
       "path": "decisions/DEC-026.md"
+    },
+    {
+      "id": "DEC-027",
+      "title": "Escopo da primeira versão jogável",
+      "source": "SRC-007",
+      "recordState": "PARTIAL",
+      "recoveryClassification": "DOCUMENTED_EXPLICIT_INSTRUCTION",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "EXPLICIT_USER_APPROVAL",
+      "path": "decisions/DEC-027.md"
+    },
+    {
+      "id": "DEC-028",
+      "title": "Desenvolvimento com múltiplas IAs",
+      "source": "SRC-007",
+      "recordState": "PARTIAL",
+      "recoveryClassification": "DOCUMENTED_EXPLICIT_INSTRUCTION",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "EXPLICIT_USER_APPROVAL",
+      "path": "decisions/DEC-028.md"
+    },
+    {
+      "id": "DEC-029",
+      "title": "Execução autônoma supervisionada",
+      "source": "SRC-007",
+      "recordState": "PARTIAL",
+      "recoveryClassification": "DOCUMENTED_EXPLICIT_INSTRUCTION",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "EXPLICIT_USER_APPROVAL",
+      "path": "decisions/DEC-029.md"
+    },
+    {
+      "id": "DEC-030",
+      "title": "Testes, distribuição e atualizações",
+      "source": "SRC-007",
+      "recordState": "PARTIAL",
+      "recoveryClassification": "DOCUMENTED_EXPLICIT_INSTRUCTION",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "EXPLICIT_USER_APPROVAL",
+      "path": "decisions/DEC-030.md"
     }
   ],
   "blockedRecords": [],
@@ -466,12 +513,11 @@
     "DEC-023",
     "DEC-024",
     "DEC-025",
-    "DEC-026"
-  ],
-  "pendingRecords": [
+    "DEC-026",
     "DEC-027",
     "DEC-028",
     "DEC-029",
     "DEC-030"
-  ]
+  ],
+  "pendingRecords": []
 }

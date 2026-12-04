@@ -5,7 +5,7 @@
 1. Consulte a decisão, a fonte e o registro de lacunas antes de implementar ou documentar uma funcionalidade.
 2. Preserve estados explícitos: `APPROVED`, `PROPOSED`, `EXPERIMENTAL`, `VALIDATED`, `PENDING`, `REJECTED`, `SUPERSEDED`, `UNVERIFIED` e `BLOCKED`.
 3. Uma proposta, exemplo, fórmula experimental ou tecnologia candidata não é uma aprovação.
-4. DEC-027 a DEC-030 permanecem pendentes e não podem ser antecipadas.
+4. DEC-027 a DEC-030 são `APPROVED` no escopo conceitual; implementação, engenharia reversa e validações técnicas permanecem `PENDING` até evidência, autorização e testes proporcionais.
 5. Não altere silenciosamente uma decisão aprovada. Registre fonte, data, justificativa, impacto e a decisão que a substitui quando aplicável.
 
 ## Preservação e rastreabilidade
@@ -24,6 +24,13 @@
 4. Mantenha cada commit restrito a uma unidade coerente de trabalho e revise arquivos sensíveis antes de publicar.
 5. Ao trabalhar em outra conversa ou agente, devolva um relatório com fontes usadas, arquivos modificados, testes e lacunas.
 
+## GOV-003 — integração adaptativa
+
+1. Documente decisões individualmente; sincronize normalmente em lotes de três a cinco, usando integração individual apenas para dependência crítica, alteração aprovada ou necessidade imediata de implementação.
+2. Reutilize scripts, catálogos, testes e estruturas existentes. Não reabra todo o histórico sem evidência nova nem reconstrua documentação já consolidada.
+3. Classifique discussões como essencial, técnica ou experimental; aprovação conceitual não substitui validação técnica.
+4. Crie artefatos somente quando informativos para decisão e declare reconstruções, limitações e proveniência.
+
 ## Limite atual
 
-Esta área contém um corpus parcial. A consolidação integral está bloqueada até o recebimento da exportação sanitizada da conversa de planejamento e dos anexos relacionados.
+Esta área contém um corpus parcial. A exportação oficial sanitizada foi consultada para DEC-017–DEC-026; a consolidação integral segue bloqueada por anexos, assets, protótipos, licenças e evidências técnicas ausentes.

@@ -1,4 +1,8 @@
-# Reconciliação de cobertura — DEC-021 a DEC-026 e governança
+# Reconciliação de cobertura — DEC-021 a DEC-030 e governança
+
+## Atualização LOTE-002
+
+SRC-007 registra instrução explícita e aprovações conceituais de GOV-003 e DEC-027–DEC-030. Esses registros são `APPROVED` com cobertura `PARTIAL`: não recuperam mensagens literais, artefatos originais, resultados de teste, licenças ou critérios completos. DEC-026 recebeu limites complementares de investigação; nenhum material de laboratório foi acessado.
 
 **Checkpoint derivado:** `CP-COVERAGE-2026-12-03`  
 **Método:** consolidação determinística dos registros locais já existentes; nenhuma nova decisão, fórmula, artefato ou aprovação foi inferida.  

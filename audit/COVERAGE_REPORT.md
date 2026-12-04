@@ -1,5 +1,15 @@
 # Relatório de cobertura e lacunas — corpus recuperado
 
+## Atualização LOTE-002 — 04/12/2026
+
+| População | Registros integrados | Cobertura | Limite |
+|---|---:|---|---|
+| DEC-001–DEC-030 | 30 | DEC-001–026 com evidência previamente catalogada; DEC-027–030 com aprovação explícita em SRC-007 | mensagens literais, anexos, critérios completos e validação técnica permanecem PARTIAL |
+| GOV-001–GOV-003 | 3 | GOV-003 APPROVED em SRC-007 | sem benchmark de eficiência nem artefato original |
+| Fórmulas | 111 entradas | EXPERIMENTAL | não são parâmetros, resultados ou metas de produção |
+
+Não houve acesso ao laboratório, implementação de jogo, instalação de ferramenta ou engenharia reversa.
+
 **Data:** 03/12/2026  
 **Método:** confronto entre SRC-001/SRC-002, a leitura direta indisponível de SRC-004 e a consulta visual autenticada de SRC-005. Não há percentual de “completude integral” porque o número de mensagens, anexos e artefatos da conversa original é desconhecido e nenhuma exportação cronológica foi recebida.
 

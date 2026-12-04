@@ -7,13 +7,13 @@
 | DEC-010 | SRC-005; SRC-001 | PARTIAL | Escolha A visível no Lote 2 e resposta formal “Aprovada — Opção A” visível no Lote 3; transcrição literal e identificadores ainda ausentes |
 | DEC-011 a DEC-015 | SRC-005; SRC-001 | PARTIAL | Escolhas D e respostas formais visíveis no Lote 3; texto mecânico preservado em SRC-001; sem transcrição bruta ou anexos |
 | DEC-016 | SRC-005; SRC-001 | PARTIAL | Escolha D e resposta formal visíveis no Lote 4A; texto mecânico preservado em SRC-001; sem transcrição bruta ou anexos |
-| DEC-017 | SRC-005; SRC-001 | PARTIAL | Lote 4B recuperou proposta e estado `PENDING`/“Em discussão”; SRC-001 afirma aprovação D, preservada mas UNVERIFIED até exportação |
+| DEC-017 | SRC-006; SRC-005; SRC-001 | PARTIAL | Lote 4B preserva estado anterior; exportação oficial recuperou aprovação D posterior |
 | DEC-018 a DEC-020 | SRC-005; SRC-001 | METADATA_ONLY | Painel do Lote 4B mostrava `Pendente`; corpo, alternativas, escolha e resposta ausentes; alegações conflitantes de aprovação em SRC-001 não são confirmadas |
 | DEC-021 a DEC-023 | SRC-001 | PARTIAL | Texto mecânico preservado; não há evidência primária nova por mensagem neste lote |
 | DEC-024 | SRC-005; SRC-002 | PARTIAL | Escolha e escopo recuperados; mensagem literal, anexos e critérios completos ausentes |
 | DEC-025 | SRC-005; SRC-002 | PARTIAL | Escolha, arquitetura e fórmulas conceituais recuperadas; benchmarks e anexos ausentes |
 | DEC-026 | SRC-005; SRC-002 | PARTIAL | Opção, sequência e limites recuperados; laboratórios e artefatos ausentes |
-| DEC-027 a DEC-030 | SRC-002 | PENDING | Apenas identificadores/títulos esperados; nenhuma decisão aprovada |
+| DEC-027 a DEC-030 | SRC-007 | PARTIAL | Aprovações conceituais explícitas; critérios completos, artefatos e validação técnica pendentes |
 | GOV-001 | SRC-005; SRC-002 | PARTIAL | Aprovação e regras principais consultadas; mensagem bruta ausente |
 | GOV-002 | SRC-002; contexto em SRC-005 | PARTIAL | Corpo decisório independente ainda não transcrito |
 | Conversa compartilhada | SRC-004 | AVAILABLE_RELATED_ONLY | Após as tentativas 503, abriu uma conversa relacionada de instruções, não a conversa cronológica do REA; consulte `SHARED_LINK_ACCESS_AUDIT.md` |

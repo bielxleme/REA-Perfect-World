@@ -25,10 +25,10 @@ const decisions = [
   ['DEC-024', 'Arquitetura do REA Game Studio', 'APPROVED', 'PARTIAL'],
   ['DEC-025', 'Arquitetura tecnológica', 'APPROVED', 'PARTIAL'],
   ['DEC-026', 'Engenharia reversa e investigação de referências', 'APPROVED', 'PARTIAL'],
-  ['DEC-027', 'Escopo da primeira versão jogável', 'PENDING', 'PENDING'],
-  ['DEC-028', 'Desenvolvimento com múltiplas IAs', 'PENDING', 'PENDING'],
-  ['DEC-029', 'Execução autônoma', 'PENDING', 'PENDING'],
-  ['DEC-030', 'Testes, distribuição e atualizações', 'PENDING', 'PENDING'],
+  ['DEC-027', 'Escopo da primeira versão jogável', 'APPROVED', 'PARTIAL'],
+  ['DEC-028', 'Desenvolvimento com múltiplas IAs', 'APPROVED', 'PARTIAL'],
+  ['DEC-029', 'Execução autônoma supervisionada', 'APPROVED', 'PARTIAL'],
+  ['DEC-030', 'Testes, distribuição e atualizações', 'APPROVED', 'PARTIAL'],
 ].map(([id, title, state, record]) => ({ id, title, state, record }));
 
 const search = document.querySelector('#search');
@@ -56,7 +56,7 @@ function render() {
       <div class="card-topline"><span>${decision.id}</span><span class="chip ${decision.record.toLowerCase()}">${decision.record}</span></div>
       <h3>${decision.title}</h3>
       <p>Estado da decisão: <strong>${decision.state}</strong></p>
-      ${decision.id <= 'DEC-026' ? `<a href="${decisionLink(decision.id)}">Abrir registro</a>` : '<span class="muted">Aguardando decisão do responsável.</span>'}
+      <a href="${decisionLink(decision.id)}">Abrir registro</a>
     `;
     return article;
   }));

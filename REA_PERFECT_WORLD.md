@@ -966,5 +966,29 @@ Os layouts definitivos, atalhos, componentes específicos, parâmetros de acessi
 
 Todas as fórmulas e decisões anteriores deverão permanecer preservadas.
 
+### DEC-027 — Escopo da primeira versão jogável
+
+- **Status:** Aprovada — Opção D, desenvolvimento híbrido e incremental.
+
+A primeira versão jogável deverá evoluir da preparação segura e investigação autorizada para fundação técnica própria, experiência clássica jogável, expansão progressiva e evolução independente. O vertical slice proposto inclui uma espécie/classe, uma cidade/região, aproximadamente dez criaturas, cinco habilidades, dez missões, dez bots, trinta itens e níveis iniciais 1–10, sem converter essas quantidades em metas validadas. Deve operar offline, com HP/EP/IP, STR/AGI/INT/VIT, movimentação terrestre/voo/natação, combate por alvo, persistência local e interface clássica remasterizada. A arquitetura permanece preparada para as três espécies e seis classes aprovadas.
+
+### DEC-028 — Desenvolvimento com múltiplas IAs
+
+- **Status:** Aprovada — Opção D, metodologia híbrida e adaptativa.
+
+O trabalho poderá distribuir papéis entre ferramentas e agentes, preservando independência de fornecedor, conhecimento persistente, checkpoints, evidências reutilizáveis, isolamento de alterações e revisão proporcional ao risco. Funções são conceituais e não exigem simultaneidade, modelo exclusivo, gasto automático ou API gratuita. A distribuição experimental de carga não é medição de consumo real.
+
+### DEC-029 — Execução autônoma supervisionada
+
+- **Status:** Aprovada — Opção D, autonomia híbrida, progressiva e supervisionada.
+
+A operação começa supervisionada e só avança após validação. Pausa e STOP devem ser persistentes, confirmando checkpoint e permitindo retomada segura. Na prioridade fixa entre executores elegíveis: Claude, ChatGPT, Gemini e plataformas gratuitas. Limites não verificáveis devem ser informados como desconhecidos. Modelos de roteamento, orçamento e recuperação permanecem experimentais; nenhuma automação foi implementada.
+
+### DEC-030 — Testes, distribuição e atualizações
+
+- **Status:** Aprovada — Opção D, sistema híbrido, modular e progressivo.
+
+Test Studio, Simulation Lab, Content Validator, Performance Lab, Release Manager, Save Manager e Launcher compõem a arquitetura conceitual. O produto deve separar ambientes, versões de software/conteúdo/balanceamento/temas/saves, canais e rollback; preservar backups, migrações isoladas e ausência de perda silenciosa de progresso. Fórmulas de atualização e simulação são experimentais. Nenhum teste do jogo, launcher ou publicação foi realizado.
+
 
 

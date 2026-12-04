@@ -1,5 +1,19 @@
 # Relatório final da etapa documental
 
+## Atualização [0.1.10-lot002] — 04/12/2026
+
+**Estado geral atual:** `PARTIAL_CORPUS`. GOV-003 e DEC-027–DEC-030 foram integradas como aprovações conceituais explícitas de SRC-007. A execução de engenharia reversa, implementação, testes de jogo, instalação de ferramentas e acesso ao laboratório continuam `PENDING` e não foram iniciados.
+
+| Elemento | Situação documentada |
+|---|---|
+| GOV-003 | APPROVED / PARTIAL; integração incremental e eficiência apenas hipotética |
+| DEC-027–DEC-030 | APPROVED / PARTIAL; critérios completos e validação técnica pendentes |
+| Fórmulas | 111 entradas, todas EXPERIMENTAL; nove expressões novas agrupadas em sete entradas |
+| Protótipos de autonomia/release | SPECIFICATION_ONLY; nenhum código, interface ou resultado foi reconstruído |
+| Materiais de laboratório | Não acessados, não inventariados e não publicados |
+
+Não foi gerado ZIP intermediário. A consolidação integral continua bloqueada por anexos, licenças, artefatos originais e evidências técnicas ausentes.
+
 > Este relatório preserva abaixo o checkpoint `0.1.2-recovery-audit`. A atualização de 03/12/2026 substitui seu diagnóstico de disponibilidade de fonte, sem apagar o histórico de que o link compartilhado falhou.
 
 ## Atualização [0.1.9-export01] — 04/12/2026

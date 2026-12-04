@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.10-lot002 — 04/12/2026
+
+- registrada GOV-003 como `APPROVED` e integradas DEC-027 a DEC-030 como aprovações conceituais `PARTIAL` de SRC-007;
+- complementada DEC-026 com prioridades, limites de licenciamento e inventário futuro do laboratório, sem acessar materiais restritos;
+- preservadas 104 fórmulas existentes e adicionadas sete entradas de catálogo que contêm nove expressões experimentais distintas do LOTE-002;
+- documentadas especificações, não reconstruções, dos laboratórios/protótipos de autonomia e release indisponíveis;
+- nenhuma implementação do jogo, instalação de ferramenta, engenharia reversa, acesso ao laboratório ou novo ZIP foi iniciada.
+
 Todas as mudanças relevantes da base documental devem ser registradas aqui. A versão segue semântica de documentação quando aplicável.
 
 ## [0.1.9-export01] — 2026-12-04

@@ -8,7 +8,7 @@
 | GAP-002 | Corpo literal, mensagens, anexos e critérios completos de DEC-024 — Arquitetura do REA Game Studio | O escopo aprovado foi recuperado, mas não há transcrição/mídia verificável | Exportação das mensagens e anexos originais | PARTIAL |
 | GAP-003 | Corpo literal, mensagens, anexos e benchmarks de DEC-025 — Arquitetura tecnológica | A escolha e a arquitetura foram recuperadas, mas não há transcrição/mídia verificável | Exportação das mensagens e anexos originais | PARTIAL |
 | GAP-004 | Discussão integral, laboratórios e anexos de DEC-026 | Limites e sequência aprovados foram recuperados, mas não os artefatos de investigação | Mensagens, laboratórios e anexos originais | PARTIAL |
-| GAP-005 | DEC-027 a DEC-030 | Permanecem pendentes; não devem ser antecipadas | Decisões futuras do responsável | PENDING |
+| GAP-005 | Corpo literal, alternativas, critérios de aceite e artefatos originais de DEC-027 a DEC-030 | As aprovações conceituais e o escopo recebido em SRC-007 foram registrados; protótipos, diagramas, critérios completos e evidências técnicas não foram recuperados | Mensagens/artefatos originais ou entregas futuras autorizadas | PARTIAL |
 | GAP-006 | Fórmulas fora do documento mestre | Setenta e oito expressões foram catalogadas, mas o conjunto completo, coeficientes aprovados e testes originais permanecem desconhecidos | Mensagens, planilhas, código e notas originais | PARTIAL |
 | GAP-007 | Gráficos, dados e scripts | Curvas e estados renderizados foram transcritos; arquivo-fonte, script, tabelas completas e demais gráficos ausentes | Arquivos originais ou exportações | PARTIAL |
 | GAP-008 | Simuladores e protótipos demonstrados | Quarenta e três componentes/estados foram observados e dez laboratórios independentes documentais existem; código, capturas e comportamento completo permanecem ausentes | Arquivos ou exportações | PARTIAL |
@@ -36,7 +36,7 @@
 - **GAP-001:** a sequência canônica da conversa REA foi recuperada localmente da exportação oficial; a exportação integral continua fora do repositório por privacidade. Estado textual: `VALIDATED`.
 - **GAP-025 e GAP-026:** resolvidos para DEC-017–DEC-020. O painel pendente do Lote 4B antecede escolhas/respostas formais preservadas em SRC-006; estado decisório atual: `APPROVED`.
 - **GAP-002 a GAP-004:** corpo textual de DEC-024–DEC-026 foi confirmado; anexos, benchmarks e artefatos independentes continuam `PARTIAL`.
-- **GAP-006:** o catálogo cresceu para 104 expressões; coeficientes, testes originais e fórmulas não extraídas de markup complexo permanecem `PARTIAL`.
+- **GAP-006:** o catálogo contém 111 entradas; coeficientes, testes originais e fórmulas não extraídas de markup complexo permanecem `PARTIAL`.
 - **GAP-007 e GAP-008:** foram identificados markup de gráficos, diagramas e componentes, mas não arquivos-fonte independentes ou dados completos; permanecem `PARTIAL`.
 - **GAP-009 e GAP-010:** imagens, licenças, referências externas e resultados de pesquisa continuam `BLOCKED` ou `PARTIAL` conforme a linha original.
 
