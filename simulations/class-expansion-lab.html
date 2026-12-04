@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Laboratório de expansão de classes — reconstrução parcial</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+      main { border: 1px solid #687080; border-radius: .75rem; padding: 1.25rem; }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      label { display: grid; gap: .4rem; font-weight: 650; }
+      input { font: inherit; padding: .45rem; }
+      output { display: block; font-size: 1.55rem; font-weight: 750; }
+      .notice { border-left: .25rem solid #d38a00; padding-left: .75rem; }
+      button { font: inherit; margin-top: 1rem; padding: .5rem .75rem; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Laboratório de expansão de espécies e classes</h1>
+      <p class="notice"><strong>Reconstrução independente e parcial.</strong> O estado inicial 3 × 6 = 18 foi observado na conversa; os limites de entrada abaixo são escolhas deste laboratório, não dados recuperados.</p>
+      <div class="grid">
+        <label>Quantidade de espécies
+          <input id="species" type="number" min="1" max="100" step="1" value="3">
+        </label>
+        <label>Quantidade de classes
+          <input id="classes" type="number" min="1" max="100" step="1" value="6">
+        </label>
+      </div>
+      <h2>Combinações possíveis</h2>
+      <output id="combinations" aria-live="polite">18</output>
+      <h2>Crescimento sobre o lançamento (3 × 6)</h2>
+      <output id="growth" aria-live="polite">+0%</output>
+      <button id="restore" type="button">Restaurar configuração inicial</button>
+      <p><a href="SIM-CLASS-EXPANSION-001.md">Ler proveniência e limitações</a></p>
+    </main>
+    <script src="class-expansion-lab.js"></script>
+  </body>
+</html>

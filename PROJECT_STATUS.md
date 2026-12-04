@@ -1,0 +1,91 @@
+# Estado documental — REA Perfect World
+
+**Versão do corpus:** 0.1.9-export01  
+**Atualizado em:** 04/12/2026  
+**Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Recuperação autenticada
+
+Em 03/12/2026, uma sessão autenticada do responsável abriu a conversa original do REA Perfect World. A interface carregou o histórico virtualizado desde a mensagem inicial até as mensagens posteriores à aprovação da DEC-026. A navegação confirmou janelas cronológicas que incluíam, entre outras, DEC-006/007, DEC-012/013, DEC-019/020, DEC-021/022, DEC-024, DEC-025, DEC-026, GOV-001 e a instrução documental posterior.
+
+Isso corrige somente a disponibilidade da fonte: o link compartilhado SRC-004 passou a abrir, mas mostra uma conversa relacionada de instruções, não o histórico cronológico do REA. A consulta decisória ocorreu pela conversa original em sessão autenticada, registrada como SRC-005, sem armazenar URL privada, credenciais ou uma cópia bruta da conversa.
+
+## Checkpoint do Lote 1
+
+O Lote 1 foi recuperado e salvo em [LOT-01](history/recovery_batches/LOT-01.md). A fonte primária tornou visíveis as mensagens iniciais, o cartão do documento mestre e as seleções/respostas de aprovação de DEC-001 a DEC-005: **C / D / B / C / D**. Cinco componentes interativos ou seus estados foram inventariados; somente o laboratório de expansão de espécies e classes foi reconstruído de forma independente e parcial.
+
+Isso melhora a rastreabilidade dos elementos observados, mas não altera o estado do corpus: os textos brutos, anexos, código de componentes, limites/steps completos e metadados visuais continuam ausentes.
+
+## Checkpoint do Lote 2
+
+O [Lote 2](history/recovery_batches/LOT-02.md) recuperou diretamente as escolhas e respostas de aprovação de DEC-006 a DEC-009, todas na opção **D**, e a escolha **A** de DEC-010. A resposta formal de DEC-010 não ficou visível naquele checkpoint; ela foi recuperada posteriormente no Lote 3 e o registro histórico do Lote 2 foi preservado.
+
+Foram inventariados sete novos componentes/estados: laboratório e curvas de progressão, laboratório/cobertura de equipamento, laboratório de habilidades, laboratório de recursos e mockup de recursos. Três laboratórios locais foram reconstruídos apenas como ferramentas de inspeção, sempre `RECONSTRUCTED_PARTIAL`. As 20 fórmulas adicionais permanecem `EXPERIMENTAL`.
+
+## Checkpoint do Lote 3
+
+O [Lote 3](history/recovery_batches/LOT-03.md) recuperou a resposta formal de **DEC-010 — Opção A** e as escolhas/respostas formais **D / D / D / D / D** de DEC-011 a DEC-015. As decisões aprovam os escopos de agentes artificiais, mundo aberto, criaturas, missões/eventos e economia; não aprovam automaticamente os coeficientes e valores de demonstração que apareceram nas fórmulas ou painéis.
+
+Vinte e um componentes/estados adicionais foram inventariados. Quatro modelos locais independentes foram criados para inspeção de custo relativo de agentes, streaming espacial 2D, população de criaturas e circulação monetária. Eles são `RECONSTRUCTED_PARTIAL`, sem código, medições ou ativos originais.
+
+## Checkpoint do Lote 4A
+
+O [Lote 4A](history/recovery_batches/LOT-04A.md) recuperou diretamente a escolha e a resposta formal **D** de DEC-016 — profissões e fabricação. A evidência inclui fórmulas de experiência, qualidade, custo, lucro, ponto de equilíbrio, lucro/hora e maestria, além de estados de laboratórios de fabricação, rentabilidade e maestria profissional.
+
+DEC-017 apareceu apenas como proposta/em discussão na janela consultada. Por isso, sua aprovação formal não foi inferida: ela permanece coberta apenas pelo documento mestre até nova recuperação direta ou exportação. Um laboratório local de fabricação foi criado como `RECONSTRUCTED_PARTIAL` e não reproduz os componentes originais.
+
+## Checkpoint do Lote 4B
+
+O [Lote 4B](history/recovery_batches/LOT-04B.md) recuperou diretamente a proposta, fórmulas e componentes visíveis de DEC-017. O painel cronológico mostrava **16/20** aprovadas, **DEC-017 “Em discussão”** e **DEC-018–DEC-020 “Pendente”**. A continuação imediatamente visível já tratava da exportação do histórico, sem mensagem de escolha formal do responsável.
+
+Isso cria uma divergência documental: `REA_PERFECT_WORLD.md` afirma aprovação para essas decisões, mas a fonte cronológica primária não a confirma. O texto foi preservado; o estado consolidado passa a ser `PENDING` para DEC-017–DEC-020 até existir uma exportação sanitizada que explique a divergência. O laboratório independente de recuperação é `RECONSTRUCTED_PARTIAL`, não código original.
+
+| Cobertura | Situação | Limite |
+|---|---|---|
+| Mensagem inicial do projeto | VISIBLE | lida na interface autenticada; ainda não serializada em arquivo local |
+| DEC-001–DEC-005 | PARTIAL | escolha e resposta de aprovação visíveis em SRC-005; texto mecânico preservado em SRC-001; sem transcrição ou anexos exportados |
+| DEC-006–DEC-009 | PARTIAL | escolhas D e respostas formais de aprovação visíveis em SRC-005; texto mecânico preservado em SRC-001; sem transcrição ou anexos exportados |
+| DEC-010 | PARTIAL | escolha A visível no Lote 2 e resposta formal “Aprovada — Opção A” visível no Lote 3; sem transcrição ou anexos exportados |
+| DEC-011–DEC-015 | PARTIAL | escolhas D e respostas formais de aprovação visíveis no Lote 3; texto mecânico preservado em SRC-001; sem transcrição ou anexos exportados |
+| DEC-016 | PARTIAL | escolha D e resposta formal visíveis no Lote 4A; texto mecânico preservado em SRC-001; sem transcrição ou anexos exportados |
+| DEC-017 | PARTIAL | fonte primária mostrou “Em discussão”; proposta, fórmulas e estados visíveis foram inventariados, sem escolha/resposta formal; alegação de aprovação em SRC-001 é UNVERIFIED |
+| DEC-018–DEC-020 | METADATA_ONLY | painel primário mostrou “Pendente”; conteúdo decisório não foi recuperado; alegação de aprovação em SRC-001 é UNVERIFIED |
+| DEC-021–DEC-023 | PARTIAL | documento mestre preservado; sem cobertura primária nova neste checkpoint |
+| DEC-024–DEC-026 | PARTIAL | conteúdos decisórios primários consultados e normalizados conservadoramente; não há transcrição bruta nem anexos exportados |
+| GOV-001 | PARTIAL | aprovação e regras principais consultadas na conversa; sem cópia de mensagem bruta |
+| GOV-002 | PARTIAL | identificado no escopo histórico e na instrução documental; corpo decisório ainda não foi transcrito de forma independente |
+| Gráfico e simulador de progressão | PARTIAL | valores/renderização e controles observados; arquivo-fonte e código originais indisponíveis |
+
+O documento mestre continua sendo conteúdo de concepção, **não uma transcrição da conversa original**. A recuperação interativa não autoriza alegar que todos os anexos, imagens, fórmulas, tabelas ou mensagens foram exportados.
+
+## Checkpoint da exportação oficial
+
+O [Lote de exportação](history/recovery_batches/LOT-EXPORT-01.md) identificou uma única conversa REA na exportação oficial e recuperou a sequência canônica de 82 mensagens em fonte sanitizada local. As escolhas e respostas formais de DEC-017–DEC-026, GOV-001 e GOV-002 foram verificadas diretamente.
+
+O estado `PENDING` anotado no Lote 4B representa a janela anterior às escolhas posteriores de DEC-017–DEC-020. A exportação preserva essas escolhas, portanto o estado consolidado dessas decisões é `APPROVED`; o checkpoint anterior permanece como histórico de observação, não como erro apagado.
+
+O conteúdo textual/markup de gráficos, diagramas, controles e referências foi catalogado. Imagens, anexos, licenças, arquivos-fonte autônomos e resultados de pesquisa continuam lacunas separadas.
+
+## Acesso ao repositório
+
+- Remoto indicado: `https://github.com/bielxleme/REA-Perfect-World`.
+- Verificação em 02/12/2026: o repositório remoto existe e estava vazio.
+- Diretório local previsto (`D:\Claude\REA-Perfect-World`): inexistente no momento da verificação.
+- Diretório de trabalho atual: uma área documental isolada, sem repositório Git inicializado.
+
+Nenhum commit, push, clone, criação de repositório ou alteração remota foi realizado nesta etapa.
+
+## Próximo bloqueio material
+
+O texto cronológico foi recuperado pela exportação oficial, mas a consolidação integral ainda requer anexos, arquivos-fonte de componentes, dados de gráficos, referências visuais licenciadas e resultados de pesquisa quando existirem.
+
+## Trabalho que pode avançar com o corpus atual
+
+- preservar e indexar DEC-001 a DEC-023 recuperadas;
+- manter e aprofundar os registros parciais de DEC-024 a DEC-026 somente a partir de fonte primária consultada;
+- transcrever artefatos visualmente observáveis com discrepâncias e limitações explícitas;
+- manter governança, templates, índice, validações e um Knowledge Center de consulta ao corpus recuperado.
+
+**Próxima retomada registrada:** obter somente os artefatos originais ainda ausentes (anexos, assets licenciados, dados e código-fonte independente), sem reabrir decisões já confirmadas. Consulte [RECOVERY_CHECKPOINTS.md](history/RECOVERY_CHECKPOINTS.md).
+
+Consulte [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) para a navegação, [history/AUTHENTICATED_HISTORY_AUDIT.md](history/AUTHENTICATED_HISTORY_AUDIT.md) para a recuperação em sessão autenticada, [history/SHARED_LINK_ACCESS_AUDIT.md](history/SHARED_LINK_ACCESS_AUDIT.md) para a tentativa pelo link e [history/RECOVERY_GAPS.md](history/RECOVERY_GAPS.md) para a lista auditável de lacunas.

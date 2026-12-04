@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>REA Perfect World — laboratório independente de fabricação</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10151f; color: #eef3fb; }
+      body { max-width: 1050px; margin: auto; padding: 2rem; } h1 { margin-bottom: .25rem; }
+      .note { max-width: 80ch; color: #c6d1e3; } main { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); margin-top: 1.5rem; }
+      section { background: #182334; border: 1px solid #334867; border-radius: .75rem; padding: 1rem; } h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+      label { display: grid; gap: .2rem; margin: .55rem 0; font-size: .9rem; } input { box-sizing: border-box; width: 100%; padding: .45rem; border: 1px solid #516a90; border-radius: .35rem; color: inherit; background: #0e1520; }
+      dl { display: grid; grid-template-columns: 1fr auto; gap: .45rem .8rem; margin: 1rem 0 0; } dt { color: #adbdd4; } dd { margin: 0; font-weight: 700; }
+      footer { margin-top: 1.5rem; color: #adbdd4; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Laboratório independente de fabricação</h1>
+    <p class="note"><strong>RECONSTRUCTED_PARTIAL.</strong> Este modelo local transpõe somente expressões legíveis no Lote 4A. Os fatores, controles e resultados não são o código nem os parâmetros definitivos do laboratório original.</p>
+    <main>
+      <section id="quality">
+        <h2>Qualidade ponderada</h2>
+        <label>Fator profissional normalizado <input id="quality-professional" type="number" min="0" max="100" value="85"></label>
+        <label>Fator de atributos normalizado <input id="quality-attributes" type="number" min="0" max="100" value="85"></label>
+        <label>Fator de materiais normalizado <input id="quality-materials" type="number" min="0" max="100" value="75"></label>
+        <label>Fator de ferramentas normalizado <input id="quality-tools" type="number" min="0" max="100" value="60"></label>
+        <dl><dt>Qualidade calculada</dt><dd id="quality-score"></dd></dl>
+      </section>
+      <section id="profit">
+        <h2>Rentabilidade profissional</h2>
+        <label>Quantidade <input id="profit-quantity" type="number" min="0" value="10"></label>
+        <label>Materiais por unidade <input id="profit-materials" type="number" min="0" value="2500"></label>
+        <label>Outros custos por unidade <input id="profit-extra" type="number" min="0" value="300"></label>
+        <label>Venda por unidade <input id="profit-sale" type="number" min="0" value="4500"></label>
+        <label>Taxa comercial (%) <input id="profit-tax" type="number" min="0" max="99" value="5"></label>
+        <label>Tempo por unidade (min) <input id="profit-minutes" type="number" min="0.1" value="10"></label>
+        <dl><dt>Custo</dt><dd id="profit-cost"></dd><dt>Receita líquida</dt><dd id="profit-revenue"></dd><dt>Lucro total</dt><dd id="profit-total"></dd><dt>Lucro/hora</dt><dd id="profit-hourly"></dd><dt>Equilíbrio unitário</dt><dd id="profit-break-even"></dd></dl>
+      </section>
+      <section id="mastery">
+        <h2>Maestria profissional</h2>
+        <label>Nível profissional <input id="mastery-level" type="number" min="0" value="500"></label>
+        <label>Tempo-base (min) <input id="mastery-base" type="number" min="0" value="30"></label>
+        <label>Redução máxima (%) <input id="mastery-maximum" type="number" min="0" max="100" value="70"></label>
+        <label>Escala K da reconstrução <input id="mastery-scale" type="number" min="0.1" value="500"></label>
+        <dl><dt>Tempo efetivo</dt><dd id="mastery-time"></dd><dt>Redução obtida</dt><dd id="mastery-reduction"></dd></dl>
+      </section>
+    </main>
+    <footer>Sem rede, persistência, imagens externas, transações ou telemetria. A escala K é uma configuração local para demonstrar a forma da fórmula e não foi recuperada como parâmetro original.</footer>
+    <script type="module" src="lot04-crafting-lab.js"></script>
+  </body>
+</html>

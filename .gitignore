@@ -1,0 +1,8 @@
+# Exportações portáteis são artefatos locais ou de release, não histórico Git.
+exports/
+
+# Arquivos transitórios de ferramentas.
+*.tmp
+*.bak
+Thumbs.db
+Desktop.ini

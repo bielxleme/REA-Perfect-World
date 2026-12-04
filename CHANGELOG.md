@@ -1,0 +1,90 @@
+# Changelog
+
+Todas as mudanças relevantes da base documental devem ser registradas aqui. A versão segue semântica de documentação quando aplicável.
+
+## [0.1.9-export01] — 2026-12-04
+
+- identificada e processada localmente a conversa REA na exportação oficial do ChatGPT, sem incorporar o ZIP bruto ou conversas alheias;
+- confirmadas escolhas/respostas formais de DEC-017–DEC-026 e GOV-001/GOV-002, preservando o painel pendente de Lote 4B como estado anterior à escolha;
+- adicionadas 26 fórmulas `EXPERIMENTAL` de DEC-018–DEC-020 e catalogado markup disponível de gráficos, diagramas, controles, lógica interativa e referências visuais;
+- criados scripts locais de inventário, sanitização, evidência por decisão e catálogo de artefatos;
+- mantidos como lacunas anexos, ativos/licenças, dados-fonte, código independente e pesquisas; nenhum conteúdo bruto da exportação foi preparado para publicação.
+
+## [0.1.8-lot04b] — 2026-12-03
+
+- concluída a leitura incremental da proposta DEC-017 e da continuidade cronológica visível em SRC-005; a decisão foi registrada como `PENDING`/“Em discussão”, sem escolha formal do responsável;
+- registrados os estados `PENDING` de DEC-018, DEC-019 e DEC-020 vistos no painel de acompanhamento, somente como metadados e sem alegar recuperação de conteúdo decisório;
+- preservada e reconciliada a divergência com a alegação de aprovação em SRC-001: o texto anterior não foi apagado, mas não é tratado como confirmação até haver exportação sanitizada;
+- ampliado o catálogo de 70 para 78 fórmulas `EXPERIMENTAL` e criado o laboratório independente de recuperação, `RECONSTRUCTED_PARTIAL`;
+- atualizados manifesto, índice, fontes, checkpoints, auditorias, rastreabilidade, lacunas, referências visuais e validações para o Lote 4B;
+- nenhum ZIP intermediário foi gerado; DEC-021–DEC-030 não receberam aprovação por esta alteração.
+
+## [0.1.7-lot04a] — 2026-12-03
+
+- recuperadas visualmente de SRC-005 a escolha e a resposta formal de aprovação da opção D para DEC-016 — profissões e fabricação;
+- registrado o Lote 4A como checkpoint incremental, incluindo a presença de DEC-017 somente como proposta/em discussão, sem inferir escolha ou aprovação formal;
+- ampliado o catálogo de 62 para 70 expressões `EXPERIMENTAL` e criado um laboratório independente de fabricação, classificado `RECONSTRUCTED_PARTIAL`;
+- inventariados estados de Crafting Balance Lab, Profession Profit Lab, Professional Mastery Lab, Central de Profissões e Profession Studio;
+- atualizados manifesto, índice, fontes, checkpoints, auditorias, rastreabilidade, lacunas e referências visuais;
+- mantidas DEC-017–DEC-030 sem nova aprovação por este lote; nenhum asset externo ou código original foi incorporado.
+
+## [0.1.6-lot03] — 2026-12-03
+
+- recuperada diretamente de SRC-005 a resposta formal “Aprovada — Opção A” da DEC-010; o registro do Lote 2, que corretamente a mantinha `PENDING_EXPORT` naquele momento, foi preservado e recebeu uma nota posterior;
+- recuperadas visualmente de SRC-005 as escolhas e respostas formais de aprovação da opção D para DEC-011, DEC-012, DEC-013, DEC-014 e DEC-015;
+- criado o inventário do Lote 3, distinguindo mensagens/estados diretamente visíveis, mockups somente metadados, fórmulas experimentais e lacunas de exportação;
+- ampliado o catálogo de 29 para 62 expressões `EXPERIMENTAL`, com FML-030 anexada como correção limitada de IP sem substituir FML-029;
+- criados, como ferramentas independentes e `RECONSTRUCTED_PARTIAL`, quatro modelos locais: desempenho de agentes, streaming espacial 2D, ecossistema de criaturas e estabilidade econômica;
+- atualizados manifesto, índice, inventário de fontes, checkpoints, auditorias, rastreabilidade, lacunas e referências visuais;
+- mantidas DEC-027–DEC-030 como `PENDING`; nenhuma funcionalidade de jogo, asset externo ou código original foi incorporado.
+
+## [0.1.5-lot02] — 2026-12-03
+
+- recuperadas visualmente de SRC-005 as escolhas e respostas formais de aprovação de DEC-006 a DEC-009, além da escolha A de DEC-010;
+- registrada explicitamente a resposta formal de DEC-010 como PENDING_EXPORT, sem inferi-la a partir da escolha ou do documento mestre;
+- criado o inventário do Lote 2, com fórmulas, estados de laboratórios, mocks e referências visuais observáveis separados de código/ativos não recuperados;
+- ampliado o catálogo de 9 para 29 expressões, todas EXPERIMENTAL, e criados testes aritméticos de transcrição adicionais;
+- reconstruídos, como ferramentas independentes e RECONSTRUCTED_PARTIAL, laboratórios de equipamento, habilidades e recursos;
+- corrigida a classificação de SRC-004: a página é acessível, mas expõe uma conversa relacionada de instruções e não a conversa cronológica do REA;
+- preservados DEC-027–DEC-030 como PENDING e nenhuma funcionalidade de jogo foi implementada.
+
+## [0.1.4-lot01] — 2026-12-03
+
+- recuperadas visualmente de SRC-005 as mensagens iniciais, o cartão do documento mestre e as escolhas/respostas de aprovação de DEC-001 a DEC-005;
+- criados o inventário por mensagem do Lote 1 e o checkpoint de retomada, mantendo cada registro como PARTIAL até existir exportação cronológica;
+- vinculada evidência primária complementar a DEC-001–DEC-005 sem sobrescrever o texto de preservação mecânica de SRC-001;
+- inventariados cinco componentes interativos observáveis e criada uma reconstrução documental independente, parcial e explicitamente não original do laboratório de expansão de espécies/classes;
+- registradas novas lacunas para transcrições brutas, download histórico, limites/steps dos controles, código de componentes e referências visuais;
+- validado o checkpoint e preparado `exports/REA-Perfect-World-Documentation-v0.1.4-lot01.zip`;
+- preservados DEC-027–DEC-030 como PENDING e nenhuma funcionalidade de jogo foi implementada.
+
+## [0.1.3-authenticated-recovery] — 2026-12-03
+
+- registrada SRC-005, consulta autorizada da conversa original em sessão autenticada, distinta do link compartilhado que continua indisponível;
+- verificada a navegação desde a mensagem inicial até a DEC-026 e observações posteriores, sem declarar uma exportação integral;
+- atualizados DEC-024, DEC-025 e DEC-026 com conteúdo recuperado da fonte primária e limites explícitos de transcrição;
+- catalogadas curvas adicionais de progressão e modelos experimentais de custo/tempo recuperados da DEC-025;
+- transcritos os dados renderizados de `GRAPH-PROG-001` e a especificação visível de `SIM-PROG-001`, ambos sem alegar posse dos arquivos-fonte;
+- gerado o checkpoint portátil `exports/REA-Perfect-World-Documentation-v0.1.3-authenticated-recovery.zip` após validação documental;
+- mantidas as lacunas para mensagens brutas, anexos, código, imagens, licenças, benchmarks e demais artefatos.
+
+## [0.1.2-recovery-audit] — 2026-12-02
+
+- registrado SRC-004, o link compartilhado indicado como fonte primária da conversa original;
+- auditadas duas leituras diretas do link, ambas com resposta HTTP 503 e sem conteúdo aproveitável do projeto;
+- criada auditoria de acesso para distinguir indisponibilidade da fonte de ausência histórica de artefatos;
+- a consolidação integral permanece bloqueada, sem alteração silenciosa de decisões ou fórmulas.
+
+## [0.1.1-recovered] — 2026-12-02
+
+- registradas as fontes acessíveis e as lacunas que impedem consolidação integral;
+- preparada a estrutura de governança e rastreabilidade para o corpus recuperado;
+- extraídas mecanicamente DEC-001–DEC-023 e registrados DEC-024–DEC-026 com os limites de evidência correspondentes;
+- catalogadas quatro expressões matemáticas explicitamente recuperáveis;
+- criado Knowledge Center local, automações de validação e exportação portátil local;
+- mantido o documento mestre preexistente como fonte preservada, sem alegar que seja transcrição da conversa;
+- nenhuma decisão pendente foi aprovada e nenhum conteúdo de jogo foi implementado.
+
+## [0.1.0] — 2026-11-30
+
+- versão indicada no documento mestre preexistente.

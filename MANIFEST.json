@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 1,
+  "documentationVersion": "0.1.9-export01",
+  "status": "PARTIAL_CORPUS",
+  "sources": [
+    {
+      "id": "SRC-001",
+      "path": "REA_PERFECT_WORLD.md",
+      "accessibility": "AVAILABLE",
+      "sha256": "e3785247032886695944e1c051c51564d5dec3cb709ce8a314025616d17a9c50"
+    },
+    {
+      "id": "SRC-002",
+      "kind": "task-specification",
+      "accessibility": "AVAILABLE_IN_CONVERSATION"
+    },
+    {
+      "id": "SRC-003",
+      "kind": "repository-availability-check",
+      "accessibility": "POINT_IN_TIME_ONLY"
+    },
+    {
+      "id": "SRC-004",
+      "url": "https://chatgpt.com/share/6b10abaf-03f8-83e8-93ec-24b0e0eb0b45?no_universal_links=1",
+      "accessibility": "AVAILABLE_RELATED_ONLY",
+      "attemptedOn": "2026-12-03",
+      "result": "The shared page became readable in an authenticated session, but exposed a related consolidation/instructions conversation rather than the chronological REA planning conversation. No primary DEC messages, assets, or source files were recovered from it.",
+      "auditPath": "history/SHARED_LINK_ACCESS_AUDIT.md"
+    },
+    {
+      "id": "SRC-005",
+      "kind": "authenticated-original-conversation-review",
+      "accessibility": "AVAILABLE_INTERACTIVE_SESSION",
+      "reviewedOn": "2026-12-03",
+      "result": "Original conversation visually reviewed through virtualized chronological windows. Lot 1 directly recovered the initial messages and DEC-001–DEC-005 selections/approvals; Lot 2 directly recovered DEC-006–DEC-009 selections/approvals and the DEC-010 selection; Lot 3 directly recovered the DEC-010 formal approval and DEC-011–DEC-015 selections/approvals; Lot 4A directly recovered the DEC-016 selection/approval; Lot 4B directly recovered the DEC-017 proposal and confirmed its visible source state as PENDING, not approved. No raw export or attachments persisted.",
+      "auditPath": "history/AUTHENTICATED_HISTORY_AUDIT.md"
+    },
+    {
+      "id": "SRC-006",
+      "kind": "official-chatgpt-export",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-04",
+      "result": "The official export was read locally from an archive outside the repository. One canonical REA conversation was identified with 82 messages; a sanitized, local-only evidence set preserves chronological order, authors, and message identifiers. Raw export files are not incorporated.",
+      "auditPath": "history/recovery_batches/LOT-EXPORT-01.md"
+    }
+  ],
+  "provenance": {
+    "sourceId": "SRC-001",
+    "sourcePath": "REA_PERFECT_WORLD.md",
+    "sha256": "e3785247032886695944e1c051c51564d5dec3cb709ce8a314025616d17a9c50",
+    "decisionExtraction": "mechanical-heading-split for DEC-001–DEC-023; SRC-005 primary addenda for DEC-001–DEC-016; SRC-006 official-export addenda for DEC-017–DEC-023; source-reviewed manual records supplemented by SRC-006 for DEC-024–DEC-026",
+    "limitations": "The original planning conversation was reviewed interactively in an authenticated session, but no complete transcript, attachment set, source code, or asset archive was exported to this workspace."
+  },
+  "recoveryBatches": [
+    {
+      "id": "LOT-01",
+      "scope": "Mensagens iniciais, documento mestre e DEC-001–DEC-005",
+      "source": "SRC-005",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-01.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-02",
+      "scope": "DEC-006–DEC-010, fórmulas e laboratórios de progressão, equipamento, habilidades e recursos",
+      "source": "SRC-005",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-02.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-03",
+      "scope": "Correção da aprovação formal de DEC-010; DEC-011–DEC-015, fórmulas e estados visíveis de agentes, mundo, criaturas, missões e economia",
+      "source": "SRC-005",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-03.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-04A",
+      "scope": "DEC-016, fórmulas e estados visíveis de profissões e fabricação; DEC-017 observado apenas como proposta, sem resposta formal recuperada",
+      "source": "SRC-005",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-04A.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-04B",
+      "scope": "DEC-017 — proposta, estado PENDING, fórmulas e estados visíveis de derrota e recuperação; reconciliação com a afirmação não confirmada de aprovação em SRC-001",
+      "source": "SRC-005",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-04B.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-EXPORT-01",
+      "scope": "Exportação oficial: escolhas e aprovações DEC-017–DEC-026, GOV-001/GOV-002, fórmulas e inventário de artefatos disponíveis",
+      "source": "SRC-006",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "title": "Associação entre espécies e classes",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-01.md",
+      "path": "decisions/DEC-001.md"
+    },
+    {
+      "id": "DEC-002",
+      "title": "Funcionamento das afinidades naturais",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-01.md",
+      "path": "decisions/DEC-002.md"
+    },
+    {
+      "id": "DEC-003",
+      "title": "Definição das espécies iniciais",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-01.md",
+      "path": "decisions/DEC-003.md"
+    },
+    {
+      "id": "DEC-004",
+      "title": "Definição das classes iniciais",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-01.md",
+      "path": "decisions/DEC-004.md"
+    },
+    {
+      "id": "DEC-005",
+      "title": "Sistema de atributos fundamentais e secundários",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-01.md",
+      "path": "decisions/DEC-005.md"
+    },
+    {
+      "id": "DEC-006",
+      "title": "Sistema de progressão infinita",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-02.md",
+      "path": "decisions/DEC-006.md"
+    },
+    {
+      "id": "DEC-007",
+      "title": "Sistema de combate",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-02.md",
+      "path": "decisions/DEC-007.md"
+    },
+    {
+      "id": "DEC-008",
+      "title": "Sistema de equipamentos e itemização",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-02.md",
+      "path": "decisions/DEC-008.md"
+    },
+    {
+      "id": "DEC-009",
+      "title": "Sistema de habilidades e especializações",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-02.md",
+      "path": "decisions/DEC-009.md"
+    },
+    {
+      "id": "DEC-010",
+      "title": "Sistema de recursos de combate",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-03.md",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-010.md"
+    },
+    {
+      "id": "DEC-011",
+      "title": "Sistema de jogadores artificiais",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-03.md",
+      "path": "decisions/DEC-011.md"
+    },
+    {
+      "id": "DEC-012",
+      "title": "Sistema de mapas e mundo aberto",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-03.md",
+      "path": "decisions/DEC-012.md"
+    },
+    {
+      "id": "DEC-013",
+      "title": "Sistema de inimigos e chefes",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-03.md",
+      "path": "decisions/DEC-013.md"
+    },
+    {
+      "id": "DEC-014",
+      "title": "Sistema de missões e eventos",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-03.md",
+      "path": "decisions/DEC-014.md"
+    },
+    {
+      "id": "DEC-015",
+      "title": "Sistema de economia e comércio",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-03.md",
+      "path": "decisions/DEC-015.md"
+    },
+    {
+      "id": "DEC-016",
+      "title": "Sistema de profissões e fabricação",
+      "source": "SRC-005",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-04A.md",
+      "path": "decisions/DEC-016.md"
+    },
+    {
+      "id": "DEC-017",
+      "title": "Sistema de morte e recuperação",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-017.md"
+    },
+    {
+      "id": "DEC-018",
+      "title": "Sistema de grupos e guildas",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-018.md"
+    },
+    {
+      "id": "DEC-019",
+      "title": "Sistema de PvE e PvP",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-019.md"
+    },
+    {
+      "id": "DEC-020",
+      "title": "Montarias, voo e transporte",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-020.md"
+    },
+    {
+      "id": "DEC-021",
+      "title": "Identidade visual e direção artística",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-021.md"
+    },
+    {
+      "id": "DEC-022",
+      "title": "Universo, história e identidade narrativa",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-022.md"
+    },
+    {
+      "id": "DEC-023",
+      "title": "Interface e experiência do usuário",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-001"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "path": "decisions/DEC-023.md"
+    },
+    {
+      "id": "DEC-024",
+      "title": "Arquitetura do REA Game Studio",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-005",
+        "SRC-002"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "decisionState": "APPROVED",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "path": "decisions/DEC-024.md"
+    },
+    {
+      "id": "DEC-025",
+      "title": "Arquitetura tecnológica",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-005",
+        "SRC-002"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "decisionState": "APPROVED",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "path": "decisions/DEC-025.md"
+    },
+    {
+      "id": "DEC-026",
+      "title": "Engenharia reversa e investigação de referências",
+      "source": "SRC-006",
+      "secondarySources": [
+        "SRC-005",
+        "SRC-002"
+      ],
+      "recordState": "PARTIAL",
+      "recoveryClassification": "RECOVERED_ORIGINAL",
+      "formalApprovalState": "RECOVERED_ORIGINAL",
+      "decisionState": "APPROVED",
+      "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "path": "decisions/DEC-026.md"
+    }
+  ],
+  "blockedRecords": [],
+  "partialRecords": [
+    "DEC-001",
+    "DEC-002",
+    "DEC-003",
+    "DEC-004",
+    "DEC-005",
+    "DEC-006",
+    "DEC-007",
+    "DEC-008",
+    "DEC-009",
+    "DEC-010",
+    "DEC-011",
+    "DEC-012",
+    "DEC-013",
+    "DEC-014",
+    "DEC-015",
+    "DEC-016",
+    "DEC-017",
+    "DEC-018",
+    "DEC-019",
+    "DEC-020",
+    "DEC-021",
+    "DEC-022",
+    "DEC-023",
+    "DEC-024",
+    "DEC-025",
+    "DEC-026"
+  ],
+  "pendingRecords": [
+    "DEC-027",
+    "DEC-028",
+    "DEC-029",
+    "DEC-030"
+  ]
+}

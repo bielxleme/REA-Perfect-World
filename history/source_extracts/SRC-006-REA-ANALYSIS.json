@@ -1,0 +1,5731 @@
+{
+  "schema": "rea-export-analysis-v1",
+  "source": {
+    "type": "official_chatgpt_export",
+    "raw_archive": "outside_repository",
+    "conversation_id": "6b0d6cd9-2718-83e8-95d4-3906f2a39b4f",
+    "title": "REA - Perfect World",
+    "create_time": 1796041945.669086,
+    "update_time": 1796244430.037053,
+    "canonical_message_count": 82,
+    "noncanonical_mapping_nodes": 0
+  },
+  "sanitizedTranscriptSha256": "6480e9c6a227e3915b73c68119aa3425a03ad582bd974fc4353d7b7a611b50fa",
+  "messageCount": 82,
+  "roleCounts": {
+    "assistant": 44,
+    "user": 38
+  },
+  "attachmentCount": 0,
+  "formulaBearingMessages": 38,
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "mentions": [
+        {
+          "order": 11,
+          "id": "209db80e-c2ed-4f03-b380-aaf94189969b",
+          "role": "assistant",
+          "create_time": 1796072329.732989
+        },
+        {
+          "order": 12,
+          "id": "e4ee829a-1da4-4b03-b5df-21035c90046a",
+          "role": "user",
+          "create_time": 1796073638.275
+        },
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 19,
+          "id": "69e4586f-17c2-4881-9245-6ecc87a0882a",
+          "role": "assistant",
+          "create_time": 1796077479.809625
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "role": "assistant",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 73,
+          "id": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5",
+          "role": "assistant",
+          "create_time": 1796243299.900776
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 12,
+          "id": "e4ee829a-1da4-4b03-b5df-21035c90046a",
+          "option": "C",
+          "create_time": 1796073638.275
+        }
+      ],
+      "approvals": [],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Aprovada",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Aprovada",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Aprovada",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Aprovada",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 73,
+          "id": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5",
+          "state": "aprovada",
+          "create_time": 1796243299.900776
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-002",
+      "mentions": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 14,
+          "id": "11fee3ae-60e2-4b92-9149-2e590d1fd8da",
+          "role": "user",
+          "create_time": 1796075856.513
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 19,
+          "id": "69e4586f-17c2-4881-9245-6ecc87a0882a",
+          "role": "assistant",
+          "create_time": 1796077479.809625
+        },
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 14,
+          "id": "11fee3ae-60e2-4b92-9149-2e590d1fd8da",
+          "option": "D",
+          "create_time": 1796075856.513
+        }
+      ],
+      "approvals": [
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "option": "D",
+          "create_time": 1796075870.812415
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Em discussão",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Aprovada",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Aprovada",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-003",
+      "mentions": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 16,
+          "id": "413367fe-ab53-4528-a897-277ad7d87e20",
+          "role": "user",
+          "create_time": 1796076907.948
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 19,
+          "id": "69e4586f-17c2-4881-9245-6ecc87a0882a",
+          "role": "assistant",
+          "create_time": 1796077479.809625
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 16,
+          "id": "413367fe-ab53-4528-a897-277ad7d87e20",
+          "option": "B",
+          "create_time": 1796076907.948
+        }
+      ],
+      "approvals": [
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "option": "B",
+          "create_time": 1796076923.227044
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Pendente",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Em discussão",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Aprovada",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-004",
+      "mentions": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 18,
+          "id": "9f8d48b9-2dcb-4a68-b37b-5c602ffbe36e",
+          "role": "user",
+          "create_time": 1796077465.562
+        },
+        {
+          "order": 19,
+          "id": "69e4586f-17c2-4881-9245-6ecc87a0882a",
+          "role": "assistant",
+          "create_time": 1796077479.809625
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 18,
+          "id": "9f8d48b9-2dcb-4a68-b37b-5c602ffbe36e",
+          "option": "C",
+          "create_time": 1796077465.562
+        }
+      ],
+      "approvals": [
+        {
+          "order": 19,
+          "id": "69e4586f-17c2-4881-9245-6ecc87a0882a",
+          "option": "C",
+          "create_time": 1796077479.809625
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Pendente",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Pendente",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Aprovada",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 19,
+          "id": "69e4586f-17c2-4881-9245-6ecc87a0882a",
+          "state": "Aprovada",
+          "create_time": 1796077479.809625
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-005",
+      "mentions": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 19,
+          "id": "69e4586f-17c2-4881-9245-6ecc87a0882a",
+          "role": "assistant",
+          "create_time": 1796077479.809625
+        },
+        {
+          "order": 20,
+          "id": "5a94c2a1-cbf0-48a1-be4f-b68e3704a793",
+          "role": "user",
+          "create_time": 1796078006.562
+        },
+        {
+          "order": 21,
+          "id": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde",
+          "role": "assistant",
+          "create_time": 1796078021.815612
+        },
+        {
+          "order": 39,
+          "id": "013c7e69-b271-4616-b51e-39330cf5e8b3",
+          "role": "assistant",
+          "create_time": 1796141723.095244
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 55,
+          "id": "19583387-8eda-4405-995b-830454a5a08a",
+          "role": "assistant",
+          "create_time": 1796228377.559002
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 20,
+          "id": "5a94c2a1-cbf0-48a1-be4f-b68e3704a793",
+          "option": "D",
+          "create_time": 1796078006.562
+        }
+      ],
+      "approvals": [
+        {
+          "order": 21,
+          "id": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde",
+          "option": "D",
+          "create_time": 1796078021.815612
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Pendente",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Pendente",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Pendente",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 21,
+          "id": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde",
+          "state": "Aprovada",
+          "create_time": 1796078021.815612
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-006",
+      "mentions": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 21,
+          "id": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde",
+          "role": "assistant",
+          "create_time": 1796078021.815612
+        },
+        {
+          "order": 22,
+          "id": "bbb21d23-d6c9-490c-889a-ac347199b634",
+          "role": "user",
+          "create_time": 1796079936.090343
+        },
+        {
+          "order": 23,
+          "id": "67a4a737-c92f-4103-9030-75be12a45514",
+          "role": "assistant",
+          "create_time": 1796079937.465218
+        },
+        {
+          "order": 25,
+          "id": "4ad39099-1a77-4ac6-a275-3aacfbcae478",
+          "role": "assistant",
+          "create_time": 1796080350.211859
+        },
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 33,
+          "id": "9c183478-d919-430d-a1c5-27d565ffcd4f",
+          "role": "assistant",
+          "create_time": 1796124383.868921
+        },
+        {
+          "order": 35,
+          "id": "90f3a2f5-8562-4158-b46a-249eeb10cfab",
+          "role": "assistant",
+          "create_time": 1796127080.888067
+        },
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "role": "assistant",
+          "create_time": 1796130234.530169
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "role": "assistant",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 47,
+          "id": "c2ed02dc-6882-4e4e-85ba-d916c635fca8",
+          "role": "assistant",
+          "create_time": 1796165207.650768
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 22,
+          "id": "bbb21d23-d6c9-490c-889a-ac347199b634",
+          "option": "D",
+          "create_time": 1796079936.090343
+        }
+      ],
+      "approvals": [
+        {
+          "order": 23,
+          "id": "67a4a737-c92f-4103-9030-75be12a45514",
+          "option": "D",
+          "create_time": 1796079937.465218
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Pendente",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Pendente",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Pendente",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 23,
+          "id": "67a4a737-c92f-4103-9030-75be12a45514",
+          "state": "Aprovada",
+          "create_time": 1796079937.465218
+        },
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "state": "aprovada",
+          "create_time": 1796130234.530169
+        },
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "state": "pendente",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "aprovada",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-007",
+      "mentions": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 23,
+          "id": "67a4a737-c92f-4103-9030-75be12a45514",
+          "role": "assistant",
+          "create_time": 1796079937.465218
+        },
+        {
+          "order": 24,
+          "id": "bbb21a72-e06b-4711-9ed0-fd9fca1d7186",
+          "role": "user",
+          "create_time": 1796080348.661285
+        },
+        {
+          "order": 25,
+          "id": "4ad39099-1a77-4ac6-a275-3aacfbcae478",
+          "role": "assistant",
+          "create_time": 1796080350.211859
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 24,
+          "id": "bbb21a72-e06b-4711-9ed0-fd9fca1d7186",
+          "option": "D",
+          "create_time": 1796080348.661285
+        }
+      ],
+      "approvals": [
+        {
+          "order": 25,
+          "id": "4ad39099-1a77-4ac6-a275-3aacfbcae478",
+          "option": "D",
+          "create_time": 1796080350.211859
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Pendente",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Pendente",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Pendente",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 25,
+          "id": "4ad39099-1a77-4ac6-a275-3aacfbcae478",
+          "state": "Aprovada",
+          "create_time": 1796080350.211859
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-008",
+      "mentions": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "role": "assistant",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "role": "assistant",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "role": "assistant",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 25,
+          "id": "4ad39099-1a77-4ac6-a275-3aacfbcae478",
+          "role": "assistant",
+          "create_time": 1796080350.211859
+        },
+        {
+          "order": 26,
+          "id": "bbb218cc-c8a7-4c12-adb4-8e99802f678b",
+          "role": "user",
+          "create_time": 1796082419.150498
+        },
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "role": "assistant",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 26,
+          "id": "bbb218cc-c8a7-4c12-adb4-8e99802f678b",
+          "option": "D",
+          "create_time": 1796082419.150498
+        }
+      ],
+      "approvals": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "option": "D",
+          "create_time": 1796082420.959531
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 13,
+          "id": "71786410-9992-4a16-8944-9c94901d43f9",
+          "state": "Pendente",
+          "create_time": 1796073653.577181
+        },
+        {
+          "order": 15,
+          "id": "6ef04932-3432-4c6a-aa95-543701115171",
+          "state": "Pendente",
+          "create_time": 1796075870.812415
+        },
+        {
+          "order": 17,
+          "id": "a046141d-5f82-46e5-a550-127e0c5914cd",
+          "state": "Pendente",
+          "create_time": 1796076923.227044
+        },
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "state": "Aprovada",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-009",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 28,
+          "id": "bbb21c87-b22b-4fc2-84f3-2e1d0045247e",
+          "role": "user",
+          "create_time": 1796082838.380698
+        },
+        {
+          "order": 29,
+          "id": "6cd12390-be3a-4031-b0a3-169161b75576",
+          "role": "assistant",
+          "create_time": 1796082839.690804
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 28,
+          "id": "bbb21c87-b22b-4fc2-84f3-2e1d0045247e",
+          "option": "D",
+          "create_time": 1796082838.380698
+        }
+      ],
+      "approvals": [
+        {
+          "order": 29,
+          "id": "6cd12390-be3a-4031-b0a3-169161b75576",
+          "option": "D",
+          "create_time": 1796082839.690804
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "state": "aprovada",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 29,
+          "id": "6cd12390-be3a-4031-b0a3-169161b75576",
+          "state": "Aprovada",
+          "create_time": 1796082839.690804
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-010",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 29,
+          "id": "6cd12390-be3a-4031-b0a3-169161b75576",
+          "role": "assistant",
+          "create_time": 1796082839.690804
+        },
+        {
+          "order": 30,
+          "id": "bbb2123f-65c7-474d-b275-f92dc4995999",
+          "role": "user",
+          "create_time": 1796085956.216302
+        },
+        {
+          "order": 31,
+          "id": "0976c811-10d8-4097-8fe2-1a28aca8972c",
+          "role": "assistant",
+          "create_time": 1796085957.08483
+        },
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "role": "assistant",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "role": "assistant",
+          "create_time": 1796165485.120037
+        },
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "role": "assistant",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 30,
+          "id": "bbb2123f-65c7-474d-b275-f92dc4995999",
+          "option": "A",
+          "create_time": 1796085956.216302
+        }
+      ],
+      "approvals": [
+        {
+          "order": 31,
+          "id": "0976c811-10d8-4097-8fe2-1a28aca8972c",
+          "option": "A",
+          "create_time": 1796085957.08483
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 31,
+          "id": "0976c811-10d8-4097-8fe2-1a28aca8972c",
+          "state": "Aprovada",
+          "create_time": 1796085957.08483
+        },
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "state": "pendente",
+          "create_time": 1796165485.120037
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-011",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 31,
+          "id": "0976c811-10d8-4097-8fe2-1a28aca8972c",
+          "role": "assistant",
+          "create_time": 1796085957.08483
+        },
+        {
+          "order": 32,
+          "id": "be91b835-553f-4a86-9a6f-58e883256b7c",
+          "role": "user",
+          "create_time": 1796124375.556
+        },
+        {
+          "order": 33,
+          "id": "9c183478-d919-430d-a1c5-27d565ffcd4f",
+          "role": "assistant",
+          "create_time": 1796124383.868921
+        },
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "role": "assistant",
+          "create_time": 1796130234.530169
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "role": "assistant",
+          "create_time": 1796165485.120037
+        },
+        {
+          "order": 59,
+          "id": "626368f1-86a5-4577-b42b-5a1708e40fb2",
+          "role": "assistant",
+          "create_time": 1796231251.416422
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 32,
+          "id": "be91b835-553f-4a86-9a6f-58e883256b7c",
+          "option": "D",
+          "create_time": 1796124375.556
+        }
+      ],
+      "approvals": [
+        {
+          "order": 33,
+          "id": "9c183478-d919-430d-a1c5-27d565ffcd4f",
+          "option": "D",
+          "create_time": 1796124383.868921
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 31,
+          "id": "0976c811-10d8-4097-8fe2-1a28aca8972c",
+          "state": "pendente",
+          "create_time": 1796085957.08483
+        },
+        {
+          "order": 33,
+          "id": "9c183478-d919-430d-a1c5-27d565ffcd4f",
+          "state": "Aprovada",
+          "create_time": 1796124383.868921
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-012",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 33,
+          "id": "9c183478-d919-430d-a1c5-27d565ffcd4f",
+          "role": "assistant",
+          "create_time": 1796124383.868921
+        },
+        {
+          "order": 34,
+          "id": "dc25a138-38b8-4323-92fc-3a16e52ef214",
+          "role": "user",
+          "create_time": 1796127068.948
+        },
+        {
+          "order": 35,
+          "id": "90f3a2f5-8562-4158-b46a-249eeb10cfab",
+          "role": "assistant",
+          "create_time": 1796127080.888067
+        },
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "role": "assistant",
+          "create_time": 1796130234.530169
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 34,
+          "id": "dc25a138-38b8-4323-92fc-3a16e52ef214",
+          "option": "D",
+          "create_time": 1796127068.948
+        }
+      ],
+      "approvals": [
+        {
+          "order": 35,
+          "id": "90f3a2f5-8562-4158-b46a-249eeb10cfab",
+          "option": "D",
+          "create_time": 1796127080.888067
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 35,
+          "id": "90f3a2f5-8562-4158-b46a-249eeb10cfab",
+          "state": "Aprovada",
+          "create_time": 1796127080.888067
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-013",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 35,
+          "id": "90f3a2f5-8562-4158-b46a-249eeb10cfab",
+          "role": "assistant",
+          "create_time": 1796127080.888067
+        },
+        {
+          "order": 36,
+          "id": "41423290-ff2e-43a9-b7b5-e8bfcc6dc8c6",
+          "role": "user",
+          "create_time": 1796130225.611
+        },
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "role": "assistant",
+          "create_time": 1796130234.530169
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 36,
+          "id": "41423290-ff2e-43a9-b7b5-e8bfcc6dc8c6",
+          "option": "D",
+          "create_time": 1796130225.611
+        }
+      ],
+      "approvals": [
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "option": "D",
+          "create_time": 1796130234.530169
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "state": "Aprovada",
+          "create_time": 1796130234.530169
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-014",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 37,
+          "id": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255",
+          "role": "assistant",
+          "create_time": 1796130234.530169
+        },
+        {
+          "order": 38,
+          "id": "55b15780-de57-4a0a-a8a9-9d1847aa5431",
+          "role": "user",
+          "create_time": 1796141713.871
+        },
+        {
+          "order": 39,
+          "id": "013c7e69-b271-4616-b51e-39330cf5e8b3",
+          "role": "assistant",
+          "create_time": 1796141723.095244
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 38,
+          "id": "55b15780-de57-4a0a-a8a9-9d1847aa5431",
+          "option": "D",
+          "create_time": 1796141713.871
+        }
+      ],
+      "approvals": [
+        {
+          "order": 39,
+          "id": "013c7e69-b271-4616-b51e-39330cf5e8b3",
+          "option": "D",
+          "create_time": 1796141723.095244
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 39,
+          "id": "013c7e69-b271-4616-b51e-39330cf5e8b3",
+          "state": "Aprovada",
+          "create_time": 1796141723.095244
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-015",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 39,
+          "id": "013c7e69-b271-4616-b51e-39330cf5e8b3",
+          "role": "assistant",
+          "create_time": 1796141723.095244
+        },
+        {
+          "order": 40,
+          "id": "3a6c4302-ef4e-4846-889d-def31e801d96",
+          "role": "user",
+          "create_time": 1796162994.322
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "role": "assistant",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 40,
+          "id": "3a6c4302-ef4e-4846-889d-def31e801d96",
+          "option": "D",
+          "create_time": 1796162994.322
+        }
+      ],
+      "approvals": [
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "option": "D",
+          "create_time": 1796163007.045885
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "state": "Aprovada",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-016",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 41,
+          "id": "0e4d8d0f-0102-4262-87dd-7f6778ed3565",
+          "role": "assistant",
+          "create_time": 1796163007.045885
+        },
+        {
+          "order": 42,
+          "id": "22b620b2-9bdf-4690-91d9-338f50f85d6b",
+          "role": "user",
+          "create_time": 1796163221.8
+        },
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "role": "assistant",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 42,
+          "id": "22b620b2-9bdf-4690-91d9-338f50f85d6b",
+          "option": "D",
+          "create_time": 1796163221.8
+        }
+      ],
+      "approvals": [
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "option": "D",
+          "create_time": 1796163236.060908
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "state": "Aprovada",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-017",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "role": "assistant",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 44,
+          "id": "7e7d8ec3-1926-4d0f-b956-699a07496f56",
+          "role": "user",
+          "create_time": 1796164626.998
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 44,
+          "id": "7e7d8ec3-1926-4d0f-b956-699a07496f56",
+          "option": "D",
+          "create_time": 1796164626.998
+        }
+      ],
+      "approvals": [
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "option": "D",
+          "create_time": 1796164636.398446
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 43,
+          "id": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0",
+          "state": "aprovada",
+          "create_time": 1796163236.060908
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "state": "Aprovada",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-018",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 46,
+          "id": "64fe8b82-61bb-457a-8432-f9825a6ebdd7",
+          "role": "user",
+          "create_time": 1796165197.463
+        },
+        {
+          "order": 47,
+          "id": "c2ed02dc-6882-4e4e-85ba-d916c635fca8",
+          "role": "assistant",
+          "create_time": 1796165207.650768
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 46,
+          "id": "64fe8b82-61bb-457a-8432-f9825a6ebdd7",
+          "option": "D",
+          "create_time": 1796165197.463
+        }
+      ],
+      "approvals": [
+        {
+          "order": 47,
+          "id": "c2ed02dc-6882-4e4e-85ba-d916c635fca8",
+          "option": "D",
+          "create_time": 1796165207.650768
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "state": "aprovada",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 47,
+          "id": "c2ed02dc-6882-4e4e-85ba-d916c635fca8",
+          "state": "Aprovada",
+          "create_time": 1796165207.650768
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-019",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 45,
+          "id": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3",
+          "role": "assistant",
+          "create_time": 1796164636.398446
+        },
+        {
+          "order": 47,
+          "id": "c2ed02dc-6882-4e4e-85ba-d916c635fca8",
+          "role": "assistant",
+          "create_time": 1796165207.650768
+        },
+        {
+          "order": 48,
+          "id": "7164456a-36c1-4536-b331-83baef57e72a",
+          "role": "user",
+          "create_time": 1796165355.828
+        },
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 48,
+          "id": "7164456a-36c1-4536-b331-83baef57e72a",
+          "option": "D",
+          "create_time": 1796165355.828
+        }
+      ],
+      "approvals": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "option": "D",
+          "create_time": 1796165365.118118
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 47,
+          "id": "c2ed02dc-6882-4e4e-85ba-d916c635fca8",
+          "state": "aprovada",
+          "create_time": 1796165207.650768
+        },
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "state": "Aprovada",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-020",
+      "mentions": [
+        {
+          "order": 27,
+          "id": "e0806f86-4c9e-4caf-a2a7-77b5989d2893",
+          "role": "assistant",
+          "create_time": 1796082420.959531
+        },
+        {
+          "order": 33,
+          "id": "9c183478-d919-430d-a1c5-27d565ffcd4f",
+          "role": "assistant",
+          "create_time": 1796124383.868921
+        },
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 50,
+          "id": "c842217d-2945-4357-a506-ff2e776b60f2",
+          "role": "user",
+          "create_time": 1796165475.216
+        },
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "role": "assistant",
+          "create_time": 1796165485.120037
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 50,
+          "id": "c842217d-2945-4357-a506-ff2e776b60f2",
+          "option": "D",
+          "create_time": 1796165475.216
+        }
+      ],
+      "approvals": [
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "option": "D",
+          "create_time": 1796165485.120037
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "state": "aprovada",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "state": "Aprovada",
+          "create_time": 1796165485.120037
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-021",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "role": "assistant",
+          "create_time": 1796165485.120037
+        },
+        {
+          "order": 52,
+          "id": "f54c998d-4e4c-460d-aca0-d02999563ad7",
+          "role": "user",
+          "create_time": 1796165902.133
+        },
+        {
+          "order": 53,
+          "id": "22463c24-6b23-40fe-bf3a-1870b18a15d0",
+          "role": "assistant",
+          "create_time": 1796165912.84555
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 52,
+          "id": "f54c998d-4e4c-460d-aca0-d02999563ad7",
+          "option": "E",
+          "create_time": 1796165902.133
+        }
+      ],
+      "approvals": [
+        {
+          "order": 53,
+          "id": "22463c24-6b23-40fe-bf3a-1870b18a15d0",
+          "option": "E",
+          "create_time": 1796165912.84555
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 51,
+          "id": "2c5e0a49-765a-4920-ba19-0cbdde0843c7",
+          "state": "aprovada",
+          "create_time": 1796165485.120037
+        },
+        {
+          "order": 53,
+          "id": "22463c24-6b23-40fe-bf3a-1870b18a15d0",
+          "state": "Aprovada",
+          "create_time": 1796165912.84555
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Aprovado",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-022",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 53,
+          "id": "22463c24-6b23-40fe-bf3a-1870b18a15d0",
+          "role": "assistant",
+          "create_time": 1796165912.84555
+        },
+        {
+          "order": 54,
+          "id": "3b93d854-39ce-4bce-85d0-829914589008",
+          "role": "user",
+          "create_time": 1796228365.124
+        },
+        {
+          "order": 55,
+          "id": "19583387-8eda-4405-995b-830454a5a08a",
+          "role": "assistant",
+          "create_time": 1796228377.559002
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 54,
+          "id": "3b93d854-39ce-4bce-85d0-829914589008",
+          "option": "D",
+          "create_time": 1796228365.124
+        }
+      ],
+      "approvals": [
+        {
+          "order": 55,
+          "id": "19583387-8eda-4405-995b-830454a5a08a",
+          "option": "D",
+          "create_time": 1796228377.559002
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 55,
+          "id": "19583387-8eda-4405-995b-830454a5a08a",
+          "state": "Aprovada",
+          "create_time": 1796228377.559002
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-023",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 55,
+          "id": "19583387-8eda-4405-995b-830454a5a08a",
+          "role": "assistant",
+          "create_time": 1796228377.559002
+        },
+        {
+          "order": 56,
+          "id": "8d3e133e-fead-4102-b0b2-042ea63ab19a",
+          "role": "user",
+          "create_time": 1796228491.692
+        },
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "role": "assistant",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 56,
+          "id": "8d3e133e-fead-4102-b0b2-042ea63ab19a",
+          "option": "D",
+          "create_time": 1796228491.692
+        }
+      ],
+      "approvals": [
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "option": "D",
+          "create_time": 1796228501.467256
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "state": "Aprovada",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-024",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "role": "assistant",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 58,
+          "id": "45703c5f-c3bc-4843-bb78-fd4aab09c821",
+          "role": "user",
+          "create_time": 1796231240.455
+        },
+        {
+          "order": 59,
+          "id": "626368f1-86a5-4577-b42b-5a1708e40fb2",
+          "role": "assistant",
+          "create_time": 1796231251.416422
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 65,
+          "id": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39",
+          "role": "assistant",
+          "create_time": 1796238845.044167
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 58,
+          "id": "45703c5f-c3bc-4843-bb78-fd4aab09c821",
+          "option": "D",
+          "create_time": 1796231240.455
+        }
+      ],
+      "approvals": [
+        {
+          "order": 59,
+          "id": "626368f1-86a5-4577-b42b-5a1708e40fb2",
+          "option": "D",
+          "create_time": 1796231251.416422
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 59,
+          "id": "626368f1-86a5-4577-b42b-5a1708e40fb2",
+          "state": "Aprovada",
+          "create_time": 1796231251.416422
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Aprovado",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 65,
+          "id": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39",
+          "state": "pendente",
+          "create_time": 1796238845.044167
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Aprovada",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-025",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "role": "assistant",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 59,
+          "id": "626368f1-86a5-4577-b42b-5a1708e40fb2",
+          "role": "assistant",
+          "create_time": 1796231251.416422
+        },
+        {
+          "order": 60,
+          "id": "7b91fd79-4e64-4fdd-a023-4b4c44ae8d9c",
+          "role": "user",
+          "create_time": 1796234320.491791
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 65,
+          "id": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39",
+          "role": "assistant",
+          "create_time": 1796238845.044167
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 73,
+          "id": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5",
+          "role": "assistant",
+          "create_time": 1796243299.900776
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [
+        {
+          "order": 60,
+          "id": "7b91fd79-4e64-4fdd-a023-4b4c44ae8d9c",
+          "option": "E",
+          "create_time": 1796234320.491791
+        }
+      ],
+      "approvals": [
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "option": "D",
+          "create_time": 1796234322.805249
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Aprovada",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "state": "Aprovada",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 65,
+          "id": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39",
+          "state": "pendente",
+          "create_time": 1796238845.044167
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Aprovada",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "state": "Aprovada",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 73,
+          "id": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5",
+          "state": "aprovada",
+          "create_time": 1796243299.900776
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-026",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "role": "assistant",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 70,
+          "id": "8dc91a13-e6e8-4850-a4c0-4fd50f17e463",
+          "role": "user",
+          "create_time": 1796242391.681
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 72,
+          "id": "6dddb3d7-eec7-4197-8de0-62855d613a4e",
+          "role": "user",
+          "create_time": 1796243284.093
+        },
+        {
+          "order": 73,
+          "id": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5",
+          "role": "assistant",
+          "create_time": 1796243299.900776
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        },
+        {
+          "order": 81,
+          "id": "c1de898e-465c-4eb7-b58b-3b42c7d9819f",
+          "role": "assistant",
+          "create_time": 1796244416.784687
+        }
+      ],
+      "selections": [
+        {
+          "order": 72,
+          "id": "6dddb3d7-eec7-4197-8de0-62855d613a4e",
+          "option": "D",
+          "create_time": 1796243284.093
+        }
+      ],
+      "approvals": [
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "option": "A",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 73,
+          "id": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5",
+          "option": "D",
+          "create_time": 1796243299.900776
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Pendente",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "state": "Pendente",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "state": "Em discussão",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Pendente",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "state": "Em discussão",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 73,
+          "id": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5",
+          "state": "Aprovada",
+          "create_time": 1796243299.900776
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Aprovada",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-027",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "role": "assistant",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [],
+      "approvals": [],
+      "sourceStates": [
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Pendente",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "state": "Pendente",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "state": "Em discussão",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Pendente",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "state": "Pendente",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Pendente",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-028",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "role": "assistant",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [],
+      "approvals": [],
+      "sourceStates": [
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Pendente",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "state": "Pendente",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "state": "Em discussão",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Pendente",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "state": "Pendente",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Pendente",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-029",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 57,
+          "id": "123beae7-c84b-4ffb-a9fd-04d070e8a966",
+          "role": "assistant",
+          "create_time": 1796228501.467256
+        },
+        {
+          "order": 59,
+          "id": "626368f1-86a5-4577-b42b-5a1708e40fb2",
+          "role": "assistant",
+          "create_time": 1796231251.416422
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 65,
+          "id": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39",
+          "role": "assistant",
+          "create_time": 1796238845.044167
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "role": "assistant",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [],
+      "approvals": [],
+      "sourceStates": [
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Pendente",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "state": "Pendente",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 65,
+          "id": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39",
+          "state": "pendente",
+          "create_time": 1796238845.044167
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "state": "Em discussão",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Pendente",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "state": "Pendente",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Pendente",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-030",
+      "mentions": [
+        {
+          "order": 49,
+          "id": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee",
+          "role": "assistant",
+          "create_time": 1796165365.118118
+        },
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "role": "assistant",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "role": "assistant",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "role": "assistant",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "role": "assistant",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "role": "assistant",
+          "create_time": 1796243907.366959
+        }
+      ],
+      "selections": [],
+      "approvals": [
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "option": "A",
+          "create_time": 1796234948.874633
+        }
+      ],
+      "sourceStates": [
+        {
+          "order": 61,
+          "id": "d98579f5-9833-499e-849a-a1db2622d27e",
+          "state": "Pendente",
+          "create_time": 1796234322.805249
+        },
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "state": "Pendente",
+          "create_time": 1796234948.874633
+        },
+        {
+          "order": 67,
+          "id": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6",
+          "state": "Em discussão",
+          "create_time": 1796239397.763937
+        },
+        {
+          "order": 69,
+          "id": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1",
+          "state": "Pendente",
+          "create_time": 1796242361.930195
+        },
+        {
+          "order": 71,
+          "id": "34d92819-7011-486b-94c5-84d5538ec8ef",
+          "state": "Pendente",
+          "create_time": 1796242401.639628
+        },
+        {
+          "order": 77,
+          "id": "812fa94f-79bf-44c4-a15d-2a8b04841766",
+          "state": "Pendente",
+          "create_time": 1796243907.366959
+        }
+      ]
+    },
+    {
+      "id": "DEC-031",
+      "mentions": [
+        {
+          "order": 63,
+          "id": "793938af-b1f5-4033-accb-032c207b51d6",
+          "role": "assistant",
+          "create_time": 1796234948.874633
+        }
+      ],
+      "selections": [],
+      "approvals": [],
+      "sourceStates": []
+    }
+  ],
+  "artifactLabels": [
+    {
+      "label": "- **Decisão:** Opção D — Studio híbrido modular, integrado e orientado por IA.",
+      "mentions": 1
+    },
+    {
+      "label": "- **Fórmulas e simuladores:** deverão ser recuperados e consolidados integ",
+      "mentions": 1
+    },
+    {
+      "label": "- Acesso aos simuladores.",
+      "mentions": 1
+    },
+    {
+      "label": "- Agent Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Agent Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- As afinidades poderão ser configuradas pelo Game Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Balance Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Character Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Código ou especificação dos simuladores.",
+      "mentions": 1
+    },
+    {
+      "label": "- Código-fonte dos simuladores, quando disponível.",
+      "mentions": 1
+    },
+    {
+      "label": "- Combat Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Competition Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Configuração pelo Game Studio, com validação e aprovação técnica.",
+      "mentions": 1
+    },
+    {
+      "label": "- Creature Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Criar novas espécies pelo Game Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Demais Studios e interfaces identificados na conversa.",
+      "mentions": 1
+    },
+    {
+      "label": "- Economy Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Economy Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Edition Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Equipment Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Equipment Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Especificações para reconstrução dos simuladores.",
+      "mentions": 1
+    },
+    {
+      "label": "- Etapa 7: simuladores e protótipos.",
+      "mentions": 1
+    },
+    {
+      "label": "- Evidence Confidence Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Expansão de espécies e classes pelo Game Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Formula Discovery Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Game Studio.",
+      "mentions": 4
+    },
+    {
+      "label": "- Identificar simuladores sem testes.",
+      "mentions": 1
+    },
+    {
+      "label": "- Laboratórios de simulação.",
+      "mentions": 1
+    },
+    {
+      "label": "- Mobility Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Mockups e referências visuais.",
+      "mentions": 1
+    },
+    {
+      "label": "- Novas espécies e classes poderão ser adicionadas pelo Game Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Performance Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Probability Research Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Profession Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Progression Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Protótipos e mockups.",
+      "mentions": 1
+    },
+    {
+      "label": "- Quantidade de simuladores reconstruídos.",
+      "mentions": 1
+    },
+    {
+      "label": "- Quest Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Recovery Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Research Priority Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Research Studio integrado ao REA Game Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Research Studio.",
+      "mentions": 2
+    },
+    {
+      "label": "- Resource Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Simuladores interativos.",
+      "mentions": 1
+    },
+    {
+      "label": "- Simuladores relacionados.",
+      "mentions": 1
+    },
+    {
+      "label": "- Simuladores reproduzíveis e registro de evidências.",
+      "mentions": 1
+    },
+    {
+      "label": "- Simuladores.",
+      "mentions": 1
+    },
+    {
+      "label": "- Simulation Lab.",
+      "mentions": 2
+    },
+    {
+      "label": "- Skill Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Social Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- Theme Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Todos os Studios, Engines e módulos propostos.",
+      "mentions": 1
+    },
+    {
+      "label": "- UI Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "- Um único Studio modular, em vez de dezenas de aplicações independ",
+      "mentions": 1
+    },
+    {
+      "label": "- World Scale Research Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- World Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "- World Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "[\"3\",\"Game Studio\",\"Construir as ferramentas de criação e expansão.",
+      "mentions": 1
+    },
+    {
+      "label": "[\"4\",\"World Simulator\",\"Consolidar os jogadores artificiais e a economi",
+      "mentions": 1
+    },
+    {
+      "label": "[\"brain\",\"World Simulator\",\"Mundo e jogadores autônomos\"],",
+      "mentions": 1
+    },
+    {
+      "label": "[\"brain\",\"World Simulator\",\"População e mundo autônomo\"],",
+      "mentions": 1
+    },
+    {
+      "label": "[\"flask-conical\",\"Simulation Lab\",\"Testes acelerados\"],",
+      "mentions": 1
+    },
+    {
+      "label": "[\"flask-conical\",\"Simulation Lab\",\"Testes e simulações aceleradas\"],",
+      "mentions": 1
+    },
+    {
+      "label": "[\"palette\",\"Game Studio\",\"Criação de conteúdo\"],",
+      "mentions": 1
+    },
+    {
+      "label": "[\"palette\",\"Game Studio\",\"Criação de novos conteúdos\"],",
+      "mentions": 1
+    },
+    {
+      "label": "[\"settings-2\",\"Edition Studio\",\"Configuração de modalidades\"],",
+      "mentions": 1
+    },
+    {
+      "label": "{:else if studioTab===\"Mundo\"}",
+      "mentions": 1
+    },
+    {
+      "label": "{:else if studioTab===\"Personagens\"}",
+      "mentions": 1
+    },
+    {
+      "label": "{@body const [labor,setLabor]=DIL.useState(300)}",
+      "mentions": 1
+    },
+    {
+      "label": "{@body const [studioTab,setStudioTab]=DIL.useState(\"Equipamentos\")}",
+      "mentions": 1
+    },
+    {
+      "label": "{@body const areas=[{n:\"Conteúdo\",i:\"boxes\",modules:[[\"Character Studio\",\"Espécies, classes, anatomia e personagens\"],[\"E",
+      "mentions": 1
+    },
+    {
+      "label": "{@body const cost=quantity*(materials+labor)}",
+      "mentions": 1
+    },
+    {
+      "label": "{@body const processes=[{n:\"Windows e serviços\",m:5},{n:\"Jogo em execução\",m:3},{n:\"Game Studio\",m:.8},{n:\"Engine e editor\",m:2.5},{n:\"Blender\",m",
+      "mentions": 1
+    },
+    {
+      "label": "{@body const studioItems={\"Equipamentos\":[\"Armas\",\"Armaduras\",\"Acessó",
+      "mentions": 1
+    },
+    {
+      "label": "{#each [\"Criar conteúdo no Game Studio\",\"Gerar modelos e atributos\",\"Validar diretrizes",
+      "mentions": 1
+    },
+    {
+      "label": "{#each [{n:\"Discussão da decisão\",d:\"Continuaremos utilizando fórmulas, gráficos, simuladores e exemplos interativos.\",i:\"messages-square\"},{",
+      "mentions": 1
+    },
+    {
+      "label": "{#each [{n:\"Discussão técnica\",d:\"ChatGPT normal — requisitos, fórmulas, gráficos e simuladores.\",i:\"messages-square\"},{n:\"Aprovação\",d:\"Você c",
+      "mentions": 1
+    },
+    {
+      "label": "{#each [{y:70,n:\"Research Studio\",s:\"Catalogação e análise de fontes\",c:\"#6487b4\"}",
+      "mentions": 1
+    },
+    {
+      "label": "{#each Object.keys(studioItems) as tab}",
+      "mentions": 1
+    },
+    {
+      "label": "{#each studioItems[studioTab] as item}",
+      "mentions": 1
+    },
+    {
+      "label": "{#if studioTab===\"Equipamentos\"}",
+      "mentions": 1
+    },
+    {
+      "label": "**C — Studio de desenvolvimento completo**",
+      "mentions": 1
+    },
+    {
+      "label": "**D — Studio híbrido modular, integrado e orientado por IA**",
+      "mentions": 1
+    },
+    {
+      "label": "**Edition Studio**",
+      "mentions": 1
+    },
+    {
+      "label": "**Equipment Studio**",
+      "mentions": 1
+    },
+    {
+      "label": "**Fase 3 — Game Studio**",
+      "mentions": 1
+    },
+    {
+      "label": "**Implementação:** ainda não iniciada. Os simuladores desta resposta são experimentais e não substitu",
+      "mentions": 1
+    },
+    {
+      "label": "**Implementação:** ainda não iniciada. Os simuladores são conceituais, e as metas populacionais preci",
+      "mentions": 1
+    },
+    {
+      "label": "**Laboratório de testes**",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Activity Engine, Activity Studio, normalização de poder, classificação competitiva",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Art Studio, manual de direção artística, biblioteca comparti",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Creature Engine, Creature Studio, classificação de inimigos, escalonamento de difi",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Economy Engine, Economy Studio, formação dinâmica de preços, circulação monetári",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Mobility Engine, Mobility Studio, progressão de montarias, transporte tecnológico,",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Profession Engine, Profession Studio, progressão profissional ilimitada, fabricação mo",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Quest Engine, Event Engine, Quest & Event Studio, missões emergentes, campanhas ramificadas, geraç",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Recovery Engine, Recovery Studio, incapacitação, assistência de aliados, penalidad",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** Social Engine, Social Studio, Guild Controller, relacionamentos persistentes,",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas para registro:** World Studio, carregamento por setores, fórmulas de área e mem",
+      "mentions": 1
+    },
+    {
+      "label": "**Novas propostas:** UI Engine, UI Theme Engine, Layout Engine, UI Studio, perfis de interface, acessibilidade e adaptação",
+      "mentions": 1
+    },
+    {
+      "label": "**Novos documentos propostos:** `STUDIO_ARCHITECTURE.md`, `STUDIO_MODULES.md` e `CONTENT_PIPELINE.md`.",
+      "mentions": 1
+    },
+    {
+      "label": "**REA Game Studio**",
+      "mentions": 15
+    },
+    {
+      "label": "**Seções afetadas:** atributos, central de evolução, profissões, Balance Engine, Game Studio e histórico de decisões.",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** classes, personagens, Game Studio, balanceamento, expansões e histórico de decisões",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** direção artística, arquitetura tecnológica, Game Studio, launcher, distribuição, equipamentos, personagen",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** equipamentos, progressão infinita, economia, profissões, Game Studio, Balance Engine, Simulation Lab, expansões e hist",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** espécies e classes, atributos, balanceamento, Game Studio e histórico de decisões.",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** espécies, atributos, balanceamento, Game Studio e histórico de decisões.",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** espécies, identidade visual, diretrizes temáticas, Game Studio e histórico de decisões.",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** habilidades, classes, progressão, combate, bots, Game Studio, Balance Engine e histórico de decisões.",
+      "mentions": 1
+    },
+    {
+      "label": "**Seções afetadas:** interface, arquitetura tecnológica, Game Studio, acessibilidade, controles, personagens, inventár",
+      "mentions": 1
+    },
+    {
+      "label": "**Simulador de jogadores**",
+      "mentions": 1
+    },
+    {
+      "label": "**Simulador**",
+      "mentions": 1
+    },
+    {
+      "label": "**Simulation Lab**",
+      "mentions": 1
+    },
+    {
+      "label": "# DEC-024 — Arquitetura do REA Game Studio",
+      "mentions": 2
+    },
+    {
+      "label": "# Integração com o REA Game Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 1. Precisamos documentar as fórmulas, gráficos e simuladores?",
+      "mentions": 1
+    },
+    {
+      "label": "## 10. Skill Studio — Criação de novas habilidades",
+      "mentions": 1
+    },
+    {
+      "label": "## 10. Theme Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 10. World Studio — Editor de mapas",
+      "mentions": 1
+    },
+    {
+      "label": "## 11. Creature Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 11. Reconstrução dos simuladores",
+      "mentions": 1
+    },
+    {
+      "label": "## 11. Simulador de recompensas",
+      "mentions": 1
+    },
+    {
+      "label": "## 12. Simulador de disputa territorial",
+      "mentions": 1
+    },
+    {
+      "label": "## 12. Simulador de rentabilidade profissional",
+      "mentions": 1
+    },
+    {
+      "label": "## 13. Quest & Event Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 14. Arquitetura do Game Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 14. Economy Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 15. Art Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 15. UI Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 16. Profession Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 16. Recovery Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 17. Consumo de recursos do Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 18. Research Studio — Protótipo conceitual",
+      "mentions": 1
+    },
+    {
+      "label": "## 18. Roadmap de desenvolvimento do Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 19. Activity Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 19. Mobility Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 19. Social Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 20. Simulation Lab competitivo",
+      "mentions": 1
+    },
+    {
+      "label": "## 3. Edition Studio — Editor de modalidades",
+      "mentions": 1
+    },
+    {
+      "label": "## 3. REA Game Studio — Nossa ferramenta de criação",
+      "mentions": 1
+    },
+    {
+      "label": "## 4. O ZIP também poderá conter os simuladores funcionando?",
+      "mentions": 1
+    },
+    {
+      "label": "## 4. Painel principal do REA Game Studio",
+      "mentions": 1
+    },
+    {
+      "label": "## 5. O que acontecerá com os simuladores já apresentados?",
+      "mentions": 1
+    },
+    {
+      "label": "## 5. Simulador de interface",
+      "mentions": 1
+    },
+    {
+      "label": "## 6. Laboratório de ajuste de fórmulas",
+      "mentions": 1
+    },
+    {
+      "label": "## 6. Simulador de geração de missões",
+      "mentions": 1
+    },
+    {
+      "label": "## 6. Simulador de recursos de combate",
+      "mentions": 1
+    },
+    {
+      "label": "## 7. Balance Studio — Administração das fórmulas",
+      "mentions": 1
+    },
+    {
+      "label": "## 7. E os simuladores interativos?",
+      "mentions": 1
+    },
+    {
+      "label": "## 7. Simulador de desempenho",
+      "mentions": 1
+    },
+    {
+      "label": "## 7. Simulador de dificuldade regional",
+      "mentions": 1
+    },
+    {
+      "label": "## 7. Simulador de penalidades",
+      "mentions": 1
+    },
+    {
+      "label": "## 7. Simulador experimental de combate",
+      "mentions": 1
+    },
+    {
+      "label": "## 8. Equipment Studio — Ferramenta de criação",
+      "mentions": 1
+    },
+    {
+      "label": "## 8. Simulador de fabricação",
+      "mentions": 1
+    },
+    {
+      "label": "## 8. Simulador de inimigos",
+      "mentions": 1
+    },
+    {
+      "label": "## 8. Simulador de normalização de poder",
+      "mentions": 1
+    },
+    {
+      "label": "## 8. Simulation Lab",
+      "mentions": 1
+    },
+    {
+      "label": "## 9. Simulador de habilidades",
+      "mentions": 1
+    },
+    {
+      "label": "## 9. Simulador de negociação comercial",
+      "mentions": 1
+    },
+    {
+      "label": "### 3.1. Módulos do Game Studio",
+      "mentions": 1
+    },
+    {
+      "label": "### 7.1. Simulador de distribuição de atributos",
+      "mentions": 1
+    },
+    {
+      "label": "### Evidence Confidence Lab",
+      "mentions": 1
+    },
+    {
+      "label": "### Laboratório de crescimento numérico",
+      "mentions": 1
+    },
+    {
+      "label": "### Probability Research Lab",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador da fórmula de experiência",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de aceleração temporal",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de circulação monetária",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de compatibilidade social",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de complexidade geométrica",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de consumo de recursos",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de custo social",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de decisão autônoma",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de desenvolvimento",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de evolução das espécies",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de mobilidade",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de oferta e demanda",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de orçamento computacional",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de população regional",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de publicação",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador de recompensas coletivas",
+      "mentions": 1
+    },
+    {
+      "label": "### Simulador experimental de equipamentos",
+      "mentions": 1
+    },
+    {
+      "label": "### World Scale Research Lab",
+      "mentions": 1
+    },
+    {
+      "label": "<AsyncImage query=\"historical chemistry laboratory glass bottles botanical ingredients realis",
+      "mentions": 1
+    },
+    {
+      "label": "<AsyncImage query=\"original medieval science fantasy chemist adventurer vials practical laboratory equipment character concept art\" aspectRat",
+      "mentions": 1
+    },
+    {
+      "label": "<AsyncImage query=\"renaissance researcher experimenting with metal alloys laboratory workshop realistic game concept\" aspectRat",
+      "mentions": 1
+    },
+    {
+      "label": "<AsyncImage query=\"unique elaborate blue steel medieval RPG sword weapon concept",
+      "mentions": 1
+    },
+    {
+      "label": "<caption textAlign=\"center\">Escalabilidade</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Activity Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Art Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Atualizado pelo Studio.</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Autonomia, escalabilidade e funcionamento offline sem IA generativa",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Bots, economia, Simulation Lab e integração com IAs.</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Compatível com progressão infinita, novas classes, Game Studio e ambas as edições.</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Creature Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Criados pela equipe técnica através do Equipment Studio.</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Dados sintéticos, não coletados do Perfect World. O simulador demonstra ajuste de modelos, não descoberta compr",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Discussão da DEC-026, fórmulas, gráficos, alternativas e simuladores.</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Discussões, decisões, fórmulas e simuladores</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Economy Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Equipment Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Estimativa em ponto flutuante. O simulador não realiza cálculos exatos de precisão arbitrári",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Excelente escalabilidade, mas risco de equipamentos repetitivos e p",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Futura base de conhecimento integrada ao Game Studio, pesquisável por humanos e agentes.</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mobility Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual com dados fictícios.</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual com indicadores fictícios, não resulta",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual com indicadores fictícios. O Recovery Studio poderá ser um módulo do Combat Studio, evitando c",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual da ferramenta, ainda não implementada.",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual da interface. Alterne a classe e a exi",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual das funcionalidades propostas para o e",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual do editor, ainda não implementado.</ca",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual do futuro launcher, não um aplicativo",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual do painel econômico com indicadores fi",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual. Os percentuais são fictícios.</captio",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup conceitual. Todos os indicadores são fictícios.</",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup funcional de pesquisa, filtragem, ordenação e sel",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo com dados fictícios. Permite pesquisar",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo com dados fictícios. Utilize as abas p",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo com personagens artificiais fictícios.",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo com transportes, nomes e atributos fic",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo da interface profissional. Selecione u",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo. As imagens são referências independen",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo. Nenhuma ação é executada em um jogo r",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo. Os nomes e requisitos são fictícios e",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Mockup interativo. Selecione uma missão para visualizar",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Os limites do simulador são apenas ilustrativos, não representam limites",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Profession Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Protótipo de simulador de progressão</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Quest & Event Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Recovery Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Skill Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Social Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>Theme Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>UI Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<caption>World Studio</caption>",
+      "mentions": 1
+    },
+    {
+      "label": "<Chart content={{\"chartType\":\"line\",\"xKey\":\"day\",\"series\":[{\"dataKey\":\"creation\",\"label\":\"Criação de moedas\"},{\"dataKey\":\"removal\",\"lab",
+      "mentions": 1
+    },
+    {
+      "label": "<Chart content={{\"chartType\":\"line\",\"xKey\":\"defense\",\"series\":[{\"dataKey\":\"observed\",\"label\":\"Dano observado\"},{\"dataKey\":\"predicted\",\"labe",
+      "mentions": 1
+    },
+    {
+      "label": "<Chart content={{\"chartType\":\"line\",\"xKey\":\"level\",\"series\":[{\"dataKey\":\"hours\",\"label\":\"Tempo médio ilustrativo por nível\",\"axisLabel",
+      "mentions": 1
+    },
+    {
+      "label": "<Chart content={{\"chartType\":\"line\",\"xKey\":\"level\",\"series\":[{\"dataKey\":\"linear\",\"label\":\"Linear\"},{\"dataKey\":\"controlled\",\"label\":\"Pol",
+      "mentions": 1
+    },
+    {
+      "label": "<Chart content={{\"chartType\":\"line\",\"xKey\":\"level\",\"series\":[{\"dataKey\":\"linear\",\"label\":\"Linear\"},{\"dataKey\":\"sqrt\",\"label\":\"Raiz quad",
+      "mentions": 1
+    },
+    {
+      "label": "<Chart content={{\"chartType\":\"line\",\"xKey\":\"points\",\"series\":[{\"dataKey\":\"dodge\",\"label\":\"Chance de esquiva\",\"valueSuffix\":\"%\"}],\"data\"",
+      "mentions": 1
+    },
+    {
+      "label": "<Chart content={{\"chartType\":\"line\",\"xKey\":\"points\",\"series\":[{\"dataKey\":\"linear\",\"label\":\"Crescimento linear\"},{\"dataKey\":\"controlled\",",
+      "mentions": 1
+    },
+    {
+      "label": "<icon name={r.type===\"Fórmula\"?\"calculator\":r.type===\"Simulador\"?\"chart-line\":r.type===\"Teste\"?\"flask-conical\":\"f",
+      "mentions": 1
+    },
+    {
+      "label": "<icon name={studioTab===\"Equipamentos\"?\"package\":studioTab===\"Personagens\"?\"users\":studioTab===\"Balanceam",
+      "mentions": 1
+    },
+    {
+      "label": "<input value={search} onChange={setSearch} placeholder=\"Pesquisar decisões, fórmulas, simuladores...\"/>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Categoria</label>",
+      "mentions": 2
+    },
+    {
+      "label": "<label>Classe do personagem</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Classe</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Dimensão de cada setor</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Dimensão do setor</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Especialização</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Experiência base</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Expoente de crescimento</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Fator de aceleração hipotético</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Intervalo de níveis</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Meta de desempenho</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Meta de FPS</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Modalidade de transporte</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Modelo de crescimento de poder</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Modelo matemático</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Nível atual</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Nível de autonomia</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Nível do personagem</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Nível necessário</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Nome do equipamento</label>",
+      "mentions": 2
+    },
+    {
+      "label": "<label>Objetivo de evolução automática</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Objetivo do grupo</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Objetivo principal do bot</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Observações adicionais (opcional)</label>",
+      "mentions": 28
+    },
+    {
+      "label": "<label>Perfil comportamental</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Qualidade gráfica</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Qualidade</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Raridade</label>",
+      "mentions": 3
+    },
+    {
+      "label": "<label>Resolução das texturas</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Resolução</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Serviço de transporte</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Sincronizar a cada</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Terreno</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Tipo de atividade</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Tipo de região</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<label>Valor original</label>",
+      "mentions": 1
+    },
+    {
+      "label": "<pressable radius=\"md\" background={studioTab===tab?\"surface-tertiary\":\"surface\"} padding={2",
+      "mentions": 1
+    },
+    {
+      "label": "<radio value=\"C\">C — Studio de desenvolvimento completo.</radio>",
+      "mentions": 1
+    },
+    {
+      "label": "<radio value=\"D\">D — Studio híbrido modular, integrado e orientado por IA. (R",
+      "mentions": 1
+    },
+    {
+      "label": "<row><box size=\"10px\" radius=\"full\" background={p.c}/><label>{p.n}</label><spacer/>{p.v.toFixed(1)} ms</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><caption>Preço unitário de equilíbrio</caption><spacer/>**{Math.ceil((materials+labor)/(1-tax/100)).toLocaleString(\"pt-BR\")} moedas**",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>{a.n}</label><spacer/>**{a.v}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>{a.n}</label><spacer/>**{fmt(a.v)}**</row>",
+      "mentions": 3
+    },
+    {
+      "label": "<row><label>{f.n} ({f.w*100}%)</label><spacer/>{scores[i]}</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>{f.n}</label><spacer/>{f.v}</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>{f.n}</label><spacer/>**{values[i]}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>{p.n}</label><spacer/>**{p.v}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>{s.n}</label><spacer/>**{s.v}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>{s.n}</label><spacer/>**{s.v}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Agilidade</label><spacer/>**{agility}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Agilidade</label><spacer/>**{fmt(agility)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Agilidade</label><spacer/>**{fmt(enemyAgi)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Aprimoramento</label><spacer/>**+{upgrade}**</row>",
+      "mentions": 2
+    },
+    {
+      "label": "<row><label>Ataque base</label><spacer/>**{fmt(attack)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Ataque do personagem</label><spacer/>**{fmt(attack)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Benefício máximo teórico</label><spacer/>**{maxBenefit}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Bônus máximo teórico</label><spacer/>**{bonus}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Bônus máximo teórico</label><spacer/>**{mountMax}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Bots com processamento social detalhado</label><spacer/>**{active}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Capacidade da região</label><spacer/>**{capacity}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Carga relativa</label><spacer/>**{load}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Classificação do adversário</label><spacer/>**{ratingB}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Coeficiente a</label><spacer/>**{xpA}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Coeficiente de experiência</label><spacer/>{a}</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Coeficiente de reparação</label><spacer/>**{rate}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Coeficiente defensivo K</label><spacer/>**{fmt(k)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Coeficiente</label><spacer/>{a}</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Competência comercial</label><spacer/>**{skill}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Competência competitiva</label><spacer/>**{skill}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Conclusões anteriores no período</label><spacer/>**{repeat}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Constante de crescimento</label><spacer/>**{effectK}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Constante de equilíbrio</label><spacer/>**{constant}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Constante de equilíbrio</label><spacer/>**{mountK}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Constante K</label><spacer/>**{constant}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Criação diária de moedas</label><spacer/>**{fmt(income)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Custo energético base</label><spacer/>**{cost} EP**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Custo relativo por controlador</label><spacer/>**{controllerCost.toFixed(1)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Dano base</label><spacer/>**{base}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Defesa</label><spacer/>**{fmt(defense)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Demanda relativa</label><spacer/>**{demand}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Desconto profissional</label><spacer/>**{discount}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Dificuldade</label><spacer/>**{difficulty.toFixed(1)}×**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Distância adicional por desvios</label><spacer/>{obstacles}%</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Distância da viagem</label><spacer/>**{distance} km**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Distância direta</label><spacer/>{distance.toFixed(1)} km</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Distância</label><spacer/>**{travelDistance} km**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>DPS bruto por participante</label><spacer/>**{fmt(dps)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Durabilidade atual do equipamento</label><spacer/>**{durability}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Durabilidade atual</label><spacer/>**{dur}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Eliminações por hora</label><spacer/>**{death}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>EP — Energia</label><spacer/>{ep}%</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Escala de texto</label><spacer/>**{fontScale}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Esforço estimado</label><spacer/>{effort} horas</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Expoente b</label><spacer/>**{xpB.toFixed(2)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Expoente de crescimento</label><spacer/>{exponent.toFixed(2)}</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Expoente de crescimento</label><spacer/>**{exponent.toFixed(2)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Expoente</label><spacer/>{b.toFixed(2)}</row>",
+      "mentions": 2
+    },
+    {
+      "label": "<row><label>Fator de atualização K</label><spacer/>**{ratingK}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Guildas</label><spacer/>**{guilds}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>HP — Vida</label><spacer/>{hp}%</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Inteligência</label><spacer/>**{fmt(intelligence)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Inteligência</label><spacer/>**{intelligence}**</row>",
+      "mentions": 2
+    },
+    {
+      "label": "<row><label>Intensidade máxima</label><spacer/>**{effectMax}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Intervalo base entre habilidades</label><spacer/>**{fmt(interval)} s**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>IP — Impulso</label><spacer/>{ip}%</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Jogadores artificiais</label><spacer/>**{agents.toLocaleString(\"pt-BR\")}**</",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Jogadores artificiais</label><spacer/>**{bots.toLocaleString(\"pt-BR\")}**</ro",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Jogadores artificiais</label><spacer/>**{population.toLocaleString(\"pt-BR\")}",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Limite de bots próximos</label><spacer/>**{near}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Limite de bots regionais</label><spacer/>**{regional}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Limite teórico de redução</label><spacer/>**{maxReduction}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Maestria da habilidade</label><spacer/>**{fmt(mastery)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Maior nível de equipamento oficial publicado</label><spacer/>**{official}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Margem de segurança</label><spacer/>**{margin} m**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Moedas iniciais em circulação</label><spacer/>**{fmt(money)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Multiplicador de dificuldade</label><spacer/>**{difficulty.toFixed(1)}×**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Multiplicador de nível do inimigo</label><spacer/>**{difficulty.toFixed(2)}×**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível da criatura</label><spacer/>**{fmt(level)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível da guilda</label><spacer/>**{guildLevel.toLocaleString(\"pt-BR\")}",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível da missão</label><spacer/>**{level}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível da montaria</label><spacer/>**{mountLevel.toLocaleString(\"pt-BR\")}",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível do equipamento</label><spacer/>**{effectLevel.toLocaleString(\"pt-BR\")",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível do equipamento</label><spacer/>**{fmt(level)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível do jogador</label><spacer/>**{player}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível do personagem A</label><spacer/>**{levelA.toLocaleString(\"pt-BR\")}**</",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível do personagem B</label><spacer/>**{levelB.toLocaleString(\"pt-BR\")}**</",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível do personagem</label><spacer/>**{fmt(level)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível do personagem</label><spacer/>**{level.toLocaleString(\"pt-BR\")}**</r",
+      "mentions": 2
+    },
+    {
+      "label": "<row><label>Nível necessário</label><spacer/>**{weaponLevel}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível profissional</label><spacer/>**{mastery.toLocaleString(\"pt-BR\")}**<",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Nível</label><spacer/>**{level}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Ocorrências observadas</label><spacer/>**{k}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Oferta relativa</label><spacer/>**{supply}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Orçamento ofensivo</label><spacer/>**{offense}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Parcela igualitária</label><spacer/>**{equal}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Participantes atacando</label><spacer/>**{group}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Percentual da recompensa preservado</label><spacer/>**{(factor*100).toFixed(1)}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Período simulado</label><spacer/>**{days} dias**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Período virtual</label><spacer/>**{days} dias**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>População inicial</label><spacer/>**{initial}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>População total</label><spacer/>**{fmt(population)} bots**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Preço de referência</label><spacer/>**{fmt(base)} moedas**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Progresso para o próximo nível</label><spacer/>**{progress}%**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Quantidade de decisões</label><spacer/>**{total}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Quantidade de texturas</label><spacer/>**{textureCount}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Raio de carregamento</label><spacer/>**{radius} setores**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Recompensa total</label><spacer/>**{reward.toLocaleString(\"pt-BR\")} moe",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Recuperação por hora</label><spacer/>**{birth}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Retirada diária de moedas</label><spacer/>**{fmt(outflow)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Sensibilidade do mercado</label><spacer/>**{sensitivity.toFixed(1)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Simulação detalhada</label><spacer/>{detailed}%</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Simulação regional</label><spacer/>{regional}%</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Sua classificação</label><spacer/>**{ratingA}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo base de fabricação</label><spacer/>**{baseTime} min**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo base</label><spacer/>**{baseTime}s**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo de carregamento</label><spacer/>**{loadingTime.toFixed(1)} s**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo de processamento CPU</label><spacer/>**{cpuTime} ms**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo de processamento GPU</label><spacer/>**{gpuTime} ms**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo estimado de conclusão</label><spacer/>**{minutes} min**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo máximo de reação</label><spacer/>**{maximum} ms**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tempo mínimo de reação</label><spacer/>**{minimum} ms**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Tentativas</label><spacer/>**{attempts.toLocaleString(\"pt-BR\")}**",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Urgência</label><spacer/>**{urgency.toFixed(1)}×**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Valor de referência</label><spacer/>**{value.toLocaleString(\"pt-BR\")}**</r",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Velocidade de deslocamento</label><spacer/>**{flightSpeed} km/h**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Velocidade de movimento</label><spacer/>{speed} m/s</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Vida máxima</label><spacer/>**{fmt(hp)}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<row><label>Vitalidade</label><spacer/>**{vit}**</row>",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control options={[{\"label\":\"4 h/dia\",\"value\":\"4\"},{\"label\":\"8 h/dia\",\"value\":\"8\"},{\"label\":\"12 h/dia\",\"va",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={buildMode} onChange={setBuildMode} options={[{\"label\":\"Manual\",\"value\":\"manual\"},{\"label\":\"Automátic",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={edition} onChange={setEdition} options={[{\"label\":\"Classic\",\"value\":\"Classic\"},{\"label\":\"Acceler",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={edition} onChange={setEdition} options={[{\"label\":\"Clássica\",\"value\":\"classic\"},{\"label\":\"Aceler",
+      "mentions": 4
+    },
+    {
+      "label": "<segmented-control value={edition} onChange={setEdition} options={[{\"label\":\"Edição clássica\",\"value\":\"classic\"},{\"label\":",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={edition} onChange={setEdition} options={[{label:\"Clássica\",value:\"Clássica\"},{label:\"Acelerada\"",
+      "mentions": 2
+    },
+    {
+      "label": "<segmented-control value={maxLevel} onChange={setMaxLevel} options={[{\"label\":\"100\",\"value\":\"100\"},{\"label\":\"1.000\",\"value\":",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={mode} onChange={setMode} options={[{\"label\":\"Manual\",\"value\":\"manual\"},{\"label\":\"Automátic",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={result} onChange={setResult} options={[{label:\"Vitória\",value:\"1\"},{label:\"Empate\",value:\"0.5",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={size} onChange={setSize} options={[{\"label\":\"128 m\",\"value\":\"128\"},{\"label\":\"256 m\",\"value",
+      "mentions": 1
+    },
+    {
+      "label": "<segmented-control value={String(beta)} onChange={v=>setBeta(Number(v))} options={[{label:\"Real\",value:\"1\"},{label:\"Normalizado\",value:\"0",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={activity} onChange={setActivity} options={profiles.map(p=>({label:p.n,value:p.id}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={build} onChange={setBuild} options={builds.map(x=>({label:x.name,value:x.id}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={category} onChange={setCategory} options={categories.map((c,i)=>({label:c.n,value:String(i)}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={cls} onChange={setCls} options={classes.map((c,i)=>({label:c.n,value:String(i)}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={cls} onChange={setCls} options={Object.keys(profiles).map(x=>({label:x,value:x}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={filter} onChange={setFilter} options={[\"Todos\",\"Decisão\",\"Fórmula\",\"Simulador\",\"Teste\"].map(x=>({label:x,value:x}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={goal} onChange={setGoal} options={[{label:\"Evoluir em combate\",value:\"combat\"},{label:\"Ga",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={profile} onChange={setProfile} options={profiles.map((p,i)=>({label:p.n,value:String(i)}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={rarity} onChange={setRarity} options={rarities.map((r,i)=>({label:r.n,value:String(i)}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<select value={variant} onChange={setVariant} options={variants.map(x=>({label:x.n,value:x.id}))}/>",
+      "mentions": 1
+    },
+    {
+      "label": "<text size=\"sm\" weight={studioTab===tab?\"semibold\":\"normal\"}>{tab}</text>",
+      "mentions": 1
+    },
+    {
+      "label": "<text x=\"170\" y=\"243\" textAnchor=\"middle\" fontSize=\"12\" fill=\"currentColor\">Game Studio / Sistemas autorizados</text>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">{studioTab}</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Accessibility Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Agent Decision Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Agent Performance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Agent Personality Studio</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">AI Permission Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Balance Comparison Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Bot Reaction Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Character Attribute Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Combat Research Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Competitive Rating Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Content Validation Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Crafting Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Creature Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">DEC-024 — Arquitetura do REA Game Studio</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Defeat Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Dynamic Quest Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Economy Stability Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Ecosystem Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Edition Studio</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Equipment Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Equipment Repair Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Equipment Studio</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Evidence Confidence Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Formula Discovery Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Frame Budget Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Geometry Optimization Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Group Reward Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Guild Progression Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Hardware Resource Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Incapacitation Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Interface Experience Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Laboratório de combate</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Market Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Mobility Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Mount Progression Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Number Formatting Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Numeric Growth Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Probability Research Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Profession Profit Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Professional Mastery Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Progression Simulation Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">PvP Normalization Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Quest Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">REA Game Studio</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">REA Research Studio</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Rendering Budget Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Research Priority Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Resource Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Resource Budget Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Runtime Architecture Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Simulador de cobertura de equipamentos</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Simulador de especialização</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Simulador de expansão</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Skill Balance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Social Compatibility Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Social Performance Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Territorial Competition Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Texture Memory Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Trade & Negotiation Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Transport Economy Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">Visual Progression Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">World Difficulty Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">World Scale Research Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">World Simulation Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">World Streaming Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title size=\"lg\">World Streaming Mobility Lab</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<title>Simulador de prazo de desenvolvimento</title>",
+      "mentions": 1
+    },
+    {
+      "label": "<WritingBlock id=\"83044\" variant=\"document\">### DEC-024 — Arquitetura do REA Game Studio",
+      "mentions": 1
+    },
+    {
+      "label": "| `architecture/` | Research Studio e integrações |",
+      "mentions": 1
+    },
+    {
+      "label": "| `simulations/` | Laboratórios apresentados |",
+      "mentions": 1
+    },
+    {
+      "label": "| 07 | Balanceamento e laboratório de simulação |",
+      "mentions": 1
+    },
+    {
+      "label": "| 07 | Equipment Studio e Balance Studio |",
+      "mentions": 1
+    },
+    {
+      "label": "| 09 | Game Studio e ferramentas de criação |",
+      "mentions": 1
+    },
+    {
+      "label": "| 13 | Expansão dos módulos do Game Studio |",
+      "mentions": 1
+    },
+    {
+      "label": "| 13 | Game Studio e modeladores | Alta |",
+      "mentions": 1
+    },
+    {
+      "label": "| 15 | Simulation Lab e testes de larga escala |",
+      "mentions": 1
+    },
+    {
+      "label": "| 2 | Character e World Studio básicos | Personagem e região inicial |",
+      "mentions": 1
+    },
+    {
+      "label": "| 3 | Equipment e Combat Studio | Equipamentos e combate |",
+      "mentions": 1
+    },
+    {
+      "label": "| 4 | Skill e Creature Studio | Habilidades e criaturas |",
+      "mentions": 1
+    },
+    {
+      "label": "| 5 | Quest e Progression Studio | Missões e evolução |",
+      "mentions": 1
+    },
+    {
+      "label": "| 6 | Agent Studio | Jogadores artificiais |",
+      "mentions": 1
+    },
+    {
+      "label": "| 7 | Economy e Profession Studio | Comércio e fabricação |",
+      "mentions": 1
+    },
+    {
+      "label": "| 8 | Simulation Lab avançado | Balanceamento integrado |",
+      "mentions": 1
+    },
+    {
+      "label": "| 9 | Art, Theme e UI Studio avançados | Expansão visual |",
+      "mentions": 1
+    },
+    {
+      "label": "| Agent Studio | Configuração de jogadores artificiais |",
+      "mentions": 1
+    },
+    {
+      "label": "| Balance Studio | Balanceamento e simulações |",
+      "mentions": 1
+    },
+    {
+      "label": "| Character Studio | Criação de personagens |",
+      "mentions": 1
+    },
+    {
+      "label": "| Class Studio | Criação e configuração de classes |",
+      "mentions": 1
+    },
+    {
+      "label": "| Código dos simuladores | Não garantido | Não garantido |",
+      "mentions": 1
+    },
+    {
+      "label": "| Configuração pelo Game Studio | Limitada | Limitada | Parcial | Ampla |",
+      "mentions": 1
+    },
+    {
+      "label": "| Creature Studio | Criação de monstros |",
+      "mentions": 1
+    },
+    {
+      "label": "| Criação de espécies | Game Studio |",
+      "mentions": 1
+    },
+    {
+      "label": "| DEC-024 | Arquitetura do REA Game Studio |",
+      "mentions": 1
+    },
+    {
+      "label": "| DEC-024 | Arquitetura do REA Game Studio | Aprovada |",
+      "mentions": 1
+    },
+    {
+      "label": "| Economy Studio | Controle da economia |",
+      "mentions": 1
+    },
+    {
+      "label": "| Equipment Studio | Criação de equipamentos |",
+      "mentions": 1
+    },
+    {
+      "label": "| Escalabilidade populacional | Média | Baixa | Alta | Muit",
+      "mentions": 1
+    },
+    {
+      "label": "| Etapa | Studio | Jogo |",
+      "mentions": 1
+    },
+    {
+      "label": "| Fórmulas e simuladores | ChatGPT normal |",
+      "mentions": 1
+    },
+    {
+      "label": "| Game Studio | 0.1.0 |",
+      "mentions": 1
+    },
+    {
+      "label": "| Gerar simuladores HTML | Sim* | Sim | Sim |",
+      "mentions": 1
+    },
+    {
+      "label": "| Integração com Game Studio | Alta | Alta | Alta | Muito alta |",
+      "mentions": 4
+    },
+    {
+      "label": "| Integração com Game Studio | Limitada | Média | Alta | Muito alta |",
+      "mentions": 1
+    },
+    {
+      "label": "| Integração com Game Studio | Média | Alta | Alta | Muito alta |",
+      "mentions": 1
+    },
+    {
+      "label": "| Integração com Game Studio | Média | Média | Alta | Muito alta |",
+      "mentions": 1
+    },
+    {
+      "label": "| Longo prazo | REA Knowledge Center integrado ao Studio |",
+      "mentions": 1
+    },
+    {
+      "label": "| Mockups de interfaces | Sim |",
+      "mentions": 1
+    },
+    {
+      "label": "| Preservar código dos simuladores | Limitado | Sim | Sim |",
+      "mentions": 1
+    },
+    {
+      "label": "| Quest Studio | Criação de missões |",
+      "mentions": 1
+    },
+    {
+      "label": "| Reconstrução dos simuladores | Work |",
+      "mentions": 1
+    },
+    {
+      "label": "| Simuladores | Experimentação e validação |",
+      "mentions": 1
+    },
+    {
+      "label": "| Simuladores interativos e suas lógicas | Sim |",
+      "mentions": 1
+    },
+    {
+      "label": "| Skill Studio | Criação de habilidades |",
+      "mentions": 1
+    },
+    {
+      "label": "| World Studio | Criação de regiões |",
+      "mentions": 1
+    },
+    {
+      "label": "│ ├── game-studio/",
+      "mentions": 1
+    },
+    {
+      "label": "│ ├── laboratories/",
+      "mentions": 1
+    },
+    {
+      "label": "│ ├── studios/",
+      "mentions": 1
+    },
+    {
+      "label": "10. Todos os Studios e Engines foram catalogados.",
+      "mentions": 1
+    },
+    {
+      "label": "3. Preservar fórmulas, gráficos, parâmetros, simuladores e diagramas relacionados.",
+      "mentions": 1
+    },
+    {
+      "label": "6. Atualizar os simuladores e testes relacionados, quando necessário.",
+      "mentions": 1
+    },
+    {
+      "label": "6. Execute os testes dos simuladores.",
+      "mentions": 1
+    },
+    {
+      "label": "8. Todos os simuladores recuperáveis foram reconstruídos ou registrados",
+      "mentions": 1
+    },
+    {
+      "label": "A arquitetura deverá permitir a introdução de novas espécies por meio do Game Studio em futuras atualizações.",
+      "mentions": 1
+    },
+    {
+      "label": "A equipe técnica poderá ampliar o continente continuamente através do World Studio, preservando os mapas, personagens e progressos e",
+      "mentions": 1
+    },
+    {
+      "label": "A IA deverá conseguir criar esse equipamento utilizando os contratos do Equipment Studio, sem modificar o código-fonte do sistema de comba",
+      "mentions": 1
+    },
+    {
+      "label": "Adotaremos oficialmente um **Studio híbrido, modular, integrado e orientado por intel",
+      "mentions": 1
+    },
+    {
+      "label": "Agora precisamos decidir quais tecnologias sustentarão o jogo, o REA Game Studio, os jogadores artificiais e toda a infraestrutura",
+      "mentions": 1
+    },
+    {
+      "label": "Antes de publicar um conteúdo, o Studio deverá verificar automaticamente diferentes categ",
+      "mentions": 1
+    },
+    {
+      "label": "As afinidades deverão ser configuráveis pelo Game Studio e validadas pelo Balance Engine, considerando tod",
+      "mentions": 1
+    },
+    {
+      "label": "As fórmulas e os parâmetros utilizados nos simuladores deverão permanecer registrados como modelos exp",
+      "mentions": 1
+    },
+    {
+      "label": "Assim como no Equipment Studio, a equipe técnica poderá utilizar componentes reu",
+      "mentions": 1
+    },
+    {
+      "label": "Assim como o Equipment Studio, o editor de transportes poderá utilizar componen",
+      "mentions": 1
+    },
+    {
+      "label": "Assim como teremos o Equipment Studio, recomendo que o Game Studio possua uma ferramenta visual para criar habilidad",
+      "mentions": 1
+    },
+    {
+      "label": "Assim, futuramente o Balance Studio poderá reconstruir esses gráficos com dados reais",
+      "mentions": 1
+    },
+    {
+      "label": "Cada nova classe deverá ser validada pelo Balance Engine e pelo Simulation Lab antes de sua publicação.",
+      "mentions": 1
+    },
+    {
+      "label": "Cada simulador exportado deverá possuir documentação, código-fon",
+      "mentions": 1
+    },
+    {
+      "label": "Considerando o Equipment Studio aprovado na DEC-008, podemos utilizar uma arquite",
+      "mentions": 1
+    },
+    {
+      "label": "Crie templates reutilizáveis para registrar futuras decisões, fórmulas, pesquisas, simuladores, experimentos e alterações arquiteturais.",
+      "mentions": 1
+    },
+    {
+      "label": "Essas categorias são propostas iniciais. O Creature Studio deverá permitir a criação de novas famílias de in",
+      "mentions": 1
+    },
+    {
+      "label": "Estrutura sugerida para cada simulador:",
+      "mentions": 1
+    },
+    {
+      "label": "Gere, quando possível, um pacote ZIP versionado contendo toda a documentação, simuladores, protótipos, gráficos, scripts, referências aut",
+      "mentions": 1
+    },
+    {
+      "label": "Identifique todos os outros simuladores presentes no histórico.",
+      "mentions": 1
+    },
+    {
+      "label": "Inclua todos os simuladores recuperáveis, e não somente os exemplos abaixo:",
+      "mentions": 1
+    },
+    {
+      "label": "Inclusive, podemos criar simuladores matemáticos interativos na própria conversa, ex",
+      "mentions": 1
+    },
+    {
+      "label": "Inclusive, poderemos desenvolver uma interface para consultar qualquer decisão, fórmula, simulador ou requisito do jogo.",
+      "mentions": 1
+    },
+    {
+      "label": "Investigue também a disponibilidade dos gráficos, fórmulas, tabelas, imagens, diagramas, simuladores e componentes interativos.",
+      "mentions": 1
+    },
+    {
+      "label": "Minha recomendação é desenvolver inicialmente um Studio acessível pelo navegador local, com API e CLI com",
+      "mentions": 1
+    },
+    {
+      "label": "Minha recomendação é tratá-lo como uma nova responsabilidade dentro do Game Studio, sem necessariamente criar uma aplicação independ",
+      "mentions": 1
+    },
+    {
+      "label": "Não implemente o jogo ou o Game Studio definitivo nesta tarefa.",
+      "mentions": 1
+    },
+    {
+      "label": "Não precisaremos reproduzir exatamente a tecnologia utilizada para exibir os simuladores nesta conversa. Poderemos reconstruí-los como a",
+      "mentions": 1
+    },
+    {
+      "label": "Não recomendo desenvolver todos os módulos antes de começar a criar o jogo. O Studio e o jogo deverão evoluir juntos.",
+      "mentions": 1
+    },
+    {
+      "label": "Não será necessário hospedar o Studio na internet.",
+      "mentions": 1
+    },
+    {
+      "label": "Neste simulador, podemos testar o comportamento dessas fórmulas e",
+      "mentions": 1
+    },
+    {
+      "label": "Novas classes deverão ser submetidas ao Balance Engine e ao Simulation Lab antes de sua publicação.",
+      "mentions": 1
+    },
+    {
+      "label": "O **Edition Studio** permitirá configurar as regras de cada edição v",
+      "mentions": 1
+    },
+    {
+      "label": "O **REA Game Studio** será a central de desenvolvimento e administraç",
+      "mentions": 1
+    },
+    {
+      "label": "O Activity Studio deverá permitir configurar modalidades, arenas, t",
+      "mentions": 1
+    },
+    {
+      "label": "O Activity Studio deverá permitir que a equipe técnica introduza no",
+      "mentions": 1
+    },
+    {
+      "label": "O Agent Studio deverá permitir a configuração de perfis comporta",
+      "mentions": 1
+    },
+    {
+      "label": "O Art Studio deverá possuir ferramentas de administração, cria",
+      "mentions": 1
+    },
+    {
+      "label": "O Art Studio discutido anteriormente deverá receber um módulo",
+      "mentions": 1
+    },
+    {
+      "label": "O Art Studio não precisará substituir ferramentas como Blender",
+      "mentions": 1
+    },
+    {
+      "label": "O Balance Engine e o Simulation Lab deverão validar atributos, dificuldade, recompens",
+      "mentions": 1
+    },
+    {
+      "label": "O Balance Engine e o Simulation Lab deverão validar dificuldade, recompensas e eficiê",
+      "mentions": 1
+    },
+    {
+      "label": "O Balance Engine e o Simulation Lab deverão validar novas habilidades e alterações de",
+      "mentions": 1
+    },
+    {
+      "label": "O Balance Studio deverá permitir comparar versões de fórmulas ante",
+      "mentions": 1
+    },
+    {
+      "label": "O Character Studio deverá permitir personalizações de anatomia, rost",
+      "mentions": 1
+    },
+    {
+      "label": "O combate será integrado ao Balance Engine e ao Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "O Creature Studio deverá permitir a criação, configuração, validaçã",
+      "mentions": 1
+    },
+    {
+      "label": "O Creature Studio deverá permitir criar uma criatura completa e con",
+      "mentions": 1
+    },
+    {
+      "label": "O desenvolvimento do Studio deverá ocorrer progressivamente, acompanhando as",
+      "mentions": 1
+    },
+    {
+      "label": "O Economy Studio deverá permitir configurar e monitorar mercados,",
+      "mentions": 1
+    },
+    {
+      "label": "O Economy Studio permitirá que a equipe técnica acompanhe inflação",
+      "mentions": 1
+    },
+    {
+      "label": "O Edition Studio deverá permitir criar configurações específicas p",
+      "mentions": 1
+    },
+    {
+      "label": "O Equipment Studio deverá permitir a criação visual e modular de equ",
+      "mentions": 1
+    },
+    {
+      "label": "O executor deverá atualizar os documentos, fórmulas, gráficos, simuladores, diagramas, catálogos e índices relacionados.",
+      "mentions": 1
+    },
+    {
+      "label": "O Game Studio deverá permitir a configuração desses parâmetros,",
+      "mentions": 1
+    },
+    {
+      "label": "O Game Studio deverá permitir a criação e configuração de novos",
+      "mentions": 1
+    },
+    {
+      "label": "O Game Studio deverá possuir ferramentas para administrar e tes",
+      "mentions": 1
+    },
+    {
+      "label": "O Game Studio deverá possuir uma ferramenta visual para que a e",
+      "mentions": 1
+    },
+    {
+      "label": "O Game Studio poderá cadastrar novos atributos fundamentais e s",
+      "mentions": 1
+    },
+    {
+      "label": "O Game Studio poderá cadastrar novos tipos de dano futuramente,",
+      "mentions": 1
+    },
+    {
+      "label": "O Mobility Studio deverá permitir criar e configurar montarias, veí",
+      "mentions": 1
+    },
+    {
+      "label": "O Mobility Studio poderá compartilhar funcionalidades com Equipment Studio, Creature Studio, World Studio e Agent Studio, evitando a criação",
+      "mentions": 1
+    },
+    {
+      "label": "O nome provisório será **REA Game Studio**.",
+      "mentions": 1
+    },
+    {
+      "label": "O Profession Studio deverá permitir a criação e configuração de novas",
+      "mentions": 1
+    },
+    {
+      "label": "O Quest & Event Studio deverá permitir a criação visual de objetivos, co",
+      "mentions": 1
+    },
+    {
+      "label": "O REA Game Studio deverá constituir uma plataforma centralizada e m",
+      "mentions": 1
+    },
+    {
+      "label": "O REA Game Studio deverá possuir um módulo UI Studio para criação, administração, validação e publicaç",
+      "mentions": 1
+    },
+    {
+      "label": "O REA Game Studio será a plataforma central de desenvolvimento, adm",
+      "mentions": 1
+    },
+    {
+      "label": "O Recovery Studio deverá permitir configurar estados, penalidades,",
+      "mentions": 1
+    },
+    {
+      "label": "O Research Studio deverá integrar-se ao Knowledge Center, Balance Studio, Simulation Lab, Content Validator e AI Control Center.",
+      "mentions": 1
+    },
+    {
+      "label": "O Research Studio poderá começar como um conjunto de documentos e s",
+      "mentions": 1
+    },
+    {
+      "label": "O simulador também evidencia um ponto importante: com crescim",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá comparar a eficiência das missões com caça",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá permitir avaliar concentração de poder, es",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá permitir simulações competitivas acelerada",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá permitir simulações econômicas aceleradas",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá posteriormente realizar milhares de batalh",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá reutilizar as regras do jogo sempre que po",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá ser um ambiente capaz de executar o jogo p",
+      "mentions": 1
+    },
+    {
+      "label": "O Simulation Lab deverá utilizar, sempre que possível, as mesmas r",
+      "mentions": 1
+    },
+    {
+      "label": "O Skill Studio deverá permitir a configuração visual de animaçõe",
+      "mentions": 1
+    },
+    {
+      "label": "O Social Engine deverá integrar-se ao Agent Engine, Economy Engine, World Simulator e Balance Engine, utilizando mecanismos computaci",
+      "mentions": 1
+    },
+    {
+      "label": "O Social Studio deverá permitir configurar grupos, guildas, relac",
+      "mentions": 1
+    },
+    {
+      "label": "O Social Studio poderá compartilhar ferramentas com o Agent Studio, evitando duplicação de funcionalidades.",
+      "mentions": 1
+    },
+    {
+      "label": "O Studio deverá controlar não apenas versões do código-fon",
+      "mentions": 1
+    },
+    {
+      "label": "O Studio deverá fornecer a infraestrutura para que as IAs",
+      "mentions": 1
+    },
+    {
+      "label": "O Studio deverá integrar ferramentas de criação de conteúd",
+      "mentions": 1
+    },
+    {
+      "label": "O Studio deverá oferecer três formas de utilização.",
+      "mentions": 1
+    },
+    {
+      "label": "O Studio deverá permanecer separado do jogo executável.",
+      "mentions": 1
+    },
+    {
+      "label": "O Studio deverá reaproveitar ferramentas consolidadas em v",
+      "mentions": 1
+    },
+    {
+      "label": "O Studio deverá ser separado do jogo executável. Dessa for",
+      "mentions": 1
+    },
+    {
+      "label": "O Theme Studio deverá permitir que as IAs desenvolvam novos tema",
+      "mentions": 1
+    },
+    {
+      "label": "O UI Studio permitirá que as IAs criem novas janelas, interfa",
+      "mentions": 1
+    },
+    {
+      "label": "O Work deverá atuar como arquiteto documental, auditor, desenvolvedor dos simuladores e responsável pelo versionamento.",
+      "mentions": 1
+    },
+    {
+      "label": "O World Studio deverá permitir a criação, configuração, importaç",
+      "mentions": 1
+    },
+    {
+      "label": "Os demais módulos do Game Studio poderão consumir a mesma biblioteca visual.",
+      "mentions": 1
+    },
+    {
+      "label": "Os equipamentos deverão ser integrados ao Balance Engine, Simulation Lab, economia, profissões e sistema de progressão inf",
+      "mentions": 1
+    },
+    {
+      "label": "Os nomes acima são ilustrativos e deverão ser reconciliados com os simuladores efetivamente apresentados.",
+      "mentions": 1
+    },
+    {
+      "label": "Os simuladores que estou apresentando não precisam ser descart",
+      "mentions": 1
+    },
+    {
+      "label": "Permite cadastrar novos recursos pelo Game Studio, configurar fórmulas independentes por edição e a",
+      "mentions": 1
+    },
+    {
+      "label": "Podemos trabalhar como se estivéssemos na etapa de elaboração do GDD (*Game Design Document*) e da especi",
+      "mentions": 1
+    },
+    {
+      "label": "Por exemplo, o simulador de progressão poderia ser incorporado ao portal d",
+      "mentions": 1
+    },
+    {
+      "label": "Posteriormente, eles poderão ser incorporados ao Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "Preparei um mockup interativo para demonstrar como diferentes interf",
+      "mentions": 1
+    },
+    {
+      "label": "Preserve todos os laboratórios, fórmulas, tabelas, critérios, hipóteses",
+      "mentions": 1
+    },
+    {
+      "label": "Progression Engine, Quest Engine, Agent Engine, Balance Studio e Simulation Lab.",
+      "mentions": 1
+    },
+    {
+      "label": "Proponho acrescentar ao REA Game Studio um módulo especializado de investigação: o **Rese",
+      "mentions": 1
+    },
+    {
+      "label": "Proponho acrescentar um editor de interfaces ao REA Game Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "Proponho adicionar um módulo central de administração visual ao REA Game Studio.",
+      "mentions": 1
+    },
+    {
+      "label": "Proponho organizar o Studio em seis grandes áreas, evitando que ele se transf",
+      "mentions": 1
+    },
+    {
+      "label": "Recupere todos os simuladores interativos demonstrados na conversa.",
+      "mentions": 1
+    },
+    {
+      "label": "Recupere todos os Studios, Engines e módulos apresentados.",
+      "mentions": 1
+    },
+    {
+      "label": "Sim. Inclusive, recomendo que seja possível abrir os simuladores diretamente no navegador, sem instalar o jogo o",
+      "mentions": 1
+    },
+    {
+      "label": "Também preservaremos as fórmulas utilizadas no Creature Balance Lab:",
+      "mentions": 1
+    },
+    {
+      "label": "Também preservaremos as fórmulas utilizadas no simulador de negociação.",
+      "mentions": 1
+    },
+    {
+      "label": "Todos os novos coeficientes, exemplos, imagens e simuladores permanecem experimentais. Nenhuma decisão pende",
+      "mentions": 1
+    },
+    {
+      "label": "Uma biblioteca compartilhada de materiais permitirá que Equipment Studio, Creature Studio, Mobility Studio e World Studio reutilizem recurs",
+      "mentions": 1
+    },
+    {
+      "label": "Uma das principais características do Studio deverá ser o desenvolvimento orientado por dados",
+      "mentions": 1
+    },
+    {
+      "label": "Vamos acrescentar um novo módulo ao nosso REA Game Studio.",
+      "mentions": 1
+    }
+  ]
+}

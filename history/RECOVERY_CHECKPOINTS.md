@@ -1,0 +1,116 @@
+# Checkpoints de recuperação
+
+Este registro permite retomar a auditoria sem converter cobertura parcial em consolidação integral.
+
+## CP-LOT-01-2026-12-03
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — salvo após recuperação primária e validação local; a exportação complementar continua necessária |
+| Escopo | Mensagens iniciais, cartão do documento mestre e DEC-001 a DEC-005 |
+| Fonte usada | SRC-005, conversa original em sessão autenticada; SRC-001 como preservação anterior |
+| Evidência recuperada | Escolhas C/D/B/C/D e respostas de aprovação de DEC-001 a DEC-005; cinco componentes interativos ou seus estados visíveis; metadados do documento mestre histórico |
+| Registro principal | [LOT-01](recovery_batches/LOT-01.md) |
+| Validações | índice reconstruído; 11 asserções de fórmulas; 193 verificações documentais; sintaxe do laboratório independente aprovada |
+| Arquivo portátil | `exports/REA-Perfect-World-Documentation-v0.1.4-lot01.zip` |
+| Integridade do arquivo portátil | SHA-256 em `exports/REA-Perfect-World-Documentation-v0.1.4-lot01.zip.sha256` |
+| Limites | Sem transcrição bruta, anexos, código-fonte de simuladores, metadados/licenças visuais ou download verificável do documento histórico |
+| Próxima retomada | LOT-02 — iniciar em DEC-006 e recuperar DEC-006 a DEC-010 antes de avançar |
+
+Não marque este checkpoint como consolidação integral. A exportação sanitizada continua necessária para fechar as lacunas cronológicas e de artefatos.
+
+## CP-LOT-02-2026-12-03
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — salvo após recuperação primária incremental; exportação sanitizada continua necessária |
+| Escopo | DEC-006 a DEC-010, fórmulas e estados visíveis de progressão, equipamento, habilidades e recursos |
+| Fonte usada | SRC-005 como fonte primária; SRC-001 como preservação textual; SRC-004 apenas como conversa relacionada de instruções |
+| Evidência recuperada | Escolhas/respostas D/D/D/D para DEC-006–DEC-009; escolha A de DEC-010; vinte fórmulas adicionais; sete componentes/estados visíveis |
+| Registro principal | [LOT-02](recovery_batches/LOT-02.md) |
+| Validações | índice reconstruído; 19 asserções de fórmulas; 243 verificações documentais; sintaxe dos três laboratórios do Lote 2 aprovada |
+| Arquivo portátil | `exports/REA-Perfect-World-Documentation-v0.1.5-lot02.zip` |
+| Integridade do arquivo portátil | SHA-256 em `exports/REA-Perfect-World-Documentation-v0.1.5-lot02.zip.sha256` |
+| Limites no momento do checkpoint | Resposta formal de DEC-010, transcrição bruta, anexos, código de componentes, dados completos de gráfico/XP e metadados/licenças visuais continuavam ausentes |
+| Próxima retomada | LOT-03 — iniciar em DEC-011 e recuperar DEC-011 a DEC-015 |
+
+Não marque este checkpoint como consolidação integral. A seleção observada de DEC-010 não substituía sua resposta formal então `PENDING_EXPORT`; essa resposta foi recuperada posteriormente e anexada no Lote 3, sem reescrever este registro histórico.
+
+## CP-LOT-03-2026-12-03
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — salvo após recuperação primária incremental; a exportação sanitizada continua necessária |
+| Escopo | Correção da aprovação formal da DEC-010; DEC-011 a DEC-015, fórmulas e estados visíveis de agentes, mundo, criaturas, missões e economia |
+| Fonte usada | SRC-005 como fonte primária; SRC-001 como preservação textual; SRC-004 apenas como conversa relacionada de instruções |
+| Evidência recuperada | Resposta formal de DEC-010; escolhas e respostas D/D/D/D/D para DEC-011–DEC-015; 33 fórmulas anexadas; 21 componentes/estados visíveis |
+| Registro principal | [LOT-03](recovery_batches/LOT-03.md) |
+| Validações | índice reconstruído; testes aritméticos; validação documental; sintaxe dos quatro modelos do Lote 3 aprovada |
+| Arquivo portátil | `exports/REA-Perfect-World-Documentation-v0.1.6-lot03.zip` |
+| Integridade do arquivo portátil | SHA-256 em `exports/REA-Perfect-World-Documentation-v0.1.6-lot03.zip.sha256` |
+| Limites | Sem transcrição bruta, anexos, código-fonte de componentes, dados-fonte de gráficos, benchmarks ou metadados/licenças visuais |
+| Próxima retomada | LOT-04 — iniciar em DEC-016 e recuperar DEC-016 a DEC-020 antes de avançar |
+
+Não marque este checkpoint como consolidação integral. A confirmação de seis respostas formais adicionais melhora a cobertura decisória, mas não substitui a exportação cronológica nem recupera artefatos originais.
+
+## CP-LOT-04A-2026-12-03
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — checkpoint incremental da DEC-016; exportação sanitizada continua necessária |
+| Escopo | Escolha/resposta formal da DEC-016, fórmulas e estados de profissões/fabricação; observação não confirmatória da proposta DEC-017 |
+| Fonte usada | SRC-005 como fonte primária; SRC-001 como preservação textual; SRC-004 apenas como conversa relacionada de instruções |
+| Evidência recuperada | Escolha/resposta D de DEC-016; oito fórmulas adicionais; cinco componentes/estados visíveis |
+| Registro principal | [LOT-04A](recovery_batches/LOT-04A.md) |
+| Validações | índice reconstruído; testes aritméticos; validação documental; sintaxe do laboratório independente de fabricação aprovada |
+| Arquivo portátil | `exports/REA-Perfect-World-Documentation-v0.1.7-lot04a.zip` |
+| Integridade do arquivo portátil | SHA-256 em `exports/REA-Perfect-World-Documentation-v0.1.7-lot04a.zip.sha256` |
+| Limites | Sem transcrição bruta, anexos, código-fonte, dados-fonte, benchmarks ou metadados/licenças visuais; DEC-017 não foi confirmada neste lote |
+| Próxima retomada | Continuação do Lote 4 — recuperar DEC-017 antes de avançar a DEC-018–DEC-020 |
+
+Não marque este checkpoint como consolidação integral. A proposta visível de DEC-017 não é aprovação e não altera seu estado de cobertura direta.
+
+## CP-LOT-04B-2026-12-03
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — checkpoint de reconciliação primária; exportação sanitizada continua necessária |
+| Escopo | DEC-017: proposta, estado, fórmulas e componentes visíveis; DEC-018–DEC-020: estados de painel; reconciliação da divergência com SRC-001 |
+| Fonte usada | SRC-005 como fonte primária; SRC-001 como preservação textual conflitante; SRC-004 somente como conversa relacionada |
+| Evidência recuperada | DEC-017 “Em discussão”, sem escolha formal; DEC-018–020 “Pendente”; oito fórmulas e cinco componentes/estados de recuperação/derrota visíveis |
+| Registro principal | [LOT-04B](recovery_batches/LOT-04B.md) |
+| Validações incrementais | catálogo e testes de fórmulas atualizados; laboratório independente de recuperação criado; validação completa reservada para a entrega |
+| Arquivo portátil | Não gerado neste checkpoint, para evitar pacote intermediário |
+| Limites | Sem transcrição bruta, anexos, código-fonte, dados-fonte, benchmarks ou metadados/licenças visuais; conflito de fontes ainda aberto |
+| Próxima retomada | Consolidar os registros existentes de DEC-021–DEC-026 e GOV-001/GOV-002, preservando estados e lacunas sem reabrir decisões concluídas |
+
+Não marque este checkpoint como consolidação integral. A observação de estado `PENDING` não autoriza descartar o texto preservado de SRC-001; ela apenas impede tratá-lo como aprovação confirmada.
+
+## CP-COVERAGE-2026-12-03
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — passagem determinística até DEC-026 e GOV-001/GOV-002 concluída com os registros locais existentes |
+| Escopo | DEC-021–DEC-026, GOV-001, GOV-002 e artefatos pendentes relacionados |
+| Fonte usada | Apenas fontes e documentos locais já inventariados; nenhuma nova leitura interativa |
+| Evidência recuperada | Nenhuma evidência primária adicional; estados e lacunas foram reconciliados em [COVERAGE_RECONCILIATION.md](COVERAGE_RECONCILIATION.md) |
+| Validações | validação completa prevista para a entrega desta execução |
+| Arquivo portátil | Não gerado, para evitar ZIP intermediário |
+| Próxima retomada | Exportação sanitizada/arquivos equivalentes para resolver conflitos, mensagens brutas e artefatos originais |
+
+Esta passagem conclui a cobertura documental disponível até DEC-026, mas não a consolidação integral do histórico.
+
+## CP-EXPORT-01-2026-12-04
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — texto cronológico e aprovações recuperados; artefatos externos e arquivos-fonte ainda incompletos |
+| Escopo | Exportação oficial: DEC-017–DEC-026, GOV-001/GOV-002, fórmulas e inventário de artefatos |
+| Fonte usada | SRC-006 — exportação oficial, tratada localmente e sanitizada; ZIP bruto mantido fora do repositório |
+| Evidência recuperada | 82 mensagens canônicas; escolhas/respostas formais de DEC-017–DEC-026 e GOV-001/GOV-002; 26 fórmulas adicionais |
+| Registro principal | [LOT-EXPORT-01](recovery_batches/LOT-EXPORT-01.md) |
+| Validações | análise determinística, extração de evidência por decisão, catálogo de artefatos e validação documental final pendente |
+| Arquivo portátil | será gerado somente após a auditoria final, excluindo a área local de evidências |
+| Próxima retomada | artefatos ainda indisponíveis: anexos, assets/licenças, dados-fonte e código independente |
+
+Não declare recuperação integral: a exportação confirmou a conversa textual, mas não materializou todos os artefatos que a conversa referencia.

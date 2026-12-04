@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>REA Knowledge Center — corpus recuperado</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="hero">
+      <p class="eyebrow">REA PERFECT WORLD</p>
+      <h1>Knowledge Center</h1>
+      <p class="lede">Consulta local do corpus documental recuperado. Não substitui a conversa de planejamento original.</p>
+      <p class="status">Estado: <strong>PARTIAL_CORPUS</strong> · fonte primária autenticada consultada; exportação integral ainda pendente.</p>
+    </header>
+
+    <main>
+      <section class="notice" aria-labelledby="notice-title">
+        <h2 id="notice-title">Limite de evidência</h2>
+        <p>A exportação oficial confirmou escolhas e respostas formais para DEC-001–DEC-026 e GOV-001/GOV-002. O painel pendente do Lote 4B foi preservado como estado anterior às escolhas posteriores. Componentes e fórmulas foram inventariados, mas arquivos-fonte independentes, anexos, imagens licenciadas e dados completos continuam indisponíveis.</p>
+        <a href="../PROJECT_STATUS.md">Ver estado e bloqueios</a>
+        <a href="../history/RECOVERY_GAPS.md">Ver lacunas</a>
+      </section>
+
+      <section class="quick-links" aria-label="Navegação da base">
+        <a href="../REA_PERFECT_WORLD.md">Documento mestre</a>
+        <a href="../mathematics/FORMULA_CATALOG.md">Catálogo de fórmulas</a>
+        <a href="../charts/GRAPH-PROG-001.md">Gráfico de progressão</a>
+        <a href="../simulations/SIM-PROG-001.md">Simulador de progressão</a>
+        <a href="../simulations/SIM-AGENT-PERFORMANCE-001.md">Modelos do Lote 3</a>
+        <a href="../simulations/SIM-CRAFTING-BALANCE-001.md">Laboratório de fabricação</a>
+        <a href="../audit/COVERAGE_REPORT.md">Auditoria de cobertura</a>
+        <a href="../history/TRACEABILITY_MATRIX.md">Rastreabilidade</a>
+        <a href="../governance/GOV-001.md">Governança</a>
+      </section>
+
+      <section aria-labelledby="decisions-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">NAVEGAÇÃO POR DECISÃO</p>
+            <h2 id="decisions-title">Decisões do projeto</h2>
+          </div>
+          <p id="results" aria-live="polite"></p>
+        </div>
+        <div class="filters">
+          <label>Pesquisar
+            <input id="search" type="search" placeholder="DEC-026, combate, arquitetura…" autocomplete="off">
+          </label>
+          <label>Estado
+            <select id="state-filter">
+              <option value="">Todos</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="PENDING">PENDING</option>
+            </select>
+          </label>
+          <label>Registro
+            <select id="record-filter">
+              <option value="">Todos</option>
+              <option value="PARTIAL">PARTIAL</option>
+              <option value="BLOCKED">BLOCKED</option>
+              <option value="PENDING">PENDING</option>
+            </select>
+          </label>
+        </div>
+        <div id="decision-list" class="decision-list"></div>
+      </section>
+
+      <section class="unavailable" aria-labelledby="unavailable-title">
+        <h2 id="unavailable-title">Artefatos ainda não recuperados</h2>
+        <ul>
+          <li>Demais gráficos, dados-fonte e scripts — <strong>BLOCKED</strong></li>
+          <li>Código e casos de teste dos simuladores — <strong>BLOCKED</strong></li>
+          <li>Protótipos, diagramas editáveis e referências visuais — <strong>BLOCKED</strong></li>
+          <li>Resultados de pesquisas e benchmarks — <strong>BLOCKED</strong></li>
+        </ul>
+      </section>
+    </main>
+    <footer>REA Knowledge Center · offline · sem dependências externas</footer>
+    <script src="app.js"></script>
+  </body>
+</html>

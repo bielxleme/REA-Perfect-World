@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REA Perfect World — Laboratórios recuperados do Lote 2</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #111827; color: #e5e7eb; }
+    body { max-width: 1120px; margin: 0 auto; padding: 28px; line-height: 1.45; }
+    h1 { color: #fbbf24; margin-bottom: .25rem; }
+    h2 { color: #93c5fd; margin: 0; }
+    .notice { border-left: 4px solid #f59e0b; background: #2a2115; padding: 12px 16px; margin: 20px 0; }
+    .labs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    section { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 18px; }
+    label { display: grid; gap: 5px; margin: 13px 0; font-weight: 600; }
+    input, select, button { width: 100%; box-sizing: border-box; }
+    input, select { accent-color: #fbbf24; }
+    .value { color: #fbbf24; font-variant-numeric: tabular-nums; }
+    .results { background: #111827; border-radius: 8px; padding: 12px; margin-top: 16px; }
+    .results dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
+    .results dt { color: #cbd5e1; }
+    .results dd { margin: 0; color: #fef3c7; font-variant-numeric: tabular-nums; }
+    .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #a7f3d0; font-size: .9rem; }
+    button { margin-top: 16px; border: 0; border-radius: 7px; padding: 9px; background: #f59e0b; color: #111827; font-weight: 700; cursor: pointer; }
+    small { display: block; color: #9ca3af; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Laboratórios do Lote 2</h1>
+  <p>Reconstruções independentes para inspeção de fórmulas e estados observados na conversa original.</p>
+  <div class="notice">
+    <strong>RECONSTRUCTED_PARTIAL:</strong> isto não é o código original, nem configura parâmetros aprovados. Fórmulas e valores continuam <strong>EXPERIMENTAL</strong>. Para DEC-010, a resposta formal de aprovação continua <strong>PENDING_EXPORT</strong>.
+  </div>
+
+  <main class="labs">
+    <section aria-labelledby="equipment-heading">
+      <h2 id="equipment-heading">Equipamento</h2>
+      <p class="formula">P(L)=B×(1+L/S)^e · Pf=P(L)×Q×M</p>
+      <label>Nível <span class="value" id="equipment-level-value">100</span>
+        <input id="equipment-level" type="range" min="1" max="1000" value="100">
+      </label>
+      <label>Raridade
+        <select id="equipment-rarity">
+          <option value="1">Comum ×1,00</option>
+          <option value="1.1">Incomum ×1,10</option>
+          <option value="1.25" selected>Raro ×1,25</option>
+          <option value="1.4">Superior ×1,40</option>
+          <option value="1.6">Excepcional ×1,60</option>
+        </select>
+      </label>
+      <label>Aprimoramento +<span class="value" id="equipment-upgrade-value">7</span>
+        <input id="equipment-upgrade" type="range" min="0" max="20" value="7">
+      </label>
+      <label>Expoente <span class="value" id="equipment-exponent-value">0,65</span>
+        <input id="equipment-exponent" type="range" min="0.1" max="1.5" step="0.01" value="0.65">
+      </label>
+      <label>Parcela ofensiva <span class="value" id="equipment-share-value">70%</span>
+        <input id="equipment-share" type="range" min="0" max="100" value="70">
+      </label>
+      <div class="results"><dl>
+        <dt>Poder-base</dt><dd id="equipment-base">—</dd>
+        <dt>Multiplicador de melhoria</dt><dd id="equipment-multiplier">—</dd>
+        <dt>Poder total</dt><dd id="equipment-total">—</dd>
+        <dt>Ofensiva / complementar</dt><dd id="equipment-distribution">—</dd>
+      </dl></div>
+      <button type="button" data-reset="equipment">Restaurar estado observado</button>
+      <small>Parâmetros de demonstração: B=100 e S=10. Eles aproximam o painel observado, mas não foram extraídos como configuração original.</small>
+    </section>
+
+    <section aria-labelledby="skill-heading">
+      <h2 id="skill-heading">Habilidades</h2>
+      <p class="formula">M(s)=1+B×s/(s+K) · Dh=(Db+cA)×M(s)×Q</p>
+      <label>Domínio <span class="value" id="skill-mastery-value">100</span>
+        <input id="skill-mastery" type="range" min="0" max="1000" value="100">
+      </label>
+      <label>Ataque <span class="value" id="skill-attack-value">1.000</span>
+        <input id="skill-attack" type="range" min="0" max="5000" step="10" value="1000">
+      </label>
+      <label>Inteligência <span class="value" id="skill-intelligence-value">200</span>
+        <input id="skill-intelligence" type="range" min="0" max="1000" value="200">
+      </label>
+      <div class="results"><dl>
+        <dt>Multiplicador de domínio</dt><dd id="skill-multiplier">—</dd>
+        <dt>Dano bruto</dt><dd id="skill-damage">—</dd>
+        <dt>Recarga</dt><dd id="skill-cooldown">—</dd>
+        <dt>Energia</dt><dd id="skill-energy">—</dd>
+        <dt>DPS simplificado</dt><dd id="skill-dps">—</dd>
+      </dl></div>
+      <button type="button" data-reset="skill">Restaurar estado observado</button>
+      <small>Coeficientes de demonstração reproduzem aproximadamente os números arredondados visíveis; defesa, crítico, conjuração, regeneração e interrupção não entram no cálculo.</small>
+    </section>
+
+    <section aria-labelledby="resource-heading">
+      <h2 id="resource-heading">Recursos de combate</h2>
+      <p class="formula">HP=Hb+cv×VIT · EP=Eb+ci×INT · IPnovo=min(IPmax, IPatual+G−C)</p>
+      <label>Força <span class="value" id="resource-strength-value">100</span>
+        <input id="resource-strength" type="range" min="0" max="500" value="100">
+      </label>
+      <label>Agilidade <span class="value" id="resource-agility-value">100</span>
+        <input id="resource-agility" type="range" min="0" max="500" value="100">
+      </label>
+      <label>Inteligência <span class="value" id="resource-intelligence-value">100</span>
+        <input id="resource-intelligence" type="range" min="0" max="500" value="100">
+      </label>
+      <label>Vitalidade <span class="value" id="resource-vitality-value">100</span>
+        <input id="resource-vitality" type="range" min="0" max="500" value="100">
+      </label>
+      <label>Custo-base da habilidade <span class="value" id="resource-cost-value">100 EP</span>
+        <input id="resource-cost" type="range" min="10" max="300" value="100">
+      </label>
+      <label>Intervalo <span class="value" id="resource-interval-value">3,0 s</span>
+        <input id="resource-interval" type="range" min="1" max="10" step="0.5" value="3">
+      </label>
+      <div class="results"><dl>
+        <dt>HP / EP / SP proposto</dt><dd id="resource-pools">—</dd>
+        <dt>Regeneração</dt><dd id="resource-regen">—</dd>
+        <dt>Consumo efetivo</dt><dd id="resource-consumption">—</dd>
+        <dt>Saldo de EP</dt><dd id="resource-net">—</dd>
+        <dt>Autonomia aproximada</dt><dd id="resource-autonomy">—</dd>
+      </dl></div>
+      <button type="button" data-reset="resource">Restaurar estado observado</button>
+      <small>A opção A observada de DEC-010 é HP/EP/IP. SP é exibido somente porque estava no laboratório proposto, não como recurso aprovado.</small>
+    </section>
+  </main>
+
+  <script src="lot02-balance-labs.js"></script>
+</body>
+</html>
+

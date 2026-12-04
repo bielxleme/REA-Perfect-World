@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>REA Perfect World — modelos observacionais do Lote 3</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10151f; color: #e9eef7; }
+      body { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+      h1 { margin-bottom: .3rem; } .notice { color: #c7d3e5; max-width: 80ch; }
+      main { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+      section { background: #192333; border: 1px solid #30435f; border-radius: .75rem; padding: 1rem; }
+      h2 { font-size: 1.1rem; margin: 0 0 .6rem; } label { display: grid; gap: .25rem; margin: .55rem 0; font-size: .9rem; }
+      input { width: 100%; box-sizing: border-box; border: 1px solid #4e6485; border-radius: .35rem; padding: .45rem; background: #0e1520; color: inherit; }
+      dl { display: grid; grid-template-columns: 1fr auto; gap: .45rem .8rem; margin: 1rem 0 0; } dt { color: #aebed4; } dd { margin: 0; font-weight: 700; }
+      footer { margin-top: 1.5rem; color: #aebed4; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Modelos observacionais — Lote 3</h1>
+    <p class="notice">Ferramentas locais independentes, marcadas <strong>RECONSTRUCTED_PARTIAL</strong>. Elas transpõem somente relações e valores legíveis na conversa; não são o código, os controles completos nem medições reais dos componentes originais.</p>
+    <main>
+      <section id="agent-performance">
+        <h2>Desempenho de agentes</h2>
+        <label>População <input id="agent-population" type="number" min="0" value="1000"></label>
+        <label>Próximos (LOD0) <input id="agent-nearby" type="number" min="0" value="30"></label>
+        <label>Regionais (LOD1) <input id="agent-regional" type="number" min="0" value="170"></label>
+        <label>Custo LOD0 <input id="agent-cost-0" type="number" min="0" step="0.001" value="1"></label>
+        <label>Custo LOD1 <input id="agent-cost-1" type="number" min="0" step="0.001" value="0.1"></label>
+        <label>Custo LOD2 <input id="agent-cost-2" type="number" min="0" step="0.001" value="0.005"></label>
+        <dl><dt>LOD2 calculado</dt><dd id="agent-lod2"></dd><dt>Custo equivalente</dt><dd id="agent-cost"></dd><dt>Economia teórica</dt><dd id="agent-saving"></dd></dl>
+      </section>
+      <section id="world-streaming">
+        <h2>Streaming de mundo 2D</h2>
+        <label>Lado do setor (m) <input id="world-sector" type="number" min="0" value="256"></label>
+        <label>Raio em setores <input id="world-radius" type="number" min="0" step="1" value="1"></label>
+        <dl><dt>Setores carregados</dt><dd id="world-sectors"></dd><dt>Área calculada</dt><dd id="world-area"></dd></dl>
+      </section>
+      <section id="ecosystem">
+        <h2>Ecossistema simplificado</h2>
+        <label>População inicial <input id="eco-initial" type="number" min="0" value="200"></label>
+        <label>Recuperação/h <input id="eco-gain" type="number" min="0" step="0.1" value="20"></label>
+        <label>Mortes/h <input id="eco-deaths" type="number" min="0" step="0.1" value="15"></label>
+        <label>Capacidade <input id="eco-capacity" type="number" min="0" value="300"></label>
+        <label>Horas <input id="eco-hours" type="number" min="0" step="1" value="24"></label>
+        <dl><dt>Variação líquida</dt><dd id="eco-net"></dd><dt>População final</dt><dd id="eco-result"></dd></dl>
+      </section>
+      <section id="economy-stability">
+        <h2>Estabilidade econômica</h2>
+        <label>Moeda inicial <input id="money-initial" type="number" min="0" value="10000000"></label>
+        <label>Fonte/dia <input id="money-faucet" type="number" min="0" value="500000"></label>
+        <label>Sumidouro/dia <input id="money-sink" type="number" min="0" value="450000"></label>
+        <label>Dias <input id="money-days" type="number" min="0" step="1" value="30"></label>
+        <dl><dt>Saldo líquido</dt><dd id="money-net"></dd><dt>Moeda final</dt><dd id="money-result"></dd><dt>Variação total</dt><dd id="money-change"></dd></dl>
+      </section>
+    </main>
+    <footer>Sem rede, ativos externos, telemetria ou persistência. Resultados são apenas cálculos locais de demonstração.</footer>
+    <script type="module" src="lot03-observation-labs.js"></script>
+  </body>
+</html>

@@ -1,0 +1,5933 @@
+{
+  "schema": "rea-export-artifact-catalog-v1",
+  "source": {
+    "type": "official_chatgpt_export",
+    "raw_archive": "outside_repository",
+    "conversation_id": "6b0d6cd9-2718-83e8-95d4-3906f2a39b4f",
+    "title": "REA - Perfect World",
+    "create_time": 1796041945.669086,
+    "update_time": 1796244430.037053,
+    "canonical_message_count": 82,
+    "noncanonical_mapping_nodes": 0
+  },
+  "transcriptDigest": "6480e9c6a227e3915b73c68119aa3425a03ad582bd974fc4353d7b7a611b50fa",
+  "counts": {
+    "chart_definition": 6,
+    "diagram_markup": 25,
+    "formula_candidate": 56,
+    "heading": 51,
+    "interactive_control_markup": 34,
+    "interactive_logic_markup": 34,
+    "interactive_title": 187,
+    "visual_reference_query": 450
+  },
+  "records": [
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World classic MMORPG character flying over mountains gameplay",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy RPG warrior mage archer character concept art oriental medieval fantasy",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG fantasy crowded marketplace players trading medieval oriental city game",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy oriental MMORPG male swordsman portrait armor",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy oriental female elf archer character portrait",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy oriental MMORPG male wizard portrait blue robes",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy MMORPG female priest healer portrait white gold robes",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Godot Engine logo",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Blender 3D software logo",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Python programming language logo",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "SQLite database logo",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Ollama llama software logo",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World Brazil 2008 classic original three races gameplay",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World Rising Tide 2010 Tideborn gameplay",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World Genesis 2011 Earthguard gameplay",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 2,
+      "role": "assistant",
+      "messageId": "2b2f7415-684f-4950-a40a-2a732156c0c7"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{studioTab}",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{Math.round(100*multiplier)}",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{damage.toLocaleString(\"pt-BR\")}",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA — Perfect World",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "heading",
+      "label": "3. REA Game Studio — Nossa ferramenta de criação",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "heading",
+      "label": "3.1. Módulos do Game Studio",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "heading",
+      "label": "7.1. Simulador de distribuição de atributos",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval realistic fantasy human warrior leather steel armor character concept art",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "biological winged humanoid fictional species natural feather wings explorer leather armor concept art non religious",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original anthropomorphic feline humanoid adventurer tribal leather armor fantasy character concept art",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy medieval mountain settlement engineering wooden bridges watermills secular architecture landscape concept art",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "game development modular medieval swords axes bows armor weapons 3d asset collection",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "3d game character creation customization body armor modular character editor",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Godot 3d terrain level editor medieval landscape game development",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "3d medieval sword blade modular game asset isolated",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval sword crossguard modular 3d game asset isolated",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval sword handle grip pommel modular game asset isolated",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval fantasy steel longsword detailed leather handle blue metallic accents 3d game asset isolated",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy titanium steel blue longsword 3d game asset dark background",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy titanium blue steel recurve bow 3d game asset dark background",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy titanium steel battle axe blue 3d game asset dark background",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy metallic blue energy staff 3d game asset dark background",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic MMORPG green grassland low level wolves monsters starting area",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy MMORPG dangerous mountain wilderness large creatures environment",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy procedural underground dungeon adventure game environment",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy RPG modular steel armor character customization equipment game",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval blacksmith workshop swords armor crafting RPG game environment",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy RPG medieval warrior archer mage adventurers party traveling mountains",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG fantasy player marketplace crowded medieval oriental town merchants",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy RPG exploration journal map compass wilderness mountains game",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy RPG ancient underground arena combat training room game environment",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "chart_definition",
+      "label": "Chart component",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9",
+      "signature": "6a7f5bb946349b08"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 4,
+      "role": "assistant",
+      "messageId": "839cd2a6-1431-4ed7-a8db-d82719f2bfc9"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Classic Edition",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Accelerated Edition",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA — Game Core",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Força",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Agilidade",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Inteligência",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Vitalidade",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{b.name}",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Você alcançou o nível 101!",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Games",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Escolha sua experiência",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "heading",
+      "label": "3. Edition Studio — Editor de modalidades",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic 2008 MMORPG Perfect World peaceful green landscape character exploration gameplay",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fast paced fantasy MMORPG spectacular blue energy combat warriors colorful weapons gameplay",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval fantasy merchant shopkeeper marketplace game concept art",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval fantasy blacksmith crafting sword workshop game concept art",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy medieval explorer backpack mountains landscape character concept art",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval fantasy miner character pickaxe mine game concept art",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "fantasy medieval herbalist gathering plants forest game concept art",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval fantasy military commander leading adventurers game concept art",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "cinematic oriental fantasy medieval landscape green mountains waterfalls peaceful city game environment",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "cinematic epic fantasy warrior fast blue orange energy combat battlefield game concept art",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "chart_definition",
+      "label": "Chart component",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428",
+      "signature": "4535231ca998add1"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 6,
+      "role": "assistant",
+      "messageId": "66bf587a-8530-41e3-97b7-c0fc74068428"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-001 — Associação entre espécies e classes",
+      "order": 11,
+      "role": "assistant",
+      "messageId": "209db80e-c2ed-4f03-b380-aaf94189969b"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World 2008 human blademaster wizard original character artwork",
+      "order": 11,
+      "role": "assistant",
+      "messageId": "209db80e-c2ed-4f03-b380-aaf94189969b"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World classic 2008 winged elf archer cleric original character artwork",
+      "order": 11,
+      "role": "assistant",
+      "messageId": "209db80e-c2ed-4f03-b380-aaf94189969b"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World 2008 untamed barbarian venomancer original character artwork",
+      "order": 11,
+      "role": "assistant",
+      "messageId": "209db80e-c2ed-4f03-b380-aaf94189969b"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 11,
+      "role": "assistant",
+      "messageId": "209db80e-c2ed-4f03-b380-aaf94189969b"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 11,
+      "role": "assistant",
+      "messageId": "209db80e-c2ed-4f03-b380-aaf94189969b"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-002 — Funcionamento das afinidades naturais",
+      "order": 13,
+      "role": "assistant",
+      "messageId": "71786410-9992-4a16-8944-9c94901d43f9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval human adventurer original RPG character concept art",
+      "order": 13,
+      "role": "assistant",
+      "messageId": "71786410-9992-4a16-8944-9c94901d43f9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "biological winged humanoid explorer natural feather wings leather armor fictional species concept art",
+      "order": 13,
+      "role": "assistant",
+      "messageId": "71786410-9992-4a16-8944-9c94901d43f9"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "anthropomorphic feline warrior leather steel armor original RPG character concept art",
+      "order": 13,
+      "role": "assistant",
+      "messageId": "71786410-9992-4a16-8944-9c94901d43f9"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 13,
+      "role": "assistant",
+      "messageId": "71786410-9992-4a16-8944-9c94901d43f9"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 13,
+      "role": "assistant",
+      "messageId": "71786410-9992-4a16-8944-9c94901d43f9"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Humanos",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Alados",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Selvagens",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-003 — Espécies iniciais",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic original medieval human male female adventurer character design RPG concept art",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original biological avian humanoid species natural feathered wings practical leather clothing speculative evolution character design",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original anthropomorphic tiger wolf humanoid species medieval practical armor realistic RPG character concept art",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 15,
+      "role": "assistant",
+      "messageId": "6ef04932-3432-4c6a-aa95-543701115171"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-004 — Classes iniciais",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original realistic human medieval adventurer civilization character concept art full body",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original speculative evolution avian winged humanoid biological species explorer practical armor character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original anthropomorphic feline humanoid muscular explorer practical medieval armor character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original medieval RPG armored sword warrior realistic full body character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original science fantasy energy manipulation combat specialist blue energy practical armor RPG character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original medieval RPG ranger archer leather armor longbow realistic character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fantasy medieval battlefield medic practical armor medical equipment energy technology RPG character concept art no religious symbols",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original medieval RPG massive heavily armored tank warrior large shield character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original fantasy RPG animal handler beast trainer adventurer accompanied by wolf practical leather armor character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval fantasy mechanical engineer inventor combat gadgets steampunk RPG character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original medieval RPG agile dual dagger rogue leather armor character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original fantasy RPG tactical battlefield commander armored officer character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original medieval science fantasy chemist adventurer vials practical laboratory equipment character concept art",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 17,
+      "role": "assistant",
+      "messageId": "a046141d-5f82-46e5-a550-127e0c5914cd"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Simulador de expansão",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Força — STR",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Agilidade — AGI",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Inteligência — INT",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Vitalidade — VIT",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Simulador de especialização",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-005 — Sistema de atributos",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original realistic RPG warrior sword heavy armor character concept art",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original science fantasy elemental energy manipulation warrior character concept art",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original realistic medieval ranger archer leather armor character concept art",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fantasy battlefield medic energy technology practical armor RPG character concept art",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original massive medieval armored tank warrior shield RPG character concept art",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original medieval RPG animal trainer adventurer wolf companion character concept art",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 19,
+      "role": "assistant",
+      "messageId": "69e4586f-17c2-4881-9245-6ecc87a0882a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-006 — Progressão infinita",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval RPG open world peaceful grassland village wildlife landscape",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic RPG dangerous mountain wilderness large wild creatures adventure landscape",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic RPG vast underground expedition cavern abandoned industrial ruins adventure environment",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde"
+    },
+    {
+      "kind": "chart_definition",
+      "label": "Chart component",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde",
+      "signature": "892086c4bb3886c8"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 21,
+      "role": "assistant",
+      "messageId": "ed0edd68-3ffd-4e62-b7b4-1c8debd1bdde"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Laboratório de combate",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-007 — Sistema de combate",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "heading",
+      "label": "7. Simulador experimental de combate",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World classic 2008 MMORPG gameplay combat skill hotbar selected monster target",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Black Desert Online action combat warrior gameplay dynamic dodge sword battle",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Guild Wars 2 MMORPG hybrid combat gameplay targeted skills ground area indicators dodge",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 23,
+      "role": "assistant",
+      "messageId": "67a4a737-c92f-4103-9030-75be12a45514"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Equipment Balance Lab",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{fmt(base)}",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{r.q.toFixed(2)}×",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{bonus.toFixed(2)}×",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-008 — Sistema de equipamentos",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "heading",
+      "label": "8. Equipment Studio — Ferramenta de criação",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World classic MMORPG tab target combat gameplay skill bar",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Guild Wars 2 dynamic action combat dodge area attack gameplay",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG game inventory collection medieval swords axes bows spears weapon concept art",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG armor equipment collection helmets chestplate gauntlets boots concept art",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG inventory rings necklaces bracelets gemstone accessories game items",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG medieval mechanical glider flying equipment steampunk wing apparatus concept art",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG crafting tools pickaxe hammer fishing rod equipment inventory",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG medieval fantasy mechanical gadgets adventurer utility equipment backpack concept art",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "isolated ornate blue steel longsword medieval RPG weapon item icon dark background",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "simple steel medieval sword RPG item icon",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "ornate reinforced steel sword RPG item icon",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "advanced blue alloy ornate sword RPG item icon",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "isolated medieval RPG steel blue longsword inventory item icon",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "3D game weapon editor modular sword customization blade guard handle pommel material editor concept interface",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "simple iron medieval longsword isolated RPG item",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "polished silver steel medieval longsword isolated RPG item",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "blue metallic alloy medieval longsword isolated RPG item",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "dark carbon metallic advanced medieval longsword isolated RPG item",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Dano final | \\(D_f=D_b(1-R)\\) |",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "P_f=P(L)\\times Q\\times M",
+      "order": 25,
+      "role": "assistant",
+      "messageId": "4ad39099-1a77-4ac6-a275-3aacfbcae478"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Simulador de cobertura de equipamentos",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Corte de Impacto",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Skill Balance Lab",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-009 — Sistema de habilidades",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "heading",
+      "label": "9. Simulador de habilidades",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "heading",
+      "label": "10. Skill Studio — Criação de novas habilidades",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "unique elaborate blue steel medieval RPG sword weapon concept art isolated",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "procedural modular RPG swords different blades handles materials weapon collection",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG sword evolution upgrade stages iron steel advanced alloy weapon concept art",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG warrior powerful sword slash combat ability visual effect",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG armored warrior blocking attack blue technological energy barrier shield",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fantasy RPG battlefield medic healing teammate technological medical energy",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG agile warrior fast dash movement combat ability motion trail",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG adventurer animal companion coordinated wolf attack gameplay concept",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG blacksmith crafting advanced sword forge workshop",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG blue sword slash skill icon dark square background",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG red powerful concentrated sword strike skill icon",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG blue circular spinning sword area attack skill icon",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG green fast multiple sword slash skill icon",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG orange sword shockwave armor breaking skill icon",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "blue glowing sword slash RPG ability icon",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "game development visual node based combat ability editor 3D character skill effects timeline software interface",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Poder modificado | \\(P_f=P(L)\\times Q\\times M\\) |",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Distribuição por atributo | \\(P_i=P_f\\times w_i\\) |",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "D_h=(D_b+cA)\\times M(s)\\times Q",
+      "order": 27,
+      "role": "assistant",
+      "messageId": "e0806f86-4c9e-4caf-a2a7-77b5989d2893"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Resource Balance Lab",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-010 — Recursos de combate",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "heading",
+      "label": "6. Simulador de recursos de combate",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic RPG armored sword warrior combat character concept",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fantasy energy manipulation specialist combat character blue energy concept art",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval RPG ranger archer character concept",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fantasy battlefield medic support character practical armor concept art",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "massive heavily armored medieval RPG tank warrior shield character",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic RPG beast trainer adventurer wolf companion character concept art",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG health and energy potion bottles red blue inventory items",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG adventurer resting near campfire forest campsite",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fantasy RPG battlefield medic treating injured warrior",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG medieval mechanical energy equipment blue glowing armor accessories inventory",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval RPG adventurer armored character portrait game avatar",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Dano bruto | \\(D_h=(D_b+cA)M(s)Q\\) |",
+      "order": 29,
+      "role": "assistant",
+      "messageId": "6cd12390-be3a-4031-b0a3-169161b75576"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Agent Performance Lab",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Agent Personality Studio",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Agent Decision Lab",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Kael",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-011 — Jogadores artificiais",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "10/20",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "heading",
+      "label": "7. Simulador de desempenho",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG adventurers hunting wild monsters in open world grasslands gameplay",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG crowded medieval marketplace player merchant stalls game environment",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG adventurer exploring vast mountain landscape open world gameplay",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG blacksmith crafting equipment workshop medieval game environment",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG group of adventurers fighting giant animal boss cooperative raid gameplay",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG medieval arena player versus player duel gameplay",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval RPG male adventurer portrait brown leather armor",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "C=N_0c_0+N_1c_1+N_2c_2",
+      "order": 31,
+      "role": "assistant",
+      "messageId": "0976c811-10d8-4097-8fe2-1a28aca8972c"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "World Difficulty Lab",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "World Streaming Lab",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-012 — Mapas e mundo aberto",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "11/20",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "heading",
+      "label": "7. Simulador de dificuldade regional",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "heading",
+      "label": "10. World Studio — Editor de mapas",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "vast green grasslands mountains medieval open world MMORPG landscape",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "beautiful medieval asian inspired mountain city elevated bridges open world game environment no temples",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "dense ancient forest wooden settlements giant trees realistic open world RPG environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "vast desert canyon sandstone medieval trading settlement open world RPG landscape",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "snow covered mountain village frozen lake realistic open world MMORPG landscape",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "beautiful underwater ocean exploration RPG environment coral reef underwater caverns",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "handcrafted medieval fantasy continent topographic video game world map detailed geography settlements",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "procedural terrain generation infinite landscape mountains forests rivers game engine aerial view",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "peaceful green grassland starter village medieval MMORPG environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "dangerous mountain canyon wilderness open world RPG environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "massive underground cavern dangerous alien wildlife adventure RPG environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "third person MMORPG character walking across green open world mountain landscape",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG winged humanoid character flying above vast mountains and valleys third person gameplay",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "third person open world RPG underwater swimming exploration coral landscape",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "open world medieval RPG adventurer exploring enormous underground cave tunnel environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "professional 3D game engine terrain landscape world editor mountains rivers vegetation viewport editing software interface",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG trading town busy market street daylight environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval open world RPG forest logging gathering wood resources environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "herd of wild animals migrating across vast grasslands open world video game landscape",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval mountain settlement under dramatic rain storm realistic open world game environment",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval village construction expansion new wooden buildings RPG settlement development",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "C=N_0c_0+N_1c_1+N_2c_2",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "N=(2r+1)^2",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "A=N\\times s^2",
+      "order": 33,
+      "role": "assistant",
+      "messageId": "9c183478-d919-430d-a1c5-27d565ffcd4f"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Creature Balance Lab",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Colosso Rochoso",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Ecosystem Lab",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-013 — Inimigos e chefes",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "12/20",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "heading",
+      "label": "8. Simulador de inimigos",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "heading",
+      "label": "11. Creature Studio",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "beautiful handcrafted medieval open world MMORPG city surrounded by mountains and green valleys",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "procedural open world game terrain generation mountains rivers forests aerial landscape",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "vast seamless MMORPG open world landscape roads mountains distant cities",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "massive underground crystalline cavern realistic adventure RPG dungeon environment",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic giant aggressive wild boar animal RPG creature concept art grassland",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "speculative biology giant armored insect creature alien wildlife realistic concept art",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval bandit mercenary enemy warrior leather armor RPG character concept",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large mechanical armored quadruped robot medieval science fantasy game enemy concept",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "giant deep sea predatory fish bioluminescent speculative biology creature concept art",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "colossal prehistoric armored reptile animal mountain landscape realistic game boss concept art",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic MMORPG gameplay hunting wolves and wild animals green grassland third person",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "modular procedural creature design variations armored reptiles different colors sizes game concept sheet",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "giant armored prehistoric reptile RPG boss creature portrait realistic concept art",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "colossal armored prehistoric reptile animal boss standing in rocky canyon epic realistic video game concept art",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "speculative biology reptile creature head isolated game model concept",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "armored reptile creature torso body modular game model isolated",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "prehistoric armored reptile creature legs claws isolated game concept",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "armored reptile creature scales spikes tail modular game asset concept",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "complete giant quadrupedal armored reptile speculative biology animal realistic game creature concept neutral background",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "professional 3D creature character editor game development software reptile monster model animation skeleton properties interface",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "herd of prehistoric herbivorous animals migrating across open grasslands realistic game environment",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "wild predator wolf hunting prey in natural forest realistic video game environment",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "territorial wild bear protecting rocky cave forest environment realistic game concept",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "nocturnal wild animals in moonlit forest realistic open world game environment",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Quantidade de setores | \\(N=(2r+1)^2\\) |",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Área carregada | \\(A=Ns^2\\) |",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "P_e=P(L)\\times M_c\\times M_d",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "XP_e=XP_b(L)\\times M_c\\times M_d\\times F_p",
+      "order": 35,
+      "role": "assistant",
+      "messageId": "90f3a2f5-8562-4158-b46a-249eeb10cfab"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Dynamic Quest Lab",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Diário de missões",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{q.n}",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{q.xp.toLocaleString(\"pt-BR\")}",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{q.gold.toLocaleString(\"pt-BR\")}",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Quest Balance Lab",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Ciclo autônomo de missões",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-014 — Missões e eventos",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "13/20",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "heading",
+      "label": "6. Simulador de geração de missões",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "heading",
+      "label": "11. Simulador de recompensas",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "heading",
+      "label": "13. Quest & Event Studio",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic armored giant wild boar original RPG creature concept art grassland",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "speculative biology modular reptile creature variations different colors scales armor game concept sheet",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "pack of intelligent predatory prehistoric animals coordinating hunt forest game environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "colossal armored prehistoric reptile boss battle medieval adventurers rocky canyon realistic RPG gameplay concept",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG adventurer speaking with city governor in grand secular town hall game environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG adventurer helping villagers in small countryside settlement",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG adventurer hunting wild beasts in mountain forest third person gameplay",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG explorer discovering hidden mountain valley ancient secular abandoned settlement landscape",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG merchant caravan transporting goods across mountain trade road",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG blacksmith crafting swords and armor inside detailed medieval workshop",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "group of MMORPG adventurers defending medieval city gates from giant wild creatures gameplay",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG adventurer rescuing stranded merchant in dangerous rocky mountain wilderness",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large wild predatory animals blocking medieval mountain trade road",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "abandoned damaged medieval merchant wagon mountain road game environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval market stall empty shelves scarce supplies RPG town",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval wooden notice board with parchment quest notices RPG town square",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant caravan escorted by armored adventurers peaceful green valley",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "massive prehistoric wild creature appearing near medieval city MMORPG world boss event",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval secular harvest market festival colorful banners busy town square game environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval competitive combat tournament arena spectators RPG game environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval expedition team discovering previously unexplored mountain valley game environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval town residents repairing wooden bridge after flood realistic RPG environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large medieval merchant caravan arriving at city gate bustling RPG open world environment",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "professional game development visual node based quest dialogue editor branching narrative workflow software interface dark theme",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Poder do inimigo | \\(P_e=P(L)M_cM_d\\) |",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Experiência concedida | \\(XP_e=XP_b(L)M_cM_dF_p\\) |",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "XP_q=XP_b(L)M_dM_tF_p",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "G_q=G_b(L)M_dM_u",
+      "order": 37,
+      "role": "assistant",
+      "messageId": "7eeb9d22-8c67-4e9a-9743-b9c3428ba255"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Market Balance Lab",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Economy Stability Lab",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{net>0?\"+\":\"\"}{fmt(net)}",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{income>0?(outflow/income*100).toFixed(1)+\"%\":\"—\"}",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Trade & Negotiation Lab",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Central de comércio",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{item.n}",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-015 — Economia e comércio",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "14/20",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "heading",
+      "label": "9. Simulador de negociação comercial",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "heading",
+      "label": "14. Economy Studio",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG adventurer receiving mission from governor in secular town hall",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "open world RPG adventurer exploring mountain wilderness hunting creatures",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant caravan attacked by wild animals mountain road RPG environment",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval MMORPG bustling commercial festival town square colorful banners",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic MMORPG NPC merchant shop inventory equipment potions game interface",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "crowded MMORPG medieval marketplace player shops merchant stalls town square",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant caravans traveling between mountain cities open world RPG landscape",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG NPC merchant selling equipment inside weapon shop",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG player personal merchant stalls colorful medieval marketplace",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG auction house marketplace item listing trading game interface",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "two medieval RPG adventurers exchanging equipment and goods in town",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant wagon caravan transporting cargo through green valley RPG",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval blacksmith workshop custom weapon manufacturing game environment",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "refined iron ore ingot stack medieval RPG inventory item icon realistic",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval mountain mining settlement iron ore quarry open world RPG landscape",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "lush forest medieval logging settlement wood harvesting RPG landscape",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval coastal harbor fishing trade settlement RPG environment",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large medieval secular commercial capital city marketplace aerial game environment",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "chart_definition",
+      "label": "Chart component",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3",
+      "signature": "328a47835f10ff47"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Experiência | \\(XP_q=XP_b(L)M_dM_tF_p\\) |",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Recompensa monetária | \\(G_q=G_b(L)M_dM_u\\) |",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "P_c=P_m(1-B(I))",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "U_c=E[L]-\\lambda R-C_o",
+      "order": 39,
+      "role": "assistant",
+      "messageId": "013c7e69-b271-4616-b51e-39330cf5e8b3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Adrian",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Crafting Balance Lab",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Produção de uma espada",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Profession Profit Lab",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Professional Mastery Lab",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Central de profissões",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-016 — Profissões e fabricação",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "15/20",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "heading",
+      "label": "8. Simulador de fabricação",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "heading",
+      "label": "12. Simulador de rentabilidade profissional",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "heading",
+      "label": "16. Profession Studio",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG merchant NPC selling weapons and armor in detailed shop",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "busy MMORPG player marketplace personal merchant stalls medieval city",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant caravan traveling mountain trade route realistic RPG landscape",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval industrial blacksmith workshop crafting weapons and refining metals RPG environment",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG miner extracting iron ore from rocky mountain mine",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG lumberjack collecting wood in lush forest",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG herbalist gathering medicinal plants in green meadow",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval fisherman catching fish beside mountain lake RPG environment",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval hunter carrying bow tracking wild animals forest RPG concept",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval explorer gathering rare minerals in underground cavern RPG",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval blacksmith forging steel sword detailed realistic RPG workshop",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval armorer crafting steel plate armor in workshop realistic game concept",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval tailor sewing leather and fabric clothing RPG workshop",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval jeweler crafting gemstone ring realistic workshop game environment",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "historical chemistry laboratory glass bottles botanical ingredients realistic RPG workshop no magic",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "renaissance mechanical engineer workshop gears mechanical glider inventions realistic RPG concept",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant managing goods and accounting ledger marketplace RPG",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval caravan driver transporting goods through mountain road RPG",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "renaissance scientist researcher examining minerals and botanical specimens workshop RPG",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic male medieval RPG blacksmith character portrait leather apron",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "steel sword blade isolated game inventory asset neutral background",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "metal sword crossguard isolated game inventory asset neutral background",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "leather wrapped sword handle isolated game inventory asset",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "decorative metal sword pommel isolated game inventory asset",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "complete elegant steel longsword with blue metal blade leather handle decorative crossguard isolated realistic RPG weapon concept",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "blue steel medieval longsword RPG inventory weapon icon realistic",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval crafting blueprint technical drawing sword components parchment realistic RPG asset",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval researcher examining metal samples glass instruments workshop realistic game environment",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval blacksmith experimenting with different metal alloys furnace workshop RPG concept",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval adventurer discovering ancient engineering blueprints inside abandoned secular workshop",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "professional game development crafting recipe editor node based production chain software interface dark theme",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Preço negociado | \\(P_c=P_m(1-B(I))\\) |",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Utilidade comercial | \\(U_c=E[L]-\\lambda R-C_o\\) |",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "C=QP_c+C_t",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "R=QP_v(1-T)",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "L=R-C",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "Q=w_pF_p+w_aF_a+w_mF_m+w_fF_f",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "\\sum w_i=1",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "L_u=P_v(1-T)-C_f",
+      "order": 41,
+      "role": "assistant",
+      "messageId": "0e4d8d0f-0102-4262-87dd-7f6778ed3565"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Defeat Balance Lab",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Incapacitation Lab",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "3.990",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "5%",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Equipment Repair Lab",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-017 — Morte e recuperação",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "16/20",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "heading",
+      "label": "7. Simulador de penalidades",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "heading",
+      "label": "16. Recovery Studio",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval RPG blacksmith forging steel sword workshop",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval sword blade hilt pommel guard modular weapon components game design concept sheet",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "renaissance researcher experimenting with metal alloys laboratory workshop realistic game concept",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "master medieval craftsman inspecting finely crafted blue steel sword realistic RPG workshop",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "armored medieval RPG adventurer standing ready for battle green mountain landscape realistic",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "exhausted armored medieval adventurer kneeling on battlefield non graphic game concept",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval field medic helping injured armored adventurer on battlefield non graphic realistic RPG",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "peaceful medieval medical infirmary beds daylight realistic RPG interior no religious symbols",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval combat medic assisting exhausted adventurer battlefield realistic RPG non graphic",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval medical clinic interior wooden beds shelves medicinal bottles realistic RPG environment",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval explorer campsite tent supplies campfire peaceful mountain valley realistic game environment",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medical restorative compound bottles bandages and equipment RPG inventory items realistic",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "third person medieval RPG armored adventurer kneeling defeated on grassy battlefield cinematic desaturated landscape non graphic",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "worn blue steel longsword scratches RPG inventory equipment icon",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Qualidade de fabricação | \\(Q=w_pF_p+w_aF_a+w_mF_m+w_fF_f\\) |",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Normalização dos pesos | \\(\\sum w_i=1\\) |",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Lucro unitário | \\(L_u=P_v(1-T)-C_f\\) |",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "U_a=E[R]-P_dC_d-C_a",
+      "order": 43,
+      "role": "assistant",
+      "messageId": "b30b8338-c323-4e9f-9e0d-a4bbbb6e34d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Central de grupos",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Social Compatibility Lab",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Rede de relacionamentos",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Guild Progression Lab",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Tesouraria da guilda",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Group Reward Lab",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Organizações do mundo",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{g.l}",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Social Performance Lab",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-018 — Grupos e guildas",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "17/20",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "heading",
+      "label": "19. Social Studio",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "exhausted armored RPG adventurer kneeling battlefield non graphic realistic game concept",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval field medic assisting injured armored adventurer realistic RPG non graphic",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval medical recovery infirmary wooden beds daylight realistic RPG interior secular",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval blacksmith repairing damaged armor in realistic RPG workshop",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "two medieval RPG adventurers traveling together through green mountain landscape",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "six diverse medieval RPG adventurers preparing for dungeon expedition realistic fantasy game secular",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large organized medieval adventurer guild members meeting in secular guild headquarters realistic RPG",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large medieval RPG alliance of adventurer companies assembling in fortified city courtyard",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG adventurer party fighting large wild creature in forest",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG adventurer party exploring vast underground natural cavern",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval adventurer group escorting merchant wagon mountain road",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG group gathering minerals and plants wilderness",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval explorers discovering mountain valley panoramic landscape",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG competitive team combat training arena",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "organized medieval mercenary adventurer company training courtyard realistic RPG",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "wealthy medieval merchant company headquarters goods warehouse realistic RPG",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large medieval craftsmen workshop blacksmiths tailors engineers working together RPG",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval explorer expedition headquarters maps navigation equipment realistic RPG",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "organized medieval competitive adventurer teams training in large arena RPG",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "diverse medieval adventurer guild gathering in large secular headquarters RPG",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large fortified medieval adventurer guild headquarters mountain valley realistic RPG secular architecture",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Experiência perdida | \\(XP_p=\\min(XP_a,pXP_n)\\) |",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Experiência restante | \\(XP_f=XP_a-XP_p\\) |",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Utilidade de combate | \\(U_a=E[R]-P_dC_d-C_a\\) |",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "\\sum w_k=1",
+      "order": 45,
+      "role": "assistant",
+      "messageId": "7f5dd2a6-2b6c-4124-999e-4b53463a95f3"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "PvP Normalization Lab",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Categorias competitivas",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Competitive Rating Lab",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Territorial Competition Lab",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Ciclo competitivo",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Perfis competitivos",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Bot Reaction Lab",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Central de atividades",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Exemplo de relatório de balanceamento",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-019 — Sistema de PvE e PvP",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "18/20",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "heading",
+      "label": "8. Simulador de normalização de poder",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "heading",
+      "label": "12. Simulador de disputa territorial",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "heading",
+      "label": "19. Activity Studio",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "heading",
+      "label": "20. Simulation Lab competitivo",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "six medieval RPG adventurers preparing for expedition realistic game environment",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval adventurer guild members meeting in large secular headquarters realistic RPG",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant guild industrial workshop warehouse realistic RPG",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval company leaders negotiating alliance around large strategy table realistic game environment",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "third person MMORPG adventurer fighting wild creatures in vast green landscape realistic game",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "two medieval RPG armored adventurers dueling in outdoor arena realistic game",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "two teams of medieval RPG adventurers competing in large arena realistic game",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG adventurers competing for resources while fighting large wild creatures open landscape",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "solo medieval RPG adventurer hunting wild creatures in forest realistic game",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "six medieval RPG adventurers exploring enormous natural underground cavern",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "large group of medieval RPG adventurers fighting enormous mechanical boss in outdoor landscape",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG adventurers defending fortified settlement against wild creatures realistic game",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG adventurer climbing enormous mountain obstacle course realistic game environment",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG explorers discovering unexplored underground natural biome panoramic game environment",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "beginner medieval RPG warrior wearing simple leather armor character portrait",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "experienced medieval RPG warrior wearing detailed steel armor character portrait",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "elite medieval RPG warrior wearing sophisticated ornate metallic armor secular character portrait",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "ornate secular medieval RPG armor cosmetic collection metallic blue armor display",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval competitive game medals trophies metal badges collection secular",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG inventory rare refined metal ingots crafting components gemstones",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval guild headquarters decorative banners trophies display hall secular architecture",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Normalização dos pesos | \\(\\sum_k w_k=1\\) |",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "- \\(\\beta=1\\): poder original.",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "- \\(\\beta=0,5\\): diferenças de poder reduzidas.",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "- \\(\\beta=0\\): poder de referência padronizado.",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "S_T=w_cC+w_oO+w_dD+w_sS",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "V_f=V_bM_aM_e",
+      "order": 47,
+      "role": "assistant",
+      "messageId": "c2ed02dc-6882-4e4e-85ba-d916c635fca8"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Mobility Balance Lab",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Mount Progression Lab",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Transport Economy Lab",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Rede regional de transporte",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Central de transportes",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "World Streaming Mobility Lab",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-020 — Montarias e transporte",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "19/20",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "heading",
+      "label": "19. Mobility Studio",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "third person medieval MMORPG adventurers fighting enormous wild creature realistic game environment",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "two medieval RPG armored adventurers dueling competitive arena realistic game",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval MMORPG guild armies competing over fortified mountain settlement realistic game",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "open world RPG adventurers competing for natural resources while fighting wild creatures",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "third person medieval RPG adventurer running across vast green grassland mountain landscape",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic medieval RPG adventurer riding armored horse across open mountain valley",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original biological winged humanoid adventurer flying above mountains realistic RPG game natural bird wings no religious symbolism",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "retro futuristic medieval science fantasy mechanical glider flying over vast mountains realistic game",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "third person RPG adventurer swimming underwater exploring beautiful natural submerged caves",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval science fantasy passenger transport airship docking at mountain city realistic game secular",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original medieval human adventurer operating compact mechanical flying glider realistic game character",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original winged humanoid biological feathered wings leather adventurer clothing flying natural mountain environment no religious imagery",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "anthropomorphic tiger humanoid medieval adventurer piloting mechanical flying platform realistic RPG",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "simple brown riding horse leather saddle realistic medieval RPG game asset",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "strong riding horse reinforced leather and steel saddle realistic medieval RPG asset",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "elite riding horse sophisticated blue steel protective armor realistic secular medieval RPG game asset",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG horse carriage passenger transport station busy town realistic game",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval science fantasy mechanical passenger airship docking at mountain city realistic game",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval passenger ferry crossing large scenic lake realistic RPG environment",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "retro futuristic industrial transportation terminal mechanical platform secular RPG game environment",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval merchant caravan loaded wagons traveling along scenic mountain road realistic RPG",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval stable horse trainer caring for riding horses realistic RPG environment",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval retro futuristic engineering workshop mechanical flying vehicle construction realistic game",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval RPG logistics warehouse merchant wagons loading crates realistic game environment",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "armored steel blue horse riding mount realistic medieval RPG character selection screen neutral background",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "personal mechanical flying glider blue metal wings realistic RPG vehicle game asset neutral background",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "heavy medieval retro futuristic cargo transport wagon reinforced metal wheels realistic RPG game asset",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Pontuação territorial | \\(S_T=w_cC+w_oO+w_dD+w_sS\\) |",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Redefinição sazonal | \\(R_n=R_b+\\gamma(R_a-R_b)\\) |",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Modificadores por atividade | \\(V_f=V_bM_aM_e\\) |",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "V_f=V_b(1+B_A)M_tM_cM_e",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "C_v=(C_b+k_dD)M_rM_e(1-B_n)",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "C_r=w_tT_n+w_mM_n+w_rR_n+w_eE_n",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "D_p=VT_c+D_s",
+      "order": 49,
+      "role": "assistant",
+      "messageId": "218aaf5c-d01e-47eb-9ec7-d94ad0fbc0ee"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Visual Progression Lab",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Rendering Budget Lab",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Geometry Optimization Lab",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Texture Memory Lab",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-021 — Identidade visual e direção artística",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "heading",
+      "label": "15. Art Studio",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "realistic open world RPG armored horse mount crossing beautiful mountain valley",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "biological winged humanoid adventurer flying above green mountains natural bird wings secular RPG",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original science fantasy mechanical personal flying vehicle over mountain landscape RPG",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval science fantasy trading caravan and passenger airship docking at industrial mountain city",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic RPG medieval industrial human city stone architecture workshops mechanical infrastructure green landscape",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original winged biological humanoid civilization mountain cliff city elevated bridges natural architecture secular fantasy game",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "anthropomorphic animal humanoid civilization forest settlement organic wooden architecture semi realistic RPG",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic science fantasy industrial trading city mechanical vehicles metal workshops medieval technology RPG",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic 3D RPG human male adventurer full body character concept neutral background original leather steel armor",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original biological winged humanoid male adventurer natural bird wings practical leather clothing full body 3D RPG character secular no religious symbolism",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "anthropomorphic tiger humanoid warrior practical steel leather armor full body semi realistic 3D RPG character neutral background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic RPG sword fighter medium steel armor full body original character design",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic science fantasy RPG energy manipulator character technological energy gauntlets blue energy practical clothing",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic RPG archer precision bow lightweight leather armor full body character",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic RPG field medic support character medical equipment energy recovery device practical secular clothing",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic RPG heavy armored tank warrior massive shield reinforced steel armor character",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic RPG animal handler adventurer with trained wolf companion practical explorer armor",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "simple iron sword realistic 3D RPG game item isolated neutral background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "refined steel longsword detailed leather handle realistic RPG game item isolated",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "advanced blue alloy longsword elegant engineered details realistic RPG game item isolated",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "mastercrafted futuristic medieval alloy sword intricate mechanical design subtle blue energy accents realistic RPG game item isolated",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "low graphics settings MMORPG mountain village simple lighting sparse vegetation low detail 3D game",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medium graphics settings MMORPG mountain village moderate vegetation shadows 3D game",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "high graphics settings semi realistic MMORPG mountain village detailed foliage atmospheric shadows beautiful game environment",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "ultra graphics settings semi realistic RPG mountain village cinematic atmospheric lighting dense foliage detailed materials",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "brushed steel PBR material texture seamless square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "dark brown leather PBR material texture seamless square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "natural oak wood PBR material texture seamless square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "rough granite stone PBR material texture seamless square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "woven blue fabric PBR material texture seamless square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "brushed copper PBR material texture seamless square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "dark blue anodized metal alloy PBR material texture square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "carbon fiber composite PBR material texture seamless square",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG game visual effect blue kinetic energy impact burst isolated dark background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG game thermal fire particle effect isolated dark background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG game cryogenic ice particle burst visual effect isolated dark background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG game electrical lightning arc particle visual effect isolated dark background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "RPG game green chemical aerosol particle effect isolated dark background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fiction RPG translucent blue energy shield visual effect isolated dark background",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Velocidade efetiva | \\(V_f=V_b(1+B_A)M_tM_cM_e\\) |",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Custo de viagem | \\(C_v=(C_b+k_dD)M_rM_e(1-B_n)\\) |",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Custo de rota | \\(C_r=w_tT_n+w_mM_n+w_rR_n+w_eE_n\\) |",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Pré-carregamento espacial | \\(D_p=VT_c+D_s\\) |",
+      "order": 51,
+      "role": "assistant",
+      "messageId": "2c5e0a49-765a-4920-ba19-0cbdde0843c7"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Configurações gráficas",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{theme}",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Gerenciador de pacotes gráficos",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-022 — Universo e identidade narrativa",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "heading",
+      "label": "10. Theme Studio",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "2008 classic MMORPG 3D green mountains oriental medieval town low polygon colorful nostalgic PC game graphics",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "beautiful stylized hand painted 3D MMORPG green mountain medieval village colorful artistic graphics",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic modern MMORPG beautiful medieval mountain village realistic proportions stylized materials atmospheric lighting",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "photorealistic next generation medieval open world RPG mountain village forest cinematic lighting realistic materials",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic 2008 MMORPG third person warrior overlooking green valley medieval town low poly nostalgic game screenshot",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "stylized artistic hand painted MMORPG third person warrior overlooking green valley medieval town beautiful colorful 3D game screenshot",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic modern MMORPG third person warrior overlooking green valley medieval town atmospheric lighting game screenshot",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "photorealistic modern AAA RPG third person warrior overlooking green valley medieval town cinematic graphics game screenshot",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "low polygon classic 2008 RPG blue steel longsword game asset isolated",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "stylized hand painted blue steel longsword RPG game asset isolated",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "semi realistic detailed blue steel longsword RPG game asset isolated",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "photorealistic finely crafted blue steel longsword leather handle game asset isolated",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic lightweight 3D MMORPG running on laptop screen green mountain open world game",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic lightweight 3D open world MMORPG on landscape smartphone screen virtual joystick mobile RPG controls",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "medieval secular open world RPG vast kingdoms castles green valleys trade routes natural landscapes",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "science fantasy medieval civilization mechanical airships industrial workshops advanced technology green mountains game world",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "vast unexplored natural world giant mountains forests rivers diverse biological creatures explorer expedition RPG environment",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "formula_candidate",
+      "label": "| Pré-carregamento espacial | \\(D_p=VT_c+D_s\\) |",
+      "order": 53,
+      "role": "assistant",
+      "messageId": "22463c24-6b23-40fe-bf3a-1870b18a15d0"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Interface Experience Lab",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Inventário",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Character Attribute Lab",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Number Formatting Lab",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Lista de jogadores próximos",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Accessibility Lab",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-023 — Interface e experiência do usuário",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "heading",
+      "label": "5. Simulador de interface",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "heading",
+      "label": "15. UI Studio",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic 2008 MMORPG medieval secular human civilization mountain city stone architecture workshops green landscape",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic 3D MMORPG medieval technological civilization mechanical flying vehicles engineering workshops",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic MMORPG unexplored vast natural forest mountains waterfalls exotic biological wildlife game environment",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic MMORPG medieval armies territorial conflict fortified city strategic battlefield game screenshot",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World International 2008 classic MMORPG gameplay screenshot original user interface skill bars minimap character status",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "modern open world RPG minimal clean HUD health bars small compass subtle ability icons gameplay screenshot",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG customizable user interface HUD editor movable action bars resizeable windows raid frames game screenshot",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG combat raid interface health bars ability cooldowns party status gameplay",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG marketplace auction house inventory trading interface game screenshot",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG exploration gameplay panoramic mountain landscape minimal interface compass",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG crafting professions resource management interface inventory recipe windows",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic 2008 MMORPG original human male warrior steel leather armor full body character game model",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 55,
+      "role": "assistant",
+      "messageId": "19583387-8eda-4405-995b-830454a5a08a"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Game Studio",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Module Explorer",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "{moduleSelected}",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Equipment Studio",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Balance Comparison Lab",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "World Simulation Lab",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "AI Permission Lab",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Content Version History",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Content Validation Lab",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Edition Studio",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Resource Budget Lab",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-024 — Arquitetura do REA Game Studio",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "heading",
+      "label": "4. Painel principal do REA Game Studio",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "heading",
+      "label": "7. Balance Studio — Administração das fórmulas",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "heading",
+      "label": "8. Simulation Lab",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "heading",
+      "label": "17. Consumo de recursos do Studio",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "heading",
+      "label": "18. Roadmap de desenvolvimento do Studio",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic Perfect World 2008 MMORPG gameplay traditional interface HUD skill bars minimap",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "modern MMORPG clean elegant user interface gameplay HUD",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG customizable HUD interface editor movable action bars windows",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "mobile MMORPG landscape gameplay touch joystick skill buttons interface",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Godot game engine editor 3D scene development interface desktop screenshot",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "game administration web dashboard manage players items monsters quests database dark interface",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "professional game development software node based visual editor terrain character animation tools dark interface",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic low polygon MMORPG blue steel longsword original game asset isolated dark background",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Godot Engine official logo",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Blender 3D official software logo",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Python programming language official logo",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "SQLite database official logo",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Git version control official orange logo",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Ollama official llama software logo",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic 2008 MMORPG peaceful green valley medieval town nostalgic game graphics",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic MMORPG action combat large monsters fast paced battle colorful skill effects",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 57,
+      "role": "assistant",
+      "messageId": "123beae7-c84b-4ffb-a9fd-04d070e8a966"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Runtime Architecture Lab",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Numeric Growth Lab",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Hardware Resource Lab",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Frame Budget Lab",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Technology Validation Plan",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Technology Stack",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-025 — Arquitetura tecnológica",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "heading",
+      "label": "14. Arquitetura do Game Studio",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Godot Engine 4 3D game editor terrain scene screenshot",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Unity 3D game engine editor open world terrain scene screenshot",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Unreal Engine 5 editor realistic open world landscape development screenshot",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "game development workstation Godot Blender Python code editor database tools multiple monitors",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Godot Engine official blue logo",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Unity game engine official logo",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Unreal Engine official logo",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic 2008 MMORPG warrior fighting creatures green mountain game gameplay screenshot",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "terminal console game server simulation logs performance monitoring dark computer screen",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "modern local web application admin dashboard dark theme developer tools",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "native desktop game development administration software dark interface",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "terminal command line developer tools dark screen",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Acer Nitro V 15 ANV15-51 gaming laptop black",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic low poly 2008 MMORPG beautiful green mountain village nostalgic graphics",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "stylized hand painted MMORPG beautiful mountain village colorful graphics",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "modern semi realistic MMORPG mountain village atmospheric lighting graphics",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "photorealistic AAA open world RPG mountain village cinematic realistic graphics",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 59,
+      "role": "assistant",
+      "messageId": "626368f1-86a5-4577-b42b-5a1708e40fb2"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "MATH-PROG-001",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "GRAPH-PROG-001",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "SIM-PROG-001",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Documentação — Situação atual",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Knowledge Center",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "GOV-001 — Metodologia de documentação",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "heading",
+      "label": "1. Precisamos documentar as fórmulas, gráficos e simuladores?",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "heading",
+      "label": "7. E os simuladores interativos?",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "chart_definition",
+      "label": "Chart component",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e",
+      "signature": "348f9d1ddb5782ae"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 61,
+      "role": "assistant",
+      "messageId": "d98579f5-9833-499e-849a-a1db2622d27e"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA-Perfect-World-v0.2.0.zip",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Knowledge Center",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Progression Simulation Lab",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Document Validation Center",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "heading",
+      "label": "4. O ZIP também poderá conter os simuladores funcionando?",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "heading",
+      "label": "5. O que acontecerá com os simuladores já apresentados?",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 63,
+      "role": "assistant",
+      "messageId": "793938af-b1f5-4033-accb-032c207b51d6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Documentation Sync",
+      "order": 65,
+      "role": "assistant",
+      "messageId": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 65,
+      "role": "assistant",
+      "messageId": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 65,
+      "role": "assistant",
+      "messageId": "ed371d5b-4de4-4d27-8e06-0a92f5b95e39"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "ChatGPT normal",
+      "order": 67,
+      "role": "assistant",
+      "messageId": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "ChatGPT Work",
+      "order": 67,
+      "role": "assistant",
+      "messageId": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Documentation Sync Queue",
+      "order": 67,
+      "role": "assistant",
+      "messageId": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Planejamento de sincronizações",
+      "order": 67,
+      "role": "assistant",
+      "messageId": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "GOV-002 — Sincronização documental",
+      "order": 67,
+      "role": "assistant",
+      "messageId": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 67,
+      "role": "assistant",
+      "messageId": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 67,
+      "role": "assistant",
+      "messageId": "dda0ebbe-405a-4910-856b-fb0e8fd9f4c6"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Decision Tracker",
+      "order": 69,
+      "role": "assistant",
+      "messageId": "ebe0dee4-3d7c-4a90-8a49-888bf52b38f1"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Combat Research Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Formula Discovery Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Probability Research Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "World Scale Research Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Evidence Confidence Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "HYP-COMB-001",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Research Priority Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Research Roadmap",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Multi-Agent Research Review",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Research Studio",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "Research Acceptance Checklist",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DEC-026 — Metodologia de engenharia reversa e investigação de referências",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "heading",
+      "label": "6. Laboratório de ajuste de fórmulas",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "heading",
+      "label": "Probability Research Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "heading",
+      "label": "World Scale Research Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "heading",
+      "label": "Evidence Confidence Lab",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "heading",
+      "label": "18. Research Studio — Protótipo conceitual",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "classic Perfect World 2008 MMORPG gameplay interface screenshot",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "MMORPG game damage testing combat training dummy character stats interface",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "game designer mathematical balancing spreadsheet charts RPG progression system",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "game development research workstation multiple monitors RPG gameplay analytics charts documentation",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World classic 2008 MMORPG green hills mountains fantasy landscape gameplay",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "low poly stylized medieval mountain valley original indie open world RPG landscape concept art",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World classic 2008 MMORPG gameplay",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Old School RuneScape Grand Exchange skilling gameplay",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Albion Online player marketplace crafting gathering gameplay",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Mount and Blade Bannerlord campaign world map autonomous parties gameplay",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Guild Wars 2 open world dynamic event gameplay interface",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "chart_definition",
+      "label": "Chart component",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef",
+      "signature": "14f805063397af9e"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 71,
+      "role": "assistant",
+      "messageId": "34d92819-7011-486b-94c5-84d5538ec8ef"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "Perfect World 2008 classic MMORPG gameplay screenshot",
+      "order": 73,
+      "role": "assistant",
+      "messageId": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5"
+    },
+    {
+      "kind": "visual_reference_query",
+      "label": "original indie stylized open world RPG green mountain landscape classic low poly game environment",
+      "order": 73,
+      "role": "assistant",
+      "messageId": "f38a0f18-ac36-4a9c-8e1f-1029419d94f5"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "REA Knowledge Center",
+      "order": 77,
+      "role": "assistant",
+      "messageId": "812fa94f-79bf-44c4-a15d-2a8b04841766"
+    },
+    {
+      "kind": "interactive_title",
+      "label": "DOC-001 / DOC-002 / DOC-003",
+      "order": 77,
+      "role": "assistant",
+      "messageId": "812fa94f-79bf-44c4-a15d-2a8b04841766"
+    },
+    {
+      "kind": "heading",
+      "label": "11. Reconstrução dos simuladores",
+      "order": 77,
+      "role": "assistant",
+      "messageId": "812fa94f-79bf-44c4-a15d-2a8b04841766"
+    },
+    {
+      "kind": "heading",
+      "label": "12. Protótipos, interfaces e diagramas",
+      "order": 77,
+      "role": "assistant",
+      "messageId": "812fa94f-79bf-44c4-a15d-2a8b04841766"
+    },
+    {
+      "kind": "interactive_control_markup",
+      "label": "Interactive control markup",
+      "order": 77,
+      "role": "assistant",
+      "messageId": "812fa94f-79bf-44c4-a15d-2a8b04841766"
+    },
+    {
+      "kind": "interactive_logic_markup",
+      "label": "Interactive state/calculation markup",
+      "order": 77,
+      "role": "assistant",
+      "messageId": "812fa94f-79bf-44c4-a15d-2a8b04841766"
+    },
+    {
+      "kind": "diagram_markup",
+      "label": "Diagram markup",
+      "order": 77,
+      "role": "assistant",
+      "messageId": "812fa94f-79bf-44c4-a15d-2a8b04841766"
+    }
+  ]
+}

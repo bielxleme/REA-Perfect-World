@@ -1,0 +1,118 @@
+import { access, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const failures = [];
+let checks = 0;
+
+const expectFile = async (relativePath) => {
+  checks += 1;
+  try {
+    await access(path.join(root, relativePath));
+  } catch {
+    failures.push(`Missing required file: ${relativePath}`);
+  }
+};
+
+const required = [
+  'README.md', 'AGENTS.md', 'CHANGELOG.md', 'MANIFEST.json', 'REA_PERFECT_WORLD.md',
+  'PROJECT_STATUS.md', 'DOCUMENTATION_INDEX.md', 'SOURCE_INVENTORY.md', 'GLOSSARY.md',
+  'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/source_extracts/README.md',
+  'audit/COVERAGE_REPORT.md', 'audit/FINAL_REPORT.md',
+  'governance/GOV-001.md', 'governance/GOV-002.md', 'mathematics/FORMULA_CATALOG.md',
+  'charts/GRAPH-PROG-001.md', 'charts/GRAPH-PROG-001.csv', 'simulations/SIM-PROG-001.md', 'simulations/SIM-CLASS-EXPANSION-001.md', 'simulations/class-expansion-lab.html', 'simulations/class-expansion-lab.js', 'simulations/SIM-EQUIPMENT-BALANCE-001.md', 'simulations/SIM-SKILL-BALANCE-001.md', 'simulations/SIM-RESOURCE-BALANCE-001.md', 'simulations/lot02-balance-labs.html', 'simulations/lot02-balance-labs.js', 'simulations/SIM-AGENT-PERFORMANCE-001.md', 'simulations/SIM-WORLD-STREAMING-001.md', 'simulations/SIM-ECOSYSTEM-001.md', 'simulations/SIM-ECONOMY-STABILITY-001.md', 'simulations/lot03-observation-labs.html', 'simulations/lot03-observation-labs.js', 'simulations/SIM-CRAFTING-BALANCE-001.md', 'simulations/lot04-crafting-lab.html', 'simulations/lot04-crafting-lab.js', 'simulations/SIM-RECOVERY-BALANCE-001.md', 'simulations/lot04-recovery-lab.html', 'simulations/lot04-recovery-lab.js', 'visual_references/RECOVERY_REGISTER.md',
+  'knowledge-center/index.html', 'knowledge-center/app.js', 'knowledge-center/styles.css',
+];
+for (const relativePath of required) await expectFile(relativePath);
+
+const manifest = JSON.parse(await readFile(path.join(root, 'MANIFEST.json'), 'utf8'));
+checks += 1;
+if (manifest.decisions?.length !== 26) failures.push(`MANIFEST.json must list 26 recovered decision records, found ${manifest.decisions?.length ?? 0}.`);
+checks += 1;
+if (manifest.documentationVersion !== '0.1.9-export01') failures.push(`Unexpected documentation version: ${manifest.documentationVersion ?? 'missing'}.`);
+checks += 1;
+if (!manifest.sources?.some((source) => source.id === 'SRC-004' && source.accessibility === 'AVAILABLE_RELATED_ONLY')) failures.push('MANIFEST.json must distinguish the shared related conversation as SRC-004.');
+checks += 1;
+if (!manifest.sources?.some((source) => source.id === 'SRC-005' && source.accessibility === 'AVAILABLE_INTERACTIVE_SESSION')) failures.push('MANIFEST.json must record the authenticated-history source as SRC-005.');
+checks += 1;
+if (!manifest.sources?.some((source) => source.id === 'SRC-006' && source.accessibility === 'AVAILABLE_LOCAL_SANITIZED')) failures.push('MANIFEST.json must record the sanitized official export as SRC-006.');
+checks += 1;
+if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-01' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-01 recovery batch.');
+checks += 1;
+if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-02' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-02 recovery batch.');
+checks += 1;
+if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-03' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-03 recovery batch.');
+checks += 1;
+if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-04A' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-04A recovery batch.');
+checks += 1;
+if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-04B' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-04B recovery batch.');
+checks += 1;
+if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-EXPORT-01' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL official-export recovery batch.');
+
+for (const id of ['DEC-001', 'DEC-002', 'DEC-003', 'DEC-004', 'DEC-005', 'DEC-006', 'DEC-007', 'DEC-008', 'DEC-009', 'DEC-010', 'DEC-011', 'DEC-012', 'DEC-013', 'DEC-014', 'DEC-015', 'DEC-016']) {
+  checks += 1;
+  const decision = manifest.decisions?.find((record) => record.id === id);
+  if (decision?.source !== 'SRC-005' || decision?.recoveryClassification !== 'RECOVERED_ORIGINAL') {
+    failures.push(`${id} must retain SRC-005 primary evidence with RECOVERED_ORIGINAL classification.`);
+  }
+}
+
+checks += 1;
+if (manifest.decisions?.find((record) => record.id === 'DEC-010')?.formalApprovalState !== 'RECOVERED_ORIGINAL') {
+  failures.push('DEC-010 must record RECOVERED_ORIGINAL after the formal approval was directly observed in LOT-03.');
+}
+
+for (const id of ['DEC-017', 'DEC-018', 'DEC-019', 'DEC-020', 'DEC-021', 'DEC-022', 'DEC-023', 'DEC-024', 'DEC-025', 'DEC-026']) {
+  checks += 1;
+  const decision = manifest.decisions?.find((record) => record.id === id);
+  if (decision?.source !== 'SRC-006' || decision?.decisionState !== 'APPROVED' || decision?.formalApprovalState !== 'RECOVERED_ORIGINAL') {
+    failures.push(`${id} must retain official-export approval evidence from SRC-006.`);
+  }
+}
+
+for (const decision of manifest.decisions ?? []) {
+  await expectFile(decision.path);
+  checks += 1;
+  const text = await readFile(path.join(root, decision.path), 'utf8');
+  if (!text.startsWith(`# ${decision.id} —`)) failures.push(`Decision heading mismatch: ${decision.path}`);
+}
+
+for (const id of ['DEC-024', 'DEC-025', 'DEC-026']) await expectFile(`decisions/${id}.md`);
+
+const catalogue = await readFile(path.join(root, 'mathematics/FORMULA_CATALOG.md'), 'utf8');
+checks += 1;
+if ((catalogue.match(/^## FML-\d{3}/gm) ?? []).length !== 104) failures.push('Formula catalog must contain exactly one hundred and four explicitly recovered formulas.');
+
+const localMarkdownFiles = [
+  'README.md', 'DOCUMENTATION_INDEX.md', 'PROJECT_STATUS.md', 'SOURCE_INVENTORY.md', 'GLOSSARY.md',
+  'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/source_extracts/README.md',
+  'audit/COVERAGE_REPORT.md', 'audit/FINAL_REPORT.md',
+  'governance/GOV-001.md', 'governance/GOV-002.md', 'decisions/README.md', 'decisions/DEC-001.md', 'decisions/DEC-002.md', 'decisions/DEC-003.md', 'decisions/DEC-004.md', 'decisions/DEC-005.md', 'decisions/DEC-006.md', 'decisions/DEC-007.md', 'decisions/DEC-008.md', 'decisions/DEC-009.md', 'decisions/DEC-010.md', 'decisions/DEC-011.md', 'decisions/DEC-012.md', 'decisions/DEC-013.md', 'decisions/DEC-014.md', 'decisions/DEC-015.md', 'decisions/DEC-016.md', 'decisions/DEC-017.md', 'decisions/DEC-018.md', 'decisions/DEC-019.md', 'decisions/DEC-020.md', 'decisions/DEC-024.md',
+  'decisions/DEC-025.md', 'decisions/DEC-026.md', 'mathematics/FORMULA_CATALOG.md',
+  'charts/GRAPH-PROG-001.md', 'simulations/SIM-PROG-001.md', 'simulations/SIM-CLASS-EXPANSION-001.md', 'simulations/SIM-EQUIPMENT-BALANCE-001.md', 'simulations/SIM-SKILL-BALANCE-001.md', 'simulations/SIM-RESOURCE-BALANCE-001.md', 'simulations/SIM-AGENT-PERFORMANCE-001.md', 'simulations/SIM-WORLD-STREAMING-001.md', 'simulations/SIM-ECOSYSTEM-001.md', 'simulations/SIM-ECONOMY-STABILITY-001.md', 'simulations/SIM-CRAFTING-BALANCE-001.md', 'simulations/SIM-RECOVERY-BALANCE-001.md', 'visual_references/RECOVERY_REGISTER.md',
+];
+
+const markdownLink = /\[[^\]]*\]\(([^)]+)\)/g;
+for (const relativeFile of localMarkdownFiles) {
+  const fullFile = path.join(root, relativeFile);
+  const text = await readFile(fullFile, 'utf8');
+  for (const match of text.matchAll(markdownLink)) {
+    const target = match[1].split('#')[0];
+    if (!target || /^(https?:|mailto:)/i.test(target)) continue;
+    checks += 1;
+    try {
+      await access(path.resolve(path.dirname(fullFile), target));
+    } catch {
+      failures.push(`Broken local link in ${relativeFile}: ${match[1]}`);
+    }
+  }
+}
+
+if (failures.length) {
+  console.error(`Documentation validation failed (${failures.length}/${checks} checks):`);
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exitCode = 1;
+} else {
+  console.log(`Documentation validation passed (${checks} checks).`);
+}

@@ -1,0 +1,7 @@
+level,p1_linear_rendered,p2_sqrt_rendered,p3_log_rendered,p1_linear_recomputed,observation
+1,118,156.9,117.2,118,match
+10,280,280,224.8,280,match
+25,550,384.6,325.5,550,match
+50,1000,502.5,422.5,1000,match
+75,1500,593,485.2,1450,rendered value differs from formula
+100,1900,669.2,531.6,1900,match

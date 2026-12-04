@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REA — Recovery Balance Lab (reconstrução parcial)</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101820; --panel:#182633; --line:#2d4658; --text:#e7f2f5; --muted:#a7bdc8; --accent:#67d7bd; --warn:#ffca7a; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui,sans-serif; }
+    main { max-width:1100px; margin:auto; padding:32px 20px 56px; } h1 { margin:0 0 8px; } h2 { margin-top:0; font-size:1.15rem; } .notice { color:var(--warn); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-top:20px; } section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+    label { display:grid; gap:5px; margin:12px 0; color:var(--muted); font-size:.9rem; } input,select { width:100%; accent-color:var(--accent); } select { background:#0f1c26; color:var(--text); border:1px solid var(--line); border-radius:7px; padding:7px; }
+    .output { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; } .metric { background:#10212b; border-radius:9px; padding:10px; } .metric span { display:block; color:var(--muted); font-size:.78rem; } .metric strong { font-size:1.15rem; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:.9rem; } td,th { text-align:left; padding:7px; border-bottom:1px solid var(--line); } th { color:var(--muted); font-weight:600; }
+    button { margin-top:12px; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#163345; color:var(--text); cursor:pointer; }
+    code { color:#b8f3e4; } .small { color:var(--muted); font-size:.83rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Recovery Balance Lab</h1>
+    <p class="notice">Reconstrução independente e parcial. DEC-017 está PENDING; nenhuma regra abaixo é aprovada.</p>
+    <p class="small">Fonte observável: Lote 4B / SRC-005. Faixas dos controles e parâmetro K são locais quando não foram renderizados na conversa.</p>
+
+    <div class="grid">
+      <section>
+        <h2>Derrota e proteção de XP</h2>
+        <label>Nível <output id="levelValue">100</output><input id="level" type="range" min="1" max="10000" value="100"></label>
+        <label>Progresso para próximo nível <output id="progressValue">45%</output><input id="progress" type="range" min="0" max="100" value="45"></label>
+        <label>Atividade <select id="activity"><option value="training">Treinamento</option><option value="duel">Duelo amistoso</option><option value="exploration">Exploração comum</option><option value="creatures" selected>Combate contra criaturas</option><option value="expedition">Expedição</option><option value="highrisk">Expedição de alto risco</option><option value="arena">Arena competitiva</option></select></label>
+        <label>Durabilidade atual <output id="durabilityValue">90%</output><input id="durability" type="range" min="0" max="100" value="90"></label>
+        <label><input id="assistance" type="checkbox"> Recebeu assistência de aliado (redução de XP de 50% no exemplo observado)</label>
+        <div class="output"><div class="metric"><span>XP perdida</span><strong id="xpLost">—</strong></div><div class="metric"><span>XP restante</span><strong id="xpRemaining">—</strong></div><div class="metric"><span>Nível após derrota</span><strong id="levelAfter">—</strong></div><div class="metric"><span>Durabilidade restante</span><strong id="durabilityAfter">—</strong></div></div>
+      </section>
+
+      <section>
+        <h2>Janela de incapacitação</h2>
+        <label>Vitalidade <output id="vitalityValue">200</output><input id="vitality" type="range" min="0" max="1000" value="200"></label>
+        <label>Tempo-base (s) <output id="baseTimeValue">30</output><input id="baseTime" type="range" min="1" max="120" value="30"></label>
+        <label>Bônus máximo <output id="bonusValue">100%</output><input id="bonus" type="range" min="0" max="100" value="100"></label>
+        <label>Escala K local <output id="scaleValue">200</output><input id="scale" type="range" min="1" max="1000" value="200"></label>
+        <div class="output"><div class="metric"><span>Janela calculada</span><strong id="window">—</strong></div><div class="metric"><span>Limite teórico</span><strong id="windowLimit">—</strong></div></div>
+        <p class="small"><code>Ti = Tb × (1 + Bmax × VIT / (VIT + K))</code>. K não foi exibido na fonte e é local.</p>
+      </section>
+
+      <section>
+        <h2>Reparação de equipamento</h2>
+        <label>Valor de referência <output id="referenceValue">50.000</output><input id="reference" type="range" min="1000" max="200000" step="1000" value="50000"></label>
+        <label>Durabilidade atual <output id="repairDurabilityValue">75%</output><input id="repairDurability" type="range" min="0" max="100" value="75"></label>
+        <label>Coeficiente de reparação <output id="repairCoefficientValue">10%</output><input id="repairCoefficient" type="range" min="0" max="100" value="10"></label>
+        <label>Desconto profissional local <output id="discountValue">0%</output><input id="discount" type="range" min="0" max="100" value="0"></label>
+        <div class="output"><div class="metric"><span>Custo de reparação</span><strong id="repairCost">—</strong></div><div class="metric"><span>Durabilidade a restaurar</span><strong id="repairAmount">—</strong></div></div>
+        <p class="small"><code>Cr = Ve × kr × (Dmax − Da) / Dmax</code>. O desconto é uma extensão local; o algoritmo original não foi recuperado.</p>
+      </section>
+
+      <section>
+        <h2>Perfis de recuperação observados</h2>
+        <label>Forma de recuperação <select id="recoveryProfile"><option value="basic">Assistência básica</option><option value="specialized">Assistência especializada</option><option value="camp">Posto de campanha</option><option value="center">Centro de recuperação</option></select></label>
+        <div class="output"><div class="metric"><span>HP restaurado</span><strong id="hpRecovery">—</strong></div><div class="metric"><span>EP restaurado</span><strong id="epRecovery">—</strong></div><div class="metric"><span>IP restaurado</span><strong id="ipRecovery">—</strong></div></div>
+        <table><thead><tr><th>Indicador do Recovery Studio</th><th>Estado fictício observado</th></tr></thead><tbody><tr><td>Derrotas por hora</td><td>0,8</td></tr><tr><td>Recuperações por aliados</td><td>42%</td></tr><tr><td>Tempo médio</td><td>48 s</td></tr><tr><td>Custo médio</td><td>1.250</td></tr></tbody></table>
+      </section>
+    </div>
+    <button id="reset">Restaurar estados observados</button>
+  </main>
+  <script src="lot04-recovery-lab.js"></script>
+</body>
+</html>
