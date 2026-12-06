@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.11-lot003 — 06/12/2026
+
+- consolidados como SRC-008 os registros LAB-001 a LAB-004D, com manifesto de hashes, relatórios, protótipos Python e evidências sanitizadas;
+- excluídos da distribuição estados SQLite, fluxos brutos de executores, credenciais, binários e materiais do jogo;
+- registradas em DEC-028 e DEC-029 evidências posteriores do coordenador local, adaptadores, painel e limites operacionais, sem alterar decisões aprovadas;
+- mantidos OpenClaw como candidato opcional, Google Antigravity como candidato de integração e a automação Codex→MCP REA não interativa como `BLOCKED`;
+- preservadas pendências: relatório LAB-001 ausente, retorno operacional do Claude, timeout Ollama e integrações não validadas;
+- nenhuma ferramenta foi instalada, nenhum LAB-005 foi iniciado e nenhum material do Perfect World foi acessado.
+
 ## 0.1.10-lot002 — 04/12/2026
 
 - registrada GOV-003 como `APPROVED` e integradas DEC-027 a DEC-030 como aprovações conceituais `PARTIAL` de SRC-007;

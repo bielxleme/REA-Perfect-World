@@ -1,0 +1,16 @@
+{
+  "lab": "LAB-004D",
+  "source": "Codex -> REA MCP",
+  "task_id": 3,
+  "executor": "codex",
+  "output_sha256": "dce3431ea630e5aabacb5bc6e50ffa7287dcc963ab43d0168d243e3775f6349b",
+  "resource_limits_applied": true,
+  "rea_result": {
+    "address": "0x401000",
+    "function_name": null,
+    "signature": null,
+    "summary": "REA MCP tools are not available in this session.",
+    "rea_mcp_used": false,
+    "closed": false
+  }
+}

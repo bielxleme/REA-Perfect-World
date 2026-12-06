@@ -38,6 +38,7 @@
 - [Relatório de cobertura](audit/COVERAGE_REPORT.md)
 - [Relatório final da etapa](audit/FINAL_REPORT.md)
 - [Relatório de retorno](RETURN_TO_MAIN_CHAT.md)
+- [Registros de laboratório LOTE-003](governance/labs/README.md)
 
 ## Decisões
 
@@ -58,6 +59,7 @@ Os registros DEC-001–DEC-023 são extraídos do documento mestre por `tools/do
 - [GOV-001 — Preservação documental](governance/GOV-001.md)
 - [GOV-002 — Sincronização e execução documental](governance/GOV-002.md)
 - [GOV-003 — Eficiência adaptativa de planejamento](governance/GOV-003.md)
+- [Manifesto dos registros de laboratório](governance/labs/LAB_MANIFEST.json)
 - [Templates reutilizáveis](templates/README.md)
 - [Ferramentas de documentação](tools/documentation/README.md)
 

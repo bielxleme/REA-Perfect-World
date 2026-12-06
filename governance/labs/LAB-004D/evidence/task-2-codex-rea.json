@@ -1,0 +1,16 @@
+{
+  "lab": "LAB-004D",
+  "source": "Codex -> REA MCP",
+  "task_id": 2,
+  "executor": "codex",
+  "output_sha256": "349b11e5fda250c27e02db93d7c31320e66a67cd6b499a11921d8cec48619ed9",
+  "resource_limits_applied": true,
+  "rea_result": {
+    "address": "0x401000",
+    "function_name": null,
+    "signature": null,
+    "summary": "REA could not open the fixture because interactive approval is unavailable in this session.",
+    "rea_mcp_used": false,
+    "closed": false
+  }
+}

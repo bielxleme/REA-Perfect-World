@@ -1,0 +1,10 @@
+{
+  "lab": "LAB-004D",
+  "task_id": 4,
+  "output_sha256": "c768e571c866e45bad77e23fc59a3584a40b96540212d314dd54367e04f20ee3",
+  "visibility": {
+    "rea_lab_available": false,
+    "rea_lab_tool_names": [],
+    "reason": "No visible tool definition name starts with mcp__rea_lab__."
+  }
+}

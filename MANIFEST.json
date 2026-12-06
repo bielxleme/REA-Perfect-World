@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.10-lot002",
+  "documentationVersion": "0.1.11-lot003",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -49,6 +49,14 @@
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-04",
       "result": "Explicit approval and conceptual scope for GOV-003 and DEC-027–DEC-030. It does not provide original prototypes, technical test results, attachments, or licencing evidence."
+    },
+    {
+      "id": "SRC-008",
+      "kind": "local-laboratory-records",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-06",
+      "result": "LAB-001 through LAB-004D records were located in local record directories and imported as reports, prototype source, and sanitized evidence only. SQLite state, raw executor streams, credentials, binaries, and Perfect World materials are excluded.",
+      "auditPath": "governance/labs/README.md"
     }
   ],
   "provenance": {
@@ -519,5 +527,12 @@
     "DEC-029",
     "DEC-030"
   ],
+  "laboratoryRecords": {
+    "lot": "LOT-003",
+    "source": "SRC-008",
+    "status": "PARTIAL",
+    "path": "governance/labs/README.md",
+    "manifestPath": "governance/labs/LAB_MANIFEST.json"
+  },
   "pendingRecords": []
 }

@@ -1,0 +1,5 @@
+# Project-local MCP declaration for LAB-004D only.
+# Mirrors the pre-existing rea-lab isolation; it grants no broader host access.
+[mcp_servers.rea-lab]
+command = "docker"
+args = ["run", "-i", "--rm", "--network", "none", "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--memory", "2500m", "--pids-limit", "512", "-e", "REA_GHIDRA_CHECKPOINT_DIR=/data/checkpoints", "--mount", "type=volume,src=rea-lab-data,dst=/data", "--mount", 'type=bind,src=D:\\REA-Lab\\fixtures\\mathfix.exe,dst=/target/mathfix.exe,readonly', "rea-lab:7.0.0-ghidra12.2", "mcp"]

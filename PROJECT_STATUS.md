@@ -1,7 +1,7 @@
 # Estado documental — REA Perfect World
 
-**Versão do corpus:** 0.1.10-lot002
-**Atualizado em:** 04/12/2026  
+**Versão do corpus:** 0.1.11-lot003
+**Atualizado em:** 06/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
 
 ## Checkpoint LOTE-002
@@ -9,6 +9,12 @@
 GOV-003 e DEC-027–DEC-030 foram registrados como `APPROVED` a partir de instrução explícita do responsável (SRC-007), sempre com registro `PARTIAL`: faltam mensagens literais, critérios de aceite completos, diagramas, protótipos e validação técnica. A cópia oficial está em `D:\Claude\REA-Perfect-World`, branch `main`; nenhuma implementação de jogo, instalação, acesso ao laboratório ou engenharia reversa foi iniciada.
 
 O próximo trabalho técnico autorizado, quando solicitado, começa por inventário seguro e isolado de materiais autorizados, incluindo procedência, hashes e licenciamento. Não há autorização atual para acessar esses materiais.
+
+## Checkpoint LOTE-003
+
+Os registros LAB-001 a LAB-004D foram localizados e consolidados em [governance/labs](governance/labs/README.md) como SRC-008. Foram preservados relatórios, protótipos Python e evidências JSON sanitizadas; estados SQLite, fluxos brutos, credenciais, binários e materiais do jogo ficaram fora do repositório.
+
+DEC-028 e DEC-029 receberam apenas evidência posterior de protótipos, sem alteração de suas aprovações. O coordenador local, adaptadores e painel localhost são resultados `PARTIAL`/experimentais; OpenClaw segue opcional e Antigravity é candidato. A automação integral Codex→MCP REA em sessão não interativa está `BLOCKED`; a investigação REA permanece supervisionada. LAB-001 tem inventário disponível, mas `LAB-001-relatorio.md` não foi localizado. O retorno operacional ao Claude, a falha/time-out Ollama e as integrações Claude/Gemini/Antigravity/OpenClaw seguem pendências explícitas.
 
 ## Recuperação autenticada
 
