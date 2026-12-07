@@ -14,10 +14,14 @@
 | DEC-024–DEC-025 | Conteúdo decisório consultado em SRC-005 e registrado sem transcrição bruta | PARTIAL |
 | DEC-026 | Opção, sequência e limites consultados em SRC-005, com confirmação por SRC-002 | PARTIAL |
 | DEC-027–DEC-030 | Aprovações conceituais recebidas no LOTE-002 (SRC-007); critérios completos, artefatos e validação técnica seguem pendentes | APPROVED / PARTIAL |
+| [DEC-031](DEC-031.md) | Aprovação conceitual da decisão e de suas 9 subdivisões comunicada no LOTE-004 (SRC-009); mensagens originais ausentes em SRC-001–SRC-008 (sem reconstrução por suposição) | APPROVED (conceitual) / PARTIAL (`AWAITING_PRIMARY_SOURCE`) |
+| [DEC-032](DEC-032.md) | Sistema híbrido de construção registrado em discussão no LOTE-004 (SRC-009), incluindo proposta inicial `DEC-032.1`; não aprovada e sem impacto no vertical slice `DEC-027` | IN_DISCUSSION / PENDING (`PARTIAL`) |
 
 ## Evidência posterior de laboratório
 
 O LOTE-003 (SRC-008) adiciona [registros de laboratório](../governance/labs/README.md) para DEC-028 e DEC-029. São evidências de protótipos e validações locais, não novas decisões ou alteração silenciosa das aprovações: coordenador Python/SQLite, adaptadores, painel localhost, investigação REA supervisionada e pendências de integração permanecem explicitamente classificadas.
+
+O LOTE-004 (SRC-009) consolida os relatórios sanitizados de engenharia reversa estática (`LAB-005A`–`LAB-005F`), os catálogos técnicos de referência do Perfect World 1.2.6 e o planejamento arquitetural e de protótipos (`LAB-005G`), sem alterar `DEC-001`–`DEC-030` nem iniciar implementação ou `PROTO-01`.
 
 Os arquivos DEC-001–DEC-023 são gerados com:
 

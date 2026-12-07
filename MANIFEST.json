@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.11-lot003",
+  "documentationVersion": "0.1.12-lot004",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -56,6 +56,14 @@
       "accessibility": "AVAILABLE_LOCAL_SANITIZED",
       "reviewedOn": "2026-12-06",
       "result": "LAB-001 through LAB-004D records were located in local record directories and imported as reports, prototype source, and sanitized evidence only. SQLite state, raw executor streams, credentials, binaries, and Perfect World materials are excluded.",
+      "auditPath": "governance/labs/README.md"
+    },
+    {
+      "id": "SRC-009",
+      "kind": "lot-004-reverse-engineering-and-planning",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-07",
+      "result": "Consolidated sanitized static reverse engineering reports LAB-005A through LAB-005F, PW 1.2.6 technical reference catalogs (formulas, graphics, unified), implementation planning LAB-005G (14 modules, PROTO-01..03, TEC-01..12), conceptual approval of DEC-031 (PARTIAL / AWAITING_PRIMARY_SOURCE), and IN_DISCUSSION record of DEC-032 (DEC-032.1). Zero binaries, VMDKs, real databases, credentials, personal data, or raw proprietary assets included.",
       "auditPath": "governance/labs/README.md"
     }
   ],
@@ -492,6 +500,26 @@
       "decisionState": "APPROVED",
       "formalApprovalState": "EXPLICIT_USER_APPROVAL",
       "path": "decisions/DEC-030.md"
+    },
+    {
+      "id": "DEC-031",
+      "title": "Aprovação conceitual e nove subdivisões",
+      "source": "SRC-009",
+      "recordState": "PARTIAL",
+      "recoveryClassification": "AWAITING_PRIMARY_SOURCE",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "EXPLICIT_USER_APPROVAL",
+      "path": "decisions/DEC-031.md"
+    },
+    {
+      "id": "DEC-032",
+      "title": "Sistema híbrido de construção",
+      "source": "SRC-009",
+      "recordState": "PARTIAL",
+      "recoveryClassification": "DOCUMENTED_EXPLICIT_INSTRUCTION",
+      "decisionState": "IN_DISCUSSION",
+      "formalApprovalState": "PENDING",
+      "path": "decisions/DEC-032.md"
     }
   ],
   "blockedRecords": [],
@@ -525,14 +553,26 @@
     "DEC-027",
     "DEC-028",
     "DEC-029",
-    "DEC-030"
+    "DEC-030",
+    "DEC-031",
+    "DEC-032"
   ],
   "laboratoryRecords": {
-    "lot": "LOT-003",
-    "source": "SRC-008",
+    "lot": "LOT-004",
+    "lots": [
+      "LOT-003",
+      "LOT-004"
+    ],
+    "source": "SRC-009",
+    "sources": [
+      "SRC-008",
+      "SRC-009"
+    ],
     "status": "PARTIAL",
     "path": "governance/labs/README.md",
     "manifestPath": "governance/labs/LAB_MANIFEST.json"
   },
-  "pendingRecords": []
+  "pendingRecords": [
+    "DEC-032"
+  ]
 }

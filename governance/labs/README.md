@@ -1,10 +1,13 @@
-# Registros de laboratório — LOTE-003
+# Registros de laboratório — LOTE-003 e LOTE-004
 
 **Estado:** PARTIAL / rastreável  
-**Fonte de importação:** SRC-008 — registros locais de laboratório, revisados em 06/12/2026.  
-**Escopo:** coordenação experimental de IAs e investigação REA em executável de teste. Não contém conteúdo, ativos ou binários do Perfect World.
+**Fontes de importação:**
+- `SRC-008` (LOTE-003, revisado em 06/12/2026): coordenação experimental de IAs e investigação REA em executável de teste (`LAB-001`–`LAB-004D`).
+- `SRC-009` (LOTE-004, consolidado em 07/12/2026): relatórios sanitizados de engenharia reversa estática do Perfect World 1.2.6 (`LAB-005A`–`LAB-005F`), catálogos técnicos de referência (`PW126-CATALOGO-FORMULAS.md`, `PW126-CATALOGO-GRAFICO.md`, `PW126-CATALOGO-UNIFICADO.md`) e consolidação arquitetural e de protótipos (`LAB-005G`).
 
-## Conteúdo importado
+**Política de segurança:** Este repositório contém **exclusivamente documentação, relatórios, catálogos técnicos e evidências sanitizadas**. Nenhum binário original, disco virtual (`.vmdk`/`.ova`), banco de dados real, ativo bruto proprietário, credencial ou dado pessoal é distribuído.
+
+## LOTE-003 — Coordenação de IAs e ambiente REA (LAB-001 a LAB-004D)
 
 | Registro | Estado consolidado | Material preservado | Limites/pedências |
 |---|---|---|---|
@@ -31,3 +34,17 @@
 4. A tarefa de painel marcada `STOPPED` continua sem retomada automática.
 
 Consulte [DEC-028](../../decisions/DEC-028.md), [DEC-029](../../decisions/DEC-029.md) e [o relatório LAB-004D](LAB-004D/LAB-004D-relatorio.md) para proveniência e limitações.
+
+## LOTE-004 — Engenharia reversa estática e planejamento de implementação (LAB-005A a LAB-005G)
+
+**Metodologia e limites comprovados:** Toda a investigação do Perfect World 1.2.6 conduzida em `LAB-005A`–`LAB-005F` ocorreu exclusivamente por **análise estática offline (somente leitura) + validação sintética** em ambiente isolado. **Nenhum binário original do cliente ou servidor foi executado em runtime.**
+
+| Registro | Estado consolidado | Material preservado | Limites e observações |
+|---|---|---|---|
+| [LAB-005A](LAB-005A/LAB-005A-relatorio.md) | VALIDATED | Inventário e caracterização inicial do cliente PW 1.2.6 | Somente leitura e análise estática; sem execução de binários. |
+| [LAB-005B](LAB-005B/LAB-005B-relatorio.md) | VALIDATED | Estrutura PE, bibliotecas, empacotamento `.pck` e formatos básicos | Análise estática offline; amostras fora do repositório. |
+| [LAB-005C](LAB-005C/LAB-005C-relatorio.md) | VALIDATED | Subsistemas do cliente, estruturas de dados e `elements.data` | Análise estática offline. |
+| [LAB-005D](LAB-005D/LAB-005D-relatorio.md) | VALIDATED | Fórmulas de cliente, combate, progressão, economia e [PW126-CATALOGO-FORMULAS.md](LAB-005D/PW126-CATALOGO-FORMULAS.md) | Fórmulas legadas registradas separadamente do catálogo próprio do REA (`mathematics/FORMULA_CATALOG.md`, preservado com 111 entradas). |
+| [LAB-005E](LAB-005E/LAB-005E-relatorio.md) | VALIDATED | Pipeline gráfico, modelos, esqueletos, animações, terreno e [PW126-CATALOGO-GRAFICO.md](LAB-005E/PW126-CATALOGO-GRAFICO.md) | Proposta gráfica do REA (Godot 4, GLB/glTF, KTX2, Visual Theme Engine) classificada como `CANDIDATE / UNVALIDATED`. |
+| [LAB-005F](LAB-005F/LAB-005F-relatorio.md) | VALIDATED (15/16 PROVEN; SRV-13 PARTIAL_PROVEN) | Arquitetura do servidor (`glinkd`, `gamedbd`, `uniquenamed`, `gfactiond`, `gdeliveryd`, `gs`) e [PW126-CATALOGO-UNIFICADO.md](LAB-005F/PW126-CATALOGO-UNIFICADO.md) | `25/25` SHA-256 revalidados; `SRV-13` mantido como `PARTIAL_PROVEN` (`libtask.so` não extraída); `PW-H03` mantida como hipótese pendente; nenhuma execução em runtime. |
+| [LAB-005G](LAB-005G/LAB-005G-relatorio.md) | PLANNING_READY | Consolidação geral, matriz de reaproveitamento, arquitetura de 14 módulos, protótipos `PROTO-01`–`PROTO-03` (`TEC-01`–`TEC-12`) e plano `DEC-027` (`0.0.1`–`0.1.0`) | Separa explicitamente decisões `APPROVED` de tecnologias `CANDIDATE / UNVALIDATED`. Nenhuma implementação ou `PROTO-01` foi iniciada sem autorização explícita. |

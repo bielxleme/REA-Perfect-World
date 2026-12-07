@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.12-lot004 — 07/12/2026
+
+- consolidados como `SRC-009` os relatórios sanitizados `LAB-005A` a `LAB-005G` e os três catálogos técnicos de referência do Perfect World 1.2.6 (`PW126-CATALOGO-FORMULAS.md`, `PW126-CATALOGO-GRAFICO.md`, `PW126-CATALOGO-UNIFICADO.md`), com hashes SHA-256 em `governance/labs/LAB_MANIFEST.json`;
+- formalizado o registro de aprovação conceitual de `DEC-031` (`APPROVED` conceitual / `PARTIAL / AWAITING_PRIMARY_SOURCE`, lacuna `GAP-027` sem reconstrução por suposição das 9 subdivisões ausentes em `SRC-001`–`SRC-008`);
+- registrado `DEC-032` (Sistema híbrido de construção, incluindo proposta inicial `DEC-032.1`) como `IN_DISCUSSION / PENDING` (não aprovada, lacuna `GAP-028`, sem alterar o vertical slice `DEC-027`);
+- incorporado o planejamento consolidado (`LAB-005G`): matriz de reaproveitamento, arquitetura de 14 módulos, protótipos `PROTO-01`–`PROTO-03` (`TEC-01`–`TEC-12`) e plano `0.0.1`–`0.1.0`, separando decisões `APPROVED` de tecnologias `CANDIDATE / UNVALIDATED`;
+- mantidos `SRV-13` como `PARTIAL_PROVEN` (`libtask.so` não extraída), `PW-H03` como hipótese pendente (`GAP-029`) e o registro explícito de verificação estática + sintética sem execução em runtime de binários originais;
+- preservadas integralmente `DEC-001`–`DEC-030` e as `111` fórmulas em `mathematics/FORMULA_CATALOG.md`; nenhum binário, VMDK, banco real, credencial, dado pessoal ou ativo bruto foi incluído; nenhuma implementação ou `PROTO-01` foi iniciada.
+
 ## 0.1.11-lot003 — 06/12/2026
 
 - consolidados como SRC-008 os registros LAB-001 a LAB-004D, com manifesto de hashes, relatórios, protótipos Python e evidências sanitizadas;

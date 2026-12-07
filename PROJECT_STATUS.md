@@ -1,8 +1,17 @@
 # Estado documental — REA Perfect World
 
-**Versão do corpus:** 0.1.11-lot003
-**Atualizado em:** 06/12/2026
+**Versão do corpus:** 0.1.12-lot004
+**Atualizado em:** 07/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Checkpoint LOTE-004
+
+Os relatórios sanitizados de engenharia reversa estática (`LAB-005A` a `LAB-005F`), os três catálogos técnicos de referência do Perfect World 1.2.6 (`PW126-CATALOGO-FORMULAS.md`, `PW126-CATALOGO-GRAFICO.md` e `PW126-CATALOGO-UNIFICADO.md`) e o planejamento consolidado de implementação (`LAB-005G`) foram incorporados em [governance/labs](governance/labs/README.md) como `SRC-009`, com hashes SHA-256 registrados em [LAB_MANIFEST.json](governance/labs/LAB_MANIFEST.json).
+
+- **Metodologia e limites:** Toda a verificação do legado PW 1.2.6 ocorreu por **análise estática offline + validação sintética** (nenhum binário original foi executado em runtime). Em `LAB-005F`, `15/16` itens `SRV-*` foram comprovados estaticamente, `SRV-13` permanece `PARTIAL_PROVEN` (`libtask.so` não extraída) e `PW-H03` permanece como hipótese pendente (`GAP-029`).
+- **Decisões:** `DEC-001`–`DEC-030` e as `111` fórmulas do catálogo próprio (`mathematics/FORMULA_CATALOG.md`) foram preservadas integralmente. `DEC-031` foi formalizada como `APPROVED` (aprovação conceitual comunicada pelo responsável) com registro `PARTIAL / AWAITING_PRIMARY_SOURCE` (`GAP-027`, sem reconstrução por suposição das 9 subdivisões ausentes em `SRC-001`–`SRC-008`). `DEC-032` (sistema híbrido de construção, incluindo `DEC-032.1`) foi registrada como `IN_DISCUSSION / PENDING` (`GAP-028`, não aprovada e sem impacto no escopo do vertical slice `DEC-027`).
+- **Planejamento arquitetural e protótipos:** `LAB-005G` consolida a matriz de reaproveitamento, a arquitetura proposta de 14 módulos, os protótipos `PROTO-01`–`PROTO-03` (`TEC-01`–`TEC-12`) e o roteiro `0.0.1`–`0.1.0` alinhado a `DEC-027`, mantendo separação estrita entre decisões `APPROVED` e tecnologias `CANDIDATE / UNVALIDATED`.
+- **Segurança e próximos passos:** Zero binários, discos VMDK/OVA, bancos reais, credenciais, dados pessoais ou ativos proprietários brutos no repositório. **Nenhuma implementação de jogo ou `PROTO-01` foi iniciada**; o início de `PROTO-01` aguarda autorização explícita do responsável.
 
 ## Checkpoint LOTE-002
 

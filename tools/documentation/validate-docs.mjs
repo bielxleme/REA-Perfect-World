@@ -20,7 +20,13 @@ const required = [
   'PROJECT_STATUS.md', 'DOCUMENTATION_INDEX.md', 'SOURCE_INVENTORY.md', 'GLOSSARY.md',
   'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/source_extracts/README.md',
   'audit/COVERAGE_REPORT.md', 'audit/FINAL_REPORT.md',
-  'governance/GOV-001.md', 'governance/GOV-002.md', 'governance/GOV-003.md', 'governance/labs/README.md', 'governance/labs/LAB_MANIFEST.json', 'mathematics/FORMULA_CATALOG.md',
+  'governance/GOV-001.md', 'governance/GOV-002.md', 'governance/GOV-003.md', 'governance/labs/README.md', 'governance/labs/LAB_MANIFEST.json',
+  'governance/labs/LAB-005A/LAB-005A-relatorio.md', 'governance/labs/LAB-005B/LAB-005B-relatorio.md', 'governance/labs/LAB-005C/LAB-005C-relatorio.md',
+  'governance/labs/LAB-005D/LAB-005D-relatorio.md', 'governance/labs/LAB-005D/PW126-CATALOGO-FORMULAS.md',
+  'governance/labs/LAB-005E/LAB-005E-relatorio.md', 'governance/labs/LAB-005E/PW126-CATALOGO-GRAFICO.md',
+  'governance/labs/LAB-005F/LAB-005F-relatorio.md', 'governance/labs/LAB-005F/PW126-CATALOGO-UNIFICADO.md',
+  'governance/labs/LAB-005G/LAB-005G-relatorio.md',
+  'mathematics/FORMULA_CATALOG.md',
   'charts/GRAPH-PROG-001.md', 'charts/GRAPH-PROG-001.csv', 'simulations/SIM-PROG-001.md', 'simulations/SIM-CLASS-EXPANSION-001.md', 'simulations/class-expansion-lab.html', 'simulations/class-expansion-lab.js', 'simulations/SIM-EQUIPMENT-BALANCE-001.md', 'simulations/SIM-SKILL-BALANCE-001.md', 'simulations/SIM-RESOURCE-BALANCE-001.md', 'simulations/lot02-balance-labs.html', 'simulations/lot02-balance-labs.js', 'simulations/SIM-AGENT-PERFORMANCE-001.md', 'simulations/SIM-WORLD-STREAMING-001.md', 'simulations/SIM-ECOSYSTEM-001.md', 'simulations/SIM-ECONOMY-STABILITY-001.md', 'simulations/lot03-observation-labs.html', 'simulations/lot03-observation-labs.js', 'simulations/SIM-CRAFTING-BALANCE-001.md', 'simulations/lot04-crafting-lab.html', 'simulations/lot04-crafting-lab.js', 'simulations/SIM-RECOVERY-BALANCE-001.md', 'simulations/lot04-recovery-lab.html', 'simulations/lot04-recovery-lab.js', 'simulations/SIM-LOT-002.md', 'visual_references/RECOVERY_REGISTER.md',
   'knowledge-center/index.html', 'knowledge-center/app.js', 'knowledge-center/styles.css',
 ];
@@ -28,9 +34,9 @@ for (const relativePath of required) await expectFile(relativePath);
 
 const manifest = JSON.parse(await readFile(path.join(root, 'MANIFEST.json'), 'utf8'));
 checks += 1;
-if (manifest.decisions?.length !== 30) failures.push(`MANIFEST.json must list 30 decision records, found ${manifest.decisions?.length ?? 0}.`);
+if (manifest.decisions?.length !== 32) failures.push(`MANIFEST.json must list 32 decision records, found ${manifest.decisions?.length ?? 0}.`);
 checks += 1;
-if (manifest.documentationVersion !== '0.1.11-lot003') failures.push(`Unexpected documentation version: ${manifest.documentationVersion ?? 'missing'}.`);
+if (manifest.documentationVersion !== '0.1.12-lot004') failures.push(`Unexpected documentation version: ${manifest.documentationVersion ?? 'missing'}.`);
 checks += 1;
 if (!manifest.sources?.some((source) => source.id === 'SRC-004' && source.accessibility === 'AVAILABLE_RELATED_ONLY')) failures.push('MANIFEST.json must distinguish the shared related conversation as SRC-004.');
 checks += 1;
@@ -41,6 +47,8 @@ checks += 1;
 if (!manifest.sources?.some((source) => source.id === 'SRC-007' && source.accessibility === 'AVAILABLE_IN_CONVERSATION')) failures.push('MANIFEST.json must record the LOTE-002 source as SRC-007.');
 checks += 1;
 if (!manifest.sources?.some((source) => source.id === 'SRC-008' && source.accessibility === 'AVAILABLE_LOCAL_SANITIZED')) failures.push('MANIFEST.json must record sanitized laboratory records as SRC-008.');
+checks += 1;
+if (!manifest.sources?.some((source) => source.id === 'SRC-009' && source.accessibility === 'AVAILABLE_LOCAL_SANITIZED')) failures.push('MANIFEST.json must record LOTE-004 reverse engineering and planning records as SRC-009.');
 checks += 1;
 if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-01' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-01 recovery batch.');
 checks += 1;
@@ -83,6 +91,22 @@ for (const id of ['DEC-027', 'DEC-028', 'DEC-029', 'DEC-030']) {
   }
 }
 
+checks += 1;
+{
+  const dec31 = manifest.decisions?.find((record) => record.id === 'DEC-031');
+  if (dec31?.source !== 'SRC-009' || dec31?.decisionState !== 'APPROVED' || dec31?.recordState !== 'PARTIAL' || dec31?.recoveryClassification !== 'AWAITING_PRIMARY_SOURCE') {
+    failures.push('DEC-031 must record APPROVED conceptual status with PARTIAL / AWAITING_PRIMARY_SOURCE from SRC-009.');
+  }
+}
+
+checks += 1;
+{
+  const dec32 = manifest.decisions?.find((record) => record.id === 'DEC-032');
+  if (dec32?.source !== 'SRC-009' || dec32?.decisionState !== 'IN_DISCUSSION' || dec32?.formalApprovalState !== 'PENDING' || dec32?.recordState !== 'PARTIAL') {
+    failures.push('DEC-032 must record IN_DISCUSSION / PENDING status with PARTIAL record state from SRC-009.');
+  }
+}
+
 for (const decision of manifest.decisions ?? []) {
   await expectFile(decision.path);
   checks += 1;
@@ -101,7 +125,12 @@ const localMarkdownFiles = [
   'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/source_extracts/README.md',
   'audit/COVERAGE_REPORT.md', 'audit/FINAL_REPORT.md',
   'governance/GOV-001.md', 'governance/GOV-002.md', 'governance/GOV-003.md', 'governance/labs/README.md', 'decisions/README.md', 'decisions/DEC-001.md', 'decisions/DEC-002.md', 'decisions/DEC-003.md', 'decisions/DEC-004.md', 'decisions/DEC-005.md', 'decisions/DEC-006.md', 'decisions/DEC-007.md', 'decisions/DEC-008.md', 'decisions/DEC-009.md', 'decisions/DEC-010.md', 'decisions/DEC-011.md', 'decisions/DEC-012.md', 'decisions/DEC-013.md', 'decisions/DEC-014.md', 'decisions/DEC-015.md', 'decisions/DEC-016.md', 'decisions/DEC-017.md', 'decisions/DEC-018.md', 'decisions/DEC-019.md', 'decisions/DEC-020.md', 'decisions/DEC-024.md',
-  'decisions/DEC-025.md', 'decisions/DEC-026.md', 'decisions/DEC-027.md', 'decisions/DEC-028.md', 'decisions/DEC-029.md', 'decisions/DEC-030.md', 'mathematics/FORMULA_CATALOG.md',
+  'decisions/DEC-025.md', 'decisions/DEC-026.md', 'decisions/DEC-027.md', 'decisions/DEC-028.md', 'decisions/DEC-029.md', 'decisions/DEC-030.md', 'decisions/DEC-031.md', 'decisions/DEC-032.md', 'mathematics/FORMULA_CATALOG.md',
+  'governance/labs/LAB-005A/LAB-005A-relatorio.md', 'governance/labs/LAB-005B/LAB-005B-relatorio.md', 'governance/labs/LAB-005C/LAB-005C-relatorio.md',
+  'governance/labs/LAB-005D/LAB-005D-relatorio.md', 'governance/labs/LAB-005D/PW126-CATALOGO-FORMULAS.md',
+  'governance/labs/LAB-005E/LAB-005E-relatorio.md', 'governance/labs/LAB-005E/PW126-CATALOGO-GRAFICO.md',
+  'governance/labs/LAB-005F/LAB-005F-relatorio.md', 'governance/labs/LAB-005F/PW126-CATALOGO-UNIFICADO.md',
+  'governance/labs/LAB-005G/LAB-005G-relatorio.md',
   'charts/GRAPH-PROG-001.md', 'simulations/SIM-PROG-001.md', 'simulations/SIM-CLASS-EXPANSION-001.md', 'simulations/SIM-EQUIPMENT-BALANCE-001.md', 'simulations/SIM-SKILL-BALANCE-001.md', 'simulations/SIM-RESOURCE-BALANCE-001.md', 'simulations/SIM-AGENT-PERFORMANCE-001.md', 'simulations/SIM-WORLD-STREAMING-001.md', 'simulations/SIM-ECOSYSTEM-001.md', 'simulations/SIM-ECONOMY-STABILITY-001.md', 'simulations/SIM-CRAFTING-BALANCE-001.md', 'simulations/SIM-RECOVERY-BALANCE-001.md', 'simulations/SIM-LOT-002.md', 'visual_references/RECOVERY_REGISTER.md',
 ];
 

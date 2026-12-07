@@ -38,7 +38,11 @@
 - [Relatório de cobertura](audit/COVERAGE_REPORT.md)
 - [Relatório final da etapa](audit/FINAL_REPORT.md)
 - [Relatório de retorno](RETURN_TO_MAIN_CHAT.md)
-- [Registros de laboratório LOTE-003](governance/labs/README.md)
+- [Registros de laboratório (LOTE-003 e LOTE-004)](governance/labs/README.md)
+- [Catálogo unificado PW 1.2.6 (LAB-005F)](governance/labs/LAB-005F/PW126-CATALOGO-UNIFICADO.md)
+- [Catálogo de fórmulas PW 1.2.6 (LAB-005D)](governance/labs/LAB-005D/PW126-CATALOGO-FORMULAS.md)
+- [Catálogo gráfico PW 1.2.6 (LAB-005E)](governance/labs/LAB-005E/PW126-CATALOGO-GRAFICO.md)
+- [Consolidação geral e planejamento de implementação (LAB-005G)](governance/labs/LAB-005G/LAB-005G-relatorio.md)
 
 ## Decisões
 
@@ -50,6 +54,8 @@
 - [DEC-028 — Desenvolvimento com múltiplas IAs](decisions/DEC-028.md)
 - [DEC-029 — Execução autônoma supervisionada](decisions/DEC-029.md)
 - [DEC-030 — Testes, distribuição e atualizações](decisions/DEC-030.md)
+- [DEC-031 — Aprovação conceitual e nove subdivisões](decisions/DEC-031.md)
+- [DEC-032 — Sistema híbrido de construção (em discussão)](decisions/DEC-032.md)
 
 Os registros DEC-001–DEC-023 são extraídos do documento mestre por `tools/documentation/build-recovered-index.mjs`. DEC-001–DEC-016 trazem adendas de aprovação primária recuperada nos Lotes 1–4A. O Lote 4B acrescenta evidência primária de que DEC-017 estava `PENDING` e DEC-018–DEC-020 estavam `PENDING` no painel cronológico visível; as alegações conflitantes do texto mecânico permanecem preservadas como não confirmadas. Isso conserva o texto recuperado sem apresentá-lo como transcrição cronológica integral da conversa.
 
