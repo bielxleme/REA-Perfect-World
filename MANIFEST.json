@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.12-lot004",
+  "documentationVersion": "0.1.13-lot005",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -65,6 +65,14 @@
       "reviewedOn": "2026-12-07",
       "result": "Consolidated sanitized static reverse engineering reports LAB-005A through LAB-005F, PW 1.2.6 technical reference catalogs (formulas, graphics, unified), implementation planning LAB-005G (14 modules, PROTO-01..03, TEC-01..12), conceptual approval of DEC-031 (PARTIAL / AWAITING_PRIMARY_SOURCE), and IN_DISCUSSION record of DEC-032 (DEC-032.1). Zero binaries, VMDKs, real databases, credentials, personal data, or raw proprietary assets included.",
       "auditPath": "governance/labs/README.md"
+    },
+    {
+      "id": "SRC-010",
+      "kind": "lot-005-explicit-approval-and-prototype-reports",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-07",
+      "result": "Explicit approval of DEC-032 and its subdivisions, plus sanitized local reports for PROTO-01, PROTO-01C, PROTO-02, and PROTO-03. The reports provide validation evidence only; product implementation, raw artifacts, and missing original DEC-031/DEC-032 messages are not incorporated.",
+      "auditPath": "governance/labs/PROTOTYPE_VALIDATION_CATALOG.md"
     }
   ],
   "provenance": {
@@ -514,11 +522,11 @@
     {
       "id": "DEC-032",
       "title": "Sistema híbrido de construção",
-      "source": "SRC-009",
+      "source": "SRC-010",
       "recordState": "PARTIAL",
-      "recoveryClassification": "DOCUMENTED_EXPLICIT_INSTRUCTION",
-      "decisionState": "IN_DISCUSSION",
-      "formalApprovalState": "PENDING",
+      "recoveryClassification": "AWAITING_PRIMARY_SOURCE",
+      "decisionState": "APPROVED",
+      "formalApprovalState": "EXPLICIT_USER_APPROVAL",
       "path": "decisions/DEC-032.md"
     }
   ],

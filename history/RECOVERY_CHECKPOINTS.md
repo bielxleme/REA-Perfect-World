@@ -2,6 +2,21 @@
 
 Este registro permite retomar a auditoria sem converter cobertura parcial em consolidação integral.
 
+## CP-LOTE-005-2026-12-07
+
+| Campo | Registro |
+|---|---|
+| Estado | PARTIAL — consolidação documental e auditoria de fontes locais concluídas; fontes originais pendentes continuam ausentes |
+| Escopo | DEC-031, DEC-032, PROTO-01/01C/02/03, recomendação técnica DEC-025, convenção FML-001, índices e manifestos |
+| Fonte usada | SRC-010 (instrução explícita do responsável e relatórios locais sanitizados), SRC-009 e corpus oficial existente |
+| Evidência recuperada | Aprovação explícita de DEC-032 e subdivisões; resultados documentais dos quatro protótipos; ROUND_HALF_UP empregado nos ensaios cruzados |
+| Registro principal | [Catálogo de validação](../governance/labs/PROTOTYPE_VALIDATION_CATALOG.md) e [DEC-032](../decisions/DEC-032.md) |
+| Validações | validação documental, testes matemáticos e verificação de integridade pendentes de execução final deste lote |
+| Limites | Texto original de DEC-031 e conteúdo completo das subdivisões de DEC-032 ainda indisponíveis; nenhum código/artefato bruto de protótipo foi distribuído |
+| Próxima retomada | Publicar somente após revisão/aprovação; implementação de 0.0.1 continua fora do escopo |
+
+Não declare consolidação integral: a aprovação explícita não substitui a recuperação dos textos, anexos, referências visuais licenciadas e artefatos originais ausentes.
+
 ## CP-LOT-01-2026-12-03
 
 | Campo | Registro |

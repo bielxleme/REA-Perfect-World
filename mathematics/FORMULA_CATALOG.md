@@ -25,6 +25,14 @@ XP_{next}(n) = 100 \times n^{1.65}
 
 **Observação do Lote 1:** a interface exibiu `L=100`, `a=100`, `b=1,65` e aproximadamente `199.526 XP`. O contexto era uma proposta para DEC-006, portanto o estado permanece EXPERIMENTAL.
 
+### Convenção de conversão inteira — ROUND_HALF_UP
+
+**Estado:** `VALIDATED_PROTOTYPE`, restrito à representação inteira usada em `PROTO-01` e `PROTO-01C`; **não** aprova `FML-001` como curva de produção.
+**Fonte:** `SRC-010`, catálogo sanitizado de protótipos.
+**Regra:** quando uma instância racional/decimal de XP precisa ser convertida para inteiro não negativo, os protótipos usaram `ROUND_HALF_UP` — metade sobe, formalmente `floor(x + 0,5)` para `x >= 0`. Para a escala de meio inteiro usada na validação: `(floor(2 × XP) + 1) >> 1`.
+
+O ensaio cruzado Node.js/C# produziu `6309573444801932494344` para `L=10^12`. Esta convenção resolve apenas a conversão de representação nos protótipos; escolha de escala, domínio negativo, ponto fixo definitivo e parâmetros da curva continuam `PENDING` para a implementação autorizada.
+
 ## FML-002 — Índice de poder logarítmico
 
 **Estado:** EXPERIMENTAL.  

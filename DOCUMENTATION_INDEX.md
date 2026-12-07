@@ -43,6 +43,8 @@
 - [Catálogo de fórmulas PW 1.2.6 (LAB-005D)](governance/labs/LAB-005D/PW126-CATALOGO-FORMULAS.md)
 - [Catálogo gráfico PW 1.2.6 (LAB-005E)](governance/labs/LAB-005E/PW126-CATALOGO-GRAFICO.md)
 - [Consolidação geral e planejamento de implementação (LAB-005G)](governance/labs/LAB-005G/LAB-005G-relatorio.md)
+- [Catálogo sanitizado de validação dos protótipos](governance/labs/PROTOTYPE_VALIDATION_CATALOG.md)
+- [Recomendação técnica pós-protótipos da DEC-025](decisions/DEC-025-TECHNICAL-RECOMMENDATION.md)
 
 ## Decisões
 
@@ -55,7 +57,7 @@
 - [DEC-029 — Execução autônoma supervisionada](decisions/DEC-029.md)
 - [DEC-030 — Testes, distribuição e atualizações](decisions/DEC-030.md)
 - [DEC-031 — Aprovação conceitual e nove subdivisões](decisions/DEC-031.md)
-- [DEC-032 — Sistema híbrido de construção (em discussão)](decisions/DEC-032.md)
+- [DEC-032 — Sistema híbrido de construção (aprovada; texto parcial)](decisions/DEC-032.md)
 
 Os registros DEC-001–DEC-023 são extraídos do documento mestre por `tools/documentation/build-recovered-index.mjs`. DEC-001–DEC-016 trazem adendas de aprovação primária recuperada nos Lotes 1–4A. O Lote 4B acrescenta evidência primária de que DEC-017 estava `PENDING` e DEC-018–DEC-020 estavam `PENDING` no painel cronológico visível; as alegações conflitantes do texto mecânico permanecem preservadas como não confirmadas. Isso conserva o texto recuperado sem apresentá-lo como transcrição cronológica integral da conversa.
 

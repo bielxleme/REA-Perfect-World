@@ -1,8 +1,17 @@
 # Estado documental — REA Perfect World
 
-**Versão do corpus:** 0.1.12-lot004
+**Versão do corpus:** 0.1.13-lot005
 **Atualizado em:** 07/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Checkpoint LOTE-005
+
+O LOTE-005 consolidou o [catálogo sanitizado de validação dos protótipos](governance/labs/PROTOTYPE_VALIDATION_CATALOG.md) como `SRC-010`: `PROTO-01`, `PROTO-01C`, `PROTO-02` e `PROTO-03` permaneceram fora do repositório, e somente seus resultados, limites e proveniência foram documentados. A [recomendação técnica pós-protótipos da DEC-025](decisions/DEC-025-TECHNICAL-RECOMMENDATION.md) mantém a arquitetura híbrida aprovada e recomenda C#/.NET, Godot 4, SQLite WAL e oráculos/scripts locais como componentes substituíveis, sem promover versões ou fornecedores a decisão definitiva.
+
+- **DEC-031:** busca local não recuperou suas fontes originais pendentes; `APPROVED` conceitual e `GAP-027` permanecem inalterados.
+- **DEC-032:** o responsável aprovou explicitamente a decisão e suas subdivisões. O estado passa a `APPROVED`, mas o registro permanece `PARTIAL / AWAITING_PRIMARY_SOURCE`, porque somente o texto de `DEC-032.1` está disponível (`GAP-028`).
+- **FML-001:** foi registrada a convenção `ROUND_HALF_UP` como evidência de representação inteira de protótipo; a fórmula e seus parâmetros continuam `EXPERIMENTAL`.
+- **Limite de execução:** nenhuma implementação de produto, incluindo `0.0.1`, foi iniciada; código, bancos, logs, capturas, binários e ativos continuam fora do repositório.
 
 ## Checkpoint LOTE-004
 

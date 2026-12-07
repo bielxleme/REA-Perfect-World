@@ -1,0 +1,25 @@
+# DEC-025 — Recomendação técnica pós-protótipos
+
+**Estado:** `RECOMMENDED_TECHNICAL / VALIDATED_PROTOTYPE`  
+**Decisão-mãe:** [DEC-025](DEC-025.md), `APPROVED` para arquitetura híbrida, modular e desacoplada.  
+**Fonte:** `SRC-010` e [catálogo sanitizado de protótipos](../governance/labs/PROTOTYPE_VALIDATION_CATALOG.md).  
+**Não é:** uma alteração silenciosa da DEC-025, aprovação de fornecedor, início de `0.0.1` ou aceitação de parâmetros experimentais.
+
+## Recomendação
+
+Para uma futura implementação autorizada, a evidência atual recomenda a seguinte combinação, mantida modular e substituível por contratos:
+
+| Camada | Recomendação técnica | Base de evidência | Estado |
+|---|---|---|---|
+| Regras / simulação | C#/.NET com `BigInteger`, `Int64` verificado e ponto fixo quando for necessário determinismo bit a bit | `PROTO-01C` demonstrou paridade controlada com o protótipo Node e validação pelo oráculo | `RECOMMENDED_TECHNICAL` |
+| Cliente visual | Godot 4, com camada visual separada do Game Core | `PROTO-03` validou contrato desacoplado e invariância em cena sintética | `RECOMMENDED_TECHNICAL` |
+| Persistência local | SQLite WAL, migrações versionadas e ledger idempotente | `PROTO-02` validou cenários controlados de WAL, rollback e concorrência | `RECOMMENDED_TECHNICAL` |
+| Automação / oráculos | Scripts locais determinísticos e Python para validação independente | `PROTO-01` e `PROTO-01C` usaram verificações cruzadas | `RECOMMENDED_TECHNICAL` |
+
+## Restrições preservadas
+
+- Godot, .NET, SQLite, formatos GLB/KTX2 e bibliotecas de IA permanecem componentes substituíveis; a DEC-025 aprova a arquitetura, não versões, licenças ou desempenho de produtos individuais.
+- Toda fórmula própria continua `EXPERIMENTAL` até balanceamento e decisão apropriada.
+- Metas de performance foram medidas em cenários sintéticos e hardware específico; exigem revalidação reprodutível por alvo.
+- A dependência que apresentou alerta `NU1903` no complemento C# exige auditoria de cadeia de dependências antes de qualquer distribuição.
+- A migração desta recomendação para código de produto requer autorização específica, contratos versionados, revisão de segurança/licenças e nova bateria de testes.

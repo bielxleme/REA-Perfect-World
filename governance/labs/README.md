@@ -4,6 +4,7 @@
 **Fontes de importação:**
 - `SRC-008` (LOTE-003, revisado em 06/12/2026): coordenação experimental de IAs e investigação REA em executável de teste (`LAB-001`–`LAB-004D`).
 - `SRC-009` (LOTE-004, consolidado em 07/12/2026): relatórios sanitizados de engenharia reversa estática do Perfect World 1.2.6 (`LAB-005A`–`LAB-005F`), catálogos técnicos de referência (`PW126-CATALOGO-FORMULAS.md`, `PW126-CATALOGO-GRAFICO.md`, `PW126-CATALOGO-UNIFICADO.md`) e consolidação arquitetural e de protótipos (`LAB-005G`).
+- `SRC-010` (LOTE-005, consolidado em 07/12/2026): catálogo sanitizado de resultados dos protótipos isolados `PROTO-01`, `PROTO-01C`, `PROTO-02` e `PROTO-03`, sem código, bancos, executáveis ou ativos brutos.
 
 **Política de segurança:** Este repositório contém **exclusivamente documentação, relatórios, catálogos técnicos e evidências sanitizadas**. Nenhum binário original, disco virtual (`.vmdk`/`.ova`), banco de dados real, ativo bruto proprietário, credencial ou dado pessoal é distribuído.
 
@@ -48,3 +49,5 @@ Consulte [DEC-028](../../decisions/DEC-028.md), [DEC-029](../../decisions/DEC-02
 | [LAB-005E](LAB-005E/LAB-005E-relatorio.md) | VALIDATED | Pipeline gráfico, modelos, esqueletos, animações, terreno e [PW126-CATALOGO-GRAFICO.md](LAB-005E/PW126-CATALOGO-GRAFICO.md) | Proposta gráfica do REA (Godot 4, GLB/glTF, KTX2, Visual Theme Engine) classificada como `CANDIDATE / UNVALIDATED`. |
 | [LAB-005F](LAB-005F/LAB-005F-relatorio.md) | VALIDATED (15/16 PROVEN; SRV-13 PARTIAL_PROVEN) | Arquitetura do servidor (`glinkd`, `gamedbd`, `uniquenamed`, `gfactiond`, `gdeliveryd`, `gs`) e [PW126-CATALOGO-UNIFICADO.md](LAB-005F/PW126-CATALOGO-UNIFICADO.md) | `25/25` SHA-256 revalidados; `SRV-13` mantido como `PARTIAL_PROVEN` (`libtask.so` não extraída); `PW-H03` mantida como hipótese pendente; nenhuma execução em runtime. |
 | [LAB-005G](LAB-005G/LAB-005G-relatorio.md) | PLANNING_READY | Consolidação geral, matriz de reaproveitamento, arquitetura de 14 módulos, protótipos `PROTO-01`–`PROTO-03` (`TEC-01`–`TEC-12`) e plano `DEC-027` (`0.0.1`–`0.1.0`) | Separa explicitamente decisões `APPROVED` de tecnologias `CANDIDATE / UNVALIDATED`. Nenhuma implementação ou `PROTO-01` foi iniciada sem autorização explícita. |
+
+Consulte também o [catálogo sanitizado de validação dos protótipos](PROTOTYPE_VALIDATION_CATALOG.md). Ele registra as evidências posteriores sem converter os protótipos em implementação de produto.

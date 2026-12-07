@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.13-lot005 — 07/12/2026
+
+- consolidado `SRC-010` com catálogo sanitizado de `PROTO-01`, `PROTO-01C`, `PROTO-02` e `PROTO-03`, incluindo o complemento de encerramento C#/.NET; código, bancos, executáveis, logs, capturas e ativos permanecem fora do repositório;
+- registrada a recomendação técnica pós-protótipos para a arquitetura aprovada pela `DEC-025`, mantendo C#/.NET, Godot 4, SQLite WAL e scripts/oráculos como componentes `RECOMMENDED_TECHNICAL`, não como aprovação automática de produto ou fornecedor;
+- registrada a convenção `ROUND_HALF_UP` usada nos ensaios de `FML-001` como `VALIDATED_PROTOTYPE`, preservando fórmula e coeficientes como `EXPERIMENTAL`;
+- atualizada `DEC-032` para `APPROVED` por instrução explícita do responsável, sem inventar as subdivisões cujo texto original permanece em `GAP-028`; `DEC-031` e `GAP-027` foram re-auditadas sem nova fonte primária;
+- atualizados índice, manifesto, checkpoints, lacunas e regras de validação; nenhuma implementação de `0.0.1` foi iniciada.
+
 ## 0.1.12-lot004 — 07/12/2026
 
 - consolidados como `SRC-009` os relatórios sanitizados `LAB-005A` a `LAB-005G` e os três catálogos técnicos de referência do Perfect World 1.2.6 (`PW126-CATALOGO-FORMULAS.md`, `PW126-CATALOGO-GRAFICO.md`, `PW126-CATALOGO-UNIFICADO.md`), com hashes SHA-256 em `governance/labs/LAB_MANIFEST.json`;
