@@ -129,3 +129,10 @@ Esta passagem conclui a cobertura documental disponível até DEC-026, mas não 
 | Próxima retomada | artefatos ainda indisponíveis: anexos, assets/licenças, dados-fonte e código independente |
 
 Não declare recuperação integral: a exportação confirmou a conversa textual, mas não materializou todos os artefatos que a conversa referencia.
+
+## Checkpoint LOTE-006 (08/12/2026 — `SRC-011`)
+
+- Consolidados em [LAB-006-CONSOLIDATION-CATALOG.md](../governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md) e [LAB-006-MANIFEST.json](../governance/labs/LAB-006/LAB-006-MANIFEST.json) os 18 laboratórios `LAB-006A`–`LAB-006E-S1` (`124` funcionalidades: `57 PROVEN`, `67 PARTIAL`; `101/101` JSONs válidos; `190/190` evidências SHA-256 válidas).
+- Bloqueadores P0 atualizados: `VAL-P0-01` (`LIVE_VALIDATED_PARTIAL`), `VAL-P0-02` (`OFFLINE_RESOLVED`, sem fidelidade visual declarada) e `VAL-P0-03` (`PARTIALLY_RESOLVED`, offsets `4000/5500` mantidos `HYPOTHESIS`).
+- Ressalva de governança registrada sem omissões: Sessão S1 monitorada de `12:45:28` a `13:30:04` (`44m36s`, `0` conexões externas) sem evidência de checkpoint intermediário aos 20 minutos (`GAP-030`).
+- Nenhuma etapa do `LAB-007`, conversor definitivo, funcionalidade do REA ou versão `0.0.1` foi iniciada.

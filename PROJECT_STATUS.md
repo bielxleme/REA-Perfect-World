@@ -1,8 +1,17 @@
 # Estado documental — REA Perfect World
 
-**Versão do corpus:** 0.1.13-lot005
-**Atualizado em:** 07/12/2026
+**Versão do corpus:** 0.1.14-lot006
+**Atualizado em:** 08/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Checkpoint LOTE-006
+
+O LOTE-006 consolidou como `SRC-011` o [Catálogo Consolidado Sanitizado do LAB-006](governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md) (`LAB-006A`–`LAB-006E-S1`), preservando os registros históricos `D01`–`D13` no laboratório privado (`124` funcionalidades: `57 PROVEN`, `67 PARTIAL`, `0` promoções por inferência; `101/101` JSONs válidos; `190` evidências históricas SHA-256 válidas no `D13` + `26` evidências SHA-256 válidas na Sessão `S1`, `0` sobreposição verificada).
+
+- **Bloqueadores P0:** `VAL-P0-01` = `LIVE_VALIDATED_PARTIAL` (não bloqueia `L07-01..04`); `VAL-P0-02` = `OFFLINE_RESOLVED` (`1.874/1.875` `.gfx` parseados, fidelidade visual não comprovada, não bloqueia `L07-01`); `VAL-P0-03` = `PARTIALLY_RESOLVED` (`8.192 × 11.264 m`, `88` setores, `352` tiles, `6` marcos; offsets `4000/5500` mantidos `HYPOTHESIS`, resolver antes do `L07-06`).
+- **Ressalva de governança S1:** sessão monitorada de `12:45:28` a `13:30:04` (`44m36s`, `0` conexões externas, VM desligada em `poweroff`) sem evidência registrada de checkpoint intermediário ou autorização complementar aos 20 minutos (`GAP-030`).
+- **Decisões e requisitos atualizados:** [DEC-025](decisions/DEC-025-TECHNICAL-RECOMMENDATION.md), [DEC-026](decisions/DEC-026.md), [DEC-027](decisions/DEC-027.md), [DEC-009](decisions/DEC-009.md) (**`9/9` subdivisões aprovadas pela Opção D**), [DEC-022](decisions/DEC-022.md) (metodologia híbrida Opção D aprovada; `1/9` subdivisões narrativas aprovadas: Subdivisão 1 `APPROVED` Opção D, `2` `EM DISCUSSÃO`, `3`–`9` `PENDENTE`), [DEC-014](decisions/DEC-014.md), [Especializações e Contratos](decisions/REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md), [REA Bot Learning](decisions/REQ-LOTE006-REA-BOT-LEARNING.md), [Títulos Personalizados](decisions/REQ-LOTE006-CUSTOM-TITLES.md) e [Backlog de Discussões Futuras](decisions/BACKLOG-FUTURE-DISCUSSIONS.md).
+- **Limite de execução:** início da versão `0.0.1` mantido suspenso; nenhum lote do `LAB-007` nem funcionalidade do REA foi iniciado.
 
 ## Checkpoint LOTE-005
 

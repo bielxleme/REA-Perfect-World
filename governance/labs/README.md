@@ -5,6 +5,7 @@
 - `SRC-008` (LOTE-003, revisado em 06/12/2026): coordenação experimental de IAs e investigação REA em executável de teste (`LAB-001`–`LAB-004D`).
 - `SRC-009` (LOTE-004, consolidado em 07/12/2026): relatórios sanitizados de engenharia reversa estática do Perfect World 1.2.6 (`LAB-005A`–`LAB-005F`), catálogos técnicos de referência (`PW126-CATALOGO-FORMULAS.md`, `PW126-CATALOGO-GRAFICO.md`, `PW126-CATALOGO-UNIFICADO.md`) e consolidação arquitetural e de protótipos (`LAB-005G`).
 - `SRC-010` (LOTE-005, consolidado em 07/12/2026): catálogo sanitizado de resultados dos protótipos isolados `PROTO-01`, `PROTO-01C`, `PROTO-02` e `PROTO-03`, sem código, bancos, executáveis ou ativos brutos.
+- `SRC-011` (LOTE-006, consolidado em 08/12/2026): consolidação sanitizada dos laboratórios `LAB-006A`–`LAB-006C`, `LAB-006D01`–`LAB-006D13`, `LAB-006E` e `LAB-006E-S1`, estado dos bloqueadores `VAL-P0-01..03`, reconciliações `REC-01..17` e preparação conceitual do `LAB-007` (não iniciado).
 
 **Política de segurança:** Este repositório contém **exclusivamente documentação, relatórios, catálogos técnicos e evidências sanitizadas**. Nenhum binário original, disco virtual (`.vmdk`/`.ova`), banco de dados real, ativo bruto proprietário, credencial ou dado pessoal é distribuído.
 
@@ -51,3 +52,7 @@ Consulte [DEC-028](../../decisions/DEC-028.md), [DEC-029](../../decisions/DEC-02
 | [LAB-005G](LAB-005G/LAB-005G-relatorio.md) | PLANNING_READY | Consolidação geral, matriz de reaproveitamento, arquitetura de 14 módulos, protótipos `PROTO-01`–`PROTO-03` (`TEC-01`–`TEC-12`) e plano `DEC-027` (`0.0.1`–`0.1.0`) | Separa explicitamente decisões `APPROVED` de tecnologias `CANDIDATE / UNVALIDATED`. Nenhuma implementação ou `PROTO-01` foi iniciada sem autorização explícita. |
 
 Consulte também o [catálogo sanitizado de validação dos protótipos](PROTOTYPE_VALIDATION_CATALOG.md). Ele registra as evidências posteriores sem converter os protótipos em implementação de produto.
+
+## LOTE-006 — Catalogação Sistemática, Validações Offline e Sessão S1 (LAB-006A a LAB-006E-S1)
+
+Consulte o [Catálogo Consolidado Sanitizado do LAB-006](LAB-006/LAB-006-CONSOLIDATION-CATALOG.md) e o [Manifesto Sanitizado do LAB-006](LAB-006/LAB-006-MANIFEST.json), preservando integralmente os registros históricos `D01`–`D13` no laboratório privado e registrando o estado dos bloqueadores `VAL-P0-01` (`LIVE_VALIDATED_PARTIAL`), `VAL-P0-02` (`OFFLINE_RESOLVED`) e `VAL-P0-03` (`PARTIALLY_RESOLVED`), bem como a ressalva de governança da Sessão S1 (`44m36s` sem evidência de checkpoint intermediário aos 20 minutos). Nenhum lote do `LAB-007` ou versão `0.0.1` foi iniciado.

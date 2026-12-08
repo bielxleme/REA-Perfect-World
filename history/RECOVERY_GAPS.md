@@ -44,3 +44,9 @@
 - **GAP-009 e GAP-010:** imagens, licenças, referências externas e resultados de pesquisa continuam `BLOCKED` ou `PARTIAL` conforme a linha original.
 
 Nenhuma lacuna desta lista deve ser preenchida por conjectura. Quando uma fonte for recebida, registre-a no inventário, preserve sua proveniência e reavalie apenas os itens diretamente cobertos.
+
+## Lacunas registradas no LOTE-006 (08/12/2026 — `SRC-011`)
+
+- **`GAP-030` (Governança operacional — Sessão S1):** a Sessão ao Vivo S1 foi monitorada de `12:45:28` a `13:30:04` (`44m36s`, `0` conexões externas, VM desligada em `poweroff`), ultrapassando a marca prevista de `20` minutos sem evidência de checkpoint intermediário ou autorização complementar registrada aos 20 minutos. Registrado transparentemente sem justificativas inventadas.
+- **`GAP-031` (Fronteiras técnicas abertas pós-`LAB-006E-S1`):** permanecem abertas sem promoção por inferência as estruturas internas completas dos hulls `.cld`/`.ecbsd` e `movemap`/`airmap`/`watermap`, a movimentação aérea (não testada em S1), os `4` tipos de elemento GFX desconhecidos (`VAL-P0-02`), a fidelidade visual dos `1.875` `.gfx`, a confirmação dos offsets cartográficos `X0=4000`/`Z0=5500` (`HYPOTHESIS`), `SRV-13` (`libtask.so`) e as exceções do multiplicador PvP `0,25x`.
+- **`GAP-032` (Subdivisões narrativas da `DEC-022` e backlog conceitual):** a metodologia híbrida da `DEC-022` e a Subdivisão `1` (`Origem do mundo`, Opção D) foram aprovadas (`1/9`), permanecendo abertas a Subdivisão `2` (`EM DISCUSSÃO`) e as Subdivisões `3`–`9` (`PENDENTE`); recompensas progressivas de login diário e proposta de auto-route pelo mapa mundial permanecem fora do conjunto aprovado ([BACKLOG-FUTURE-DISCUSSIONS.md](../decisions/BACKLOG-FUTURE-DISCUSSIONS.md)). *(Subdivisões `8` e `9` da `DEC-009` foram concluídas e aprovadas na revisão complementar do LOTE-006.)*

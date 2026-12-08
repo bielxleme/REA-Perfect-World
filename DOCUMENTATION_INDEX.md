@@ -44,7 +44,13 @@
 - [Catálogo gráfico PW 1.2.6 (LAB-005E)](governance/labs/LAB-005E/PW126-CATALOGO-GRAFICO.md)
 - [Consolidação geral e planejamento de implementação (LAB-005G)](governance/labs/LAB-005G/LAB-005G-relatorio.md)
 - [Catálogo sanitizado de validação dos protótipos](governance/labs/PROTOTYPE_VALIDATION_CATALOG.md)
+- [Catálogo consolidado sanitizado do LAB-006 (LAB-006A a LAB-006E-S1)](governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md)
+- [Manifesto sanitizado do LAB-006](governance/labs/LAB-006/LAB-006-MANIFEST.json)
 - [Recomendação técnica pós-protótipos da DEC-025](decisions/DEC-025-TECHNICAL-RECOMMENDATION.md)
+- [Requisitos LOTE-006 — Especializações e Contratos](decisions/REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md)
+- [Requisitos LOTE-006 — REA Bot Learning](decisions/REQ-LOTE006-REA-BOT-LEARNING.md)
+- [Requisitos LOTE-006 — Sistema de Títulos Personalizados](decisions/REQ-LOTE006-CUSTOM-TITLES.md)
+- [Backlog conceitual de discussões futuras](decisions/BACKLOG-FUTURE-DISCUSSIONS.md)
 
 ## Decisões
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.13-lot005",
+  "documentationVersion": "0.1.14-lot006",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -73,6 +73,14 @@
       "reviewedOn": "2026-12-07",
       "result": "Explicit approval of DEC-032 and its subdivisions, plus sanitized local reports for PROTO-01, PROTO-01C, PROTO-02, and PROTO-03. The reports provide validation evidence only; product implementation, raw artifacts, and missing original DEC-031/DEC-032 messages are not incorporated.",
       "auditPath": "governance/labs/PROTOTYPE_VALIDATION_CATALOG.md"
+    },
+    {
+      "id": "SRC-011",
+      "kind": "lot-006-pw126-cataloging-and-live-s1",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-08",
+      "result": "Consolidated sanitized records for LAB-006A through LAB-006E-S1 (124 features: 57 PROVEN, 67 PARTIAL; 190 D13 + 26 S1 SHA-256 verified evidences separated by normalized path with 0 path overlap, 216 distinct normalized paths without claiming 216 unique SHA-256 contents), P0 blocker statuses (VAL-P0-01 LIVE_VALIDATED_PARTIAL, VAL-P0-02 OFFLINE_RESOLVED, VAL-P0-03 PARTIALLY_RESOLVED), REC-01..17 reconciliations (incl. primary-source verified REC-11 PW-F12/F13 vs PW-F14), S1 20-min checkpoint governance caveat (GAP-030), updated DEC-025/026/027, DEC-009 (9/9 subdivisions APPROVED Option D), DEC-022 (hybrid Option D methodology APPROVED, 1/9 narrative subdivisions approved: 1 APPROVED Option D, 2 IN_DISCUSSION, 3..9 PENDING), DEC-014, approved requirements for Specializations/Contracts, REA Bot Learning, Custom Titles, conceptual backlog, and LAB-007 preparation (not started). Zero binaries, databases, credentials, personal data, or raw captures included.",
+      "auditPath": "governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md"
     }
   ],
   "provenance": {

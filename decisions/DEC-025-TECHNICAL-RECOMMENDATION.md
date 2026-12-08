@@ -23,3 +23,16 @@ Para uma futura implementação autorizada, a evidência atual recomenda a segui
 - Metas de performance foram medidas em cenários sintéticos e hardware específico; exigem revalidação reprodutível por alvo.
 - A dependência que apresentou alerta `NU1903` no complemento C# exige auditoria de cadeia de dependências antes de qualquer distribuição.
 - A migração desta recomendação para código de produto requer autorização específica, contratos versionados, revisão de segurança/licenças e nova bateria de testes.
+
+## Atualização LOTE-006 (08/12/2026 — `SRC-011`)
+
+Consolidação da arquitetura tecnológica aprovada (preservando modularidade, substituibilidade e restrições dos protótipos):
+
+- **Game Core:** `C#/.NET` com `Int64` verificado e `BigInteger` quando necessário, e `FML-001` com arredondamento `ROUND_HALF_UP`.
+- **Representação visual:** `Godot 4`, desacoplada do Game Core.
+- **Persistência local:** `SQLite` (modo `WAL`, migrações versionadas e ledger idempotente).
+- **REA Studio:** `TypeScript / Node.js`.
+- **Automação e conversão:** `Python` e `Node.js`.
+- **Formatos de ativos:** `GLB` e `KTX2`, preservando alternativas compatíveis (ex.: fallback PNG observado no `PROTO-03` `TEC-11`).
+- **Separação estrutural obrigatória:** Game Core, apresentação visual, persistência e ferramentas permanecem desacoplados por contratos versionados.
+- **Limitações preservadas (não validadas):** desempenho/compatibilidade mobile não comprovados, auditoria da dependência `NU1903` no complemento C# pendente, e início da versão `0.0.1` mantido suspenso.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.14-lot006 — 08/12/2026
+
+- consolidado `SRC-011` (`LOTE-006`) com o catálogo sanitizado e manifesto de `LAB-006A`, `LAB-006B`, `LAB-006C`, `LAB-006D01`–`LAB-006D13`, `LAB-006E` e `LAB-006E-S1` (`governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md` e `LAB-006-MANIFEST.json`), preservando integralmente os registros históricos `D01`–`D13` no laboratório privado;
+- consolidado o estado dos bloqueadores P0: `VAL-P0-01` (`LIVE_VALIDATED_PARTIAL`), `VAL-P0-02` (`OFFLINE_RESOLVED` — `1.874/1.875` `.gfx` parseados, `1.846` únicos, `18` tipos sendo `4` desconhecidos, sem declarar fidelidade visual) e `VAL-P0-03` (`PARTIALLY_RESOLVED` — `8.192 × 11.264 m`, `88` setores, `352` tiles, `6` marcos `M1`–`M6`, offsets `4000/5500` mantidos como `HYPOTHESIS`);
+- registradas todas as reconciliações (`REC-01`–`REC-17`), incluindo `List 77` (`150/150` valores, platô armazenado `1.750.000.000` em `L104–150` diferenciado do comportamento efetivo), `REC-17` (ausência de auto-route por clique no minimapa/mapa no PW 1.2.6; minimapa preservado como evolução do REA e mapa mundial como `PROPOSAL`) e a ressalva de governança da Sessão S1 (`12:45:28–13:30:04`, `44m36s`, sem evidência de checkpoint intermediário aos 20 minutos);
+- atualizadas `DEC-025` (arquitetura tecnológica consolidada), `DEC-026` e `DEC-027` (metodologia revisada de 10 etapas, `PW Reference` antes da transformação em REA, `0.0.1` suspensa), `DEC-009` (**`9/9` subdivisões aprovadas pela Opção D**, incluindo Subdivisão 8 Desempenho/Otimização e Subdivisão 9 Integração com REA Studio, mantendo metas/frequências/mockups como `EXPERIMENTAL`), `DEC-022` (metodologia híbrida Opção D aprovada e **`1/9` subdivisões narrativas aprovadas**: Subdivisão 1 Origem do mundo `APPROVED` Opção D, Subdivisão 2 `EM DISCUSSÃO`, `3`–`9` `PENDENTE`, preservando integralmente a sugestão do usuário e mantendo nomes de eras/capítulos como conceituais) e `DEC-014` (vínculo narrativo com missões principais);
+- verificada em fonte primária a `REC-11` (`PW-F12` reparo e `PW-F13` venda NPC presentes em `PROTO-04`/`PROTO-04B`; `PW-F14` compra NPC ausente em ambos) e registradas separadamente as `190` evidências históricas do `D13` e as `26` evidências da Sessão `S1` (`0` sobreposição por caminho normalizado → `216` caminhos distintos normalizados, sem declarar `216` conteúdos únicos por SHA-256);
+- registrados sem criação de `DEC-033+` arbitrários: Especializações e Contratos (`9` subdivisões), REA Bot Learning, Sistema de Títulos Personalizados (preservando `Ansioso em finalizações` e `Humilde`) e Backlog Conceitual de Discussões Futuras;
+- consolidada a preparação técnica do `LAB-007` (`L07-01`–`L07-10`, candidata de região piloto Cidade das Espadas / Estalagem Pengcheng) sem iniciar `LAB-007`, conversores definitivos ou `0.0.1`; zero binários, bancos, credenciais, dados pessoais ou capturas brutas incluídos.
+
 ## 0.1.13-lot005 — 07/12/2026
 
 - consolidado `SRC-010` com catálogo sanitizado de `PROTO-01`, `PROTO-01C`, `PROTO-02` e `PROTO-03`, incluindo o complemento de encerramento C#/.NET; código, bancos, executáveis, logs, capturas e ativos permanecem fora do repositório;

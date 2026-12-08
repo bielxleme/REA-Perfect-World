@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "lotId": "LOTE-006",
+  "sourceId": "SRC-011",
+  "consolidatedOn": "2026-12-08",
+  "sanitizationPolicy": "Documentation, metadata, reconciled totals, and sanitized references only. Zero original binaries, clients, servers, VMDKs, databases, credentials, personal data, or raw captures included.",
+  "incorporatedLabs": [
+    "LAB-006A",
+    "LAB-006B",
+    "LAB-006C",
+    "LAB-006D01",
+    "LAB-006D02",
+    "LAB-006D03",
+    "LAB-006D04",
+    "LAB-006D05",
+    "LAB-006D06",
+    "LAB-006D07",
+    "LAB-006D08",
+    "LAB-006D09",
+    "LAB-006D10",
+    "LAB-006D11",
+    "LAB-006D12",
+    "LAB-006D13",
+    "LAB-006E",
+    "LAB-006E-S1"
+  ],
+  "masterCatalogTotals": {
+    "featuresBeforeDeduplication": 124,
+    "featuresAfterDeduplication": 124,
+    "proven": 57,
+    "partial": 67,
+    "hypothesis": 0,
+    "notTested": 0,
+    "promotionsByInference": 0,
+    "d01ToD12JsonFilesValidated": 101,
+    "d01ToD12UniqueEvidencesSha256Verified": 190,
+    "s1EvidencesSha256Verified": 26,
+    "d13AndS1PathOverlapVerified": 0,
+    "d13UnionS1DistinctNormalizedPaths": 216,
+    "d13UnionS1DistinctContentSha256Claimed": false,
+    "missingEvidences": 0,
+    "hashMismatches": 0
+  },
+  "decisionsComplementaryReview": {
+    "DEC-009": "9/9 subdivisions APPROVED (Option D)",
+    "DEC-022": "Hybrid methodology Option D APPROVED; 1/9 narrative subdivisions approved (1 APPROVED Option D, 2 IN_DISCUSSION, 3..9 PENDING)",
+    "REC-11": "Primary-source verified: PW-F12 (repair) and PW-F13 (NPC sell) present in PROTO-04/04B; PW-F14 (NPC buy) MISSING in both"
+  },
+  "p0Blockers": {
+    "VAL-P0-01": {
+      "status": "LIVE_VALIDATED_PARTIAL",
+      "blocksLab007Batches": "Does not block L07-01 through L07-04",
+      "pending": ["Internal binary hull structures (.cld/.ecbsd)", "movemap/airmap/watermap decoding", "Aerial flight live validation"]
+    },
+    "VAL-P0-02": {
+      "status": "OFFLINE_RESOLVED",
+      "inventoriedGfx": 1875,
+      "parsedGfx": 1874,
+      "uniqueContentSha256": 1846,
+      "totalElements": 10226,
+      "elementTypes": 18,
+      "unknownElementTypes": 4,
+      "visualFidelityProven": false,
+      "blocksLab007Batches": "Does not block conversion infrastructure (L07-01)"
+    },
+    "VAL-P0-03": {
+      "status": "PARTIALLY_RESOLVED",
+      "landmarksRecorded": 6,
+      "worldTerrainMeters": [8192, 11264],
+      "sectors": 88,
+      "tiles": 352,
+      "offsetsHypothesis": {"X0": 4000, "Z0": 5500, "status": "HYPOTHESIS"},
+      "blocksLab007Batches": "Does not block L07-01 through L07-05; must be resolved before L07-06"
+    }
+  },
+  "s1GovernanceCaveat": {
+    "monitoredWindowLocal": "12:45:28-13:30:04",
+    "durationSeconds": 2676,
+    "plannedCheckpointMinutes": 20,
+    "checkpointAt20MinEvidenced": false,
+    "complementaryAuthorizationEvidenced": false,
+    "externalConnectionsObserved": 0,
+    "finalVmState": "poweroff"
+  },
+  "lab007Preparation": {
+    "status": "PROPOSED_NOT_STARTED",
+    "candidatePilotRegion": "Cidade das Espadas / Estalagem Pengcheng",
+    "proposedBatchesCount": 10,
+    "version001Suspended": true
+  }
+}
