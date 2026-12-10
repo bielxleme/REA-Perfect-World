@@ -1,8 +1,17 @@
 # Estado documental — REA Perfect World
 
-**Versão do corpus:** 0.1.14-lot006
-**Atualizado em:** 08/12/2026
+**Versão do corpus:** 0.1.17-lot009
+**Atualizado em:** 10/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Checkpoint LOTE-009
+
+O LOTE-009 consolidou `SRC-015`, fonte contextual alternativa fornecida pelo responsável, com **9/9** subdivisões `APPROVED` pela Opção D. A fonte integral, matriz e [registro do lote](history/recovery_batches/LOT-009.md) distinguem essa recuperação contextual de uma exportação literal: mensagens originais, identificadores, timestamps, hashes históricos, código e assets continuam indisponíveis.
+
+- **Sequência autorizada:** `LOTE-009 → LAB-007 → conversores → PW Reference → GATE-001 → REA 0.0.1 → GATE-002 → REA 0.1.0 → GATE-003`.
+- **Gates:** GATE-001 exige PW Reference reconstruído, validado e aprovado explicitamente; GATE-002 e GATE-003 exigem aprovação humana. Nenhuma etapa posterior foi iniciada por esta consolidação.
+- **Pendências preservadas:** offsets `X0/Z0`, hulls/navegação/voo, `SRV-13`, `PW-H03`, GFX, PvP, automação MCP não interativa e integrações alternativas de IA seguem nos estados anteriores.
+- **Fórmulas:** o catálogo oficial permanece com 111 entradas; nove expressões LOTE-009 foram registradas separadamente como demonstrativas em [LOTE-009-EXPERIMENTAL-EXPRESSIONS.md](mathematics/LOTE-009-EXPERIMENTAL-EXPRESSIONS.md).
 
 ## Checkpoint LOTE-006
 

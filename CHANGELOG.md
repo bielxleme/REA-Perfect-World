@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.17-lot009 — 10/12/2026
+
+- consolidado `SRC-015`, fonte contextual alternativa com 9/9 subdivisões Opção D, fonte integral preservada com hash e matriz de rastreabilidade, sem alegar recuperação literal de mensagens;
+- atualizadas DEC-024 a DEC-030 para PW Reference, fidelidade multidimensional, LAB-007 supervisionado, Toolkit de conversão proposto, escopo 0.0.1/0.1.0, QA e roadmap por gates;
+- corrigida a sequência documental para `LOTE-009 → LAB-007 → conversores → PW Reference → GATE-001 → 0.0.1 → GATE-002 → 0.1.0 → GATE-003`, preservando aprovação humana em cada gate;
+- mantidas 111 fórmulas oficiais; nove expressões recuperadas foram catalogadas como experimentais, e nenhuma ferramenta, conversor, laboratório ou versão do jogo foi iniciada.
+
 ## 0.1.16-lot008 — 10/12/2026
 
 - consolidados `SRC-013` (45 mensagens de ramo alternativo explicitamente autorizado) e `SRC-014` (reconfirmação posterior de oito requisitos), sem atribuir à reconfirmação identificadores históricos inexistentes;

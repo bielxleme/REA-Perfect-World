@@ -26,6 +26,10 @@ Para uma futura implementação autorizada, a evidência atual recomenda a segui
 
 ## Atualização LOTE-006 (08/12/2026 — `SRC-011`)
 
+## Atualização LOTE-009 (`SRC-015`) — Fundação modular
+
+O LOTE-009 preserva esta arquitetura como recomendação técnica para uma fundação modular local: Game Core autoritativo, cliente Godot, persistência SQLite e módulos verificáveis. A referência a C#/.NET 10 LTS, Godot 4, TypeScript/Node.js e SQLite não converte versões, contratos ou fornecedores em decisão implementada. Domínios numéricos devem prevenir overflow e admitir `BigInteger` quando necessário; o exemplo de capacidade numérica é demonstrativo.
+
 Consolidação da arquitetura tecnológica aprovada (preservando modularidade, substituibilidade e restrições dos protótipos):
 
 - **Game Core:** `C#/.NET` com `Int64` verificado e `BigInteger` quando necessário, e `FML-001` com arredondamento `ROUND_HALF_UP`.

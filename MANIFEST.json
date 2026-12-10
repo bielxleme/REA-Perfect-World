@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.16-lot008",
+  "documentationVersion": "0.1.17-lot009",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -105,6 +105,15 @@
       "reviewedOn": "2026-12-10",
       "result": "Explicit reconfirmation of eight LOTE-008 requirements and authorization of the alternate branch. This is a new documented source, not a recovery of missing historical messages or executable artifacts.",
       "auditPath": "history/recovery_batches/LOT-008-RECONFIRMATION.md"
+    },
+    {
+      "id": "SRC-015",
+      "kind": "lot-009-contextual-recovery-provided-by-owner",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-10",
+      "sha256": "1DA305F48C0156709237883939AA3C69786FD1846C53E3B5275753440E6C6F39",
+      "result": "Contextual alternative source supplied by the owner. It records nine Option D approvals and recovered specifications, but is not a literal ChatGPT export: no original message identifiers, timestamps, historical hashes or unrecovered alternative wordings are asserted.",
+      "auditPath": "history/recovery_batches/LOT-009.md"
     }
   ],
   "provenance": {
@@ -178,6 +187,14 @@
       "secondarySource": "SRC-014",
       "status": "PARTIAL",
       "evidencePath": "history/recovery_batches/LOT-008.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-009",
+      "scope": "Contextual recovery of nine approved planning subdivisions: PW Reference, fidelity, LAB-007, conversion toolkit, pilot region, 0.0.1, 0.1.0, QA/distribution and gated roadmap",
+      "source": "SRC-015",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-009.md",
       "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
     }
   ],

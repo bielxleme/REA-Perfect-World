@@ -156,3 +156,13 @@ Não declare recuperação integral: a exportação confirmou a conversa textual
 | Evidência | [LOT-008](recovery_batches/LOT-008.md), [fonte canônica](source_extracts/LOTE-008/LOTE-008-CANONICAL-MESSAGES.sanitized.json), [comparação](source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-PROVENANCE.json) |
 | Limite | Mensagens dos oito complementos, assets, código, simuladores executáveis e fórmulas definitivas permanecem indisponíveis |
 | Próxima retomada | Só com autorização para detalhamento/implementação; não reabrir aprovações nem iniciar LOTE-009/LAB-007 |
+
+## Checkpoint LOTE-009 (10/12/2026 — `SRC-015`)
+
+| Campo | Registro |
+|---|---|
+| Estado | `PARTIAL / CONTEXTUAL_RECOVERY`; 9/9 subdivisões Opção D documentadas como `APPROVED` |
+| Fonte | Documento contextual alternativo fornecido pelo responsável, hash `1DA305F48C0156709237883939AA3C69786FD1846C53E3B5275753440E6C6F39` |
+| Evidência | [LOT-009](recovery_batches/LOT-009.md) e [matriz](source_extracts/LOTE-009/LOTE-009-9-SUBDIVISION-TRACEABILITY.md) |
+| Limite | Não é exportação literal; mensagens, IDs, timestamps, código, assets e simuladores executáveis não foram recuperados |
+| Próxima retomada | Revisão humana da consolidação; LAB-007 somente mediante autorização explícita posterior |
