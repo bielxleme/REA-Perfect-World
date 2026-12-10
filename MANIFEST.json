@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.15-lot007",
+  "documentationVersion": "0.1.16-lot008",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -89,6 +89,22 @@
       "reviewedOn": "2026-12-10",
       "result": "Canonical active branch of the official export recovered as 110 sanitized messages. Thirty-six Option D approvals across narrative, daily rewards, world map/navigation and NPC intelligence are directly traceable. Textual markup is preserved; raw export, personal conversations, assets, independent source code and executable components are excluded.",
       "auditPath": "history/recovery_batches/LOT-007.md"
+    },
+    {
+      "id": "SRC-013",
+      "kind": "lot-008-authorized-alternate-branch-recovery",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-10",
+      "result": "Forty-five sanitized messages and eighteen Option D approvals recovered from explicitly authorized alternate branch 39c8dc0b-3882-4582-b0e6-0d0534b04efa. The requested alternate conversation ID was absent from the export; branch provenance and divergence are preserved.",
+      "auditPath": "history/recovery_batches/LOT-008.md"
+    },
+    {
+      "id": "SRC-014",
+      "kind": "lot-008-explicit-owner-reconfirmation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-10",
+      "result": "Explicit reconfirmation of eight LOTE-008 requirements and authorization of the alternate branch. This is a new documented source, not a recovery of missing historical messages or executable artifacts.",
+      "auditPath": "history/recovery_batches/LOT-008-RECONFIRMATION.md"
     }
   ],
   "provenance": {
@@ -153,6 +169,15 @@
       "source": "SRC-012",
       "status": "RECOVERED_ORIGINAL",
       "evidencePath": "history/recovery_batches/LOT-007.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-008",
+      "scope": "Character creation/personalization and item crafting: eighteen Option D subdivisions plus eight owner-reconfirmed complements",
+      "source": "SRC-013",
+      "secondarySource": "SRC-014",
+      "status": "PARTIAL",
+      "evidencePath": "history/recovery_batches/LOT-008.md",
       "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
     }
   ],

@@ -1,0 +1,561 @@
+{
+  "recovery_id": "LOTE-008",
+  "systems": [
+    {
+      "system_id": "CHARACTER_CREATION",
+      "system": "Criação e personalização de personagens",
+      "methodology_sources": [
+        {
+          "sequence": 847,
+          "message_id": "bbb21e0a-97a3-4c73-8195-f9aaaedf3e1a",
+          "node_id": "bbb21e0a-97a3-4c73-8195-f9aaaedf3e1a",
+          "author": "user",
+          "create_time": 1796769997.01561,
+          "text_sha256": "43945a2faf7d11451b283d663d5362ae91a4306ddb1b4906c4138bece9ffc990"
+        },
+        {
+          "sequence": 848,
+          "message_id": "b1e92e8c-4c2c-4159-ad21-9e05106dd5f4",
+          "node_id": "b1e92e8c-4c2c-4159-ad21-9e05106dd5f4",
+          "author": "assistant",
+          "create_time": 1796769999.957114,
+          "text_sha256": "187536fe0c26b9c0585bd88598d3723950839dda62a9ff7c39d2958f53017a97"
+        },
+        {
+          "sequence": 849,
+          "message_id": "bbb210e6-ae75-4958-aa82-53e169b831d9",
+          "node_id": "bbb210e6-ae75-4958-aa82-53e169b831d9",
+          "author": "user",
+          "create_time": 1796770264.278647,
+          "text_sha256": "93f7c38d12b42bc543c7122bf4951e305e6f3c11373a5e89632aeea0e015d0d5"
+        },
+        {
+          "sequence": 850,
+          "message_id": "39a5b139-a168-4c33-9675-8ad9d62f2ef1",
+          "node_id": "39a5b139-a168-4c33-9675-8ad9d62f2ef1",
+          "author": "assistant",
+          "create_time": 1796770267.781347,
+          "text_sha256": "6e4f4afde670dbd98d31aa7b90c34383e023983c108d48d5091be5655436fce7"
+        }
+      ],
+      "subdivisions": [
+        {
+          "index": 1,
+          "expected_scope": "Criação, identidade e seleção de espécies",
+          "canonical_scope": "Identidade e características iniciais",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 851,
+              "message_id": "bbb2104b-ae34-4066-be1f-919c36f7c52d",
+              "node_id": "bbb2104b-ae34-4066-be1f-919c36f7c52d",
+              "author": "user",
+              "create_time": 1796770613.788261,
+              "text_sha256": "b946e15c8136baf1f90d2c05f0492d01ae5067715b8f14f74aae4ab2da7fbd23"
+            },
+            {
+              "sequence": 852,
+              "message_id": "6692f381-8082-4581-aed0-7ef560b86585",
+              "node_id": "6692f381-8082-4581-aed0-7ef560b86585",
+              "author": "assistant",
+              "create_time": 1796770616.974045,
+              "text_sha256": "93f70f3f3ab80b576616e174221096401a5ceac7ca4d59f5869e34fe28b01b88"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 2,
+          "expected_scope": "Personalização facial e expressões",
+          "canonical_scope": "Personalização corporal e facial",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 853,
+              "message_id": "bbb2167a-1e46-4035-8eb7-bda36ae5d0bf",
+              "node_id": "bbb2167a-1e46-4035-8eb7-bda36ae5d0bf",
+              "author": "user",
+              "create_time": 1796773160.074871,
+              "text_sha256": "3e51c79de732d79714e7f79ea24366e4ccecefa5186f2d921c1e75cd0f84c5bf"
+            },
+            {
+              "sequence": 854,
+              "message_id": "9ca3daee-11f6-46d7-8617-2c1c30965e86",
+              "node_id": "9ca3daee-11f6-46d7-8617-2c1c30965e86",
+              "author": "assistant",
+              "create_time": 1796773163.334347,
+              "text_sha256": "70607fd6431285bc0cf227a5ead247d0ee15aef5c161b981f53c834a84ad112c"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 3,
+          "expected_scope": "Personalização corporal e anatomia",
+          "canonical_scope": "Cabelos, cores e características visuais",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 855,
+              "message_id": "bbb21cdf-6b8d-47b6-a8ee-31b6c3e8cca7",
+              "node_id": "bbb21cdf-6b8d-47b6-a8ee-31b6c3e8cca7",
+              "author": "user",
+              "create_time": 1796773294.847218,
+              "text_sha256": "4b5527a99bb4f1554a45233bc8b49b82db9cd325a71116a1fecc56b189434172"
+            },
+            {
+              "sequence": 856,
+              "message_id": "ec6822d8-c9fb-472c-84a8-44f45a47959c",
+              "node_id": "ec6822d8-c9fb-472c-84a8-44f45a47959c",
+              "author": "assistant",
+              "create_time": 1796773301.234352,
+              "text_sha256": "0f73690159881dbe8aceeeb7d387a999beaaced9c2245ba0fbb1930477b044fd"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 4,
+          "expected_scope": "Características biológicas das espécies",
+          "canonical_scope": "Particularidades de cada espécie",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 857,
+              "message_id": "bbb2178d-2b4b-440f-a985-b8a50f02b48c",
+              "node_id": "bbb2178d-2b4b-440f-a985-b8a50f02b48c",
+              "author": "user",
+              "create_time": 1796773488.136802,
+              "text_sha256": "c4308adbde55dd2b7fbc36298c5555910e8eed3ffc41cf6265401b53688e7fe6"
+            },
+            {
+              "sequence": 858,
+              "message_id": "44118665-9cdc-4250-9121-3bcadc5a0bc0",
+              "node_id": "44118665-9cdc-4250-9121-3bcadc5a0bc0",
+              "author": "assistant",
+              "create_time": 1796773491.862165,
+              "text_sha256": "527c9f0c087719b6bcdc50182ac4670a0d9ccd199742b21269a40788acde80d9"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 5,
+          "expected_scope": "Cabelos, pelagem, pele e detalhes visuais",
+          "canonical_scope": "Vestimentas, cosméticos e aparência",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 859,
+              "message_id": "bbb2187a-d139-4e16-87d0-519bb1bd9f7d",
+              "node_id": "bbb2187a-d139-4e16-87d0-519bb1bd9f7d",
+              "author": "user",
+              "create_time": 1796773667.508779,
+              "text_sha256": "42865eb1ac259ffc2c46baf4b5db03cfbe53485d314bd88282886b761c007aee"
+            },
+            {
+              "sequence": 860,
+              "message_id": "0c54e2cc-6b64-4a76-ac3f-25b2c68d8988",
+              "node_id": "0c54e2cc-6b64-4a76-ac3f-25b2c68d8988",
+              "author": "assistant",
+              "create_time": 1796773670.658023,
+              "text_sha256": "3e58bb16785a5bcbce4c50b29861fba7ece2c39903ff25fa4f39130dd9aaa7e5"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 6,
+          "expected_scope": "Roupas, acessórios e aparência dos equipamentos",
+          "canonical_scope": "Alterações de aparência após a criação",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 861,
+              "message_id": "bbb21deb-5e79-45a2-9893-b1922cfd10d1",
+              "node_id": "bbb21deb-5e79-45a2-9893-b1922cfd10d1",
+              "author": "user",
+              "create_time": 1796773766.162706,
+              "text_sha256": "e3c047a271a3a31e7b7293b4b7283ac87679d16ffeb9992675d0a728c082508e"
+            },
+            {
+              "sequence": 862,
+              "message_id": "d0211771-25cd-4bef-8fd3-e9ecdb7f45c3",
+              "node_id": "d0211771-25cd-4bef-8fd3-e9ecdb7f45c3",
+              "author": "assistant",
+              "create_time": 1796773774.681974,
+              "text_sha256": "f84f9ebf0c21a25ba03225770396d5c409fac222f6253681e07db2a2a879de20"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 7,
+          "expected_scope": "Personalização contínua e evolução da aparência",
+          "canonical_scope": "Evolução visual dos personagens",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 863,
+              "message_id": "bbb21f48-37b3-4450-ba50-2eadd9ed1dfd",
+              "node_id": "bbb21f48-37b3-4450-ba50-2eadd9ed1dfd",
+              "author": "user",
+              "create_time": 1796773840.976175,
+              "text_sha256": "18df0b6cdc7ed4f12cd777d0796acd36d07ffea202c668419e388eef20c14867"
+            },
+            {
+              "sequence": 864,
+              "message_id": "23b67c6c-5615-47b8-b8b6-a888ff96308b",
+              "node_id": "23b67c6c-5615-47b8-b8b6-a888ff96308b",
+              "author": "assistant",
+              "create_time": 1796773855.361412,
+              "text_sha256": "78e4579ef58ee263ee5a813eb93b55c0724557bc567ad34ce1b05b779ec4f772"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 8,
+          "expected_scope": "Desempenho e otimização",
+          "canonical_scope": "Interface, gráficos e desempenho",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 865,
+              "message_id": "bbb21e2a-77b2-49f4-8416-a9cf323b3fc3",
+              "node_id": "bbb21e2a-77b2-49f4-8416-a9cf323b3fc3",
+              "author": "user",
+              "create_time": 1796774036.43775,
+              "text_sha256": "ac64392a67f616dfc199881106b1221737f13e22214d195b8272661f48b66295"
+            },
+            {
+              "sequence": 866,
+              "message_id": "f06ad1f8-8143-419c-b594-bd5a98cbf18b",
+              "node_id": "f06ad1f8-8143-419c-b594-bd5a98cbf18b",
+              "author": "assistant",
+              "create_time": 1796774040.685641,
+              "text_sha256": "3b0d57a957ff9e114c8270f8c30c522be71f71c540771f0c513c94db6e98a838"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 9,
+          "expected_scope": "Integração com o REA Studio",
+          "canonical_scope": "Integração com o REA Studio",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 867,
+              "message_id": "bbb21369-a6f0-43c9-bc07-b572050758e8",
+              "node_id": "bbb21369-a6f0-43c9-bc07-b572050758e8",
+              "author": "user",
+              "create_time": 1796774142.472786,
+              "text_sha256": "829c20258bff2c93ced846b917decd7487df286d6f0bbc14012f78389af486e2"
+            },
+            {
+              "sequence": 868,
+              "message_id": "729b3e4a-5fce-483c-8044-898f18bf4ccf",
+              "node_id": "729b3e4a-5fce-483c-8044-898f18bf4ccf",
+              "author": "assistant",
+              "create_time": 1796774149.069983,
+              "text_sha256": "0e3c7ceb3d993663f7db870bc954cafd787848a59e341297020bfb11d4ac0a92"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        }
+      ]
+    },
+    {
+      "system_id": "ITEM_CRAFTING",
+      "system": "Fabricação e criação de itens",
+      "methodology_sources": [
+        {
+          "sequence": 869,
+          "message_id": "bbb21a98-973a-4b81-95a5-4e01c2b4106c",
+          "node_id": "bbb21a98-973a-4b81-95a5-4e01c2b4106c",
+          "author": "user",
+          "create_time": 1796774182.783893,
+          "text_sha256": "af0982e8b472da0c0fa40822384c0e36cd9f6dd5815cce44595f3c8cd05cff42"
+        },
+        {
+          "sequence": 870,
+          "message_id": "cad75ce5-acf8-4416-8d6b-7c9d638d1a90",
+          "node_id": "cad75ce5-acf8-4416-8d6b-7c9d638d1a90",
+          "author": "assistant",
+          "create_time": 1796774189.398345,
+          "text_sha256": "a462f46402e1a9d5e6064aad7ffa1c1282ad131d35f6de9c8b13ea860f459792"
+        },
+        {
+          "sequence": 871,
+          "message_id": "bbb21f92-162e-4254-b24b-a8e844655d9f",
+          "node_id": "bbb21f92-162e-4254-b24b-a8e844655d9f",
+          "author": "user",
+          "create_time": 1796774442.280357,
+          "text_sha256": "46d513d0e886b2b2718608bc7a1659aee7380d323fd2275c16039a13393a5ba3"
+        },
+        {
+          "sequence": 872,
+          "message_id": "32eb4e25-74e9-4093-9b24-1aa0f5bc4f27",
+          "node_id": "32eb4e25-74e9-4093-9b24-1aa0f5bc4f27",
+          "author": "assistant",
+          "create_time": 1796774447.142799,
+          "text_sha256": "6b77b722f067dd8eee1095d978e95aa06f9c506a75b0a09dae7d8989161c68d0"
+        }
+      ],
+      "subdivisions": [
+        {
+          "index": 1,
+          "expected_scope": "Materiais, recursos naturais e agricultura",
+          "canonical_scope": "Receitas, materiais e categorias de fabricação",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 873,
+              "message_id": "bbb21c47-bc76-4a1a-a432-6e12e20e6b79",
+              "node_id": "bbb21c47-bc76-4a1a-a432-6e12e20e6b79",
+              "author": "user",
+              "create_time": 1796774683.465525,
+              "text_sha256": "ad893731da6d44160fc2713014316a829e97db675e483c9e298df48357b7ee60"
+            },
+            {
+              "sequence": 874,
+              "message_id": "1688f326-1aa8-4c0f-ae21-ef004d1f717f",
+              "node_id": "1688f326-1aa8-4c0f-ae21-ef004d1f717f",
+              "author": "assistant",
+              "create_time": 1796774686.728232,
+              "text_sha256": "3a66722425b9fe927c38bb124daf91e68ddc6ad4be4627847a717971250bb644"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 2,
+          "expected_scope": "Receitas e conhecimentos de fabricação",
+          "canonical_scope": "Coleta, agricultura e processamento de recursos",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 875,
+              "message_id": "bbb2118e-1329-471b-bdd7-11ae43cb0040",
+              "node_id": "bbb2118e-1329-471b-bdd7-11ae43cb0040",
+              "author": "user",
+              "create_time": 1796777592.910065,
+              "text_sha256": "cec9350c2474b30dbe0d7297023daa5cee3175bdcb0f193c70d1c4938333e43b"
+            },
+            {
+              "sequence": 876,
+              "message_id": "bbb21c69-e7e7-43bb-92d3-ec12acbb84bb",
+              "node_id": "bbb21c69-e7e7-43bb-92d3-ec12acbb84bb",
+              "author": "user",
+              "create_time": 1796777592.910715,
+              "text_sha256": "cec9350c2474b30dbe0d7297023daa5cee3175bdcb0f193c70d1c4938333e43b"
+            },
+            {
+              "sequence": 877,
+              "message_id": "b523bd73-73e3-43a8-ac4f-f172c90eea0c",
+              "node_id": "b523bd73-73e3-43a8-ac4f-f172c90eea0c",
+              "author": "assistant",
+              "create_time": 1796777596.593964,
+              "text_sha256": "b7598a34bd2f6b4c0524f4fbe0471affdcb4286ae4d3397c93caed53876d31be"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 3,
+          "expected_scope": "Profissões e especializações de fabricação",
+          "canonical_scope": "Qualidade, atributos e resultados de fabricação",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 878,
+              "message_id": "bbb211c3-e45f-4aa9-9120-d8383eac0d36",
+              "node_id": "bbb211c3-e45f-4aa9-9120-d8383eac0d36",
+              "author": "user",
+              "create_time": 1796777824.287481,
+              "text_sha256": "866bd786a65d0971a004dab4639d3f5107b740e9b1783acfd0b45a7ca907e77d"
+            },
+            {
+              "sequence": 879,
+              "message_id": "e7e37432-ff1f-46ef-895e-6b93ad119cfe",
+              "node_id": "e7e37432-ff1f-46ef-895e-6b93ad119cfe",
+              "author": "assistant",
+              "create_time": 1796777828.388325,
+              "text_sha256": "760dda1a88086ae9da6c4267f00ff35f3bb2123b5b631ecdc84dee053634f858"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 4,
+          "expected_scope": "Processos, qualidade e personalização de itens",
+          "canonical_scope": "Pesquisa, desenvolvimento de receitas e tomos",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 880,
+              "message_id": "bbb21985-22c0-4d71-938c-d8bd908eb886",
+              "node_id": "bbb21985-22c0-4d71-938c-d8bd908eb886",
+              "author": "user",
+              "create_time": 1796778055.128027,
+              "text_sha256": "36f6f835f9d92e67112b887fe2788ebf4f8c9fc587e402bc71467b79b02f13c8"
+            },
+            {
+              "sequence": 881,
+              "message_id": "070373ba-257b-4d52-85d5-d68605b3dae3",
+              "node_id": "070373ba-257b-4d52-85d5-d68605b3dae3",
+              "author": "assistant",
+              "create_time": 1796778058.439329,
+              "text_sha256": "1a30935a6b6e60f86ae26ee599459a9a3a8482a6368e423c25f712a4b6555c12"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 5,
+          "expected_scope": "Pesquisas, experimentos e fabricação de tomos",
+          "canonical_scope": "Itens únicos, extraordinários e evolução de equipamentos",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 882,
+              "message_id": "bbb21c31-6f93-4414-a584-c50beb38fab9",
+              "node_id": "bbb21c31-6f93-4414-a584-c50beb38fab9",
+              "author": "user",
+              "create_time": 1796778381.822443,
+              "text_sha256": "5f51934109c517330d53a6e2a9c5928c0a8412409e7c354c5fceb3fb6ece899b"
+            },
+            {
+              "sequence": 883,
+              "message_id": "28de3b06-8106-4452-b8f1-bbb974652573",
+              "node_id": "28de3b06-8106-4452-b8f1-bbb974652573",
+              "author": "assistant",
+              "create_time": 1796778389.540594,
+              "text_sha256": "4f7ec196c000f09bfb8510c5e9403abb566055a96b47c7cb3a1f5190120965b2"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 6,
+          "expected_scope": "Itens únicos, extraordinários e evolutivos",
+          "canonical_scope": "Progressão profissional e modalidades de fabricação",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 884,
+              "message_id": "bbb21fad-be51-4f70-81da-57624dcd431b",
+              "node_id": "bbb21fad-be51-4f70-81da-57624dcd431b",
+              "author": "user",
+              "create_time": 1796778547.429509,
+              "text_sha256": "08828ff4d698bc203b168bdd25015b9df6912b8a9d816ea8a6cf25223284dde9"
+            },
+            {
+              "sequence": 885,
+              "message_id": "bd51066d-5ae7-4393-9889-4151c00fed80",
+              "node_id": "bd51066d-5ae7-4393-9889-4151c00fed80",
+              "author": "assistant",
+              "create_time": 1796778551.005056,
+              "text_sha256": "ccb5bc2467f1c2effdac338d82d90a8c2c300dd20e9ce98cfe258321ecfa1016"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 7,
+          "expected_scope": "Oficinas, empresas e cadeias produtivas",
+          "canonical_scope": "Empresas, contratos e economia industrial",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 886,
+              "message_id": "bbb2119e-6025-42d7-83f8-c8a3f2bdc183",
+              "node_id": "bbb2119e-6025-42d7-83f8-c8a3f2bdc183",
+              "author": "user",
+              "create_time": 1796778665.003251,
+              "text_sha256": "06bb26aa0d04104a193fbe54bf9514695235c3e0e82de2da437575b2ef90e9eb"
+            },
+            {
+              "sequence": 887,
+              "message_id": "7b6db851-7922-4d96-a6ba-320b92051d73",
+              "node_id": "7b6db851-7922-4d96-a6ba-320b92051d73",
+              "author": "assistant",
+              "create_time": 1796778672.3398,
+              "text_sha256": "3289947965f214fdcab0d1a0a8fd041cd806ff3f94fd9da83d53d8f52d4ae8a1"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 8,
+          "expected_scope": "Economia, equilíbrio produtivo e participação dos bots",
+          "canonical_scope": "NPCs, bots, equilíbrio econômico e desempenho",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 888,
+              "message_id": "bbb21880-6583-49cb-9999-92ecd0ba6d01",
+              "node_id": "bbb21880-6583-49cb-9999-92ecd0ba6d01",
+              "author": "user",
+              "create_time": 1796778766.517317,
+              "text_sha256": "47e21df4b64d39e347a1be6b2e5627b4cb0533626a45747711049972be979fd0"
+            },
+            {
+              "sequence": 889,
+              "message_id": "8be7cb74-3a9f-4365-84b6-ef64ce516482",
+              "node_id": "8be7cb74-3a9f-4365-84b6-ef64ce516482",
+              "author": "assistant",
+              "create_time": 1796778773.262503,
+              "text_sha256": "e9e0255e97bb01f854513a5f5ecf1e59c35d6ff2cfe035840deb5ff676b89f29"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 9,
+          "expected_scope": "Integração com o REA Studio",
+          "canonical_scope": "Integração com o REA Studio",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 890,
+              "message_id": "bbb21489-bf4d-439f-bec5-b7617938bf1f",
+              "node_id": "bbb21489-bf4d-439f-bec5-b7617938bf1f",
+              "author": "user",
+              "create_time": 1796778900.294714,
+              "text_sha256": "829c20258bff2c93ced846b917decd7487df286d6f0bbc14012f78389af486e2"
+            },
+            {
+              "sequence": 891,
+              "message_id": "39c8dc0b-3882-4582-b0e6-0d0534b04efa",
+              "node_id": "39c8dc0b-3882-4582-b0e6-0d0534b04efa",
+              "author": "assistant",
+              "create_time": 1796778904.045637,
+              "text_sha256": "0339e886044ee3b7fb997c713ea6279b2424728695978e8584160c2763f449bb"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,8 @@
 - [Inventário do Lote 4B](history/recovery_batches/LOT-04B.md)
 - [Inventário da exportação oficial](history/recovery_batches/LOT-EXPORT-01.md)
 - [Recuperação canônica LOTE-007](history/recovery_batches/LOT-007.md)
+- [Recuperação e proveniência LOTE-008](history/recovery_batches/LOT-008.md)
+- [Reconfirmação complementar LOTE-008](history/recovery_batches/LOT-008-RECONFIRMATION.md)
 - [Área local de evidência sanitizada](history/source_extracts/README.md)
 - [Glossário](GLOSSARY.md)
 - [Changelog](CHANGELOG.md)
@@ -55,6 +57,8 @@
 - [Requisitos LOTE-007 — Recompensas diárias](decisions/REQ-LOTE007-DAILY-REWARDS.md)
 - [Requisitos LOTE-007 — Mapa-múndi e navegação](decisions/REQ-LOTE007-WORLD-MAP.md)
 - [Requisitos LOTE-007 — Inteligência dos NPCs](decisions/REQ-LOTE007-NPC-INTELLIGENCE.md)
+- [Requisitos LOTE-008 — Criação e personalização](decisions/REQ-LOTE008-CHARACTER-CREATION.md)
+- [Requisitos LOTE-008 — Fabricação e itens](decisions/REQ-LOTE008-ITEM-CRAFTING.md)
 
 ## Decisões
 

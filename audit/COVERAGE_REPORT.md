@@ -10,6 +10,16 @@
 
 Verificação de sanitação do pacote LOTE-007: nenhum e-mail, token, chave privada ou nome de usuário Windows detectado. A exportação bruta e conversas não relacionadas não foram incorporadas.
 
+## Atualização LOTE-008 — 10/12/2026
+
+| População | Cobertura | Limite |
+|---|---|---|
+| Personalização e fabricação | 18/18 subdivisões Opção D em 45 mensagens sanitizadas do ramo autorizado | ramo não é o `current_node`; autorização do responsável está registrada separadamente |
+| Oito complementos | `APPROVED_BY_RECONFIRMATION` (`SRC-014`) | texto histórico literal não recuperado |
+| Fórmulas/componentes | 111 fórmulas preservadas; 2.492 expressões candidatas e 38 SVGs inventariados | sem promoção automática, assets ou comportamento executável |
+
+O pacote sanitizado passou validação de JSON, hashes e padrões sensíveis. Nenhuma conversa bruta ou pessoal foi incorporada.
+
 ## Atualização LOTE-002 — 04/12/2026
 
 | População | Registros integrados | Cobertura | Limite |

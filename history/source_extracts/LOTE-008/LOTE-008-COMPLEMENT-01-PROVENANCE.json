@@ -1,0 +1,25 @@
+{
+  "requested_conversation_id": "6b0d6cd9-2718-83e8-95a4-52f0829ac111",
+  "requested_id_matches": [],
+  "recovered_conversation_id": "6b0d6cd9-2718-83e8-95d4-3906f2a39b4f",
+  "recovered_title": "REA - Perfect World",
+  "export_current_node": "d8b625d9-afa0-45a5-b581-8920a95bc325",
+  "selected_lote008_branch_leaf": "39c8dc0b-3882-4582-b0e6-0d0534b04efa",
+  "topology_derived_from_parent_links": {
+    "leaf_nodes": 4,
+    "fork_nodes": 3,
+    "selected_branch_is_leaf": false,
+    "current_branch_is_leaf": true
+  },
+  "current_branch_messages": 863,
+  "selected_branch_messages": 892,
+  "common_ancestral_messages": 843,
+  "first_current_only_node": "c5cbf4ae-802b-4cdc-9d60-3e7242de1045",
+  "first_selected_only_node": "bbb21d01-684b-402b-9500-d49fb9ff7c8d",
+  "lote007_published_source": {
+    "conversation_id": "6b0d6cd9-2718-83e8-95d4-3906f2a39b4f",
+    "branch": "d8b625d9-afa0-45a5-b581-8920a95bc325",
+    "message_count": 110
+  },
+  "conclusion": "Requested ID is absent from export; it differs from the single REA - Perfect World conversation ID by multiple UUID segments, not a branch node identifier."
+}

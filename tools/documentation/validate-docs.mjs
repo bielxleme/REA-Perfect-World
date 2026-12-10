@@ -18,7 +18,7 @@ const expectFile = async (relativePath) => {
 const required = [
   'README.md', 'AGENTS.md', 'CHANGELOG.md', 'MANIFEST.json', 'REA_PERFECT_WORLD.md',
   'PROJECT_STATUS.md', 'DOCUMENTATION_INDEX.md', 'SOURCE_INVENTORY.md', 'GLOSSARY.md',
-  'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/recovery_batches/LOT-007.md', 'history/source_extracts/README.md', 'history/source_extracts/LOTE-007/LOTE-007-CANONICAL-MESSAGES.sanitized.json', 'history/source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.json', 'history/source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.md', 'history/source_extracts/LOTE-007/LOTE-007-COMPONENTS-RECOVERY.json',
+  'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/recovery_batches/LOT-007.md', 'history/recovery_batches/LOT-008.md', 'history/recovery_batches/LOT-008-RECONFIRMATION.md', 'history/source_extracts/README.md', 'history/source_extracts/LOTE-007/LOTE-007-CANONICAL-MESSAGES.sanitized.json', 'history/source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.json', 'history/source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.md', 'history/source_extracts/LOTE-007/LOTE-007-COMPONENTS-RECOVERY.json', 'history/source_extracts/LOTE-008/LOTE-008-CANONICAL-MESSAGES.sanitized.json', 'history/source_extracts/LOTE-008/LOTE-008-18-SUBDIVISION-TRACEABILITY.json', 'history/source_extracts/LOTE-008/LOTE-008-18-SUBDIVISION-TRACEABILITY.md', 'history/source_extracts/LOTE-008/LOTE-008-COMPONENTS-RECOVERY.json', 'history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-PROVENANCE.json', 'history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-MATRIX.json', 'history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-MATRIX.md', 'history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-MESSAGES.sanitized.json', 'history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-COMPONENTS.json', 'history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-HASHES.json',
   'audit/COVERAGE_REPORT.md', 'audit/FINAL_REPORT.md',
   'governance/GOV-001.md', 'governance/GOV-002.md', 'governance/GOV-003.md', 'governance/labs/README.md', 'governance/labs/LAB_MANIFEST.json',
   'governance/labs/LAB-005A/LAB-005A-relatorio.md', 'governance/labs/LAB-005B/LAB-005B-relatorio.md', 'governance/labs/LAB-005C/LAB-005C-relatorio.md',
@@ -28,7 +28,7 @@ const required = [
   'governance/labs/LAB-005G/LAB-005G-relatorio.md',
   'governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md', 'governance/labs/LAB-006/LAB-006-MANIFEST.json',
   'decisions/REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md', 'decisions/REQ-LOTE006-REA-BOT-LEARNING.md',
-  'decisions/REQ-LOTE006-CUSTOM-TITLES.md', 'decisions/BACKLOG-FUTURE-DISCUSSIONS.md', 'decisions/REQ-LOTE007-DAILY-REWARDS.md', 'decisions/REQ-LOTE007-WORLD-MAP.md', 'decisions/REQ-LOTE007-NPC-INTELLIGENCE.md',
+  'decisions/REQ-LOTE006-CUSTOM-TITLES.md', 'decisions/BACKLOG-FUTURE-DISCUSSIONS.md', 'decisions/REQ-LOTE007-DAILY-REWARDS.md', 'decisions/REQ-LOTE007-WORLD-MAP.md', 'decisions/REQ-LOTE007-NPC-INTELLIGENCE.md', 'decisions/REQ-LOTE008-CHARACTER-CREATION.md', 'decisions/REQ-LOTE008-ITEM-CRAFTING.md',
   'mathematics/FORMULA_CATALOG.md',
   'charts/GRAPH-PROG-001.md', 'charts/GRAPH-PROG-001.csv', 'simulations/SIM-PROG-001.md', 'simulations/SIM-CLASS-EXPANSION-001.md', 'simulations/class-expansion-lab.html', 'simulations/class-expansion-lab.js', 'simulations/SIM-EQUIPMENT-BALANCE-001.md', 'simulations/SIM-SKILL-BALANCE-001.md', 'simulations/SIM-RESOURCE-BALANCE-001.md', 'simulations/lot02-balance-labs.html', 'simulations/lot02-balance-labs.js', 'simulations/SIM-AGENT-PERFORMANCE-001.md', 'simulations/SIM-WORLD-STREAMING-001.md', 'simulations/SIM-ECOSYSTEM-001.md', 'simulations/SIM-ECONOMY-STABILITY-001.md', 'simulations/lot03-observation-labs.html', 'simulations/lot03-observation-labs.js', 'simulations/SIM-CRAFTING-BALANCE-001.md', 'simulations/lot04-crafting-lab.html', 'simulations/lot04-crafting-lab.js', 'simulations/SIM-RECOVERY-BALANCE-001.md', 'simulations/lot04-recovery-lab.html', 'simulations/lot04-recovery-lab.js', 'simulations/SIM-LOT-002.md', 'visual_references/RECOVERY_REGISTER.md',
   'knowledge-center/index.html', 'knowledge-center/app.js', 'knowledge-center/styles.css',
@@ -39,7 +39,7 @@ const manifest = JSON.parse(await readFile(path.join(root, 'MANIFEST.json'), 'ut
 checks += 1;
 if (manifest.decisions?.length !== 32) failures.push(`MANIFEST.json must list 32 decision records, found ${manifest.decisions?.length ?? 0}.`);
 checks += 1;
-if (manifest.documentationVersion !== '0.1.15-lot007') failures.push(`Unexpected documentation version: ${manifest.documentationVersion ?? 'missing'}.`);
+if (manifest.documentationVersion !== '0.1.16-lot008') failures.push(`Unexpected documentation version: ${manifest.documentationVersion ?? 'missing'}.`);
 checks += 1;
 if (!manifest.sources?.some((source) => source.id === 'SRC-004' && source.accessibility === 'AVAILABLE_RELATED_ONLY')) failures.push('MANIFEST.json must distinguish the shared related conversation as SRC-004.');
 checks += 1;
@@ -59,6 +59,10 @@ if (!manifest.sources?.some((source) => source.id === 'SRC-011' && source.access
 checks += 1;
 if (!manifest.sources?.some((source) => source.id === 'SRC-012' && source.accessibility === 'AVAILABLE_LOCAL_SANITIZED')) failures.push('MANIFEST.json must record LOTE-007 sanitized official-export recovery as SRC-012.');
 checks += 1;
+if (!manifest.sources?.some((source) => source.id === 'SRC-013' && source.accessibility === 'AVAILABLE_LOCAL_SANITIZED')) failures.push('MANIFEST.json must record LOTE-008 alternate-branch sanitized recovery as SRC-013.');
+checks += 1;
+if (!manifest.sources?.some((source) => source.id === 'SRC-014' && source.accessibility === 'AVAILABLE_IN_CONVERSATION')) failures.push('MANIFEST.json must record LOTE-008 owner reconfirmation as SRC-014.');
+checks += 1;
 if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-01' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-01 recovery batch.');
 checks += 1;
 if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-02' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOT-02 recovery batch.');
@@ -72,6 +76,8 @@ checks += 1;
 if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-EXPORT-01' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL official-export recovery batch.');
 checks += 1;
 if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-007' && batch.status === 'RECOVERED_ORIGINAL')) failures.push('MANIFEST.json must record the RECOVERED_ORIGINAL LOTE-007 batch.');
+checks += 1;
+if (!manifest.recoveryBatches?.some((batch) => batch.id === 'LOT-008' && batch.status === 'PARTIAL')) failures.push('MANIFEST.json must record the PARTIAL LOTE-008 batch.');
 
 for (const id of ['DEC-001', 'DEC-002', 'DEC-003', 'DEC-004', 'DEC-005', 'DEC-006', 'DEC-007', 'DEC-008', 'DEC-009', 'DEC-010', 'DEC-011', 'DEC-012', 'DEC-013', 'DEC-014', 'DEC-015', 'DEC-016']) {
   checks += 1;
@@ -133,10 +139,10 @@ if ((catalogue.match(/^## FML-\d{3}/gm) ?? []).length !== 111) failures.push('Fo
 
 const localMarkdownFiles = [
   'README.md', 'DOCUMENTATION_INDEX.md', 'PROJECT_STATUS.md', 'SOURCE_INVENTORY.md', 'GLOSSARY.md',
-  'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/recovery_batches/LOT-007.md', 'history/source_extracts/README.md', 'history/source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.md',
+  'history/RECOVERY_GAPS.md', 'history/TRACEABILITY_MATRIX.md', 'history/RECOVERY_CHECKPOINTS.md', 'history/COVERAGE_RECONCILIATION.md', 'history/SHARED_LINK_ACCESS_AUDIT.md', 'history/AUTHENTICATED_HISTORY_AUDIT.md', 'history/recovery_batches/LOT-01.md', 'history/recovery_batches/LOT-02.md', 'history/recovery_batches/LOT-03.md', 'history/recovery_batches/LOT-04A.md', 'history/recovery_batches/LOT-04B.md', 'history/recovery_batches/LOT-EXPORT-01.md', 'history/recovery_batches/LOT-007.md', 'history/recovery_batches/LOT-008.md', 'history/recovery_batches/LOT-008-RECONFIRMATION.md', 'history/source_extracts/README.md', 'history/source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.md', 'history/source_extracts/LOTE-008/LOTE-008-18-SUBDIVISION-TRACEABILITY.md', 'history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-MATRIX.md',
   'audit/COVERAGE_REPORT.md', 'audit/FINAL_REPORT.md',
   'governance/GOV-001.md', 'governance/GOV-002.md', 'governance/GOV-003.md', 'governance/labs/README.md', 'governance/labs/PROTOTYPE_VALIDATION_CATALOG.md', 'decisions/README.md', 'decisions/DEC-001.md', 'decisions/DEC-002.md', 'decisions/DEC-003.md', 'decisions/DEC-004.md', 'decisions/DEC-005.md', 'decisions/DEC-006.md', 'decisions/DEC-007.md', 'decisions/DEC-008.md', 'decisions/DEC-009.md', 'decisions/DEC-010.md', 'decisions/DEC-011.md', 'decisions/DEC-012.md', 'decisions/DEC-013.md', 'decisions/DEC-014.md', 'decisions/DEC-015.md', 'decisions/DEC-016.md', 'decisions/DEC-017.md', 'decisions/DEC-018.md', 'decisions/DEC-019.md', 'decisions/DEC-020.md', 'decisions/DEC-024.md',
-  'decisions/DEC-025.md', 'decisions/DEC-025-TECHNICAL-RECOMMENDATION.md', 'decisions/DEC-026.md', 'decisions/DEC-027.md', 'decisions/DEC-028.md', 'decisions/DEC-029.md', 'decisions/DEC-030.md', 'decisions/DEC-031.md', 'decisions/DEC-032.md', 'decisions/REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md', 'decisions/REQ-LOTE006-REA-BOT-LEARNING.md', 'decisions/REQ-LOTE006-CUSTOM-TITLES.md', 'decisions/BACKLOG-FUTURE-DISCUSSIONS.md', 'decisions/REQ-LOTE007-DAILY-REWARDS.md', 'decisions/REQ-LOTE007-WORLD-MAP.md', 'decisions/REQ-LOTE007-NPC-INTELLIGENCE.md', 'mathematics/FORMULA_CATALOG.md',
+  'decisions/DEC-025.md', 'decisions/DEC-025-TECHNICAL-RECOMMENDATION.md', 'decisions/DEC-026.md', 'decisions/DEC-027.md', 'decisions/DEC-028.md', 'decisions/DEC-029.md', 'decisions/DEC-030.md', 'decisions/DEC-031.md', 'decisions/DEC-032.md', 'decisions/REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md', 'decisions/REQ-LOTE006-REA-BOT-LEARNING.md', 'decisions/REQ-LOTE006-CUSTOM-TITLES.md', 'decisions/BACKLOG-FUTURE-DISCUSSIONS.md', 'decisions/REQ-LOTE007-DAILY-REWARDS.md', 'decisions/REQ-LOTE007-WORLD-MAP.md', 'decisions/REQ-LOTE007-NPC-INTELLIGENCE.md', 'decisions/REQ-LOTE008-CHARACTER-CREATION.md', 'decisions/REQ-LOTE008-ITEM-CRAFTING.md', 'mathematics/FORMULA_CATALOG.md',
   'governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md',
   'governance/labs/LAB-005A/LAB-005A-relatorio.md', 'governance/labs/LAB-005B/LAB-005B-relatorio.md', 'governance/labs/LAB-005C/LAB-005C-relatorio.md',
   'governance/labs/LAB-005D/LAB-005D-relatorio.md', 'governance/labs/LAB-005D/PW126-CATALOGO-FORMULAS.md',

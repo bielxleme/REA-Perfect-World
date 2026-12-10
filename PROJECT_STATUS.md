@@ -29,6 +29,15 @@ O LOTE-007 consolidou `SRC-012`, uma recuperação sanitizada do ramo canônico 
 - **Requisitos LOTE-007:** recompensas diárias, mapa/navegação e NPCs foram registrados sem promover exemplos, parâmetros ou mockups a implementação. Recompensa exige atividade legítima; offline/online permanecem universos separados; bots não divulgam novas descobertas; masmorras restringem locomoção; IA generativa não integra o jogo.
 - **Limites:** markup textual de diagramas, fórmulas e interfaces foi preservado. Assets, imagens, código independente, simuladores e mockups executáveis não foram recuperados; não há nova fórmula no catálogo de `111` entradas.
 - **Restrições:** nenhum LOTE-008/009, LAB-007, VM, conversor, piloto ou desenvolvimento `0.0.1` foi iniciado.
+
+## Checkpoint LOTE-008
+
+O LOTE-008 consolidou `SRC-013` (ramo alternativo autorizado) e `SRC-014` (reconfirmação explícita), preservando [45 mensagens sanitizadas](history/source_extracts/LOTE-008/LOTE-008-CANONICAL-MESSAGES.sanitized.json), `18/18` aprovações Opção D e a [comparação de proveniência](history/source_extracts/LOTE-008/LOTE-008-COMPLEMENT-01-PROVENANCE.json).
+
+- **Personalização e fabricação:** requisitos por nove subdivisões foram documentados, sem transformar markup, exemplos, 2.492 expressões candidatas ou 38 SVGs em software/fórmulas aprovados.
+- **Oito complementos:** `APPROVED_BY_RECONFIRMATION` em `SRC-014`; continuam distintos das mensagens históricas ausentes.
+- **Integração:** Investigador continua proposta futura; API/CLI/MCP/AI Gateway continuam candidatos; IA generativa não integra a execução do jogo; publicação de conteúdo exige aprovação humana.
+- **Limites:** imagens/assets, código e simuladores executáveis não foram recuperados. Nenhuma etapa de LOTE-009, LAB-007, VM, conversor, piloto ou `0.0.1` foi iniciada.
 - **Limite de execução:** nenhuma implementação de produto, incluindo `0.0.1`, foi iniciada; código, bancos, logs, capturas, binários e ativos continuam fora do repositório.
 
 ## Checkpoint LOTE-004

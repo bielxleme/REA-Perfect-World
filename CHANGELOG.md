@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.16-lot008 — 10/12/2026
+
+- consolidados `SRC-013` (45 mensagens de ramo alternativo explicitamente autorizado) e `SRC-014` (reconfirmação posterior de oito requisitos), sem atribuir à reconfirmação identificadores históricos inexistentes;
+- adicionadas as 18 subdivisões aprovadas de criação/personalização e fabricação, com fontes sanitizadas, matriz, comparação de ramos, markup e expressões candidatas preservados;
+- registradas reconciliações em DEC-004, DEC-009 e DEC-024–DEC-030: Investigador como proposta futura, aprendizado interclasse condicionado, editores acessíveis a IAs externas, processamento local/lotes/checkpoints e simulações reproduzíveis;
+- mantidos 111 fórmulas existentes; 2.492 expressões candidatas e 38 SVGs permanecem inventariados, sem promoção a fórmula, asset ou implementação executável.
+
 ## 0.1.15-lot007 — 10/12/2026
 
 - consolidado `SRC-012` / `LOT-007`: 110 mensagens canônicas sanitizadas e a matriz rastreável das 36 subdivisões `APPROVED` pela Opção D;
