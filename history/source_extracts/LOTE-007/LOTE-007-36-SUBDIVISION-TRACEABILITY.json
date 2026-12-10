@@ -1,0 +1,1277 @@
+{
+  "recovery_id": "LOTE-007",
+  "systems": [
+    {
+      "system_id": "NARRATIVE_WORLD",
+      "system": "Narrativa e história do mundo",
+      "methodology_sources": [
+        {
+          "sequence": 729,
+          "message_id": "ecb5bfd0-9121-4824-93f8-115477943194",
+          "node_id": "ecb5bfd0-9121-4824-93f8-115477943194",
+          "author": "user",
+          "create_time": 1796748730.617893,
+          "text_sha256": "56a8cf62e9f24b6807fcdae8e0ed95ab8134ea06ce382a5f45b4b7dea9262bf3"
+        },
+        {
+          "sequence": 731,
+          "message_id": "490d8dbf-1c1a-4657-a47e-691eb0f8a9c4",
+          "node_id": "490d8dbf-1c1a-4657-a47e-691eb0f8a9c4",
+          "author": "assistant",
+          "create_time": 1796748737.532528,
+          "text_sha256": "8dc0bd1027bf2fc313556c396df46dd0b6adbbec8711a7c216b5b4bd1b2fa43d"
+        },
+        {
+          "sequence": 735,
+          "message_id": "92e93b3c-e09e-48b4-a128-482d1a45c3cd",
+          "node_id": "92e93b3c-e09e-48b4-a128-482d1a45c3cd",
+          "author": "user",
+          "create_time": 1796748855.351,
+          "text_sha256": "2ee7654669f8f2ad1045eaf21cb91182097f183166b4a9ec9669fa5df607a0bc"
+        },
+        {
+          "sequence": 737,
+          "message_id": "5d944565-ea4e-43c3-a268-0e06755f580d",
+          "node_id": "5d944565-ea4e-43c3-a268-0e06755f580d",
+          "author": "assistant",
+          "create_time": 1796748866.248035,
+          "text_sha256": "cfdd3310368a27533b9eab4dd63289082573da64c0123c98f45674841b99c61d"
+        }
+      ],
+      "subdivisions": [
+        {
+          "index": 1,
+          "expected_scope": "Origem e formação do mundo",
+          "canonical_scope": "Origem do mundo",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 738,
+              "message_id": "563d1c79-2a7b-4a60-8aa3-3dfbc04d64cd",
+              "node_id": "563d1c79-2a7b-4a60-8aa3-3dfbc04d64cd",
+              "author": "user",
+              "create_time": 1796749006.473,
+              "text_sha256": "e77507c485e664938394401f8b6a89b713ee0e1b9f07f138dbb8e4689946752e"
+            },
+            {
+              "sequence": 739,
+              "message_id": "868c764d-0571-45dd-8e25-7239ee8172f3",
+              "node_id": "868c764d-0571-45dd-8e25-7239ee8172f3",
+              "author": "assistant",
+              "create_time": 1796749021.113636,
+              "text_sha256": "5a7db818e9474da248741c46b6d61e5b6e37ccb8c0781e876445e3388f9cd255"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 2,
+          "expected_scope": "Espécies e evolução biológica",
+          "canonical_scope": "Origem das espécies",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 743,
+              "message_id": "d5ce2758-f184-41c7-86c7-1a5b634ec3ed",
+              "node_id": "d5ce2758-f184-41c7-86c7-1a5b634ec3ed",
+              "author": "user",
+              "create_time": 1796749278.265,
+              "text_sha256": "19e6289a35e613560d81133b0f3e95ac1ae4bd834948cacb177f9a7066523a04"
+            },
+            {
+              "sequence": 744,
+              "message_id": "e0e9c812-7fc8-451c-813e-a2acdb4f94db",
+              "node_id": "e0e9c812-7fc8-451c-813e-a2acdb4f94db",
+              "author": "assistant",
+              "create_time": 1796749293.836788,
+              "text_sha256": "311057a1d4b83d5fce5cfd45ff0ee1e5d1b80c0ee27fa8e73c9efece0c8093ba"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 3,
+          "expected_scope": "Origem e evolução dos poderes",
+          "canonical_scope": "Origem dos poderes",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 747,
+              "message_id": "0f13a9df-523b-4f02-9198-ac69d783ff22",
+              "node_id": "0f13a9df-523b-4f02-9198-ac69d783ff22",
+              "author": "user",
+              "create_time": 1796749604.907,
+              "text_sha256": "48433ca8a7388fac0938931fed1ed70510bf5cb25da2f711f10426100c1d69c9"
+            },
+            {
+              "sequence": 748,
+              "message_id": "10d94b85-6be3-4db0-9cc4-6e11b99a4583",
+              "node_id": "10d94b85-6be3-4db0-9cc4-6e11b99a4583",
+              "author": "assistant",
+              "create_time": 1796749620.77794,
+              "text_sha256": "d7da27b64137b099c4a65850e14d8ec0015a708cd69f2e037b28696030ede1a7"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 4,
+          "expected_scope": "História, civilizações e acontecimentos",
+          "canonical_scope": "Civilizações e acontecimentos históricos",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 749,
+              "message_id": "845b7790-7805-4bff-980d-f50c69f4c233",
+              "node_id": "845b7790-7805-4bff-980d-f50c69f4c233",
+              "author": "user",
+              "create_time": 1796749807.773,
+              "text_sha256": "366e45d3113099a59eeefaab10bc4d6f4f3ac5a64f99d35a7c4f7ba22a7a4855"
+            },
+            {
+              "sequence": 750,
+              "message_id": "939f1bf1-8d62-4bd7-9c1d-0d5b55732dfe",
+              "node_id": "939f1bf1-8d62-4bd7-9c1d-0d5b55732dfe",
+              "author": "assistant",
+              "create_time": 1796749825.848285,
+              "text_sha256": "1abd86da2cd33097b09ca35357df890f10f9213aaf289b918ca92a2374f884af"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 5,
+          "expected_scope": "Criaturas e chefes",
+          "canonical_scope": "Criaturas e antagonistas",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 751,
+              "message_id": "742fea07-7837-4bcf-a078-7cac27575ff5",
+              "node_id": "742fea07-7837-4bcf-a078-7cac27575ff5",
+              "author": "user",
+              "create_time": 1796749954.825,
+              "text_sha256": "4a94a3b5025194874679765d573ed94d55f1ce037e6f0648f4ff6f7f07892a7c"
+            },
+            {
+              "sequence": 752,
+              "message_id": "a13164ae-50da-4f4f-8469-f400e7ff25c2",
+              "node_id": "a13164ae-50da-4f4f-8469-f400e7ff25c2",
+              "author": "assistant",
+              "create_time": 1796749969.381089,
+              "text_sha256": "1e29a61dfcb453f859f44c948f2b07fa86edef80e6a79e796424d78723f13549"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 6,
+          "expected_scope": "Missões e progressão narrativa",
+          "canonical_scope": "História principal e missões narrativas",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 753,
+              "message_id": "2e896774-18fe-4c64-a5ea-3357b19cb47c",
+              "node_id": "2e896774-18fe-4c64-a5ea-3357b19cb47c",
+              "author": "user",
+              "create_time": 1796750192.721,
+              "text_sha256": "79554bea9472118e49fe67324bf6c2982d4fd4e3139bb2c03305d6d6c1f961b2"
+            },
+            {
+              "sequence": 754,
+              "message_id": "59b42755-763b-438f-9967-099865cf7f60",
+              "node_id": "59b42755-763b-438f-9967-099865cf7f60",
+              "author": "assistant",
+              "create_time": 1796750205.476751,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 755,
+              "message_id": "a1ac8622-f44c-4b24-9ea1-89c1e3191e6b",
+              "node_id": "a1ac8622-f44c-4b24-9ea1-89c1e3191e6b",
+              "author": "assistant",
+              "create_time": 1796750215.581115,
+              "text_sha256": "53b18a6c06be7614d393abdfb882001338ccd0c7d9dd2ca40e672bcbe55659c5"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 7,
+          "expected_scope": "Descobertas e registros históricos",
+          "canonical_scope": "História dinâmica e consequências",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 756,
+              "message_id": "7c34aa9e-ae6c-45fe-953b-21e886fbb2cd",
+              "node_id": "7c34aa9e-ae6c-45fe-953b-21e886fbb2cd",
+              "author": "user",
+              "create_time": 1796750457.847,
+              "text_sha256": "0e9c71cbfc4c5ab94bef18a4edfc1f5a5e5f8152fb42a6e61f5a30d22d056a1c"
+            },
+            {
+              "sequence": 757,
+              "message_id": "78d79036-37b9-4ef9-bed7-45c679cdfed0",
+              "node_id": "78d79036-37b9-4ef9-bed7-45c679cdfed0",
+              "author": "assistant",
+              "create_time": 1796750471.023057,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 758,
+              "message_id": "3eae33c4-313e-47cc-85de-ca2f7397d9ab",
+              "node_id": "3eae33c4-313e-47cc-85de-ca2f7397d9ab",
+              "author": "assistant",
+              "create_time": 1796750483.775319,
+              "text_sha256": "d7eaf46f236d66ca19c1a7dc818c7872bdd32e900c562d66ccc9a8804f4ac8a9"
+            },
+            {
+              "sequence": 759,
+              "message_id": "a501124b-d204-457e-af7b-5bc70d2b0fcc",
+              "node_id": "a501124b-d204-457e-af7b-5bc70d2b0fcc",
+              "author": "user",
+              "create_time": 1796750699.529,
+              "text_sha256": "32cb69b4da2c2481f9b4d71e78a8e6bd4a97ca432d259a06b509c8669a4f1d9c"
+            },
+            {
+              "sequence": 760,
+              "message_id": "70370870-bb86-44a6-bf74-9759e4c0e987",
+              "node_id": "70370870-bb86-44a6-bf74-9759e4c0e987",
+              "author": "assistant",
+              "create_time": 1796750719.151148,
+              "text_sha256": "e0722952ecf45feacc7736b93aeb1ec5a9fa29eb74e16ae89dbc2646d7cc18fa"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 8,
+          "expected_scope": "Expansão contínua",
+          "canonical_scope": "Expansão contínua da história",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 761,
+              "message_id": "478d8968-4bd1-4404-9f5a-0dd8b2de6704",
+              "node_id": "478d8968-4bd1-4404-9f5a-0dd8b2de6704",
+              "author": "user",
+              "create_time": 1796750970.131,
+              "text_sha256": "5b5666641a160942f7ea82b6309db4a1e22c910bd0de8307d4e9ae4ed1ceb892"
+            },
+            {
+              "sequence": 762,
+              "message_id": "964d5653-6e1f-4927-84fc-ff6eec000e24",
+              "node_id": "964d5653-6e1f-4927-84fc-ff6eec000e24",
+              "author": "assistant",
+              "create_time": 1796750988.000408,
+              "text_sha256": "600ebe09ba128c2e032ffb4ccb30e271f3482876a07515ebecdb887d33a9a470"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 9,
+          "expected_scope": "Integração com o REA Studio",
+          "canonical_scope": "Integração narrativa com o REA Studio",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 763,
+              "message_id": "b3b7e7dc-3c9e-473a-9682-93edbaf9f819",
+              "node_id": "b3b7e7dc-3c9e-473a-9682-93edbaf9f819",
+              "author": "user",
+              "create_time": 1796751478.777,
+              "text_sha256": "b51e7635a774cac98433a286719b817132ac36df0ba5258a8858033ee7b828fd"
+            },
+            {
+              "sequence": 764,
+              "message_id": "29accd0d-1dec-46f6-a44c-e58aff2f7f69",
+              "node_id": "29accd0d-1dec-46f6-a44c-e58aff2f7f69",
+              "author": "assistant",
+              "create_time": 1796751489.989752,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 765,
+              "message_id": "732bd5d2-7bbb-494c-a9a8-d6a191c9259a",
+              "node_id": "732bd5d2-7bbb-494c-a9a8-d6a191c9259a",
+              "author": "assistant",
+              "create_time": 1796751500.568567,
+              "text_sha256": "dafa91382e50f6b074f79d72c568a48815a168dd34cedba10cb5d5bcaabc81bd"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        }
+      ]
+    },
+    {
+      "system_id": "DAILY_REWARDS",
+      "system": "Sistema de recompensas diárias",
+      "methodology_sources": [
+        {
+          "sequence": 766,
+          "message_id": "575b42cf-9ca1-4834-b9c2-9d6a3f56c885",
+          "node_id": "575b42cf-9ca1-4834-b9c2-9d6a3f56c885",
+          "author": "user",
+          "create_time": 1796752197.538,
+          "text_sha256": "f514196e51ace256805ba185bc1e0a80add3163964d7b2b9e0ebf6c41dfec539"
+        },
+        {
+          "sequence": 767,
+          "message_id": "571d4e71-766c-41b7-b140-4e46c588f46e",
+          "node_id": "571d4e71-766c-41b7-b140-4e46c588f46e",
+          "author": "assistant",
+          "create_time": 1796752207.17935,
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "sequence": 768,
+          "message_id": "9d5e09c1-ba27-48be-91b6-c1d9a448522f",
+          "node_id": "9d5e09c1-ba27-48be-91b6-c1d9a448522f",
+          "author": "assistant",
+          "create_time": 1796752214.617643,
+          "text_sha256": "97a630373ec0f43e6b6e73b93046fb466ad4f4b530f9ebd61e8a47d57e72a391"
+        }
+      ],
+      "subdivisions": [
+        {
+          "index": 1,
+          "expected_scope": "Progressão permanente",
+          "canonical_scope": "Metodologia de progressão das recompensas",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 769,
+              "message_id": "2422ae3c-9090-4e4f-9902-34b364efcc0e",
+              "node_id": "2422ae3c-9090-4e4f-9902-34b364efcc0e",
+              "author": "user",
+              "create_time": 1796752507.097,
+              "text_sha256": "3db4586e5b3c09793faed4675f0bc37150d852944f223596910288b91f16773c"
+            },
+            {
+              "sequence": 770,
+              "message_id": "0600b63d-5245-465d-8cc1-23b37fb80eec",
+              "node_id": "0600b63d-5245-465d-8cc1-23b37fb80eec",
+              "author": "assistant",
+              "create_time": 1796752526.668129,
+              "text_sha256": "52b88fd5589428c84668921788370eecae7913728ee4525c963b35b67e23bb1d"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 2,
+          "expected_scope": "Categorias de recompensas",
+          "canonical_scope": "Tipos, raridades e qualidade das recompensas",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 771,
+              "message_id": "f7397182-8670-45b8-a47a-92d6992be89b",
+              "node_id": "f7397182-8670-45b8-a47a-92d6992be89b",
+              "author": "user",
+              "create_time": 1796752796.235,
+              "text_sha256": "692949c9766c516e9ed292f4bd02c62550ec9aa3c71563a1915f669802f83630"
+            },
+            {
+              "sequence": 772,
+              "message_id": "56813fa2-bf37-498d-b4a8-9b94b531d3f0",
+              "node_id": "56813fa2-bf37-498d-b4a8-9b94b531d3f0",
+              "author": "assistant",
+              "create_time": 1796752809.435602,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 773,
+              "message_id": "bc5c4fcb-06b8-440d-8c77-4b3c035957cf",
+              "node_id": "bc5c4fcb-06b8-440d-8c77-4b3c035957cf",
+              "author": "assistant",
+              "create_time": 1796752819.000501,
+              "text_sha256": "7adf1d41644d562c99111d8b01b7e55e649d80f5a620f8e7d9be3793df36ea48"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 3,
+          "expected_scope": "Calendários, recompensas pendentes e retorno",
+          "canonical_scope": "Calendário, ausências e recuperação",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 774,
+              "message_id": "11b004d9-27c4-41a1-a87d-76af9d9803ae",
+              "node_id": "11b004d9-27c4-41a1-a87d-76af9d9803ae",
+              "author": "user",
+              "create_time": 1796753295.474,
+              "text_sha256": "df73d58812f679b66c22665bba4c13e5c54e7afb651520c9c1913886ccaab003"
+            },
+            {
+              "sequence": 775,
+              "message_id": "1c60e57c-746b-4480-a218-bc8e5524f58e",
+              "node_id": "1c60e57c-746b-4480-a218-bc8e5524f58e",
+              "author": "assistant",
+              "create_time": 1796753316.454351,
+              "text_sha256": "6cab4213b6a4871abcadecc0e2027ac2585340a317c811a610f92eaab255db77"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 4,
+          "expected_scope": "Personalização",
+          "canonical_scope": "Personalização das recompensas",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 776,
+              "message_id": "1016c937-f261-4959-b0a5-66daa3a59a50",
+              "node_id": "1016c937-f261-4959-b0a5-66daa3a59a50",
+              "author": "user",
+              "create_time": 1796753519.858,
+              "text_sha256": "ebb5e4c0db37aa55623c8450ec68148dd786e8449d6cb3657f8b5b6f46ae294f"
+            },
+            {
+              "sequence": 777,
+              "message_id": "f1e6d207-8ad2-437c-b4f1-71acbf0ca177",
+              "node_id": "f1e6d207-8ad2-437c-b4f1-71acbf0ca177",
+              "author": "assistant",
+              "create_time": 1796753537.151167,
+              "text_sha256": "026aabf0dbcabc872d2c0f2073d4a8d22e77d893f3669976da35a5943226c97e"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 5,
+          "expected_scope": "Recompensas extraordinárias",
+          "canonical_scope": "Recompensas extraordinárias e conquistas",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 781,
+              "message_id": "a3c1be95-1f9f-4304-8cf2-becdd3caf971",
+              "node_id": "a3c1be95-1f9f-4304-8cf2-becdd3caf971",
+              "author": "user",
+              "create_time": 1796755088.81,
+              "text_sha256": "d93eb301467098c9c21b85318122a648348edacbe15ddd90b8f65b65adc76753"
+            },
+            {
+              "sequence": 782,
+              "message_id": "be908892-62f5-461a-847c-2af37f4b4b82",
+              "node_id": "be908892-62f5-461a-847c-2af37f4b4b82",
+              "author": "assistant",
+              "create_time": 1796755107.486705,
+              "text_sha256": "e010bea377c4c8b62b8599b98c4df3bd8e5014019ff2b29f6d1251c0dbd6d585"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 6,
+          "expected_scope": "Balanceamento econômico",
+          "canonical_scope": "Impactos econômicos e balanceamento",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 783,
+              "message_id": "095264b4-bb68-4fc7-8ff8-9f98e06706f3",
+              "node_id": "095264b4-bb68-4fc7-8ff8-9f98e06706f3",
+              "author": "user",
+              "create_time": 1796755235.883,
+              "text_sha256": "e85785d097386d48f6951976d3a5fb8fb929d294d539944a239a66e0df5878cb"
+            },
+            {
+              "sequence": 784,
+              "message_id": "0704ae66-562f-4f5f-993a-34623c0a25c3",
+              "node_id": "0704ae66-562f-4f5f-993a-34623c0a25c3",
+              "author": "assistant",
+              "create_time": 1796755254.208465,
+              "text_sha256": "90d66b6fab5b8b5ebcf3469fea60dc2443aa748c1ebc1fc5756011ab713696df"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 7,
+          "expected_scope": "Integração com bots e modalidades offline/online",
+          "canonical_scope": "Participação dos bots e funcionamento offline/online",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 785,
+              "message_id": "526984fb-9375-4688-9dfd-656b3a1402a6",
+              "node_id": "526984fb-9375-4688-9dfd-656b3a1402a6",
+              "author": "user",
+              "create_time": 1796756019.953,
+              "text_sha256": "34eedbc6ef71ec9dc033e914259923f28198946b5ad212b0baa4945a9ca3dad5"
+            },
+            {
+              "sequence": 786,
+              "message_id": "ca0abaef-1057-4e0c-8c1a-c6441ae39c2a",
+              "node_id": "ca0abaef-1057-4e0c-8c1a-c6441ae39c2a",
+              "author": "assistant",
+              "create_time": 1796756030.722596,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 787,
+              "message_id": "78094a97-1e3c-4818-98a6-b77a9f210ac3",
+              "node_id": "78094a97-1e3c-4818-98a6-b77a9f210ac3",
+              "author": "assistant",
+              "create_time": 1796756042.186193,
+              "text_sha256": "1b8b64e058c96994802e746f2e87e34ecd3d3354b8f75f90c7973527ca6741ac"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 8,
+          "expected_scope": "Interface",
+          "canonical_scope": "Interface e experiência do jogador",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 788,
+              "message_id": "1747e586-f419-4588-8704-d4404cdb227f",
+              "node_id": "1747e586-f419-4588-8704-d4404cdb227f",
+              "author": "user",
+              "create_time": 1796756493.508,
+              "text_sha256": "6451ff00e428183fff4d24863ab7b37b695155e50bd21685a2c68d04db41067d"
+            },
+            {
+              "sequence": 789,
+              "message_id": "0a8b6a1c-c245-42ad-b73a-75d697dd2331",
+              "node_id": "0a8b6a1c-c245-42ad-b73a-75d697dd2331",
+              "author": "assistant",
+              "create_time": 1796756510.474956,
+              "text_sha256": "5f0eef3303bb4fe1bb91f6f05d739449a45d8f61f72e96957b4b981de27b26eb"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 9,
+          "expected_scope": "Integração com o REA Studio",
+          "canonical_scope": "Integração com o REA Studio",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 790,
+              "message_id": "a9e97df4-8222-41c1-918a-b2bcca24f650",
+              "node_id": "a9e97df4-8222-41c1-918a-b2bcca24f650",
+              "author": "user",
+              "create_time": 1796756683.118,
+              "text_sha256": "829c20258bff2c93ced846b917decd7487df286d6f0bbc14012f78389af486e2"
+            },
+            {
+              "sequence": 791,
+              "message_id": "1ed56e02-c57f-4bdc-8a91-13866737e811",
+              "node_id": "1ed56e02-c57f-4bdc-8a91-13866737e811",
+              "author": "assistant",
+              "create_time": 1796756693.692869,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 792,
+              "message_id": "0fc0edc9-7f97-440e-9af3-c938b8f30241",
+              "node_id": "0fc0edc9-7f97-440e-9af3-c938b8f30241",
+              "author": "assistant",
+              "create_time": 1796756704.625375,
+              "text_sha256": "458c39a94b7c3f1bb36b6c8827a609a0a81ee8458a753d5f3d1de1e67647b4b9"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        }
+      ]
+    },
+    {
+      "system_id": "WORLD_MAP_NAVIGATION",
+      "system": "Mapa-múndi e navegação automática",
+      "methodology_sources": [
+        {
+          "sequence": 793,
+          "message_id": "f84d3206-0297-4c72-8747-297f41b154eb",
+          "node_id": "f84d3206-0297-4c72-8747-297f41b154eb",
+          "author": "user",
+          "create_time": 1796756835.221,
+          "text_sha256": "b5a964cea4615610eb3d8a57be109a55bfa9806a57b985f2a070ffac6aa80ea7"
+        },
+        {
+          "sequence": 794,
+          "message_id": "31d024d7-521d-459e-8a5f-a0776aa2a2ba",
+          "node_id": "31d024d7-521d-459e-8a5f-a0776aa2a2ba",
+          "author": "assistant",
+          "create_time": 1796756849.595994,
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "sequence": 795,
+          "message_id": "79b1d0f0-90a9-4e29-a950-659c489ce87d",
+          "node_id": "79b1d0f0-90a9-4e29-a950-659c489ce87d",
+          "author": "assistant",
+          "create_time": 1796756849.603949,
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "sequence": 796,
+          "message_id": "37d84dd9-1313-4d3e-a7d7-ced5ada38516",
+          "node_id": "37d84dd9-1313-4d3e-a7d7-ced5ada38516",
+          "author": "assistant",
+          "create_time": 1796756849.610503,
+          "text_sha256": "e6a5a9e02eb22c1dd37b43af515a8a4592a0dd676861d211216bd95585a71b01"
+        }
+      ],
+      "subdivisions": [
+        {
+          "index": 1,
+          "expected_scope": "Arquitetura geral",
+          "canonical_scope": "Metodologia geral dos mapas",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 797,
+              "message_id": "2bc0d652-bf5a-46fe-a858-24881f4f0197",
+              "node_id": "2bc0d652-bf5a-46fe-a858-24881f4f0197",
+              "author": "user",
+              "create_time": 1796756949.989,
+              "text_sha256": "07631e3325e6738f2b8d1bcc997debd455709304c10ebafc362dd78fccb50219"
+            },
+            {
+              "sequence": 798,
+              "message_id": "0ddc0261-d127-4d13-aee8-d464ff577922",
+              "node_id": "0ddc0261-d127-4d13-aee8-d464ff577922",
+              "author": "assistant",
+              "create_time": 1796756963.152806,
+              "text_sha256": "e8b8e78b6125b58fc83a224a3415a8a39ff43fd22d25edf328ab9bb528c2dea8"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 2,
+          "expected_scope": "Exploração e revelação progressiva",
+          "canonical_scope": "Exploração e revelação progressiva do mundo",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 799,
+              "message_id": "f2854d30-5ede-4142-97f9-eb0fb8dddcec",
+              "node_id": "f2854d30-5ede-4142-97f9-eb0fb8dddcec",
+              "author": "user",
+              "create_time": 1796757139.863,
+              "text_sha256": "779de9b99ec619a6467b20e20e24b969b282d9a403caa1142583e778283ac076"
+            },
+            {
+              "sequence": 800,
+              "message_id": "cbb767a8-5820-4e2f-bc5b-f45358228078",
+              "node_id": "cbb767a8-5820-4e2f-bc5b-f45358228078",
+              "author": "assistant",
+              "create_time": 1796757157.914537,
+              "text_sha256": "ddf3209ce308d0068fc578fb36b9ec90d931cc17498059e66a665c4edf75b607"
+            },
+            {
+              "sequence": 846,
+              "message_id": "f21ce961-08c3-46f9-88f5-b73b278ea00b",
+              "node_id": "f21ce961-08c3-46f9-88f5-b73b278ea00b",
+              "author": "user",
+              "create_time": 1796814421.03,
+              "text_sha256": "779de9b99ec619a6467b20e20e24b969b282d9a403caa1142583e778283ac076"
+            },
+            {
+              "sequence": 847,
+              "message_id": "83bd5646-305a-4cd6-98e6-598adb7318a5",
+              "node_id": "83bd5646-305a-4cd6-98e6-598adb7318a5",
+              "author": "assistant",
+              "create_time": 1796814433.452127,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 848,
+              "message_id": "2284740b-5296-4889-bd7a-9e7dbd7a1a57",
+              "node_id": "2284740b-5296-4889-bd7a-9e7dbd7a1a57",
+              "author": "assistant",
+              "create_time": 1796814433.458401,
+              "text_sha256": "5e8bfa5988c23e9a2765bd5f663cf5fba35d04f6ac95dedb2299b43ede95e014"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 3,
+          "expected_scope": "Marcadores e pontos de interesse",
+          "canonical_scope": "Marcadores, filtros e pontos de interesse",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 801,
+              "message_id": "1953770f-3a07-4fc7-a303-91c9548b44b2",
+              "node_id": "1953770f-3a07-4fc7-a303-91c9548b44b2",
+              "author": "user",
+              "create_time": 1796757365.848,
+              "text_sha256": "fca32bd7031b42144f5e0a5c2d4cbe25fe9719876860456625796d4937a31591"
+            },
+            {
+              "sequence": 802,
+              "message_id": "b454314f-4d95-45e3-a7e6-562d6d4a4f90",
+              "node_id": "b454314f-4d95-45e3-a7e6-562d6d4a4f90",
+              "author": "assistant",
+              "create_time": 1796757377.312899,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 803,
+              "message_id": "f08079fa-07cb-48d8-b826-f09cc8181f07",
+              "node_id": "f08079fa-07cb-48d8-b826-f09cc8181f07",
+              "author": "assistant",
+              "create_time": 1796757387.602057,
+              "text_sha256": "85eef09ccea8aa6180d7c3ea6275a2f3b4fb9b02edaec79effef73825f790c6d"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 4,
+          "expected_scope": "Navegação automática multimodal",
+          "canonical_scope": "Navegação automática terrestre, aérea e aquática",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 804,
+              "message_id": "6aea5910-fddd-4b4d-a2dc-927b9c5088e1",
+              "node_id": "6aea5910-fddd-4b4d-a2dc-927b9c5088e1",
+              "author": "user",
+              "create_time": 1796757715.001,
+              "text_sha256": "fad6d4e32c66e14f484ef49aae4ec7ae27dbc9375c249cf7e6557655ad923fbc"
+            },
+            {
+              "sequence": 805,
+              "message_id": "e7a6be1b-5b8e-4f3a-9511-88a428ad750d",
+              "node_id": "e7a6be1b-5b8e-4f3a-9511-88a428ad750d",
+              "author": "assistant",
+              "create_time": 1796757725.974939,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 806,
+              "message_id": "564160d8-6009-4797-880e-79fd2c950aca",
+              "node_id": "564160d8-6009-4797-880e-79fd2c950aca",
+              "author": "assistant",
+              "create_time": 1796757737.582085,
+              "text_sha256": "1ca3b5baf48b971b0d50cc6b4263f8b7c3b1f7928b0afdd5fb4c7be6555bf518"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 5,
+          "expected_scope": "Investigações e tesouros",
+          "canonical_scope": "Integração com missões e investigações",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 807,
+              "message_id": "d024afe5-3f72-4287-85ae-b438a7cfb632",
+              "node_id": "d024afe5-3f72-4287-85ae-b438a7cfb632",
+              "author": "user",
+              "create_time": 1796757936.084,
+              "text_sha256": "cf3eac918a8a2bec735b8645a3f9e8af8ad9b128e22cf21967e5760eaf7be1d0"
+            },
+            {
+              "sequence": 808,
+              "message_id": "515e302b-7b51-4742-b8ae-df915ae35861",
+              "node_id": "515e302b-7b51-4742-b8ae-df915ae35861",
+              "author": "assistant",
+              "create_time": 1796757955.416415,
+              "text_sha256": "c2706c25e3df13e63baa7a3543f96e9a563b4bbea7c19e8da08260f983d1eda8"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 6,
+          "expected_scope": "Cartografia, exportação e comercialização",
+          "canonical_scope": "Cartografia, compartilhamento e comércio de informações",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 809,
+              "message_id": "e1f885fd-05dd-40fa-9706-192bbbbcdf79",
+              "node_id": "e1f885fd-05dd-40fa-9706-192bbbbcdf79",
+              "author": "user",
+              "create_time": 1796758526.175,
+              "text_sha256": "618591308af534e51719a6af85915ce6b5b434a89d87827fe9e8c69aa8ea74b7"
+            },
+            {
+              "sequence": 810,
+              "message_id": "1aad6cb5-7d5d-4d65-ace3-3c11f13d9f83",
+              "node_id": "1aad6cb5-7d5d-4d65-ace3-3c11f13d9f83",
+              "author": "assistant",
+              "create_time": 1796758536.692046,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 811,
+              "message_id": "afdc3263-c72a-4e7d-bb23-f65f294391b9",
+              "node_id": "afdc3263-c72a-4e7d-bb23-f65f294391b9",
+              "author": "assistant",
+              "create_time": 1796758546.36301,
+              "text_sha256": "940ec0a28a52fe41ab0776a4494c815efddca041cd1f9bcb3663b1a2b2af3a66"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 7,
+          "expected_scope": "Integração com bots",
+          "canonical_scope": "Participação dos bots e conhecimento geográfico",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 812,
+              "message_id": "2a787e27-87ec-462c-8d97-a17e97f546fa",
+              "node_id": "2a787e27-87ec-462c-8d97-a17e97f546fa",
+              "author": "user",
+              "create_time": 1796761933.027,
+              "text_sha256": "04d217bcad598ada90b868dd1337f98bf13c70e38d361737ce8ed903ebe2cff5"
+            },
+            {
+              "sequence": 813,
+              "message_id": "e714fc47-bf94-4ca4-8cb5-95f7de6aaf79",
+              "node_id": "e714fc47-bf94-4ca4-8cb5-95f7de6aaf79",
+              "author": "assistant",
+              "create_time": 1796761956.106864,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 814,
+              "message_id": "3b46d609-0d08-4871-816a-cb6cceba9b31",
+              "node_id": "3b46d609-0d08-4871-816a-cb6cceba9b31",
+              "author": "assistant",
+              "create_time": 1796761956.111181,
+              "text_sha256": "16838960743335878224d58382b54a35497306b1f4c4cfaa441b5dbf6f1a584b"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 8,
+          "expected_scope": "Interface e desempenho",
+          "canonical_scope": "Interface, personalização e desempenho",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 815,
+              "message_id": "9aab6d77-af26-4762-9290-0c69d13a69ea",
+              "node_id": "9aab6d77-af26-4762-9290-0c69d13a69ea",
+              "author": "user",
+              "create_time": 1796762065.657,
+              "text_sha256": "221049c9401f1511e826eb6ff04d87ac1500497747873287e8c6f2580ace59fc"
+            },
+            {
+              "sequence": 816,
+              "message_id": "db56f5ee-85e4-4ded-b284-6c26b99b3263",
+              "node_id": "db56f5ee-85e4-4ded-b284-6c26b99b3263",
+              "author": "assistant",
+              "create_time": 1796762075.164278,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 817,
+              "message_id": "62e88955-44d9-4337-a423-3b0b25e450c1",
+              "node_id": "62e88955-44d9-4337-a423-3b0b25e450c1",
+              "author": "assistant",
+              "create_time": 1796762077.74401,
+              "text_sha256": "494482c84018a08c99c85709b3fc75f0392a2899e2d9f86793ccd037176f9db6"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 9,
+          "expected_scope": "Integração com o REA Studio",
+          "canonical_scope": "Integração com o REA Studio",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 818,
+              "message_id": "23ca24f0-83b9-4dec-90a0-665bc69fcc30",
+              "node_id": "23ca24f0-83b9-4dec-90a0-665bc69fcc30",
+              "author": "user",
+              "create_time": 1796762353.702013,
+              "text_sha256": "829c20258bff2c93ced846b917decd7487df286d6f0bbc14012f78389af486e2"
+            },
+            {
+              "sequence": 819,
+              "message_id": "96f66322-15d7-48c3-bcbb-35496cc409be",
+              "node_id": "96f66322-15d7-48c3-bcbb-35496cc409be",
+              "author": "assistant",
+              "create_time": 1796762358.391749,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 820,
+              "message_id": "bcd01ec1-7fe7-4f2d-be5d-07137571b755",
+              "node_id": "bcd01ec1-7fe7-4f2d-be5d-07137571b755",
+              "author": "assistant",
+              "create_time": 1796762373.270928,
+              "text_sha256": "36e00db4ef10bfd2e46b1311ced29607ae26040399ac5b5c9bb3f62cfbadfe68"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        }
+      ]
+    },
+    {
+      "system_id": "NPC_INTELLIGENCE",
+      "system": "Inteligência dos NPCs",
+      "methodology_sources": [
+        {
+          "sequence": 821,
+          "message_id": "70d7f253-82ae-469f-9396-3a6e23b2219b",
+          "node_id": "70d7f253-82ae-469f-9396-3a6e23b2219b",
+          "author": "user",
+          "create_time": 1796762446.119,
+          "text_sha256": "a07d12c9112f95f7e4fb9516848bbd2beae1869f5392951ddc0dd2cbbbe78aeb"
+        },
+        {
+          "sequence": 822,
+          "message_id": "c5a90e66-58fd-4b9a-a96e-717cc2df922f",
+          "node_id": "c5a90e66-58fd-4b9a-a96e-717cc2df922f",
+          "author": "assistant",
+          "create_time": 1796762454.498903,
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "sequence": 823,
+          "message_id": "12e4215a-119a-4972-9e3e-c93fbb536361",
+          "node_id": "12e4215a-119a-4972-9e3e-c93fbb536361",
+          "author": "assistant",
+          "create_time": 1796762454.504223,
+          "text_sha256": "7de0bb2216f9d8471dc5a8b1a18105a3a5f1b532bbcffc2ce02601d474a5537b"
+        },
+        {
+          "sequence": 824,
+          "message_id": "c94c45e3-43a4-4907-b62b-8f60125154f0",
+          "node_id": "c94c45e3-43a4-4907-b62b-8f60125154f0",
+          "author": "user",
+          "create_time": 1796762697.564,
+          "text_sha256": "f3a0d265c2ef4ceb0312e25f24d5eb6b114bb84e81f50273078ff41da704f97e"
+        },
+        {
+          "sequence": 825,
+          "message_id": "34e3f427-8428-4f0d-a0a8-fa41c6927619",
+          "node_id": "34e3f427-8428-4f0d-a0a8-fa41c6927619",
+          "author": "assistant",
+          "create_time": 1796762706.320015,
+          "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "sequence": 826,
+          "message_id": "f9076e6a-67e9-4853-8422-bf37e73c64aa",
+          "node_id": "f9076e6a-67e9-4853-8422-bf37e73c64aa",
+          "author": "assistant",
+          "create_time": 1796762716.716386,
+          "text_sha256": "855c1973c15c66c6c781a27bde1a012d5f784e57979be415f5f586b794803ab3"
+        }
+      ],
+      "subdivisions": [
+        {
+          "index": 1,
+          "expected_scope": "Identidade, personalidade e atributos comportamentais",
+          "canonical_scope": "Identidade, personalidade e atributos comportamentais",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 827,
+              "message_id": "c38518b8-073e-4706-b173-0bfd7676f09d",
+              "node_id": "c38518b8-073e-4706-b173-0bfd7676f09d",
+              "author": "user",
+              "create_time": 1796762856.37,
+              "text_sha256": "e5f9f834b3f13497467672f908a245a749c7fb55d1b667b54711dc72be3faf67"
+            },
+            {
+              "sequence": 828,
+              "message_id": "ed397f17-7119-45eb-89fb-12da0a7fe067",
+              "node_id": "ed397f17-7119-45eb-89fb-12da0a7fe067",
+              "author": "assistant",
+              "create_time": 1796762874.618907,
+              "text_sha256": "3bdf4e63c6da707c20e46214e4133f862cb051005235bd0bc3b518d2c97b2b0e"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 2,
+          "expected_scope": "Rotinas, necessidades e autonomia",
+          "canonical_scope": "Rotinas, necessidades e autonomia",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 829,
+              "message_id": "36ebd1b1-957c-4746-8996-6dc5508918b5",
+              "node_id": "36ebd1b1-957c-4746-8996-6dc5508918b5",
+              "author": "user",
+              "create_time": 1796763072.735,
+              "text_sha256": "0792bf41308713ad91db1dd5d335fc2d5808b1dcd445855cc252ea768c8f4012"
+            },
+            {
+              "sequence": 830,
+              "message_id": "d087e035-2156-4c11-8bd2-9d512ac9c50b",
+              "node_id": "d087e035-2156-4c11-8bd2-9d512ac9c50b",
+              "author": "assistant",
+              "create_time": 1796763094.134467,
+              "text_sha256": "0e3ca1f436439f241ab1a767a7febf870ddb1cf2588ceb0677c820ffe3b39317"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 3,
+          "expected_scope": "Diálogos e comunicação inteligente",
+          "canonical_scope": "Diálogos e comunicação inteligente",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 831,
+              "message_id": "483312cf-e54a-41ea-86e4-87a43f27ef9c",
+              "node_id": "483312cf-e54a-41ea-86e4-87a43f27ef9c",
+              "author": "user",
+              "create_time": 1796766819.765,
+              "text_sha256": "a485e9e25605dae0ea27f22008083ffc388d9cf3394361c7c432d9e0e0a84baf"
+            },
+            {
+              "sequence": 832,
+              "message_id": "15259bdc-2246-46b0-a79c-e81e43235938",
+              "node_id": "15259bdc-2246-46b0-a79c-e81e43235938",
+              "author": "assistant",
+              "create_time": 1796766831.250208,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 833,
+              "message_id": "9292bf12-e99f-4206-9734-9c39d539efe5",
+              "node_id": "9292bf12-e99f-4206-9734-9c39d539efe5",
+              "author": "assistant",
+              "create_time": 1796766842.98967,
+              "text_sha256": "e3f506bac6b250da120570318915700abee7182e13b0462e3cfe12fa064903db"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 4,
+          "expected_scope": "Memória, conhecimento e relacionamentos",
+          "canonical_scope": "Memória, conhecimento e relacionamentos",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 834,
+              "message_id": "6bbafd87-6acb-43e5-9905-3be9f3444d9d",
+              "node_id": "6bbafd87-6acb-43e5-9905-3be9f3444d9d",
+              "author": "user",
+              "create_time": 1796767039.317,
+              "text_sha256": "391b56f5e71ad2fa7698e4033faf8fb748a04ca8486cf5364439638ed81fe101"
+            },
+            {
+              "sequence": 835,
+              "message_id": "e03da518-6511-4667-98cd-ee3822f2dcd0",
+              "node_id": "e03da518-6511-4667-98cd-ee3822f2dcd0",
+              "author": "assistant",
+              "create_time": 1796767058.409861,
+              "text_sha256": "bf9b505cc4a1649d0417022c86f4d926747ae4aebdcfeade133d997a03aafbde"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 5,
+          "expected_scope": "Profissões, comércio e economia",
+          "canonical_scope": "Profissões, comércio e economia",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 836,
+              "message_id": "d9e101b4-642e-43dd-a39d-6109c4eb56cb",
+              "node_id": "d9e101b4-642e-43dd-a39d-6109c4eb56cb",
+              "author": "user",
+              "create_time": 1796768462.82,
+              "text_sha256": "9540cbf1a2122bc4aafcd99b71e727340ba1d3b381fad96baa8c7507e5a89939"
+            },
+            {
+              "sequence": 837,
+              "message_id": "dc78005f-ec45-445e-93c7-0c567a80e6d6",
+              "node_id": "dc78005f-ec45-445e-93c7-0c567a80e6d6",
+              "author": "assistant",
+              "create_time": 1796768474.770891,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 838,
+              "message_id": "ab79e1e1-5b0b-45f7-b58a-d5baf1b587cd",
+              "node_id": "ab79e1e1-5b0b-45f7-b58a-d5baf1b587cd",
+              "author": "assistant",
+              "create_time": 1796768487.308697,
+              "text_sha256": "bd9ae1630bfcecaeac1f180b37923450c8265a2ea84c23ad65587a55405a187b"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 6,
+          "expected_scope": "Sociedade, cidades e organizações",
+          "canonical_scope": "Sociedade, cidades e organizações",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 839,
+              "message_id": "3658a4fe-40ea-4990-9cac-60a70e80ecc4",
+              "node_id": "3658a4fe-40ea-4990-9cac-60a70e80ecc4",
+              "author": "user",
+              "create_time": 1796768693.913,
+              "text_sha256": "fccbfc916b8beeaf7751810f47f24a63cac406a5cca60bc2e239e01e9b24e8ad"
+            },
+            {
+              "sequence": 840,
+              "message_id": "4a9ccb41-2da4-44e0-92cc-ed7f814fb63b",
+              "node_id": "4a9ccb41-2da4-44e0-92cc-ed7f814fb63b",
+              "author": "assistant",
+              "create_time": 1796768712.036779,
+              "text_sha256": "4dd17568d9d98bd6a33643799111d25a4a6c5f9fb77d8206ffa5249afec1b93e"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 7,
+          "expected_scope": "Missões, acontecimentos e evolução narrativa",
+          "canonical_scope": "Missões, acontecimentos e evolução narrativa",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 841,
+              "message_id": "ce87d298-64a6-4a3d-addd-7f7aff62ba5d",
+              "node_id": "ce87d298-64a6-4a3d-addd-7f7aff62ba5d",
+              "author": "user",
+              "create_time": 1796768802.644,
+              "text_sha256": "1ded0406a1436fcebb7394a26e9a17a8fb872a642caf7510a87c27efd93135d0"
+            },
+            {
+              "sequence": 842,
+              "message_id": "013a4276-ed03-46ae-8c10-edd55cacf6f1",
+              "node_id": "013a4276-ed03-46ae-8c10-edd55cacf6f1",
+              "author": "assistant",
+              "create_time": 1796768819.4204,
+              "text_sha256": "91e71c82915c6b95f514738ea298254d364f20e446e071b5b9f518d8cbdbee37"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 8,
+          "expected_scope": "Aprendizado, inteligência artificial e desempenho",
+          "canonical_scope": "Aprendizado, inteligência artificial e desempenho",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 843,
+              "message_id": "c5cbf4ae-802b-4cdc-9d60-3e7242de1045",
+              "node_id": "c5cbf4ae-802b-4cdc-9d60-3e7242de1045",
+              "author": "user",
+              "create_time": 1796814196.981,
+              "text_sha256": "0daf5ed80416b921d382be6b250c0538c531ec89007a5a87cf72475808d51e2d"
+            },
+            {
+              "sequence": 844,
+              "message_id": "c5c33ea4-7033-4c34-b5cc-2ebb8e1c0dd7",
+              "node_id": "c5c33ea4-7033-4c34-b5cc-2ebb8e1c0dd7",
+              "author": "assistant",
+              "create_time": 1796814208.233035,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 845,
+              "message_id": "02c2f057-8965-4517-a557-cf215c4ad053",
+              "node_id": "02c2f057-8965-4517-a557-cf215c4ad053",
+              "author": "assistant",
+              "create_time": 1796814212.78646,
+              "text_sha256": "b355362e16bbccd0833624383a14b892178659a541b8978d1e619f09c85b4d0c"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        },
+        {
+          "index": 9,
+          "expected_scope": "Integração com o REA Studio",
+          "canonical_scope": "Integração com o REA Studio, do sistema de inteligência dos NPCs",
+          "decision_state": "APPROVED",
+          "approval_option": "D",
+          "source_messages": [
+            {
+              "sequence": 849,
+              "message_id": "34a50cbe-e971-4cd2-b571-fded67281254",
+              "node_id": "34a50cbe-e971-4cd2-b571-fded67281254",
+              "author": "user",
+              "create_time": 1796814505.397,
+              "text_sha256": "a9cb884f29e2dc87076ce6a869854d11f048a7e73331edc7b3a9001a823fcc3e"
+            },
+            {
+              "sequence": 850,
+              "message_id": "697b682d-1270-441e-83aa-f5671d37273f",
+              "node_id": "697b682d-1270-441e-83aa-f5671d37273f",
+              "author": "assistant",
+              "create_time": 1796814516.482441,
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "sequence": 851,
+              "message_id": "b19c774d-308f-4b55-9ea8-079da3052cd5",
+              "node_id": "b19c774d-308f-4b55-9ea8-079da3052cd5",
+              "author": "assistant",
+              "create_time": 1796814524.4402,
+              "text_sha256": "5e355aa9bd38f7b621064cdb80c9c73e27f5e2ffec8c5c2195440c7ba2fc695a"
+            }
+          ],
+          "recovery_state": "RECOVERED_ORIGINAL_SANITIZED"
+        }
+      ]
+    }
+  ]
+}

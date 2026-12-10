@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.15-lot007 — 10/12/2026
+
+- consolidado `SRC-012` / `LOT-007`: 110 mensagens canônicas sanitizadas e a matriz rastreável das 36 subdivisões `APPROVED` pela Opção D;
+- atualizada `DEC-022` de `1/9` para `9/9` subdivisões recuperadas, preservando o estado histórico LOTE-006 e a restrição de não divulgação de descobertas novas pelos bots;
+- adicionados requisitos aprovados para recompensas diárias, mapa/navegação e inteligência dos NPCs, incluindo atividade legítima para recompensa, universos offline/online separados, restrições de locomoção em masmorras, comercialização de informação e ausência de IA generativa integrada ao jogo;
+- preservado markup textual recuperado; imagens/assets, código independente, simuladores e mockups executáveis continuam indisponíveis e não são apresentados como implementações.
+
 ## 0.1.14-lot006 — 08/12/2026
 
 - consolidado `SRC-011` (`LOTE-006`) com o catálogo sanitizado e manifesto de `LAB-006A`, `LAB-006B`, `LAB-006C`, `LAB-006D01`–`LAB-006D13`, `LAB-006E` e `LAB-006E-S1` (`governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md` e `LAB-006-MANIFEST.json`), preservando integralmente os registros históricos `D01`–`D13` no laboratório privado;

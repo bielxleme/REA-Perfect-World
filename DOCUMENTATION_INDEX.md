@@ -17,6 +17,7 @@
 - [Inventário do Lote 4A](history/recovery_batches/LOT-04A.md)
 - [Inventário do Lote 4B](history/recovery_batches/LOT-04B.md)
 - [Inventário da exportação oficial](history/recovery_batches/LOT-EXPORT-01.md)
+- [Recuperação canônica LOTE-007](history/recovery_batches/LOT-007.md)
 - [Área local de evidência sanitizada](history/source_extracts/README.md)
 - [Glossário](GLOSSARY.md)
 - [Changelog](CHANGELOG.md)
@@ -51,6 +52,9 @@
 - [Requisitos LOTE-006 — REA Bot Learning](decisions/REQ-LOTE006-REA-BOT-LEARNING.md)
 - [Requisitos LOTE-006 — Sistema de Títulos Personalizados](decisions/REQ-LOTE006-CUSTOM-TITLES.md)
 - [Backlog conceitual de discussões futuras](decisions/BACKLOG-FUTURE-DISCUSSIONS.md)
+- [Requisitos LOTE-007 — Recompensas diárias](decisions/REQ-LOTE007-DAILY-REWARDS.md)
+- [Requisitos LOTE-007 — Mapa-múndi e navegação](decisions/REQ-LOTE007-WORLD-MAP.md)
+- [Requisitos LOTE-007 — Inteligência dos NPCs](decisions/REQ-LOTE007-NPC-INTELLIGENCE.md)
 
 ## Decisões
 

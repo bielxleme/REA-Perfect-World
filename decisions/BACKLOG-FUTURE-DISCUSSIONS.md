@@ -5,8 +5,7 @@
 
 | Item | Estado Atual | Origem / Referência | Restrição |
 |---|---|---|---|
-| **Expansão narrativa (`DEC-022`) — Subdivisão 2 (Origem das espécies)** | `EM DISCUSSÃO` | [DEC-022](DEC-022.md) | Subdivisão 1 (`Origem do mundo`) aprovada pela Opção D (`1/9`); nomes de eras/capítulos/exemplos permanecem conceituais. |
-| **Expansão narrativa (`DEC-022`) — Subdivisões 3 a 9** | `PENDENTE` | [DEC-022](DEC-022.md) | Poderes, civilizações, antagonistas, missões narrativas, história dinâmica, expansão contínua e integração narrativa com o REA Studio. |
+| **Expansão narrativa (`DEC-022`) — detalhamento futuro** | `PENDING` | [DEC-022](DEC-022.md) | As nove subdivisões foram aprovadas pela Opção D no LOTE-007; nomes, parâmetros, conteúdos específicos e implementação continuam pendentes. |
 | **Sistema progressivo de recompensas por login diário** | `PENDING_DISCUSSION` | Backlog conceitual do usuário (`SRC-011`) | Não projetar parâmetros ou aprovar automaticamente. |
 | **Movimentação automática pelo mapa mundial (`M`) no REA** | `PROPOSAL` | [LAB-006-CONSOLIDATION-CATALOG.md](../governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md) (`REC-17`) | Ausente no PW 1.2.6; movimentação pelo minimapa preservada como requisito de evolução do REA, enquanto auto-route pelo mapa mundial permanece apenas proposta sem aprovação explícita. |
 | **Demais lacunas de recuperação histórica (`GAP-001`..`GAP-032`)** | `OPEN` | [RECOVERY_GAPS.md](../history/RECOVERY_GAPS.md) | Requerem fontes primárias originais; nunca reconstruir por inferência. |

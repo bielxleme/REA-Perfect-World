@@ -1,5 +1,15 @@
 # Relatório de cobertura e lacunas — corpus recuperado
 
+## Atualização LOTE-007 — 10/12/2026
+
+| População | Cobertura | Limite |
+|---|---|---|
+| Quatro sistemas LOTE-007 | 36/36 subdivisões `APPROVED` pela Opção D, com 110 mensagens canônicas sanitizadas | parâmetros, assets e implementação não inferidos |
+| Fórmulas | 111 entradas existentes; 0 nova fórmula catalogada | expressões em apresentações permanecem conceituais/experimentais |
+| Componentes interativos | markup recuperado (`svg`, `Chart`, `math`, controles e `AsyncImage`) | imagens/assets, código e comportamento executável indisponíveis |
+
+Verificação de sanitação do pacote LOTE-007: nenhum e-mail, token, chave privada ou nome de usuário Windows detectado. A exportação bruta e conversas não relacionadas não foram incorporadas.
+
 ## Atualização LOTE-002 — 04/12/2026
 
 | População | Registros integrados | Cobertura | Limite |

@@ -10,7 +10,7 @@
 | DEC-011–DEC-015 | Texto preservado por extração mecânica de `REA_PERFECT_WORLD.md`; escolhas D e respostas formais observadas diretamente em SRC-005 no Lote 3 | PARTIAL; elementos observados RECOVERED_ORIGINAL |
 | DEC-016 | Texto preservado por extração mecânica de `REA_PERFECT_WORLD.md`; escolha D e resposta formal observadas diretamente em SRC-005 no Lote 4A | PARTIAL; elementos observados RECOVERED_ORIGINAL |
 | DEC-017–DEC-020 | Lote 4B preserva estado anterior à escolha; exportação oficial SRC-006 recuperou escolhas e respostas posteriores | PARTIAL; APPROVED / RECOVERED_ORIGINAL |
-| DEC-021–DEC-023 | Texto preservado por extração mecânica de `REA_PERFECT_WORLD.md`; sem cobertura primária nova neste lote | PARTIAL |
+| DEC-021–DEC-023 | Texto preservado por extração mecânica; DEC-022 recebeu 9/9 subdivisões rastreadas na exportação oficial do LOTE-007 | PARTIAL; as subdivisões DEC-022 são APPROVED / RECOVERED_ORIGINAL |
 | DEC-024–DEC-025 | Conteúdo decisório consultado em SRC-005 e registrado sem transcrição bruta | PARTIAL |
 | DEC-026 | Opção, sequência e limites consultados em SRC-005, com confirmação por SRC-002 | PARTIAL |
 | DEC-027–DEC-030 | Aprovações conceituais recebidas no LOTE-002 (SRC-007); critérios completos, artefatos e validação técnica seguem pendentes | APPROVED / PARTIAL |
@@ -30,3 +30,5 @@ node tools/documentation/build-recovered-index.mjs
 ```
 
 O gerador apenas reparte o texto já presente na fonte preservada e acrescenta as adendas SRC-005 especificamente inventariadas para DEC-001–DEC-020. Ele não inventa alternativas, datas ou critérios de aceite ausentes.
+
+O LOTE-007 (`SRC-012`) preserva fontes integrais sanitizadas para as 36 subdivisões aprovadas e seus requisitos complementares: [recompensas diárias](REQ-LOTE007-DAILY-REWARDS.md), [mapa/navegação](REQ-LOTE007-WORLD-MAP.md) e [NPCs](REQ-LOTE007-NPC-INTELLIGENCE.md). Não cria decisões novas nem altera o estado de artefatos executáveis ausentes.

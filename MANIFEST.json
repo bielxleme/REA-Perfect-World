@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.14-lot006",
+  "documentationVersion": "0.1.15-lot007",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -81,6 +81,14 @@
       "reviewedOn": "2026-12-08",
       "result": "Consolidated sanitized records for LAB-006A through LAB-006E-S1 (124 features: 57 PROVEN, 67 PARTIAL; 190 D13 + 26 S1 SHA-256 verified evidences separated by normalized path with 0 path overlap, 216 distinct normalized paths without claiming 216 unique SHA-256 contents), P0 blocker statuses (VAL-P0-01 LIVE_VALIDATED_PARTIAL, VAL-P0-02 OFFLINE_RESOLVED, VAL-P0-03 PARTIALLY_RESOLVED), REC-01..17 reconciliations (incl. primary-source verified REC-11 PW-F12/F13 vs PW-F14), S1 20-min checkpoint governance caveat (GAP-030), updated DEC-025/026/027, DEC-009 (9/9 subdivisions APPROVED Option D), DEC-022 (hybrid Option D methodology APPROVED, 1/9 narrative subdivisions approved: 1 APPROVED Option D, 2 IN_DISCUSSION, 3..9 PENDING), DEC-014, approved requirements for Specializations/Contracts, REA Bot Learning, Custom Titles, conceptual backlog, and LAB-007 preparation (not started). Zero binaries, databases, credentials, personal data, or raw captures included.",
       "auditPath": "governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md"
+    },
+    {
+      "id": "SRC-012",
+      "kind": "lot-007-official-chatgpt-export-recovery",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-10",
+      "result": "Canonical active branch of the official export recovered as 110 sanitized messages. Thirty-six Option D approvals across narrative, daily rewards, world map/navigation and NPC intelligence are directly traceable. Textual markup is preserved; raw export, personal conversations, assets, independent source code and executable components are excluded.",
+      "auditPath": "history/recovery_batches/LOT-007.md"
     }
   ],
   "provenance": {
@@ -137,6 +145,14 @@
       "source": "SRC-006",
       "status": "PARTIAL",
       "evidencePath": "history/recovery_batches/LOT-EXPORT-01.md",
+      "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-007",
+      "scope": "Canonical recovery of 36 approved subdivisions: narrative, daily rewards, world map/navigation and NPC intelligence",
+      "source": "SRC-012",
+      "status": "RECOVERED_ORIGINAL",
+      "evidencePath": "history/recovery_batches/LOT-007.md",
       "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
     }
   ],

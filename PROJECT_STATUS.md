@@ -20,6 +20,15 @@ O LOTE-005 consolidou o [catálogo sanitizado de validação dos protótipos](go
 - **DEC-031:** busca local não recuperou suas fontes originais pendentes; `APPROVED` conceitual e `GAP-027` permanecem inalterados.
 - **DEC-032:** o responsável aprovou explicitamente a decisão e suas subdivisões. O estado passa a `APPROVED`, mas o registro permanece `PARTIAL / AWAITING_PRIMARY_SOURCE`, porque somente o texto de `DEC-032.1` está disponível (`GAP-028`).
 - **FML-001:** foi registrada a convenção `ROUND_HALF_UP` como evidência de representação inteira de protótipo; a fórmula e seus parâmetros continuam `EXPERIMENTAL`.
+
+## Checkpoint LOTE-007
+
+O LOTE-007 consolidou `SRC-012`, uma recuperação sanitizada do ramo canônico da exportação oficial: **110 mensagens** e **36/36 subdivisões** com escolha e aprovação da Opção D. A [fonte integral sanitizada](history/source_extracts/LOTE-007/LOTE-007-CANONICAL-MESSAGES.sanitized.json) e a [matriz de rastreabilidade](history/source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.md) preservam ordem, autor, sequência e identificadores disponíveis.
+
+- **DEC-022:** todas as `9/9` subdivisões narrativas agora são `APPROVED`; o estado `1/9` do LOTE-006 continua documentado como histórico.
+- **Requisitos LOTE-007:** recompensas diárias, mapa/navegação e NPCs foram registrados sem promover exemplos, parâmetros ou mockups a implementação. Recompensa exige atividade legítima; offline/online permanecem universos separados; bots não divulgam novas descobertas; masmorras restringem locomoção; IA generativa não integra o jogo.
+- **Limites:** markup textual de diagramas, fórmulas e interfaces foi preservado. Assets, imagens, código independente, simuladores e mockups executáveis não foram recuperados; não há nova fórmula no catálogo de `111` entradas.
+- **Restrições:** nenhum LOTE-008/009, LAB-007, VM, conversor, piloto ou desenvolvimento `0.0.1` foi iniciado.
 - **Limite de execução:** nenhuma implementação de produto, incluindo `0.0.1`, foi iniciada; código, bancos, logs, capturas, binários e ativos continuam fora do repositório.
 
 ## Checkpoint LOTE-004

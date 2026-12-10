@@ -136,3 +136,13 @@ Não declare recuperação integral: a exportação confirmou a conversa textual
 - Bloqueadores P0 atualizados: `VAL-P0-01` (`LIVE_VALIDATED_PARTIAL`), `VAL-P0-02` (`OFFLINE_RESOLVED`, sem fidelidade visual declarada) e `VAL-P0-03` (`PARTIALLY_RESOLVED`, offsets `4000/5500` mantidos `HYPOTHESIS`).
 - Ressalva de governança registrada sem omissões: Sessão S1 monitorada de `12:45:28` a `13:30:04` (`44m36s`, `0` conexões externas) sem evidência de checkpoint intermediário aos 20 minutos (`GAP-030`).
 - Nenhuma etapa do `LAB-007`, conversor definitivo, funcionalidade do REA ou versão `0.0.1` foi iniciada.
+
+## Checkpoint LOTE-007 (10/12/2026 — `SRC-012`)
+
+| Campo | Registro |
+|---|---|
+| Estado | `RECOVERED_ORIGINAL` para 110 mensagens sanitizadas; `APPROVED` para 36/36 subdivisões Opção D |
+| Escopo | Narrativa, recompensas diárias, mapa/navegação e inteligência dos NPCs |
+| Evidência | [LOT-007](recovery_batches/LOT-007.md), [matriz](source_extracts/LOTE-007/LOTE-007-36-SUBDIVISION-TRACEABILITY.md) e [fonte JSON sanitizada](source_extracts/LOTE-007/LOTE-007-CANONICAL-MESSAGES.sanitized.json) |
+| Limite | Markup textual preservado; assets, imagens, código independente e comportamento executável de componentes não recuperados |
+| Próxima retomada | Somente detalhamento, implementação ou recuperação de artefatos mediante nova autorização; não reabrir as 36 decisões aprovadas |
