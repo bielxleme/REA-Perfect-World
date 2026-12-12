@@ -17,6 +17,10 @@
 | SRC-013 | LOTE-008 (10/12/2026): ramo alternativo `39c8dc0b-3882-4582-b0e6-0d0534b04efa` da conversa REA, explicitamente autorizado | 45 mensagens sanitizadas; metodologias, escolhas e aprovações D de 18 subdivisões de personalização e fabricação | RECOVERED_ORIGINAL para as mensagens do ramo autorizado | O ramo diverge do `current_node`; o ID alternativo inicialmente informado não existe na exportação; mensagens ausentes dos oito complementos, assets, código e executáveis não são inferidos |
 | SRC-014 | Reconfirmação expressa do responsável no LOTE-008 | Oito requisitos complementares, autorização do ramo e limites de integração transversal | Alta para o texto recebido | Nova fonte documental, não cópia literal de mensagens históricas nem validação de API/CLI/MCP, IA generativa, assets ou implementação |
 
+| SRC-015 | LOTE-009 contextual fornecido pelo responsável | Nove subdivisões de planejamento e sequência de fases | `CONTEXTUAL_RECOVERY` | Não é exportação literal; sem IDs, timestamps, anexos ou formulações históricas completas |
+| SRC-016 | Índice criptográfico privado pré-L07-10 | Referência sanitizada a 257 artefatos privados do LAB-007 | `PRIVATE_REFERENCE_ONLY` | Artefatos permanecem fora do repositório |
+| SRC-017 | Instrução contextual do proprietário — LOTE-011, SHA-256 `8F54E5B8601FA7866CF54651C07B7B8C4DEB9BF284FBD7FED849059426572E59` | Dez discussões aprovadas Opção D para arquitetura e planejamento do Toolkit | `CONTEXTUAL_RECOVERY` | Não é transcrição literal, não contém IDs/timestamps/anexos nem autoriza implementação |
+
 ## Regra de uso
 
 Uma fonte recuperada não converte automaticamente seus exemplos, valores numéricos, hipóteses ou propostas em decisões aprovadas. Cada registro preserva o estado informado na própria fonte e identifica o que ainda não pôde ser verificado na conversa original.

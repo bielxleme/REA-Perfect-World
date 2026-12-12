@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.18-lot010",
+  "documentationVersion": "0.1.19-lot011",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -122,6 +122,15 @@
       "sha256": "73287F87669087FCFEECC08CE34081AED8ADA3D7BA0968FC6E2C1613058E1D22",
       "result": "Sanitized reference to the pre-L07-10 LAB-007 index of 257 private artifacts. The artifacts themselves remain outside the repository.",
       "auditPath": "governance/labs/LAB-007/LAB-007-CONSOLIDATION-CATALOG.md"
+    },
+    {
+      "id": "SRC-017",
+      "kind": "lot-011-contextual-owner-instruction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-12",
+      "sha256": "8F54E5B8601FA7866CF54651C07B7B8C4DEB9BF284FBD7FED849059426572E59",
+      "result": "Contextual owner instruction recording ten Option D approvals for Toolkit architecture and planning. It is not a literal historical message export and does not authorize implementation.",
+      "auditPath": "history/recovery_batches/LOT-011.md"
     }
   ],
   "provenance": {
@@ -212,6 +221,14 @@
       "status": "APPROVED_FOR_PUBLICATION",
       "evidencePath": "history/recovery_batches/LOT-010.md",
       "checkpointPath": "history/RECOVERY_CHECKPOINTS.md"
+    },
+    {
+      "id": "LOT-011",
+      "scope": "Contextual planning and architecture for the conversion Toolkit",
+      "source": "SRC-017",
+      "status": "APPROVED_FOR_PUBLICATION",
+      "evidencePath": "history/recovery_batches/LOT-011.md",
+      "checkpointPath": "history/LOT-011-CHECKPOINT.md"
     }
   ],
   "decisions": [

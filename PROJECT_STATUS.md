@@ -1,9 +1,15 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.18-lot010
+**Versão formal:** 0.1.19-lot011
 **Publicação:** autorizada; a confirmação do remoto e da tag é registrada após o push normal.
 **Atualizado em:** 12/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Preparação local LOTE-011 — Toolkit de Conversão
+
+O LOTE-011 está `APPROVED_FOR_PUBLICATION / CONTEXTUAL_RECOVERY`. Dez discussões Opção D foram documentadas como planejamento de arquitetura, contratos, IR, cache, validação, interface, executores, 14 módulos e roadmap TK-00–TK-13. A fonte `SRC-017` não é transcrição literal e não autoriza a implementação de TK-00, VMs, S2/S3, PW Reference, gates ou REA.
+
+As 111 fórmulas, nove expressões `EXPERIMENTAL`, dez dimensões de fidelidade, lacunas do LAB-007, S2/S3 e requisitos futuros permanecem inalterados. Consulte [LOTE-011](history/recovery_batches/LOT-011.md) e [Toolkit](governance/toolkit/README.md).
 
 ## Checkpoint LOTE-010 — LAB-007 consolidado parcialmente
 

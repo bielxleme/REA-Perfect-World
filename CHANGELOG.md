@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.19-lot011 — 12/12/2026
+
+- planejada a arquitetura contextual do Toolkit de Conversão, com dez discussões Opção D, contratos, IR, cache, validação, interface, executores, 14 módulos, dependências, roadmap TK-00–TK-13, 15 critérios e maturidade;
+- preservado que nenhum módulo, TK-00, VM, S2/S3, PW Reference, gate ou REA foi iniciado; a fonte é contextual e não substitui mensagens históricas literais.
+
 ## 0.1.18-lot010 — 12/12/2026
 
 - consolidado sanitizadamente o encerramento parcial do `LAB-007` (`L07-01`–`L07-10`, complementos, IRs, extratores, oráculos, fixtures, testes, manifestos, checkpoints e evidências) por referência ao índice criptográfico privado de `257` artefatos, sem incorporar materiais proprietários brutos;

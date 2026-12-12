@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "lot": "LOT-011",
+  "status": "APPROVED_FOR_PUBLICATION / CONTEXTUAL_RECOVERY",
+  "source": {
+    "id": "SRC-017",
+    "sha256": "8F54E5B8601FA7866CF54651C07B7B8C4DEB9BF284FBD7FED849059426572E59",
+    "limitations": "Contextual owner instruction; not a literal historical transcript."
+  },
+  "decisionCoverage": {"approvedOptionD": 10, "total": 10},
+  "preservedBaselines": {"officialFormulas": 111, "experimentalExpressions": 9, "fidelityDimensions": 10, "privateLabArtifactsIndexed": 257},
+  "preparedOutputs": [
+    {"path":"governance/toolkit/README.md","sha256":"31CE6509C65CB4C8DB58E01EF5AFF9499BAEFE3F4A204291DCA9D22B39949F2A"},
+    {"path":"governance/toolkit/ARCHITECTURE.md","sha256":"1A9F79C828B7C05BA58776EDD610A378692B70AB364782320715416188D4189D"},
+    {"path":"governance/toolkit/CONTRACTS-IR.md","sha256":"2872E103D57E1D95F46C84CC9DEB63C635FD282FD5B01B6A751BAACB9E313A1D"},
+    {"path":"governance/toolkit/EXECUTION-VALIDATION.md","sha256":"6E120BE4C756C6E2DAE878B8E088045B6EEC91B42B342344C5F05DDFDB863C0B"},
+    {"path":"governance/toolkit/OPERATIONS-EXECUTORS.md","sha256":"604362E0207A153055CF39824E9358087576293F2A281A4A5DF4BC59420A24FA"},
+    {"path":"governance/toolkit/MODULE-CATALOG.md","sha256":"FFCEEC3548D7E63BAB481444BDC707DF9C0F3BDF780BADBA0767F51F820B6803"},
+    {"path":"governance/toolkit/DEPENDENCY-MATRIX.md","sha256":"95000EC79CA6F3790620EE962830301D5C2D6A4E916537935DC6A573D49A2A19"},
+    {"path":"governance/toolkit/ROADMAP-ACCEPTANCE.md","sha256":"D2C4DDC94E5A63932F933B7ECDD7ADEBB1779CECAEFC2F58CEEF367B21CA500A"},
+    {"path":"governance/toolkit/TK-00-PLAN.md","sha256":"1643A741494B8709C175EA0C6FD88C4DBF7EB694718E91547F20918B16738786"},
+    {"path":"history/source_extracts/LOT-011-CONTEXTUAL-SOURCE.md","sha256":"A7EA6AEA8A82FD388A2882262FE96C1CF83805C2B4667FD93590A7DA078AA9F9"},
+    {"path":"history/recovery_batches/LOT-011.md","sha256":"D6F92C8A65B88AE976758AAB2254F00E2BA159BFE6123FD09D5A4C1C08DAAF6E"},
+    {"path":"history/LOT-011-CHECKPOINT.md","sha256":"4BB808A80EE3E9EC226E9E73BF1797A6D8754B6E1269D18372CD37BADAD6E7E9"}
+  ],
+  "note": "This manifest excludes its own hash. Regenerate it after changing any listed artifact."
+}
