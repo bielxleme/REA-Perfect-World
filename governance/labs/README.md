@@ -9,6 +9,12 @@
 
 **Política de segurança:** Este repositório contém **exclusivamente documentação, relatórios, catálogos técnicos e evidências sanitizadas**. Nenhum binário original, disco virtual (`.vmdk`/`.ova`), banco de dados real, ativo bruto proprietário, credencial ou dado pessoal é distribuído.
 
+## LOTE-010 — Encerramento documental parcial do LAB-007
+
+O [catálogo consolidado sanitizado](LAB-007/LAB-007-CONSOLIDATION-CATALOG.md), o [manifesto](LAB-007/LAB-007-MANIFEST.json), a [matriz de cobertura](LAB-007/LAB-007-COVERAGE-MATRIX.md) e o [inventário de prontidão do toolkit](LAB-007/LAB-007-TOOLKIT-READINESS.md) registram `L07-01`–`L07-10`, complementos, IRs, oráculos, fixtures, ferramentas, testes, checkpoints e evidências por referência ao índice privado de 257 artefatos. O LAB-007 é `PARTIAL / CONSOLIDATED`: pode ser encerrado documentalmente com limitações, mas não afirma PW Reference, fidelidade integral, toolkit definitivo ou `GATE-001`.
+
+As dez dimensões de fidelidade não possuem comparação com PW Reference; temporal e animações permanecem dimensões independentes conforme LOTE-009. `SRV-13` continua `PARTIAL`, `PW-H03` continua `HYPOTHESIS`, S2/S3 são `PLANNED / NOT_EXECUTED` e backup/recuperação exige autorização separada. Nenhum material privado bruto foi incorporado.
+
 ## LOTE-003 — Coordenação de IAs e ambiente REA (LAB-001 a LAB-004D)
 
 | Registro | Estado consolidado | Material preservado | Limites/pedências |

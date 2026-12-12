@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "lot": "LOT-010",
+  "status": "PARTIAL_CONSOLIDATED",
+  "source": "SRC-016",
+  "sourceIndex": {
+    "scope": "257 private pre-L07-10 LAB-007 artifacts; paths, sizes and SHA-256 only; not distributed",
+    "sha256": "73287F87669087FCFEECC08CE34081AED8ADA3D7BA0968FC6E2C1613058E1D22"
+  },
+  "records": [
+    {"id":"L07-01","status":"VALIDATED","kind":"investigative infrastructure"},
+    {"id":"L07-02","status":"PARTIAL_SOURCE_RECOVERED","kind":"investigative IR"},
+    {"id":"L07-03","status":"PARTIAL_VALIDATED_SUBSET","kind":"investigative oracles"},
+    {"id":"L07-04","status":"PARTIAL_STATIC_CATALOGED","kind":"territorial and visual catalog"},
+    {"id":"L07-05","status":"PARTIAL_STATIC_CATALOGED","kind":"character/movement catalog"},
+    {"id":"DYN-WP-002","status":"PARTIAL_DYNAMICALLY_CORROBORATED_WITH_LIMITATIONS","kind":"read-only coordinate evidence"},
+    {"id":"STABILITY-001","status":"VALIDATED_WITH_SCOPE","kind":"isolated runtime stability"},
+    {"id":"L07-06","status":"PARTIAL_STATIC_VALIDATED_SUBSET","kind":"HUD/cartography IR"},
+    {"id":"L07-07","status":"PARTIAL_STATIC_VALIDATED_SUBSET","kind":"combat/equipment/inventory IR"},
+    {"id":"L07-08","status":"PARTIAL_STATIC_VALIDATED_SUBSET","kind":"creature/AI/NPC/mission IR"},
+    {"id":"L07-09","status":"PARTIAL_STATIC_VALIDATED_SUBSET","kind":"economy/persistence/audio IR"},
+    {"id":"L07-10","status":"PARTIAL_CONSOLIDATED","kind":"audit and handoff"}
+  ],
+  "excluded": ["original executables", "PCK/data payloads", "VMDK/OVA disks", "real databases", "credentials", "personal data", "raw operational streams", "private captures"],
+  "limitations": ["No PW Reference exists", "No fidelity dimension has a PW Reference comparison", "S2/S3 planned but not executed", "GATE-001 requires explicit human approval"]
+}

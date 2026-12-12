@@ -1,8 +1,21 @@
 # Estado documental — REA Perfect World
 
-**Versão do corpus:** 0.1.17-lot009
-**Atualizado em:** 10/12/2026
+**Versão formal:** 0.1.18-lot010
+**Publicação:** autorizada; a confirmação do remoto e da tag é registrada após o push normal.
+**Atualizado em:** 12/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
+
+## Checkpoint LOTE-010 — LAB-007 consolidado parcialmente
+
+O LOTE-010 preparou a consolidação sanitizada do `LAB-007` como `PARTIAL / CONSOLIDATED`, por meio de um índice criptográfico privado de `257` artefatos pré-L07-10 (SHA-256 `73287F87669087FCFEECC08CE34081AED8ADA3D7BA0968FC6E2C1613058E1D22`). O catálogo oficial preserva estados, procedência, limites e planos, sem distribuir executáveis, PCK/data brutos, VMDKs, bancos reais, credenciais, dados pessoais ou capturas privadas.
+
+- **Estado do LAB-007:** encerrável documentalmente com limitações; não representa toolkit definitivo, PW Reference, GATE-001 ou desenvolvimento do REA.
+- **Fidelidade:** as dez dimensões — matemática, funcional, visual, espacial, movimentação, temporal, animações, comportamental, econômica e interface — continuam sem comparação contra uma implementação do PW Reference; nenhuma é declarada fiel. A preparação inicial agrupava temporal/animações; a reconciliação final restaurou as dimensões distintas do LOTE-009.
+- **Pendências:** `SRV-13` permanece `PARTIAL`, `libtask.so` é sua fronteira técnica associada e `PW-H03` permanece `HYPOTHESIS`. S2/S3 foram otimizadas e preservadas como `PLANNED / NOT_EXECUTED`; backup/recuperação exige autorização específica.
+- **Requisitos futuros:** reconexão, encerramento seguro e execução em segundo plano foram registrados como `PROPOSED / USER_REQUESTED / NEXT_DOCUMENTATION_LOT`; o comportamento de `Alt+F4` é somente `PROPOSED_BY_ASSISTANT / COMPLEMENTARY`.
+- **Sequência:** `LAB-007 → Toolkit de conversão → PW Reference → GATE-001 → REA 0.0.1 → GATE-002 → REA 0.1.0 → GATE-003`.
+
+Consulte [LOT-010](history/recovery_batches/LOT-010.md) e o [catálogo LAB-007](governance/labs/LAB-007/LAB-007-CONSOLIDATION-CATALOG.md).
 
 ## Checkpoint LOTE-009
 

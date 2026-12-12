@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.18-lot010 — 12/12/2026
+
+- consolidado sanitizadamente o encerramento parcial do `LAB-007` (`L07-01`–`L07-10`, complementos, IRs, extratores, oráculos, fixtures, testes, manifestos, checkpoints e evidências) por referência ao índice criptográfico privado de `257` artefatos, sem incorporar materiais proprietários brutos;
+- adicionadas matriz das dez dimensões de cobertura/fidelidade, inventário de ferramentas relacionado aos `14` módulos do Conversion Toolkit, lacunas/dependências, plano S2/S3 otimizado, prontidão e checkpoint, mantendo todas as dimensões sem comparação com um PW Reference implementado; temporalidade e animações foram reconciliadas como dimensões distintas do LOTE-009;
+- preservados `SRV-13` como `PARTIAL`, `libtask.so` como fronteira técnica distinta e `PW-H03` como `HYPOTHESIS`; as `111` fórmulas oficiais e nove expressões `EXPERIMENTAL` permanecem inalteradas;
+- registrados `REQ-REA-FUTURE-RECONNECT-001`, `REQ-REA-FUTURE-EXIT-001` e `REQ-REA-FUTURE-BACKGROUND-001` como propostas futuras solicitadas pelo proprietário; `Alt+F4` permanece proposta complementar, não solicitação explícita;
+- consolidada como proposta a regra que reserva `docs/instructions/` a tutoriais humanos, mantendo registros técnicos nos laboratórios; nenhum toolkit, VM, S2/S3, PW Reference, gate ou desenvolvimento REA foi iniciado.
+
 ## 0.1.17-lot009 — 10/12/2026
 
 - consolidado `SRC-015`, fonte contextual alternativa com 9/9 subdivisões Opção D, fonte integral preservada com hash e matriz de rastreabilidade, sem alegar recuperação literal de mensagens;
