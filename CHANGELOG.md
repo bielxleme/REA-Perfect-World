@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — TK-01
+
+- implementado e validado localmente o Batch Processor sintético: SQLite/WAL, fila, dependências, scheduler, workers, cache, invalidação seletiva, checkpoints, recuperação explícita, escrita atômica e CLI;
+- comprovados em fixtures sintéticas os limites agregados de CPU/memória por Windows Job Object, concorrência e timeout; indisponibilidade de enforcement bloqueia a onda afetada;
+- preservada a limitação de links/reparse points reais sem privilégio para criar a fixture, com rejeição conservadora implementada; nenhum material proprietário, Docker, VM ou fase posterior foi iniciada.
+
 ## Unreleased — 0.1.20-lot012
 
 - consolidada a fundação local TK-00/R1: runtime privado Python 3.13.17 recuperado sem publicar caminho pessoal, contratos/schemas 0.x, proteção de caminhos, IR, hashes, estados, perfis somente declarativos, CLI, fixtures e tutorial humano validado;

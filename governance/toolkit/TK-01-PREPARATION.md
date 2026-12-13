@@ -1,6 +1,8 @@
 # TK-01 — Preparação do Batch Processor
 
-**Estado:** `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+**Estado histórico do plano:** `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+
+**Execução posterior:** TK-01 foi autorizado e validado localmente com fixtures sintéticas; consulte `toolkit/TK01-IMPLEMENTATION.md`. Esta atualização não altera os limites nem autoriza TK-02.
 
 Este plano prepara o Batch Processor após a fundação validada de TK-00. Não cria fila, processo trabalhador, cache operacional, banco SQLite, mecanismo de limite ou conversor; nenhuma fonte original é necessária para a preparação.
 

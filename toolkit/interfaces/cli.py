@@ -2,10 +2,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
+import tempfile
+import uuid
 from pathlib import Path
 
-from toolkit.core.foundation import CONTRACT_VERSION, SCHEMA_VERSION, TOOLKIT_VERSION, Config, ModuleManifest, demo, file_hash
+from toolkit.batch.processor import BatchProcessor, BatchTask, StopRequired
+from toolkit.core.foundation import CONTRACT_VERSION, SCHEMA_VERSION, TOOLKIT_VERSION, PROFILES, Config, ModuleManifest, demo, file_hash
 
 
 def emit(value: object) -> None:
@@ -21,6 +25,15 @@ def parser() -> argparse.ArgumentParser:
         item = commands.add_parser(name); item.add_argument("--config", required=True)
     item = commands.add_parser("validate-manifest"); item.add_argument("path")
     item = commands.add_parser("integrity"); item.add_argument("path")
+    for name in ("batch-status", "batch-run", "batch-stop", "batch-cache", "batch-profiles", "batch-recover", "batch-unlock"):
+        item = commands.add_parser(name); item.add_argument("--config", required=True)
+        if name == "batch-run": item.add_argument("--until-idle", action="store_true")
+    item = commands.add_parser("batch-submit"); item.add_argument("--config", required=True); item.add_argument("--id", required=True); item.add_argument("--source-hash", required=True); item.add_argument("--configuration-hash", required=True); item.add_argument("--depends-on", default=""); item.add_argument("--priority", type=int, default=0); item.add_argument("--write-key"); item.add_argument("--operation", default="identity"); item.add_argument("--payload", default="{}")
+    for name in ("batch-pause", "batch-cancel", "batch-checkpoints"):
+        item = commands.add_parser(name); item.add_argument("--config", required=True); item.add_argument("--id", required=True)
+    item = commands.add_parser("batch-resume"); item.add_argument("--config", required=True); item.add_argument("--id")
+    item = commands.add_parser("batch-set-profile"); item.add_argument("--config", required=True); item.add_argument("--profile", choices=("economic", "balanced", "intensive"), required=True)
+    commands.add_parser("batch-demo")
     return root
 
 
@@ -36,6 +49,39 @@ def main() -> int:
             else: emit({"workspace_root": str(config.workspace_root), "protected_source_roots": [str(x) for x in config.original_source_roots], "private_record_roots": [str(x) for x in config.private_record_roots]})
         elif args.command == "validate-manifest":
             raw = json.loads(Path(args.path).read_text(encoding="utf-8")); ModuleManifest(**raw).validate(); emit({"valid": True, "module_id": raw["module_id"]})
+        elif args.command.startswith("batch-"):
+            if args.command == "batch-demo":
+                with tempfile.TemporaryDirectory() as folder:
+                    root = Path(folder)
+                    processor = BatchProcessor(Config.from_mapping({"workspace_root": str(root / "workspace"), "original_source_roots": [str(root / "sources")], "private_record_roots": [str(root / "records")], "allow_workspace_creation": True}))
+                    processor.submit(BatchTask("demo-first", source_hash="a" * 64, configuration_hash="b" * 64, payload={"synthetic": True}))
+                    first = processor.run_until_idle(); processor.submit(BatchTask("demo-repeat", source_hash="a" * 64, configuration_hash="b" * 64, payload={"synthetic": True}))
+                    second = processor.run_until_idle(); emit({"synthetic_only": True, "first": first, "second": second})
+            else:
+                if args.command == "batch-set-profile":
+                    config_path = Path(args.config)
+                    if config_path.is_symlink() or not config_path.is_absolute(): raise ValueError("profile configuration must be an absolute regular file")
+                    raw = json.loads(config_path.read_text(encoding="utf-8")); raw["resource_profile"] = args.profile
+                    temporary = config_path.with_name(f".{config_path.name}.{uuid.uuid4().hex}.tmp")
+                    with temporary.open("w", encoding="utf-8", newline="\n") as stream: json.dump(raw, stream, ensure_ascii=False, indent=2, sort_keys=True); stream.flush(); os.fsync(stream.fileno())
+                    os.replace(temporary, config_path); emit({"profile": args.profile, "updated": True}); return 0
+                processor = BatchProcessor(Config.from_json(Path(args.config)))
+                if args.command == "batch-submit":
+                    dependencies = tuple(item for item in args.depends_on.split(",") if item)
+                    processor.submit(BatchTask(args.id, source_hash=args.source_hash, configuration_hash=args.configuration_hash, dependencies=dependencies, priority=args.priority, write_key=args.write_key or args.id, operation=args.operation, payload=json.loads(args.payload))); emit({"submitted": args.id})
+                elif args.command == "batch-status": emit({"stopped": processor.store.stopped(), "tasks": [{"task_id": row["task_id"], "status": row["status"], "priority": row["priority"], "error": row["error"]} for row in processor.store.list()]})
+                elif args.command == "batch-run": emit({"tasks": processor.run_until_idle() if args.until_idle else processor.run_ready()})
+                elif args.command == "batch-stop": processor.stop(); emit({"stopped": True})
+                elif args.command == "batch-resume": processor.resume(args.id); emit({"resumed": args.id or "scheduler"})
+                elif args.command == "batch-pause": processor.pause(args.id); emit({"paused": args.id})
+                elif args.command == "batch-cancel": processor.cancel(args.id); emit({"cancelled": args.id})
+                elif args.command == "batch-cache":
+                    with processor.store.connect() as db: emit({"entries": [dict(row) for row in db.execute("SELECT cache_key,output_path,output_hash,valid FROM cache_entries ORDER BY cache_key")]})
+                elif args.command == "batch-checkpoints":
+                    with processor.store.connect() as db: emit({"checkpoints": [dict(row) for row in db.execute("SELECT sequence,checkpoint_hash,checkpoint_json FROM checkpoints WHERE task_id=? ORDER BY sequence", (args.id,))]})
+                elif args.command == "batch-profiles": emit({"profiles": {name: profile.__dict__ for name, profile in PROFILES.items()}, "active": processor.config.profile.name, "enforcement": "NATIVE_WINDOWS_JOB_OBJECT_REQUIRED"})
+                elif args.command == "batch-recover": emit({"recovered": [row["task_id"] for row in processor.store.list() if row["status"] == "PARTIAL"], "auto_restart": False})
+                elif args.command == "batch-unlock": processor.unlock_stale_execution(); emit({"unlocked": True, "explicit": True})
         else: emit({"path": args.path, "algorithm": "sha256", "hash": file_hash(Path(args.path))})
         return 0
     except (OSError, json.JSONDecodeError, ValueError) as error:

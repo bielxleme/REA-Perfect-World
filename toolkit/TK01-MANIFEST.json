@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "component": "TK-01",
+  "status": "VALIDATED",
+  "scope": "synthetic fixtures and private configurable workspace only",
+  "runtime": {"python": "3.13.17", "dependencies": "standard-library-only"},
+  "tests": {"total": 24, "passed": 22, "skipped": 2, "skips": ["symlink fixture unavailable without Windows privilege", "reparse-point fixture unavailable without Windows privilege"]},
+  "resource_enforcement": {"mechanism": "Windows Job Object", "scope": "aggregate worker wave and subprocesses", "verified": ["CPU", "memory", "concurrency", "timeout"], "fallback": "BLOCKED", "workspace_exclusivity": "atomic execution lock"},
+  "demonstrations": 20,
+  "artifacts": [
+    {"path": "batch/__init__.py", "sha256": "D7123C549CA901C23FE1E06DE0EDFAE27077AEE0B73C1F1DA24C585C03BC6A5D"},
+    {"path": "batch/processor.py", "sha256": "E52DD83D4C2DE5C057A2042BF012851C3385819D36D1C531DD9FB8DDB38904C7"},
+    {"path": "interfaces/cli.py", "sha256": "9A41C0E0CB1AEC74FC6B6A09BA9812E953C604E4EBF472C8E9D6525B358B182E"},
+    {"path": "tests/test_tk01.py", "sha256": "F88215FCF47665FC2EF76F00648CAE394918CB7A75CCC9BE23EED77121DED3BF"},
+    {"path": "TK01-IMPLEMENTATION.md", "sha256": "18F9F26C29B95F2AB4A5F71EB40ECB18129C06E60BDCBA127DDBEF7494B427BC"},
+    {"path": "TK01-DEMONSTRATIONS.md", "sha256": "AECF1996FE1D51B053589BCA4BF8AB58B60C6B31EC3885F2B0912354B5FD01F5"},
+    {"path": "TK01-ACCEPTANCE-MATRIX.md", "sha256": "05279B2586C55057FDEFBF1D3EBED0162F2AA6EBD057C670C2F6765F13524D41"}
+  ],
+  "excluded": ["Perfect World sources", "credentials", "personal paths", "private caches", "Docker", "VM", "S2", "S3", "PW Reference", "REA"]
+}

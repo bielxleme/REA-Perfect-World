@@ -1,0 +1,610 @@
+from __future__ import annotations
+
+import argparse
+import ctypes
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+from toolkit.core.foundation import Config, PROFILES, TRANSITIONS, canonical, file_hash, sha256, verify_file_hash
+
+
+class BatchError(RuntimeError):
+    pass
+
+
+class PathSafetyError(BatchError):
+    pass
+
+
+class ResourceEnforcementUnavailable(BatchError):
+    pass
+
+
+class StopRequired(BatchError):
+    pass
+
+
+class ClosingConnection(sqlite3.Connection):
+    """sqlite3 closes transactions by default but not the Windows file handle."""
+    def __exit__(self, *arguments: object) -> bool | None:
+        try:
+            return super().__exit__(*arguments)
+        finally:
+            self.close()
+
+
+@dataclass(frozen=True)
+class BatchTask:
+    task_id: str
+    module_id: str = "synthetic.processor"
+    module_version: str = "0.1.0"
+    source_hash: str = ""
+    configuration_hash: str = ""
+    contract_version: str = "0.1"
+    schema_version: str = "0.1"
+    dependencies: tuple[str, ...] = ()
+    priority: int = 0
+    write_key: str = "default"
+    operation: str = "identity"
+    payload: dict[str, Any] = field(default_factory=dict)
+
+    def validate(self) -> None:
+        if not self.task_id or any(part in self.task_id for part in ("/", "\\", "..")):
+            raise ValueError("task_id must be a simple identifier")
+        if len(set(self.dependencies)) != len(self.dependencies):
+            raise ValueError("duplicate task dependencies")
+        if self.task_id in self.dependencies:
+            raise ValueError("circular self-dependency")
+        for digest in (self.source_hash, self.configuration_hash):
+            if digest and (len(digest) != 64 or any(char not in "0123456789abcdefABCDEF" for char in digest)):
+                raise ValueError("task hashes must be SHA-256 hexadecimal strings")
+        if not self.contract_version.startswith("0.") or not self.schema_version.startswith("0."):
+            raise ValueError("TK-01 accepts 0.x contracts and schemas")
+
+    def base_cache_key(self) -> str:
+        self.validate()
+        return sha256({"module_id": self.module_id, "module_version": self.module_version, "source_hash": self.source_hash, "configuration_hash": self.configuration_hash, "contract_version": self.contract_version, "schema_version": self.schema_version, "operation": self.operation, "payload": self.payload})
+
+
+class SafeWorkspace:
+    """Conservative path checks. Any observed link/reparse point blocks the operation."""
+
+    def __init__(self, config: Config) -> None:
+        self.config = config
+        self.root = config.workspace_root.resolve(strict=False)
+        if not self.root.is_absolute():
+            raise PathSafetyError("workspace root must be absolute")
+
+    @staticmethod
+    def _reparse(path: Path) -> bool:
+        try:
+            stat = path.lstat()
+        except FileNotFoundError:
+            return False
+        if path.is_symlink():
+            return True
+        return bool(getattr(stat, "st_file_attributes", 0) & 0x0400)
+
+    @staticmethod
+    def _comparison_path(path: Path) -> Path:
+        """Normalize Windows extended-length notation before containment comparisons."""
+        text = os.path.normcase(os.path.normpath(str(path)))
+        if text.startswith("\\\\?\\"):
+            text = text[4:]
+        return Path(text)
+
+    def _check_chain(self, path: Path, allow_leaf_missing: bool = True) -> Path:
+        raw = Path(path)
+        if not raw.is_absolute(): raw = self.root / raw
+        raw = raw.absolute()
+        try:
+            raw_relative = raw.relative_to(self.root)
+        except ValueError as error:
+            raise PathSafetyError("path escapes private workspace") from error
+        raw_cursor = self.root
+        if self._reparse(raw_cursor):
+            raise PathSafetyError("workspace root is a link or reparse point")
+        for part in raw_relative.parts:
+            raw_cursor = raw_cursor / part
+            if self._reparse(raw_cursor):
+                raise PathSafetyError("link or reparse point in raw workspace path")
+        candidate = raw.resolve(strict=False)
+        root_compare = self._comparison_path(self.root)
+        candidate_compare = self._comparison_path(candidate)
+        try:
+            candidate_compare.relative_to(root_compare)
+        except ValueError as error:
+            raise PathSafetyError("path escapes private workspace") from error
+        relative = candidate_compare.relative_to(root_compare)
+        cursor = root_compare
+        if self._reparse(cursor):
+            raise PathSafetyError("workspace root is a link or reparse point")
+        for index, part in enumerate(relative.parts):
+            cursor = cursor / part
+            if self._reparse(cursor):
+                raise PathSafetyError("link or reparse point in workspace path")
+            if not cursor.exists() and index < len(relative.parts) - 1 and not allow_leaf_missing:
+                raise PathSafetyError("missing parent in workspace path")
+        for protected in self.config.original_source_roots + self.config.private_record_roots:
+            try:
+                candidate_compare.relative_to(self._comparison_path(protected.resolve(strict=False)))
+                raise PathSafetyError("workspace path overlaps a protected root")
+            except ValueError:
+                pass
+        return candidate
+
+    def area(self, area: str) -> Path:
+        path = self.config.output(area)
+        self._check_chain(path)
+        path.mkdir(parents=True, exist_ok=True)
+        return self._check_chain(path)
+
+    def child(self, area: str, relative_name: str) -> Path:
+        name = Path(relative_name)
+        if name.is_absolute() or ".." in name.parts:
+            raise PathSafetyError("relative output name required")
+        return self._check_chain(self.area(area) / name)
+
+    def atomic_json(self, area: str, relative_name: str, value: Any) -> Path:
+        destination = self.child(area, relative_name)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        self._check_chain(destination.parent)
+        temporary = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.tmp")
+        with temporary.open("wb") as stream:
+            stream.write(canonical(value)); stream.flush(); os.fsync(stream.fileno())
+        self._check_chain(destination.parent)
+        os.replace(temporary, destination)
+        return self._check_chain(destination)
+
+    def execution_lock_path(self) -> Path:
+        return self.child("checkpoints", ".batch-processor.execution.lock")
+
+
+class WorkspaceExecutionLock:
+    """Exclusive per-workspace run lock; stale locks require deliberate operator recovery."""
+    def __init__(self, workspace: SafeWorkspace) -> None:
+        self.path = workspace.execution_lock_path()
+        self.handle: int | None = None
+
+    def __enter__(self) -> "WorkspaceExecutionLock":
+        try:
+            self.handle = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError as error:
+            raise BatchError("another Batch Processor execution holds this workspace lock") from error
+        payload = canonical({"pid": os.getpid(), "purpose": "batch-execution"})
+        os.write(self.handle, payload); os.fsync(self.handle)
+        return self
+
+    def __exit__(self, *arguments: object) -> None:
+        if self.handle is not None:
+            os.close(self.handle); self.handle = None
+        try:
+            self.path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+class WindowsJob:
+    """Native aggregate CPU and job-memory limits for a worker and its children."""
+
+    JOB_OBJECT_LIMIT_JOB_MEMORY = 0x00000200
+    JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x00000008
+    JOB_OBJECT_CPU_RATE_CONTROL_ENABLE = 0x1
+    JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP = 0x4
+    JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
+    JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION = 15
+
+    def __init__(self, cpu_percent: int, memory_mb: int, max_processes: int) -> None:
+        if os.name != "nt":
+            raise ResourceEnforcementUnavailable("Windows Job Objects are unavailable on this platform")
+        self.kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.kernel32.CreateJobObjectW.argtypes = (ctypes.c_void_p, ctypes.c_wchar_p)
+        self.kernel32.CreateJobObjectW.restype = ctypes.c_void_p
+        self.kernel32.SetInformationJobObject.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong)
+        self.kernel32.SetInformationJobObject.restype = ctypes.c_bool
+        self.kernel32.AssignProcessToJobObject.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+        self.kernel32.AssignProcessToJobObject.restype = ctypes.c_bool
+        self.kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        self.kernel32.CloseHandle.restype = ctypes.c_bool
+        self.handle = self.kernel32.CreateJobObjectW(None, None)
+        if not self.handle:
+            raise ResourceEnforcementUnavailable(f"CreateJobObjectW failed: {ctypes.get_last_error()}")
+        self._configure(cpu_percent, memory_mb, max_processes)
+
+    def _configure(self, cpu_percent: int, memory_mb: int, max_processes: int) -> None:
+        class LARGE_INTEGER(ctypes.Structure):
+            _fields_ = [("QuadPart", ctypes.c_longlong)]
+        class IO_COUNTERS(ctypes.Structure):
+            _fields_ = [(name, ctypes.c_ulonglong) for name in ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount", "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+        class BASIC(ctypes.Structure):
+            _fields_ = [("PerProcessUserTimeLimit", LARGE_INTEGER), ("PerJobUserTimeLimit", LARGE_INTEGER), ("LimitFlags", ctypes.c_ulong), ("MinimumWorkingSetSize", ctypes.c_size_t), ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", ctypes.c_ulong), ("Affinity", ctypes.c_size_t), ("PriorityClass", ctypes.c_ulong), ("SchedulingClass", ctypes.c_ulong)]
+        class EXTENDED(ctypes.Structure):
+            _fields_ = [("BasicLimitInformation", BASIC), ("IoInfo", IO_COUNTERS), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+        class CPU(ctypes.Structure):
+            _fields_ = [("ControlFlags", ctypes.c_ulong), ("CpuRate", ctypes.c_ulong)]
+        extended = EXTENDED()
+        extended.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_JOB_MEMORY | self.JOB_OBJECT_LIMIT_ACTIVE_PROCESS
+        extended.BasicLimitInformation.ActiveProcessLimit = max_processes
+        extended.JobMemoryLimit = memory_mb * 1024 * 1024
+        if not self.kernel32.SetInformationJobObject(self.handle, self.JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, ctypes.byref(extended), ctypes.sizeof(extended)):
+            raise ResourceEnforcementUnavailable(f"SetInformationJobObject(memory) failed: {ctypes.get_last_error()}")
+        cpu = CPU(self.JOB_OBJECT_CPU_RATE_CONTROL_ENABLE | self.JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP, cpu_percent * 100)
+        if not self.kernel32.SetInformationJobObject(self.handle, self.JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION, ctypes.byref(cpu), ctypes.sizeof(cpu)):
+            raise ResourceEnforcementUnavailable(f"SetInformationJobObject(cpu) failed: {ctypes.get_last_error()}")
+
+    def assign(self, process: subprocess.Popen[str]) -> None:
+        process_handle = getattr(process, "_handle", None)
+        if not process_handle or not self.kernel32.AssignProcessToJobObject(self.handle, ctypes.c_void_p(process_handle)):
+            raise ResourceEnforcementUnavailable(f"AssignProcessToJobObject failed: {ctypes.get_last_error()}")
+
+    def close(self) -> None:
+        if getattr(self, "handle", None):
+            self.kernel32.CloseHandle(self.handle); self.handle = None
+
+
+class BatchStore:
+    SCHEMA_VERSION = 1
+
+    def __init__(self, workspace: SafeWorkspace) -> None:
+        self.workspace = workspace
+        self.path = workspace.child("cache", "batch-processor.sqlite3")
+        self._initialize()
+        self.recover_interrupted()
+
+    def connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=30, isolation_level=None, factory=ClosingConnection)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA journal_mode=WAL")
+        connection.execute("PRAGMA foreign_keys=ON")
+        return connection
+
+    def _initialize(self) -> None:
+        with self.connect() as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS tasks (task_id TEXT PRIMARY KEY, spec_json TEXT NOT NULL, status TEXT NOT NULL, priority INTEGER NOT NULL, cache_key TEXT NOT NULL, write_key TEXT NOT NULL, output_path TEXT, output_hash TEXT, error TEXT, resume_requested INTEGER NOT NULL DEFAULT 0, attempt INTEGER NOT NULL DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS task_dependencies (task_id TEXT NOT NULL, dependency_id TEXT NOT NULL, PRIMARY KEY(task_id, dependency_id), FOREIGN KEY(task_id) REFERENCES tasks(task_id));
+                CREATE TABLE IF NOT EXISTS task_history (sequence INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT NOT NULL, old_status TEXT, new_status TEXT NOT NULL, detail TEXT);
+                CREATE TABLE IF NOT EXISTS cache_entries (cache_key TEXT PRIMARY KEY, output_path TEXT NOT NULL, output_hash TEXT NOT NULL, provenance_json TEXT NOT NULL, valid INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS checkpoints (task_id TEXT NOT NULL, sequence INTEGER NOT NULL, checkpoint_json TEXT NOT NULL, checkpoint_hash TEXT NOT NULL, PRIMARY KEY(task_id, sequence));
+            """)
+            db.execute("INSERT OR IGNORE INTO metadata(key,value) VALUES('schema_version',?)", (str(self.SCHEMA_VERSION),))
+            db.execute("INSERT OR IGNORE INTO metadata(key,value) VALUES('stopped','0')")
+
+    def recover_interrupted(self) -> None:
+        with self.connect() as db:
+            rows = db.execute("SELECT task_id FROM tasks WHERE status='RUNNING'").fetchall()
+            for row in rows:
+                db.execute("UPDATE tasks SET status='PARTIAL', resume_requested=0, error=? WHERE task_id=?", ("coordinator or worker interrupted; explicit resume required", row["task_id"]))
+                db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (row["task_id"], "RUNNING", "PARTIAL", "recovery"))
+
+    def stopped(self) -> bool:
+        with self.connect() as db:
+            return db.execute("SELECT value FROM metadata WHERE key='stopped'").fetchone()["value"] == "1"
+
+    def set_stopped(self, value: bool) -> None:
+        with self.connect() as db:
+            db.execute("UPDATE metadata SET value=? WHERE key='stopped'", ("1" if value else "0",))
+
+    def add(self, task: BatchTask) -> None:
+        task.validate()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                db.execute("INSERT INTO tasks(task_id,spec_json,status,priority,cache_key,write_key) VALUES(?,?,?,?,?,?)", (task.task_id, json.dumps(asdict(task), sort_keys=True), "PENDING", task.priority, task.base_cache_key(), task.write_key))
+                for dependency in task.dependencies:
+                    db.execute("INSERT INTO task_dependencies(task_id,dependency_id) VALUES(?,?)", (task.task_id, dependency))
+                self._assert_acyclic(db)
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK"); raise
+
+    def _assert_acyclic(self, db: sqlite3.Connection) -> None:
+        graph: dict[str, tuple[str, ...]] = {}
+        for row in db.execute("SELECT task_id,dependency_id FROM task_dependencies"):
+            graph.setdefault(row["task_id"], tuple())
+            graph[row["task_id"]] = graph[row["task_id"]] + (row["dependency_id"],)
+        visited: set[str] = set(); active: set[str] = set()
+        def visit(node: str) -> None:
+            if node in active: raise ValueError("circular task dependency")
+            if node in visited: return
+            active.add(node)
+            for child in graph.get(node, ()): visit(child)
+            active.remove(node); visited.add(node)
+        for node in graph: visit(node)
+
+    def row(self, task_id: str) -> sqlite3.Row:
+        with self.connect() as db:
+            row = db.execute("SELECT * FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+            if row is None: raise KeyError(task_id)
+            return row
+
+    def list(self) -> list[sqlite3.Row]:
+        with self.connect() as db:
+            return list(db.execute("SELECT * FROM tasks ORDER BY priority DESC, task_id"))
+
+    def transition(self, task_id: str, target: str, detail: str = "") -> None:
+        with self.connect() as db:
+            current = db.execute("SELECT status FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+            if current is None: raise KeyError(task_id)
+            if target not in TRANSITIONS[current["status"]]: raise ValueError(f"invalid transition: {current['status']}->{target}")
+            db.execute("UPDATE tasks SET status=? WHERE task_id=?", (target, task_id))
+            db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, current["status"], target, detail))
+
+    def request_resume(self, task_id: str) -> None:
+        with self.connect() as db:
+            row = db.execute("SELECT status FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+            if row is None: raise KeyError(task_id)
+            if row["status"] == "BLOCKED":
+                db.execute("UPDATE tasks SET status='PENDING', resume_requested=0, error=NULL WHERE task_id=?", (task_id,))
+                db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, "BLOCKED", "PENDING", "explicit resume"))
+            elif row["status"] in {"PAUSED", "PARTIAL"}:
+                db.execute("UPDATE tasks SET resume_requested=1 WHERE task_id=?", (task_id,))
+            else:
+                raise ValueError("task is not resumable")
+
+    def checkpoint(self, task_id: str, payload: dict[str, Any]) -> str:
+        encoded = canonical(payload); digest = sha256(encoded)
+        with self.connect() as db:
+            sequence = db.execute("SELECT COALESCE(MAX(sequence),0)+1 AS next FROM checkpoints WHERE task_id=?", (task_id,)).fetchone()["next"]
+            db.execute("INSERT INTO checkpoints(task_id,sequence,checkpoint_json,checkpoint_hash) VALUES(?,?,?,?)", (task_id, sequence, encoded.decode("utf-8"), digest))
+        return digest
+
+    def dependencies(self, task_id: str) -> tuple[str, ...]:
+        with self.connect() as db:
+            return tuple(row["dependency_id"] for row in db.execute("SELECT dependency_id FROM task_dependencies WHERE task_id=? ORDER BY dependency_id", (task_id,)))
+
+    def eligible(self) -> list[sqlite3.Row]:
+        rows = self.list(); statuses = {row["task_id"]: row["status"] for row in rows}; selected: list[sqlite3.Row] = []
+        with self.connect() as db:
+            for row in rows:
+                ready = row["status"] == "PENDING" or (row["status"] in {"PAUSED", "PARTIAL"} and row["resume_requested"])
+                if not ready: continue
+                dependencies = self.dependencies(row["task_id"])
+                missing = [item for item in dependencies if item not in statuses]
+                failed = [item for item in dependencies if statuses.get(item) in {"FAILED", "BLOCKED", "CANCELLED"}]
+                if missing or failed:
+                    if row["status"] == "PENDING":
+                        db.execute("UPDATE tasks SET status='BLOCKED', error=? WHERE task_id=?", ("missing or blocked dependency: " + ",".join(missing + failed), row["task_id"]))
+                    continue
+                if all(statuses[item] in {"COMPLETED", "CACHED"} for item in dependencies): selected.append(row)
+        return selected
+
+
+class BatchProcessor:
+    def __init__(self, config: Config, timeout_seconds_override: float | None = None) -> None:
+        self.config = config
+        self.workspace = SafeWorkspace(config)
+        self.store = BatchStore(self.workspace)
+        self._controls: dict[str, Path] = {}
+        self.timeout_seconds_override = timeout_seconds_override
+
+    def submit(self, task: BatchTask) -> None:
+        self.store.add(task)
+
+    def _task(self, row: sqlite3.Row) -> BatchTask:
+        raw = json.loads(row["spec_json"]); raw["dependencies"] = tuple(raw.get("dependencies", ()))
+        return BatchTask(**raw)
+
+    def _cache_key(self, task: BatchTask) -> str:
+        dependency_hashes: dict[str, str | None] = {}
+        for dependency in task.dependencies:
+            row = self.store.row(dependency); dependency_hashes[dependency] = row["output_hash"]
+        return sha256({"base": task.base_cache_key(), "dependencies": dependency_hashes})
+
+    def _cache_valid(self, cache_key: str) -> tuple[bool, sqlite3.Row | None]:
+        with self.store.connect() as db:
+            entry = db.execute("SELECT * FROM cache_entries WHERE cache_key=? AND valid=1", (cache_key,)).fetchone()
+        if not entry: return False, None
+        path = Path(entry["output_path"])
+        try:
+            self.workspace._check_chain(path)
+            if not path.exists() or not verify_file_hash(path, entry["output_hash"]): raise ValueError("corrupt cached result")
+        except (OSError, ValueError, PathSafetyError):
+            with self.store.connect() as db: db.execute("UPDATE cache_entries SET valid=0 WHERE cache_key=?", (cache_key,))
+            return False, None
+        return True, entry
+
+    def _control_path(self, task_id: str) -> Path:
+        return self.workspace.child("checkpoints", f"controls/{task_id}.json")
+
+    def _set_control(self, task_id: str, action: str) -> None:
+        self.workspace.atomic_json("checkpoints", f"controls/{task_id}.json", {"action": action, "task_id": task_id})
+
+    def pause(self, task_id: str) -> None:
+        row = self.store.row(task_id)
+        if row["status"] == "RUNNING": self._set_control(task_id, "pause"); return
+        if row["status"] == "PENDING":
+            with self.store.connect() as db:
+                db.execute("UPDATE tasks SET status='PAUSED' WHERE task_id=?", (task_id,))
+                db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, "PENDING", "PAUSED", "explicit queued pause"))
+            return
+        self.store.transition(task_id, "PAUSED", "explicit pause")
+
+    def cancel(self, task_id: str) -> None:
+        row = self.store.row(task_id)
+        if row["status"] == "RUNNING": self._set_control(task_id, "cancel"); return
+        self.store.transition(task_id, "CANCELLED", "explicit cancellation")
+
+    def stop(self) -> None:
+        self.store.set_stopped(True)
+        for row in self.store.list():
+            if row["status"] == "RUNNING": self._set_control(row["task_id"], "stop")
+
+    def resume(self, task_id: str | None = None) -> None:
+        if task_id is None:
+            self.store.set_stopped(False); return
+        self.store.request_resume(task_id)
+        try:
+            self._control_path(task_id).unlink(missing_ok=True)
+        except OSError as error:
+            raise PathSafetyError("unable to remove prior worker control") from error
+
+    def unlock_stale_execution(self) -> None:
+        """Explicit recovery only; refuses to remove a lock while a task is marked RUNNING."""
+        if any(row["status"] == "RUNNING" for row in self.store.list()):
+            raise BatchError("cannot remove execution lock while a task is RUNNING")
+        self.workspace.execution_lock_path().unlink(missing_ok=True)
+
+    def _start_row(self, row: sqlite3.Row) -> str:
+        task = self._task(row); cache_key = self._cache_key(task)
+        valid, entry = self._cache_valid(cache_key)
+        if valid and entry:
+            with self.store.connect() as db:
+                db.execute("UPDATE tasks SET status='CACHED', output_path=?, output_hash=?, cache_key=?, resume_requested=0 WHERE task_id=?", (entry["output_path"], entry["output_hash"], cache_key, task.task_id))
+            return "CACHED"
+        self.store.transition(task.task_id, "RUNNING", "scheduled")
+        with self.store.connect() as db: db.execute("UPDATE tasks SET cache_key=?, attempt=attempt+1, resume_requested=0 WHERE task_id=?", (cache_key, task.task_id))
+        return "RUNNING"
+
+    def _run_worker(self, row: sqlite3.Row, job: WindowsJob) -> str:
+        task = self._task(row); control = self._control_path(task.task_id); output = self.workspace.child("converted", f"results/{task.task_id}.json")
+        spec = {"task": asdict(task), "output": str(output), "control": str(control)}
+        spec_path = self.workspace.atomic_json("temporary", f"workers/{task.task_id}-{uuid.uuid4().hex}.json", spec)
+        profile = self.config.profile
+        process = subprocess.Popen([sys.executable, "-m", "toolkit.batch.processor", "--worker", str(spec_path)], cwd=Path(__file__).parents[2], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            try:
+                job.assign(process)
+            except ResourceEnforcementUnavailable as error:
+                process.terminate(); process.communicate(timeout=10)
+                self.store.transition(task.task_id, "BLOCKED", str(error)); return "BLOCKED"
+            try:
+                timeout = self.timeout_seconds_override if self.timeout_seconds_override is not None else profile.timeout_minutes * 60
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                process.terminate(); stdout, stderr = process.communicate(timeout=10)
+                self.store.transition(task.task_id, "FAILED", "timeout; incomplete result rejected")
+                return "FAILED_TIMEOUT"
+        finally:
+            try: spec_path.unlink(missing_ok=True)
+            except OSError: pass
+        if process.returncode != 0:
+            self.store.transition(task.task_id, "FAILED", (stderr or stdout or "worker failure").strip()[:1000]); return "FAILED"
+        result = json.loads(stdout)
+        state = result.get("state")
+        if state == "PAUSED":
+            self.store.checkpoint(task.task_id, result["checkpoint"]); self.store.transition(task.task_id, "PAUSED", "safe worker pause"); return "PAUSED"
+        if state == "CANCELLED":
+            self.store.checkpoint(task.task_id, result["checkpoint"]); self.store.transition(task.task_id, "CANCELLED", "safe worker cancellation"); return "CANCELLED"
+        if state == "STOPPED":
+            self.store.checkpoint(task.task_id, result["checkpoint"]); self.store.transition(task.task_id, "BLOCKED", "STOP requires explicit resume"); return "STOPPED"
+        if state != "COMPLETED" or not output.exists():
+            self.store.transition(task.task_id, "FAILED", "worker returned incomplete result"); return "FAILED"
+        digest = file_hash(output)
+        self.workspace._check_chain(output)
+        cache_key = self._cache_key(task)
+        with self.store.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                db.execute("INSERT OR REPLACE INTO cache_entries(cache_key,output_path,output_hash,provenance_json,valid) VALUES(?,?,?,?,1)", (cache_key, str(output), digest, json.dumps({"task_id": task.task_id, "module": task.module_id}, sort_keys=True)))
+                db.execute("UPDATE tasks SET status='COMPLETED', output_path=?, output_hash=?, cache_key=?, error=NULL WHERE task_id=?", (str(output), digest, cache_key, task.task_id))
+                db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task.task_id, "RUNNING", "COMPLETED", "atomic publication"))
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK"); raise
+        return "COMPLETED"
+
+    def run_ready(self) -> dict[str, str]:
+        with WorkspaceExecutionLock(self.workspace):
+            return self._run_ready()
+
+    def _run_ready(self) -> dict[str, str]:
+        if self.store.stopped(): raise StopRequired("STOP is active; explicit resume is required")
+        candidates = self.store.eligible(); selected: list[sqlite3.Row] = []; used_keys: set[str] = set()
+        for row in candidates:
+            if row["write_key"] in used_keys or len(selected) >= self.config.profile.max_tasks: continue
+            state = self._start_row(row)
+            if state == "RUNNING": selected.append(self.store.row(row["task_id"])); used_keys.add(row["write_key"])
+        if not selected: return {row["task_id"]: row["status"] for row in self.store.list()}
+        try:
+            job = WindowsJob(self.config.profile.cpu_percent, self.config.profile.worker_memory_mb, self.config.profile.max_tasks)
+        except ResourceEnforcementUnavailable as error:
+            for row in selected: self.store.transition(row["task_id"], "BLOCKED", str(error))
+            return {row["task_id"]: row["status"] for row in self.store.list()}
+        try:
+            with ThreadPoolExecutor(max_workers=self.config.profile.max_tasks) as pool:
+                futures = {pool.submit(self._run_worker, row, job): row["task_id"] for row in selected}
+                for future in futures: future.result()
+        finally:
+            job.close()
+        return {row["task_id"]: row["status"] for row in self.store.list()}
+
+    def run_until_idle(self) -> dict[str, str]:
+        """Run successive eligible waves; blocked/paused work always needs an explicit action."""
+        previous: dict[str, str] | None = None
+        while True:
+            current = self.run_ready()
+            if current == previous:
+                return current
+            previous = current
+            if not any(state == "PENDING" for state in current.values()):
+                return current
+
+    def invalidate(self, task_id: str) -> tuple[str, ...]:
+        affected: set[str] = set(); queue = [task_id]
+        with self.store.connect() as db:
+            while queue:
+                current = queue.pop()
+                if current in affected: continue
+                affected.add(current)
+                queue.extend(row["task_id"] for row in db.execute("SELECT task_id FROM task_dependencies WHERE dependency_id=?", (current,)))
+            for current in affected:
+                row = db.execute("SELECT cache_key,status FROM tasks WHERE task_id=?", (current,)).fetchone()
+                if row is None: continue
+                db.execute("UPDATE cache_entries SET valid=0 WHERE cache_key=?", (row["cache_key"],))
+                if row["status"] in {"COMPLETED", "CACHED", "FAILED", "BLOCKED", "PARTIAL"}: db.execute("UPDATE tasks SET status='PENDING', resume_requested=0, output_path=NULL, output_hash=NULL WHERE task_id=?", (current,))
+        return tuple(sorted(affected))
+
+
+def _atomic_worker_output(path: Path, value: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    with temporary.open("wb") as stream:
+        stream.write(canonical(value)); stream.flush(); os.fsync(stream.fileno())
+    os.replace(temporary, path)
+
+
+def _worker(spec_path: Path) -> int:
+    spec = json.loads(spec_path.read_text(encoding="utf-8")); task = spec["task"]; control = Path(spec["control"]); operation = task["operation"]; payload = task.get("payload", {})
+    started = time.monotonic(); process_started = time.process_time()
+    if operation == "fail":
+        print(json.dumps({"state": "FAILED", "error": "synthetic isolated failure"})); return 3
+    duration = float(payload.get("seconds", 0.0))
+    if operation in {"sleep", "busy_cpu", "allocate_memory"}:
+        allocation: bytearray | None = None
+        if operation == "allocate_memory": allocation = bytearray(int(payload.get("bytes", 0)))
+        while time.monotonic() - started < duration:
+            if control.exists():
+                action = json.loads(control.read_text(encoding="utf-8")).get("action")
+                checkpoint = {"task_id": task["task_id"], "elapsed_seconds": round(time.monotonic() - started, 6), "operation": operation}
+                if action == "pause": print(json.dumps({"state": "PAUSED", "checkpoint": checkpoint})); return 0
+                if action == "cancel": print(json.dumps({"state": "CANCELLED", "checkpoint": checkpoint})); return 0
+                if action == "stop": print(json.dumps({"state": "STOPPED", "checkpoint": checkpoint})); return 0
+            if operation == "busy_cpu":
+                _ = sum(index * index for index in range(5000))
+            else: time.sleep(0.02)
+        del allocation
+    result = {"task_id": task["task_id"], "module_id": task["module_id"], "source_hash": task["source_hash"], "payload": payload, "operation": operation, "worker_cpu_seconds": round(time.process_time() - process_started, 6)}
+    _atomic_worker_output(Path(spec["output"]), result)
+    print(json.dumps({"state": "COMPLETED", "result_hash": sha256(result)}, sort_keys=True)); return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(); parser.add_argument("--worker", type=Path, required=True); args = parser.parse_args()
+    return _worker(args.worker)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

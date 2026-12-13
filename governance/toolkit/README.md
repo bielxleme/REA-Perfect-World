@@ -26,4 +26,4 @@
 - Fontes originais, IRs privadas, caches, checkpoints, logs, recursos convertidos e assets permanecem fora do repositório oficial.
 - A sequência aprovada continua `LAB-007 → Toolkit de conversão → PW Reference → GATE-001 → REA 0.0.1 → GATE-002 → REA 0.1.0 → GATE-003`.
 
-Consulte também a [matriz de dependências](DEPENDENCY-MATRIX.md), o [catálogo dos 14 módulos](MODULE-CATALOG.md), o [plano TK-00](TK-00-PLAN.md), a [fundação implementada](../../toolkit/TK00-IMPLEMENTATION.md), a [preparação de TK-01](TK-01-PREPARATION.md) e os [checkpoints dos LOTES 011](../../history/LOT-011-CHECKPOINT.md) e [012](../../history/LOT-012-CHECKPOINT.md).
+Consulte também a [matriz de dependências](DEPENDENCY-MATRIX.md), o [catálogo dos 14 módulos](MODULE-CATALOG.md), o [plano TK-00](TK-00-PLAN.md), a [fundação implementada](../../toolkit/TK00-IMPLEMENTATION.md), a [preparação de TK-01](TK-01-PREPARATION.md), a [preparação de TK-02](TK-02-PREPARATION.md) e os [checkpoints dos LOTES 011](../../history/LOT-011-CHECKPOINT.md) e [012](../../history/LOT-012-CHECKPOINT.md).

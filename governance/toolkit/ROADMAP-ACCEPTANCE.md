@@ -3,7 +3,7 @@
 | Etapa | Objetivo | Pré-requisito | Estado |
 |---|---|---|---|
 | TK-00 | Fundação: contratos mínimos, schemas, configuração, fixtures e política | autorização específica de implementação | `PLANNED` |
-| TK-01 | Batch Processor | TK-00 | `PLANNED` |
+| TK-01 | Batch Processor | TK-00 | `VALIDATED` localmente com fixtures sintéticas; aguardando revisão, sem publicação nesta etapa |
 | TK-02 | Resource Validator | TK-00 | `PLANNED` |
 | TK-03 | Data Converter | TK-00; IRs existentes | `PLANNED` |
 | TK-04 | Archive Extractor | TK-00; fontes autorizadas | `PLANNED` |

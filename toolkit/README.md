@@ -21,6 +21,10 @@ TK-00 é executado diretamente da árvore de fontes; distribuição por wheel/pa
 
 O [manifesto R1](TK00-R1-MANIFEST.json) preserva hashes de código, schemas, fixtures, testes e resultados determinísticos sanitizados.
 
+## Batch Processor — TK-01
+
+O Batch Processor está restrito a workspaces privados e fixtures sintéticas nesta etapa. Consulte a [implementação](TK01-IMPLEMENTATION.md), as [demonstrações](TK01-DEMONSTRATIONS.md), a [matriz de aceite](TK01-ACCEPTANCE-MATRIX.md) e o checkpoint local.
+
 `config.example.json` is shareable. Local paths/configuration, caches, checkpoints, logs, converted data, IR payloads and original sources must remain outside Git.
 
 Resource profiles are declared only; actual CPU/RAM/timeout enforcement, queues, recovery and incremental processing remain TK-01 scope.
