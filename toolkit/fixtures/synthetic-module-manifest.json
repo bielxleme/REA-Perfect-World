@@ -1,0 +1,15 @@
+{
+  "module_id": "fixture.synthetic",
+  "implementation_version": "0.1.0",
+  "capabilities": ["fixture"],
+  "input_formats": ["json"],
+  "output_formats": ["report"],
+  "dependencies": [],
+  "configuration": {},
+  "resource_limits": {},
+  "validation_levels": ["V01"],
+  "supports_checkpoints": false,
+  "supports_cancellation": false,
+  "contract_version": "0.1",
+  "schema_version": "0.1"
+}

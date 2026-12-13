@@ -1,0 +1,9 @@
+[project]
+name = "rea-conversion-toolkit"
+version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = []
+
+[tool.rea_toolkit]
+execution_mode = "source-tree"
+distribution_build = "not-part-of-tk-00"

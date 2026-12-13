@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REA Toolkit Module Manifest 0.1",
+  "type": "object",
+  "required": ["module_id", "implementation_version", "contract_version", "schema_version", "capabilities", "input_formats", "output_formats"],
+  "properties": {
+    "module_id": {"type": "string", "minLength": 1},
+    "implementation_version": {"type": "string", "minLength": 1},
+    "contract_version": {"type": "string", "pattern": "^0\\."},
+    "schema_version": {"type": "string", "pattern": "^0\\."},
+    "capabilities": {"type": "array", "items": {"type": "string"}},
+    "input_formats": {"type": "array", "items": {"type": "string"}},
+    "output_formats": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REA Toolkit IR Envelope 0.1",
+  "type": "object",
+  "required": ["ir_id", "original_id", "category", "schema_version", "provenance", "payload", "unknown", "limitations", "classifications"],
+  "properties": {
+    "ir_id": {"type": "string"}, "original_id": {"type": "string"}, "category": {"type": "string"},
+    "schema_version": {"type": "string", "pattern": "^0\\."}, "payload": {"type": "object"}, "unknown": {"type": "object"},
+    "limitations": {"type": "array", "items": {"type": "string"}}, "extensions": {"type": "object"}
+  }
+}

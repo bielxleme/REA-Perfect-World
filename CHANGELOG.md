@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 0.1.20-lot012
+
+- consolidada a fundação local TK-00/R1: runtime privado Python 3.13.17 recuperado sem publicar caminho pessoal, contratos/schemas 0.x, proteção de caminhos, IR, hashes, estados, perfis somente declarativos, CLI, fixtures e tutorial humano validado;
+- ampliada a validação para 8 testes aprovados e um teste de redirecionamento de diretório explicitamente pulado por falta de privilégio de symlink; corrupção, hash malformado, caminho relativo/travessia e auto-dependência foram cobertos sem antecipar TK-01;
+- preservada a demonstração determinística com SHA-256 `65910984699bfe8b5cebaef4f7c8c303add9098bc54bbb9e2174599785c9a8dd`, a matriz dos 15 critérios e todas as limitações; limites efetivos continuam pendentes;
+- preparado, sem implementar, o plano TK-01 para Batch Processor, com decisões humanas de persistência, enforcement de recursos, recuperação e concorrência.
+
 ## 0.1.19-lot011 — 12/12/2026
 
 - planejada a arquitetura contextual do Toolkit de Conversão, com dez discussões Opção D, contratos, IR, cache, validação, interface, executores, 14 módulos, dependências, roadmap TK-00–TK-13, 15 critérios e maturidade;

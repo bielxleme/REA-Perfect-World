@@ -1,0 +1,7 @@
+{
+  "workspace_root": "C:\\REA-Workspace",
+  "original_source_roots": ["C:\\REA-Private\\original-sources"],
+  "private_record_roots": ["C:\\REA-Private\\laboratory-records"],
+  "resource_profile": "economic",
+  "allow_workspace_creation": false
+}

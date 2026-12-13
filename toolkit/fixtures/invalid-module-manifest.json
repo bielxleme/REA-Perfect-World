@@ -1,0 +1,9 @@
+{
+  "module_id": "invalid fixture",
+  "implementation_version": "0.1.0",
+  "capabilities": ["duplicate", "duplicate"],
+  "input_formats": [],
+  "output_formats": [],
+  "contract_version": "1.0",
+  "schema_version": "0.1"
+}

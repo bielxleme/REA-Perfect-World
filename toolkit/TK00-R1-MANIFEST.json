@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.1",
+  "lot": "LOT-012",
+  "component": "TK-00-R1",
+  "status": "VALIDATED",
+  "source_provenance": "owner-authorized local implementation; Python runtime path retained privately",
+  "runtime": {"python_version": "3.13.17", "dependencies": "standard-library-only"},
+  "deterministic_demo_sha256": "65910984699bfe8b5cebaef4f7c8c303add9098bc54bbb9e2174599785c9a8dd",
+  "tests": {"passed": 8, "skipped": 1, "skip_reason": "Windows symlink privilege unavailable; directory-redirection evidence remains UNVERIFIED"},
+  "limitations": ["resource profiles are declared only", "directory-redirection evidence remains UNVERIFIED in this session"],
+  "artifacts": [
+    {"path": "pyproject.toml", "sha256": "40B57E02F00749C93A75AB2049DA842722830C258FC61AA95F8263922F111977"},
+    {"path": "README.md", "sha256": "7CF2A61EBE77090B4A3F589DB4A6C43F251834F8A017500EA6BD170BF365F791"},
+    {"path": "core/foundation.py", "sha256": "50BF5709FBBBC717AC0FCBA8EB08931B51854CC6876EFE4AB7F1B1D405FD5BE1"},
+    {"path": "interfaces/cli.py", "sha256": "97E383DC5597FAFFAA5592B4E167B56CACB3E8973A818D90F759510CB9250A90"},
+    {"path": "schemas/module-manifest-0.1.json", "sha256": "1AD0F726728518C164BE6842FA7E0052F0F7325FA75772A6C389015F356C1B86"},
+    {"path": "schemas/ir-envelope-0.1.json", "sha256": "4B2ED869862327AD79CF23017A3387FA081EE253E433559A02E8D4CC0D3DC05C"},
+    {"path": "fixtures/synthetic-module-manifest.json", "sha256": "551445137EABA3971C440E1A56DEA3E26053E4CFF6544120E7E24A47B858651E"},
+    {"path": "fixtures/invalid-module-manifest.json", "sha256": "5AF7B2C581E5563120343B3D461F495C288D8F602B0620588217963811228CE5"},
+    {"path": "tests/test_tk00.py", "sha256": "534607AB5439C1F28BD9B8DF604F4A122FB68A9E3B757469F9EE99906D82D6AA"},
+    {"path": "TK00-ACCEPTANCE-MATRIX.md", "sha256": "1242FC64A1209A57004FE93555B005809F9AA71C3A95BC9E4C1E098E0DF5F371"},
+    {"path": "TK00-IMPLEMENTATION.md", "sha256": "11433B59518721566D3DB15EBC8111E0C21B8C4BF0E873D0E79DC083416C2668"}
+  ],
+  "excluded": ["original sources", "private records", "personal paths", "credentials", "caches", "temporary outputs", "Docker/VM artifacts"]
+}
