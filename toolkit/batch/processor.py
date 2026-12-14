@@ -602,6 +602,12 @@ def _worker(spec_path: Path) -> int:
         result = {"task_id": task["task_id"], "module_id": task["module_id"], "validation_report": report}
         _atomic_worker_output(Path(spec["output"]), result)
         print(json.dumps({"state": "COMPLETED", "result_hash": sha256(result)}, sort_keys=True)); return 0
+    if operation == "data_convert":
+        from toolkit.conversion.data_converter import convert_payload
+        converted = convert_payload(payload)
+        result = {"task_id": task["task_id"], "module_id": task["module_id"], **converted}
+        _atomic_worker_output(Path(spec["output"]), result)
+        print(json.dumps({"state": "COMPLETED", "result_hash": sha256(result)}, sort_keys=True)); return 0
     duration = float(payload.get("seconds", 0.0))
     if operation in {"sleep", "busy_cpu", "allocate_memory"}:
         allocation: bytearray | None = None

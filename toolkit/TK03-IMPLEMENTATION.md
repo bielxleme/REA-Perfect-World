@@ -1,0 +1,38 @@
+# TK-03 — Data Converter inicial
+
+**Estado:** `PARTIAL / PRIVATE_SUBSETS_CONVERTED / LIMITATIONS_PRESERVED`.
+
+TK-03 converte apenas duas categorias JSON-IR: progressão de experiência e configurações de classes. Ele preserva ID original, índice, campos conhecidos, conteúdo desconhecido, classificação histórica, limitações, hashes e transformações canônicas. A saída é IR do Toolkit; não é dado original, PW Reference ou adaptação do REA.
+
+## TK-03-P0
+
+| Verificação | Resultado |
+|---|---|
+| P0-01 travessia/reparse | `VALIDATED` no escopo Windows testado: travessia, junction e symlinks reais de arquivo/diretório demonstrados; fixture criada por elevação pontual e testada sem elevação |
+| P0-02 allow-list | `VALIDATED` para arquivo exato, categoria, finalidade, operação e SHA-256 |
+| P0-03 isolamento | `VALIDATED` sinteticamente: descritor somente leitura, `fstat`, hash, paths não-link e workspace TK-01 |
+| P0-04 recurso agregado | `VALIDATED` como restrição: trava compartilhada recusa execução TK-03 Econômica concorrente; não cria scheduler |
+| P0-05 liberação de IR | `VALIDATED` para a exceção R2: allow-list individual e extração limitada de `elements` produziram somente experiência/classes privadas; nenhuma outra categoria foi convertida |
+
+## Alcance demonstrado
+
+As 20 demonstrações usam apenas fixtures sintéticas. Incluem identificação/rejeição de fonte, formato, integridade, isolamento, junction, symlink real, trava agregada, registro, conversões de experiência/classes, IDs, desconhecidos, normalização, classificação, validador, worker, cache, invalidação e controles de recuperação. A proteção foi executada sem elevação; a elevação pontual criou apenas as fixtures e elas foram removidas sem seguir links.
+
+## CLI
+
+```powershell
+& $python -m toolkit.interfaces.cli converters
+& $python -m toolkit.interfaces.cli conversion-categories
+& $python -m toolkit.interfaces.cli conversion-demo
+& $python -m toolkit.interfaces.cli convert-synthetic --fixture <fixture-json-ir-sintetico>
+```
+
+Cada saída é JSON sanitizado. O worker `data_convert` aceita somente payload sintético. TK-03 não tem comando que autorize fonte privada.
+
+## Limitações
+
+- duas IRs autorizadas condicionalmente não foram acessadas nem convertidas;
+- os dois subconjuntos R2 foram convertidos privadamente (150 experiência; 8 classes), mas não constituem cobertura integral de `elements`;
+- elementos, itens, criaturas, gshop, npcgen, aipolicy, tasks e configurações complementares permanecem fora deste escopo;
+- V06–V09 permanecem não demonstrados; aprovação estrutural não prova fidelidade ao PW;
+- nenhum arquivo original, VM, Docker, TK-04+ ou REA foi iniciado.

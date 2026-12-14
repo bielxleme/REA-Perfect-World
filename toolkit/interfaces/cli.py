@@ -9,8 +9,9 @@ import uuid
 from pathlib import Path
 
 from toolkit.batch.processor import BatchProcessor, BatchTask, StopRequired
-from toolkit.core.foundation import CONTRACT_VERSION, SCHEMA_VERSION, TOOLKIT_VERSION, PROFILES, Config, ModuleManifest, demo, file_hash
+from toolkit.core.foundation import CONTRACT_VERSION, SCHEMA_VERSION, TOOLKIT_VERSION, PROFILES, Config, ModuleManifest, canonical, demo, file_hash
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator, default_registry
+from toolkit.conversion.data_converter import SUPPORTED, DataConverter, default_registry as converter_registry
 
 
 def emit(value: object) -> None:
@@ -41,6 +42,10 @@ def parser() -> argparse.ArgumentParser:
     for name in ("validate-synthetic", "validation-report", "validation-evidence", "validation-divergences", "validation-eligibility"):
         item = commands.add_parser(name); item.add_argument("--category", choices=tuple(CATEGORY_POLICIES), required=True); item.add_argument("--fixture", required=True)
     item = commands.add_parser("validation-demo")
+    commands.add_parser("converters")
+    commands.add_parser("conversion-categories")
+    item = commands.add_parser("convert-synthetic"); item.add_argument("--fixture", required=True)
+    commands.add_parser("conversion-demo")
     return root
 
 
@@ -72,6 +77,15 @@ def main() -> int:
             content = {"id": "synthetic:demo", "amount": 7}
             resource = {"source_scope": "synthetic", "content": content, "sha256": __import__("hashlib").sha256(json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest(), "size": len(json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")), "evidence_class": "EXPERIMENTAL"}
             emit(ResourceValidator().validate(resource, CATEGORY_POLICIES["formulas"], required_fields=("id", "amount"), mathematics={"actual": 7, "expected": 7, "tolerance": 0}))
+        elif args.command == "converters":
+            emit({"converters": [item.as_dict() for item in converter_registry().list()]})
+        elif args.command == "conversion-categories":
+            emit({"categories": SUPPORTED})
+        elif args.command == "convert-synthetic":
+            raw = json.loads(Path(args.fixture).read_text(encoding="utf-8")); result = DataConverter().convert(raw, source_hash=__import__("hashlib").sha256(Path(args.fixture).read_bytes()).hexdigest()); emit({"conversion": result, "validation": DataConverter.validation_report(result)})
+        elif args.command == "conversion-demo":
+            source = {"source_scope": "synthetic", "format": "json-ir", "category": "experience_progression", "classification": "EXPERIMENTAL", "records": [{"original_id": "level:1", "index": 1, "known": {"experience": 100}, "unknown": {"opaque": "preserved"}}]}
+            result = DataConverter().convert(source, source_hash=__import__("hashlib").sha256(canonical(source)).hexdigest()); emit({"conversion": result, "validation": DataConverter.validation_report(result)})
         elif args.command.startswith("batch-"):
             if args.command == "batch-demo":
                 with tempfile.TemporaryDirectory() as folder:

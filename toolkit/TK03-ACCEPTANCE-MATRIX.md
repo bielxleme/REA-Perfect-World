@@ -1,0 +1,19 @@
+# TK-03 — Matriz dos critérios gerais de aceite
+
+| Critério | Estado | Evidência |
+|---|---|---|
+| TK-AC-01 contratos/schemas | `VALIDATED` | contratos de fonte/conversor e schema 0.1 |
+| TK-AC-02 testes | `VALIDATED` | suíte TK-00–03 sintética |
+| TK-AC-03 determinismo | `VALIDATED` | ordenação canônica e duas conversões sintéticas equivalentes |
+| TK-AC-04 fontes preservadas | `PARTIAL` | P0 sintético; IR privada bloqueada |
+| TK-AC-05 procedência/hash | `VALIDATED` | allow-list exata, descritor, hashes e proveniência |
+| TK-AC-06 Batch Processor | `VALIDATED` | operação `data_convert` no worker existente |
+| TK-AC-07 Resource Validator | `VALIDATED` | relatório V01–V05/V10 conforme aplicável |
+| TK-AC-08 incremento | `VALIDATED` | chave TK-01 inclui hashes/configuração/payload |
+| TK-AC-09 cancelamento/recuperação | `VALIDATED` | controles TK-01 exercitados em conversão sintética |
+| TK-AC-10 limites | `PARTIAL` | perfil Econômico e trava agregada; broker global não implementado |
+| TK-AC-11 desconhecidos | `VALIDATED` | conteúdo opaco preservado em IR sintética |
+| TK-AC-12 erros | `VALIDATED` | fonte, hash, formato, categoria e IDs inválidos rejeitados |
+| TK-AC-13 documentação | `VALIDATED` | técnica, checkpoint e tutorial humano |
+| TK-AC-14 sem IA generativa | `VALIDATED` | biblioteca padrão somente |
+| TK-AC-15 regressões | `VALIDATED` | suítes anteriores reexecutadas |

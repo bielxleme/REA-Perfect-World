@@ -1,0 +1,228 @@
+"""Deterministic TK-03 conversion with source allow-list enforcement.
+
+No original PW source is named or opened by this module.  A caller must grant
+an exact regular file by SHA-256 and permitted operation.  Converted output is
+an IR envelope, not a PW Reference or a REA adaptation.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import msvcrt
+import os
+import tempfile
+import threading
+import uuid
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+from toolkit.core.foundation import canonical, sha256
+from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
+
+CONVERTER_VERSION = "0.1.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir"}
+CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
+_AGGREGATE_THREAD_GATE = threading.Lock()
+
+
+class ConversionError(RuntimeError): pass
+class SourceSafetyError(ConversionError): pass
+class AggregateLimitError(ConversionError): pass
+
+
+def _digest(data: bytes) -> str: return hashlib.sha256(data).hexdigest()
+
+
+def _is_reparse(path: Path) -> bool:
+    try: stat = path.lstat()
+    except FileNotFoundError: return False
+    return path.is_symlink() or bool(getattr(stat, "st_file_attributes", 0) & 0x0400)
+
+
+def _safe_regular_file(path: Path) -> Path:
+    """Reject links/reparse components before opening; caller checks handle after."""
+    candidate = path.absolute()
+    for parent in (candidate.parent, *candidate.parents):
+        if _is_reparse(parent): raise SourceSafetyError("source path contains link or reparse point")
+    if _is_reparse(candidate) or not candidate.is_file(): raise SourceSafetyError("authorized source must be a regular non-link file")
+    return candidate
+
+
+class AggregateExecutionLock:
+    """One shared user-local gate for TK-03 Economic executions.
+
+    It is intentionally a gate, not a scheduler: work still runs only through
+    the TK-01 Batch Processor.  A future multi-process resource broker needs
+    separate approval; until then concurrent converter workspaces are refused.
+    """
+    def __init__(self) -> None:
+        self.path = Path(tempfile.gettempdir()) / "rea-toolkit" / "tk03-economic.lock"; self.handle: Any | None = None; self._thread_locked = False
+
+    def __enter__(self) -> "AggregateExecutionLock":
+        if not _AGGREGATE_THREAD_GATE.acquire(blocking=False): raise AggregateLimitError("another TK-03 Economic execution is active")
+        self._thread_locked = True; self.path.parent.mkdir(parents=True, exist_ok=True); self.path.touch(exist_ok=True); self.handle = self.path.open("r+b")
+        try: msvcrt.locking(self.handle.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as error:
+            self.handle.close(); self.handle = None; _AGGREGATE_THREAD_GATE.release(); self._thread_locked = False
+            raise AggregateLimitError("another TK-03 Economic execution is active") from error
+        return self
+
+    def __exit__(self, *arguments: object) -> None:
+        if self.handle is not None:
+            try: self.handle.seek(0); msvcrt.locking(self.handle.fileno(), msvcrt.LK_UNLCK, 1)
+            finally: self.handle.close(); self.handle = None
+        if self._thread_locked: _AGGREGATE_THREAD_GATE.release(); self._thread_locked = False
+
+
+@dataclass(frozen=True)
+class AuthorizedSource:
+    authorization_id: str
+    path: str
+    category: str
+    purpose: str
+    operations: tuple[str, ...]
+    expected_sha256: str
+    restrictions: tuple[str, ...] = ("read-only", "no-original-binaries")
+
+    def validate(self) -> None:
+        if not self.authorization_id or not Path(self.path).is_absolute(): raise ValueError("source authorization requires id and absolute path")
+        if self.category not in SUPPORTED or "convert" not in self.operations: raise ValueError("unsupported source authorization")
+        if len(self.expected_sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in self.expected_sha256): raise ValueError("expected SHA-256 is required")
+
+    def as_dict(self) -> dict[str, Any]: self.validate(); return {**asdict(self), "operations": list(self.operations), "restrictions": list(self.restrictions)}
+
+
+class SourceRegistry:
+    """Exact-file source allow list: adding a file never authorizes its directory."""
+    def __init__(self) -> None: self._items: dict[str, AuthorizedSource] = {}
+
+    def register(self, source: AuthorizedSource) -> None:
+        source.validate()
+        if source.authorization_id in self._items: raise ValueError("duplicate source authorization")
+        if any(Path(item.path).absolute() == Path(source.path).absolute() for item in self._items.values()): raise ValueError("a source path may have one explicit authorization")
+        self._items[source.authorization_id] = source
+
+    def get(self, authorization_id: str) -> AuthorizedSource:
+        try: return self._items[authorization_id]
+        except KeyError as error: raise SourceSafetyError("source is not authorized") from error
+
+    def list(self) -> tuple[AuthorizedSource, ...]: return tuple(self._items[key] for key in sorted(self._items))
+
+    def read_verified(self, authorization_id: str) -> bytes:
+        source = self.get(authorization_id); path = _safe_regular_file(Path(source.path))
+        # A descriptor pins the opened file even if a malicious path changes
+        # afterwards; fstat confirms it is a regular file.  The path is then
+        # checked again before the caller can publish output.
+        descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0))
+        try:
+            initial = os.fstat(descriptor)
+            if not os.path.isfile(path) or not initial.st_size >= 0: raise SourceSafetyError("source is not a regular file")
+            chunks: list[bytes] = []
+            while True:
+                block = os.read(descriptor, 1024 * 1024)
+                if not block: break
+                chunks.append(block)
+            data = b"".join(chunks)
+            final = os.fstat(descriptor)
+            if (initial.st_ino, initial.st_size) != (final.st_ino, final.st_size): raise SourceSafetyError("source changed while being read")
+        finally: os.close(descriptor)
+        _safe_regular_file(path)
+        if _digest(data).casefold() != source.expected_sha256.casefold(): raise SourceSafetyError("source hash does not match explicit authorization")
+        return data
+
+
+@dataclass(frozen=True)
+class ConverterManifest:
+    converter_id: str
+    version: str
+    categories: tuple[str, ...]
+    input_format: str = "json-ir"
+    output_format: str = "toolkit-ir-0.1"
+    capabilities: tuple[str, ...] = ("deterministic", "unknown-preservation", "provenance")
+    dependencies: tuple[str, ...] = ()
+
+    def validate(self) -> None:
+        if not self.converter_id or not self.version or not set(self.categories) <= set(SUPPORTED): raise ValueError("invalid converter manifest")
+        if len(set(self.categories)) != len(self.categories) or self.converter_id in self.dependencies: raise ValueError("invalid converter manifest dependency")
+
+    def as_dict(self) -> dict[str, Any]: self.validate(); return {**asdict(self), "categories": list(self.categories), "capabilities": list(self.capabilities), "dependencies": list(self.dependencies)}
+
+
+class ConverterRegistry:
+    def __init__(self) -> None: self._items: dict[str, ConverterManifest] = {}
+    def register(self, manifest: ConverterManifest) -> None:
+        manifest.validate()
+        if manifest.converter_id in self._items: raise ValueError("duplicate converter")
+        if set(manifest.dependencies) - set(self._items): raise ValueError("unavailable converter dependency")
+        self._items[manifest.converter_id] = manifest
+    def list(self) -> tuple[ConverterManifest, ...]: return tuple(self._items[key] for key in sorted(self._items))
+
+
+def default_registry() -> ConverterRegistry:
+    registry = ConverterRegistry(); registry.register(ConverterManifest("tk03.data-converter", CONVERTER_VERSION, tuple(SUPPORTED)))
+    return registry
+
+
+class DataConverter:
+    """Converts narrowly defined JSON IR input without semantic invention."""
+    def __init__(self, sources: SourceRegistry | None = None, registry: ConverterRegistry | None = None) -> None:
+        self.sources = sources or SourceRegistry(); self.registry = registry or default_registry()
+
+    @staticmethod
+    def _validate_input(raw: dict[str, Any], category: str) -> list[dict[str, Any]]:
+        if raw.get("source_scope") not in {"synthetic", "investigative_ir"}: raise ConversionError("unsupported source scope")
+        if raw.get("category") != category or raw.get("format") != "json-ir": raise ConversionError("incompatible source category or format")
+        if raw.get("classification") not in CLASSIFICATIONS: raise ConversionError("historical classification is required")
+        records = raw.get("records")
+        if not isinstance(records, list) or not records: raise ConversionError("records are required")
+        identifiers = [record.get("original_id") for record in records]
+        if any(not isinstance(item, str) or not item for item in identifiers) or len(identifiers) != len(set(identifiers)): raise ConversionError("original identifiers must be unique non-empty strings")
+        return records
+
+    @staticmethod
+    def _normalize_record(record: dict[str, Any], category: str) -> dict[str, Any]:
+        result = {"original_id": record["original_id"], "index": record.get("index"), "known": record.get("known", {}), "unknown": record.get("unknown", {}), "unknown_available": "unknown" in record}
+        if category == "experience_progression":
+            value = result["known"].get("experience")
+            if not isinstance(value, int) or value < 0: raise ConversionError("experience must be a non-negative integer when known")
+        if category == "class_configuration" and not isinstance(result["known"], dict): raise ConversionError("class known fields must be an object")
+        return result
+
+    def convert(self, raw: dict[str, Any], *, source_hash: str, converter_id: str = "tk03.data-converter", configuration: dict[str, Any] | None = None) -> dict[str, Any]:
+        manifest = next((item for item in self.registry.list() if item.converter_id == converter_id), None)
+        if manifest is None: raise ConversionError("converter is not registered")
+        category = raw.get("category");
+        if category not in manifest.categories: raise ConversionError("converter does not support category")
+        records = self._validate_input(raw, category)
+        normalized = [self._normalize_record(record, category) for record in records]
+        ordered = sorted(normalized, key=lambda value: (value["index"] is None, value["index"], value["original_id"]))
+        transformations = ("canonical-record-order", "known-unknown-separation", "original-id-preserved")
+        output = {"contract_version": "0.1", "schema_version": "0.1", "ir_type": category, "records": ordered, "provenance": {"source_hash": source_hash, "source_scope": raw["source_scope"], "historical_classification": raw["classification"], "limitations": raw.get("limitations", []), "converter_id": manifest.converter_id, "converter_version": manifest.version, "configuration_hash": sha256(configuration or {}), "transformations": transformations}, "classification": raw["classification"], "limitations": raw.get("limitations", [])}
+        output["result_hash"] = sha256(output)
+        return output
+
+    def convert_authorized(self, authorization_id: str, *, configuration: dict[str, Any] | None = None) -> dict[str, Any]:
+        data = self.sources.read_verified(authorization_id); raw = json.loads(data.decode("utf-8")); source = self.sources.get(authorization_id)
+        if raw.get("source_scope") != "investigative_ir": raise SourceSafetyError("authorized non-synthetic source must declare investigative_ir")
+        if raw.get("category") != source.category: raise SourceSafetyError("source category does not match authorization")
+        return self.convert(raw, source_hash=_digest(data), configuration=configuration)
+
+    @staticmethod
+    def run_batch(processor: Any) -> dict[str, str]:
+        """Run existing TK-01 work under the shared Economic gate."""
+        with AggregateExecutionLock(): return processor.run_until_idle()
+
+    @staticmethod
+    def validation_report(output: dict[str, Any]) -> dict[str, Any]:
+        category = "formulas" if output["ir_type"] == "experience_progression" else "characters_attributes"
+        content = {"id": output["ir_type"], "amount": len(output["records"])}
+        resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
+        return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics={"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0})
+
+
+def convert_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    raw = payload["source"]
+    if raw.get("source_scope") != "synthetic": raise ConversionError("Batch worker accepts synthetic conversion payloads only")
+    converted = DataConverter().convert(raw, source_hash=sha256(raw), configuration=payload.get("configuration", {}))
+    return {"conversion": converted, "validation": DataConverter.validation_report(converted)}

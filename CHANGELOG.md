@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — LOTE-015 / TK-03
+
+- consolidado o Data Converter inicial como `PARTIAL / PRIVATE_SUBSETS_CONVERTED / LIMITATIONS_PRESERVED`, com segurança P0-R1/R2 e conversão privada controlada de 150 valores de experiência e 8 configurações de classes, sem publicar fontes, extratos ou valores;
+- preservados os níveis de validação, a promoção bloqueada, os quatro skips justificados, integração sintética com Batch/Validator e todas as limitações de fidelidade;
+- preparado, sem implementar, o plano de expansão para itens, equipamentos, atributos e receitas.
+
+## Unreleased — TK-03 initial
+
+- implementado Data Converter inicial apenas para fixtures JSON-IR sintéticas de experiência e configurações de classes, preservando IDs, desconhecidos, classificações, limitações, procedência e ordenação canônica;
+- TK-03-P0 demonstrou allow-list exata, leitura por descritor/hash, proteção contra travessia/junction e trava agregada Econômica, mas manteve symlink real como `UNVERIFIED`; por isso nenhuma IR privada condicional foi aberta ou convertida;
+- integrado ao worker/caching/checkpoints existentes de TK-01 e aos relatórios de TK-02, sem agendador paralelo, fonte original, VM, Docker ou etapa posterior.
+
 ## Unreleased — TK-02
 
 - implementado e validado localmente o Resource Validator sintético: contratos/schema 0.1, registro de validadores, 16 políticas de categoria, V01–V10, divergências, procedência, elegibilidade de promoção e relatórios estruturados;
