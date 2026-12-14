@@ -1,0 +1,36 @@
+{
+  "artifact": "TK-02 Resource Validator",
+  "contract_version": "0.1",
+  "source_scope": "synthetic_only",
+  "state": "VALIDATED / SYNTHETIC_ONLY",
+  "runtime": {
+    "python": "3.13.17",
+    "dependencies": "standard-library-only",
+    "profile": "economic"
+  },
+  "validation": {
+    "tests_total": 48,
+    "tests_passed": 46,
+    "tests_failed": 0,
+    "tests_skipped": 2,
+    "demonstrations_required": 20,
+    "demonstrations_covered": 20,
+    "documentation_checks": 657,
+    "mathematical_assertions": 63,
+    "demo_sha256": "90af7a6f43db765469b7fc504c85240130943334780da7f1ff460ff0615421bd"
+  },
+  "artifacts": {
+    "toolkit/validation/resource_validator.py": "239498606b32e08d0e61c522bfe8f2f6dbe75438cfd0e5af62decbdc149ed484",
+    "toolkit/schemas/resource-validation-0.1.json": "bac55e6a972bb32fdd64daaad4f79ee28cee674219c32a19399e6c3db02f2cb2",
+    "toolkit/tests/test_tk02.py": "bdb6a607292616dfa30ccf6420dc5e5442d6b68950a1ebf6f57f1c585b43ba0a",
+    "toolkit/TK02-IMPLEMENTATION.md": "c57a929c9d9371dac9e57b6e1b846aa76c0bd2b6da1a1e51e75406d13b12266b",
+    "toolkit/TK02-DEMONSTRATIONS.md": "35a7c792222e1b17e5eaed07b3d8ebc18bf204e51af78cb0fec69e2483fe383a",
+    "toolkit/TK02-ACCEPTANCE-MATRIX.md": "102ba3d527cfce487801bccc71e87f1066834a9a335b1b756fe47f81845955a8"
+  },
+  "limitations": [
+    "No non-synthetic source was authorized or processed.",
+    "V06-V09 are extensible contracts, not specialized game validation.",
+    "Two real link/reparse fixtures remain UNVERIFIED because the session lacks the required Windows privilege.",
+    "No fidelity claim, automatic promotion, GATE approval, VM, Docker, PW Reference, REA, or TK-03+ implementation occurred."
+  ]
+}

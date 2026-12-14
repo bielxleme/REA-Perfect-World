@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rea-toolkit/resource-validation-0.1",
+  "title": "TK-02 Resource Validation Contracts",
+  "type": "object",
+  "required": ["contract_version", "schema_version", "resource_hash", "policy", "results", "promotion", "limitations"],
+  "properties": {
+    "contract_version": {"const": "0.1"},
+    "schema_version": {"const": "0.1"},
+    "resource_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "policy": {"type": "object", "required": ["policy_id", "version", "category", "mandatory_levels"]},
+    "results": {"type": "array", "items": {"type": "object", "required": ["level", "state", "validator_id", "validator_version", "detail"]}},
+    "promotion": {"type": "object", "required": ["eligible", "state", "reasons", "policy_id", "policy_version"]},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

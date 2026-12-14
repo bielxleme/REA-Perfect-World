@@ -108,11 +108,17 @@ class SafeWorkspace:
         raw = Path(path)
         if not raw.is_absolute(): raw = self.root / raw
         raw = raw.absolute()
+        # pathlib may return an extended-length (\\?\\) path from a worker
+        # thread while the configured root uses its ordinary spelling.  Compare
+        # normalized spellings before containment, while retaining the actual
+        # path for every filesystem operation below.
+        raw_compare = self._comparison_path(raw)
+        root_compare = self._comparison_path(self.root)
         try:
-            raw_relative = raw.relative_to(self.root)
+            raw_relative = raw_compare.relative_to(root_compare)
         except ValueError as error:
             raise PathSafetyError("path escapes private workspace") from error
-        raw_cursor = self.root
+        raw_cursor = root_compare
         if self._reparse(raw_cursor):
             raise PathSafetyError("workspace root is a link or reparse point")
         for part in raw_relative.parts:
@@ -120,7 +126,6 @@ class SafeWorkspace:
             if self._reparse(raw_cursor):
                 raise PathSafetyError("link or reparse point in raw workspace path")
         candidate = raw.resolve(strict=False)
-        root_compare = self._comparison_path(self.root)
         candidate_compare = self._comparison_path(candidate)
         try:
             candidate_compare.relative_to(root_compare)
@@ -581,6 +586,22 @@ def _worker(spec_path: Path) -> int:
     started = time.monotonic(); process_started = time.process_time()
     if operation == "fail":
         print(json.dumps({"state": "FAILED", "error": "synthetic isolated failure"})); return 3
+    if operation == "resource_validate":
+        # TK-02 is deliberately a worker operation of this scheduler, not a
+        # parallel coordinator.  The payload contains synthetic fixture data
+        # only; the validation module rejects every other source scope.
+        from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
+        category = payload["category"]
+        report = ResourceValidator().validate(
+            payload["resource"], CATEGORY_POLICIES[category],
+            required_fields=tuple(payload.get("required_fields", ())),
+            references={key: set(value) for key, value in payload.get("references", {}).items()} or None,
+            mathematics=payload.get("mathematics"),
+            regression_reference=payload.get("regression_reference"),
+        )
+        result = {"task_id": task["task_id"], "module_id": task["module_id"], "validation_report": report}
+        _atomic_worker_output(Path(spec["output"]), result)
+        print(json.dumps({"state": "COMPLETED", "result_hash": sha256(result)}, sort_keys=True)); return 0
     duration = float(payload.get("seconds", 0.0))
     if operation in {"sleep", "busy_cpu", "allocate_memory"}:
         allocation: bytearray | None = None

@@ -28,3 +28,7 @@ O Batch Processor está restrito a workspaces privados e fixtures sintéticas ne
 `config.example.json` is shareable. Local paths/configuration, caches, checkpoints, logs, converted data, IR payloads and original sources must remain outside Git.
 
 Resource profiles are declared only; actual CPU/RAM/timeout enforcement, queues, recovery and incremental processing remain TK-01 scope.
+
+## Resource Validator — TK-02
+
+O Resource Validator está validado localmente apenas com fixtures sintéticas. Ele aplica V01–V10 segundo políticas versionadas das 16 categorias, sem alegar fidelidade ao PW original. Consulte a [implementação](TK02-IMPLEMENTATION.md) e a [matriz de aceite](TK02-ACCEPTANCE-MATRIX.md). As validações especializadas V06–V09 permanecem contratos extensíveis; elas não são renderizadores, simuladores ou validações do jogo.

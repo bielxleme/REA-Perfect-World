@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — TK-02
+
+- implementado e validado localmente o Resource Validator sintético: contratos/schema 0.1, registro de validadores, 16 políticas de categoria, V01–V10, divergências, procedência, elegibilidade de promoção e relatórios estruturados;
+- integrada a validação ao worker existente do TK-01, preservando fila SQLite/WAL, cache incremental, checkpoints, cancelamento, limites do Windows Job Object, lock de workspace e publicação atômica; não foi criado agendador paralelo;
+- preservado o bloqueio de promoção automática para evidência `EXPERIMENTAL`, validações obrigatórias ausentes e evidência contraditória; V06–V09 são contratos extensíveis, não validação especializada nem fidelidade ao Perfect World;
+- corrigida a normalização de caminhos de workers paralelos sob notação Windows estendida e a comparação decimal explícita de tolerância em V05; nenhuma fonte não sintética, VM, Docker, GATE ou etapa TK-03+ foi iniciada.
+
 ## Unreleased — TK-01
 
 - implementado e validado localmente o Batch Processor sintético: SQLite/WAL, fila, dependências, scheduler, workers, cache, invalidação seletiva, checkpoints, recuperação explícita, escrita atômica e CLI;

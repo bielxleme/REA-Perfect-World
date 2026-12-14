@@ -11,6 +11,8 @@ O LOTE-011 está `APPROVED_FOR_PUBLICATION / CONTEXTUAL_RECOVERY`. Dez discussõ
 
 As 111 fórmulas, nove expressões `EXPERIMENTAL`, dez dimensões de fidelidade, lacunas do LAB-007, S2/S3 e requisitos futuros permanecem inalterados. Consulte [LOTE-011](history/recovery_batches/LOT-011.md) e [Toolkit](governance/toolkit/README.md).
 
+O TK-02 Resource Validator foi validado localmente apenas com fixtures sintéticas: V01–V05 e V10 têm demonstrações de infraestrutura; V06–V09 são contratos extensíveis e não prova de fidelidade. Fontes não sintéticas e TK-03+ permanecem pendentes de autorização própria.
+
 ## Checkpoint LOTE-010 — LAB-007 consolidado parcialmente
 
 O LOTE-010 preparou a consolidação sanitizada do `LAB-007` como `PARTIAL / CONSOLIDATED`, por meio de um índice criptográfico privado de `257` artefatos pré-L07-10 (SHA-256 `73287F87669087FCFEECC08CE34081AED8ADA3D7BA0968FC6E2C1613058E1D22`). O catálogo oficial preserva estados, procedência, limites e planos, sem distribuir executáveis, PCK/data brutos, VMDKs, bancos reais, credenciais, dados pessoais ou capturas privadas.

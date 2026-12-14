@@ -10,6 +10,7 @@ from pathlib import Path
 
 from toolkit.batch.processor import BatchProcessor, BatchTask, StopRequired
 from toolkit.core.foundation import CONTRACT_VERSION, SCHEMA_VERSION, TOOLKIT_VERSION, PROFILES, Config, ModuleManifest, demo, file_hash
+from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator, default_registry
 
 
 def emit(value: object) -> None:
@@ -34,6 +35,12 @@ def parser() -> argparse.ArgumentParser:
     item = commands.add_parser("batch-resume"); item.add_argument("--config", required=True); item.add_argument("--id")
     item = commands.add_parser("batch-set-profile"); item.add_argument("--config", required=True); item.add_argument("--profile", choices=("economic", "balanced", "intensive"), required=True)
     commands.add_parser("batch-demo")
+    commands.add_parser("validators")
+    commands.add_parser("validation-levels")
+    item = commands.add_parser("validation-policy"); item.add_argument("--category", choices=tuple(CATEGORY_POLICIES), required=True)
+    for name in ("validate-synthetic", "validation-report", "validation-evidence", "validation-divergences", "validation-eligibility"):
+        item = commands.add_parser(name); item.add_argument("--category", choices=tuple(CATEGORY_POLICIES), required=True); item.add_argument("--fixture", required=True)
+    item = commands.add_parser("validation-demo")
     return root
 
 
@@ -49,6 +56,22 @@ def main() -> int:
             else: emit({"workspace_root": str(config.workspace_root), "protected_source_roots": [str(x) for x in config.original_source_roots], "private_record_roots": [str(x) for x in config.private_record_roots]})
         elif args.command == "validate-manifest":
             raw = json.loads(Path(args.path).read_text(encoding="utf-8")); ModuleManifest(**raw).validate(); emit({"valid": True, "module_id": raw["module_id"]})
+        elif args.command == "validators":
+            emit({"validators": [item.as_dict() for item in default_registry().list()]})
+        elif args.command == "validation-levels":
+            emit({"levels": [{"id": f"V{number:02d}", "name": name} for number, name in enumerate(("integrity", "structural", "referential", "semantic", "mathematical", "functional", "visual", "dynamic", "comparative", "regression"), 1)]})
+        elif args.command == "validation-policy":
+            emit(CATEGORY_POLICIES[args.category].as_dict())
+        elif args.command in {"validate-synthetic", "validation-report", "validation-evidence", "validation-divergences", "validation-eligibility"}:
+            resource = json.loads(Path(args.fixture).read_text(encoding="utf-8")); report = ResourceValidator().validate(resource, CATEGORY_POLICIES[args.category], required_fields=tuple(resource.get("required_fields", ())))
+            if args.command == "validation-evidence": emit({"resource_hash": report["resource_hash"], "evidence": [value for result in report["results"] for value in result["evidence"]]})
+            elif args.command == "validation-divergences": emit({"resource_hash": report["resource_hash"], "divergences": [value for result in report["results"] for value in result["divergences"]]})
+            elif args.command == "validation-eligibility": emit(report["promotion"])
+            else: emit(report)
+        elif args.command == "validation-demo":
+            content = {"id": "synthetic:demo", "amount": 7}
+            resource = {"source_scope": "synthetic", "content": content, "sha256": __import__("hashlib").sha256(json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest(), "size": len(json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")), "evidence_class": "EXPERIMENTAL"}
+            emit(ResourceValidator().validate(resource, CATEGORY_POLICIES["formulas"], required_fields=("id", "amount"), mathematics={"actual": 7, "expected": 7, "tolerance": 0}))
         elif args.command.startswith("batch-"):
             if args.command == "batch-demo":
                 with tempfile.TemporaryDirectory() as folder:

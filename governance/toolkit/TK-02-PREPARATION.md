@@ -1,6 +1,8 @@
 # TK-02 — Preparação do Resource Validator
 
-**Estado:** `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+**Estado histórico:** `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+
+**Atualização de implementação:** `VALIDATED / SYNTHETIC_ONLY` (TK-02 local). A autorização posterior aprovou a política progressiva, a matriz de 16 categorias e fontes exclusivamente sintéticas. Os limites de fidelidade por conversor/categoria e qualquer fonte não sintética permanecem pendentes.
 
 TK-02 validará recursos e representações intermediárias pelo contrato TK-00 e executará como trabalho do Batch Processor TK-01. Esta preparação não implementa validador, não processa fontes originais e não autoriza TK-03 ou etapas posteriores.
 
