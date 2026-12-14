@@ -18,3 +18,11 @@
 | TK-10 | Audio Converter | `PLANNED` | inventário de áudio | codecs/reprodução espacial pendentes |
 
 Os módulos TK-11 a TK-13 são etapas de integração, validação e região piloto, não conversores adicionais. Maturidade: `0 PLANNED`, `1 EXPERIMENTAL`, `2 FUNCTIONAL`, `3 INTEGRATED`, `4 VALIDATED`, `5 STABLE`. Nenhum módulo sai de `PLANNED` por este lote.
+
+## Adendo LOTE-017
+
+TK-03 e TK-04 possuem implementação parcial local para o escopo estritamente
+autorizado de equipamentos: TK-03 converteu IR privada e TK-04 extraiu apenas
+as listas 3/6/9 da variante comprovada de `elements.data`. Os estados da
+tabela acima registram o planejamento original e não devem ser lidos como
+negação desse adendo nem como maturidade de fidelidade ao PW.

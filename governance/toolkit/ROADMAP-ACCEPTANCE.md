@@ -20,3 +20,10 @@
 Critérios gerais de aceite preservados: `TK-AC-01` contratos/schemas versionados; `02` testes aprovados; `03` determinismo aplicável; `04` fontes preservadas; `05` procedência/hash; `06` Batch Processor; `07` Resource Validator; `08` incremento; `09` cancelamento/recuperação; `10` limites; `11` desconhecidos preservados; `12` erros adequados; `13` documentação técnica/operacional; `14` independência de IA generativa; `15` ausência de regressões aplicáveis.
 
 Maturidade é avaliada por escopo e formato, não prova fidelidade ao Perfect World original. Lacunas do LAB-007 só devem ser investigadas quando necessidade demonstrada por um conversor justificar o custo.
+
+## Adendo LOTE-017
+
+TK-03 está `PARTIAL / PRIVATE_EQUIPMENT_CONVERTED` e TK-04 está
+`PARTIAL / SELECTIVE_ELEMENTS_VALIDATED`, sem alteração da sequência TK-05 a
+TK-13. PCK, outras fontes, V04, V06–V09 e o toolkit integrado permanecem
+pendentes.

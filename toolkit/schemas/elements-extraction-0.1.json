@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.local/toolkit/schemas/elements-extraction-0.1.json",
+  "title": "TK-04 sanitized selective extraction manifest",
+  "type": "object",
+  "required": ["contract_version", "extractor_id", "extractor_version", "source", "authorization", "categories", "classification", "limitations", "result_hash"],
+  "properties": {
+    "contract_version": {"const": "0.1"},
+    "extractor_id": {"const": "tk04.elements-selective"},
+    "extractor_version": {"type": "string"},
+    "source": {"type": "object", "required": ["format", "format_version", "source_size", "source_sha256", "list_numbering", "lists"]},
+    "authorization": {"type": "object", "required": ["authorization_id", "allowed_lists", "operations"]},
+    "categories": {"type": "array", "items": {"type": "object", "required": ["category", "list_number", "available_records", "extracted_records", "records", "classification", "limitations"]}},
+    "classification": {"enum": ["PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "BLOCKED"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": true
+}

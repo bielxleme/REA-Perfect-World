@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.25-lot017 — TK-04 e conversão privada de equipamentos
+
+- consolidada a implementação parcial do TK-04 para extração seletiva, somente leitura e com procedência verificável de armas, armaduras e acessórios da variante autorizada de `elements.data`;
+- preservados exclusivamente fora do Git 3.086 registros opacos e suas referências verificáveis; lista 0/addons, PCK e demais categorias continuam fora do escopo;
+- reconciliado o estado atual de TK-03-E01: piloto determinístico de 30 registros e expansão privada concluídos, sem promover campos desconhecidos ou declarar fidelidade funcional;
+- registrados plano preliminar não autorizativo de TK-03-E02, matriz de aceite, schema sanitizado, checkpoint e limitações V04/V06–V09.
+
 ## Unreleased — LOTE-016 / TK-03-E01
 
 - consolidados schemas sintéticos `item_common`, `weapon`, `armor` e `accessory`, preservando IDs, índices, procedência e desconhecidos sem inferência de propriedades;

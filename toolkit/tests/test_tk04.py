@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+from toolkit.extraction.elements import ElementsExtractor, ElementsFormatError, ElementsListSpec, ElementsSourceAuthorization, PrivateRecordStore
+
+
+def fixture_bytes(specifications: tuple[ElementsListSpec, ...]) -> bytes:
+    size = max(item.records_end for item in specifications)
+    data = bytearray(size)
+    data[:4] = (0x30000007).to_bytes(4, "little")
+    for spec in specifications:
+        data[spec.header_offset:spec.header_offset + 4] = spec.count.to_bytes(4, "little")
+        for index in range(spec.count):
+            start = spec.records_offset + index * spec.record_size
+            data[start:start + 4] = (1000 + spec.list_number * 100 + index).to_bytes(4, "little")
+            if spec.category in {"weapon", "armor"}:
+                name = (f"N{index}".encode("utf-16-le") + b"\0\0").ljust(8, b"\0")
+                data[start + 0x0c:start + 0x0c + 8] = name
+    return bytes(data)
+
+
+class TK04Tests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.specs = (
+            ElementsListSpec(3, "weapon", 16, 2, 32, ("original_id:uint32@0x00",), ("synthetic",)),
+            ElementsListSpec(6, "armor", 128, 2, 32, ("original_id:uint32@0x00",), ("synthetic",)),
+            ElementsListSpec(9, "accessory", 256, 2, 32, ("original_id:uint32@0x00",), ("synthetic",)),
+        )
+        self.data = fixture_bytes(self.specs); self.digest = hashlib.sha256(self.data).hexdigest()
+
+    def authorized(self, path: Path) -> ElementsSourceAuthorization:
+        return ElementsSourceAuthorization("synthetic-elements", str(path), self.digest)
+
+    def test_01_identifies_evidenced_fixed_lists(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "elements.data"; path.write_bytes(self.data)
+            manifest = ElementsExtractor(self.specs).identify(self.data, self.authorized(path))
+            self.assertEqual([item["observed_count"] for item in manifest["lists"]], [2, 2, 2])
+            self.assertEqual(manifest["list_numbering"], "zero-based historical logical list numbers")
+
+    def test_02_rejects_hash_version_count_and_bounds_failures(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "elements.data"; path.write_bytes(self.data)
+            extractor = ElementsExtractor(self.specs)
+            bad_hash = ElementsSourceAuthorization("bad", str(path), "0" * 64)
+            with self.assertRaises(ElementsFormatError): extractor.extract(bad_hash, PrivateRecordStore(Path(folder) / "private"), per_category_limit=1)
+            changed = bytearray(self.data); changed[16:20] = (99).to_bytes(4, "little")
+            with self.assertRaises(ElementsFormatError): extractor.identify(bytes(changed), self.authorized(path))
+            with self.assertRaises(ElementsFormatError): extractor.identify(self.data[:-1], self.authorized(path))
+
+    def test_03_selective_private_extraction_preserves_records(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(self.data)
+            result = ElementsExtractor(self.specs).extract(self.authorized(path), PrivateRecordStore(root / "private"), per_category_limit=1)
+            self.assertEqual([entry["extracted_records"] for entry in result["categories"]], [1, 1, 1])
+            raw = root / "private" / "records" / "weapon" / "000000.bin"
+            self.assertEqual(len(raw.read_bytes()), 32)
+            self.assertEqual(result["categories"][0]["records"][0]["known"]["original_id"], 1300)
+
+    def test_04_deterministic_manifest_and_conversion_source(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(self.data)
+            extractor = ElementsExtractor(self.specs)
+            first = extractor.extract(self.authorized(path), PrivateRecordStore(root / "one"), per_category_limit=1)
+            second = extractor.extract(self.authorized(path), PrivateRecordStore(root / "two"), per_category_limit=1)
+            self.assertEqual(first["result_hash"], second["result_hash"])
+            payload = extractor.conversion_source(first["categories"][0], first)
+            self.assertEqual(payload["category"], "weapon")
+
+    def test_05_rejects_unauthorized_category_before_source_read(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "elements.data"; path.write_bytes(self.data)
+            authorization = ElementsSourceAuthorization("bad-list", str(path), self.digest, allowed_lists=(0,))
+            with self.assertRaises(ValueError):
+                ElementsExtractor(self.specs).identify(self.data, authorization)
+
+    def test_06_rejects_pilot_limit_outside_authorized_range(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(self.data)
+            with self.assertRaises(ValueError):
+                ElementsExtractor(self.specs).extract(self.authorized(path), PrivateRecordStore(root / "private"), per_category_limit=11)
+
+    def test_07_rejects_overlapping_authorized_ranges(self) -> None:
+        overlapping = (
+            ElementsListSpec(3, "weapon", 16, 2, 32, ("original_id:uint32@0x00",), ("synthetic",)),
+            ElementsListSpec(6, "armor", 64, 2, 32, ("original_id:uint32@0x00",), ("synthetic",)),
+            ElementsListSpec(9, "accessory", 256, 2, 32, ("original_id:uint32@0x00",), ("synthetic",)),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "elements.data"; path.write_bytes(fixture_bytes(overlapping))
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            with self.assertRaises(ElementsFormatError):
+                ElementsExtractor(overlapping).identify(path.read_bytes(), ElementsSourceAuthorization("overlap", str(path), digest))
+
+    def test_08_private_store_rejects_traversal(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(ElementsFormatError):
+                PrivateRecordStore(Path(folder) / "private").write_json("../escape.json", {"synthetic": True})
+
+
+if __name__ == "__main__":
+    unittest.main()

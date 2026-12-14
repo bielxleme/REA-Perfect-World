@@ -1,0 +1,40 @@
+# TK-04 — Extração estruturada seletiva inicial
+
+**Estado:** `PARTIAL / PRIVATE_SELECTIVE_EXTRACTION_AND_CONVERSION_VALIDATED`.
+
+TK-04 implementa uma única variante estruturada de `elements.data`, mediante
+allow-list de arquivo exato, hash SHA-256, leitura por descritor, rejeição de
+links/reparse points e destino privado atômico. Não é extrator de PCK, não
+interpreta outros formatos e não converte os dados: a normalização posterior
+permanece responsabilidade de TK-03.
+
+## Alcance comprovado
+
+| Categoria | Lista lógica zero-based | Registros | Tamanho | Campos conhecidos |
+|---|---:|---:|---:|---|
+| arma | 3 | 1.489 | 1.404 B | ID e nome UTF-16LE já comprovados |
+| armadura | 6 | 1.036 | 1.104 B | ID e nome UTF-16LE já comprovados |
+| acessório | 9 | 561 | 1.156 B | ID |
+
+A lista 0 (`EQUIPMENT_ADDON`, 1.649 × 84 B) é apenas uma estrutura auxiliar
+identificada. Não foi autorizada nem extraída. Todos os bytes sem semântica
+comprovada são preservados exclusivamente em registros privados opacos,
+referenciados por hash, offset, lista, índice e tamanho.
+
+## Contrato
+
+O manifesto sanitizado segue
+[`elements-extraction-0.1.json`](schemas/elements-extraction-0.1.json). Ele
+contém somente metadados, hashes e referências privadas relativas; não inclui
+bytes brutos, nomes de caminhos pessoais ou conteúdo da fonte.
+
+## Limitações
+
+- requisitos, atributos, ataque, defesa, durabilidade, economia, addons e
+  referências externas não foram interpretados;
+- V04 (semântica), V06–V09 e a integração operacional de fonte privada pelo
+  worker TK-01 permanecem pendentes;
+- sucesso estrutural não demonstra fidelidade funcional, visual ou comparativa
+  ao Perfect World original;
+- PCK, contêineres, outras versões e outras categorias permanecem fora do
+  escopo.

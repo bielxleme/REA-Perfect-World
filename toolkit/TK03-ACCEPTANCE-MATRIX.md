@@ -17,3 +17,10 @@
 | TK-AC-13 documentação | `VALIDATED` | técnica, checkpoint e tutorial humano |
 | TK-AC-14 sem IA generativa | `VALIDATED` | biblioteca padrão somente |
 | TK-AC-15 regressões | `VALIDATED` | suítes anteriores reexecutadas |
+
+## Adendo LOTE-017
+
+`TK-AC-04` e `TK-AC-11` receberam evidência complementar privada para as três
+categorias autorizadas pelo TK-04-R1: fonte inalterada, registros completos
+opacos e referências verificáveis por hash. O resultado histórico da matriz
+permanece preservado; a evidência não encerra V04 nem V06–V09.

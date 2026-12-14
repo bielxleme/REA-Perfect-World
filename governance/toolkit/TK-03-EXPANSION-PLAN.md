@@ -31,3 +31,15 @@ A próxima expansão deve começar por um subconjunto autorizado e versionado de
 3. Qualquer conversão de campo parcialmente conhecido ou transformação irreversível.
 
 Nenhuma dependência exige implementar TK-04 antecipadamente quando a IR autorizada já contiver o subconjunto necessário. TK-04 torna-se dependência se o piloto exigir dados ausentes ou formato ainda não extraído.
+
+## Adendo LOTE-017 — E01 e preparação E02
+
+E01 deixou de estar bloqueada por indisponibilidade de registros privados
+somente para armas, armaduras e acessórios: TK-04-R1 preservou e TK-03
+converteu 3.086 registros fora do Git. A classificação continua `PARTIAL`,
+pois o conteúdo semântico dos bytes opacos, as referências e V04/V06–V09 não
+foram comprovados.
+
+E02 (addons e atributos adicionais) permanece `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+O plano preliminar está em `history/TK-03-E02-PRELIMINARY-PLAN.md`; não
+autoriza abrir fonte, extrair lista 0 ou converter addons.

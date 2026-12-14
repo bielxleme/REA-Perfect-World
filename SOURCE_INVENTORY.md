@@ -20,6 +20,7 @@
 | SRC-015 | LOTE-009 contextual fornecido pelo responsável | Nove subdivisões de planejamento e sequência de fases | `CONTEXTUAL_RECOVERY` | Não é exportação literal; sem IDs, timestamps, anexos ou formulações históricas completas |
 | SRC-016 | Índice criptográfico privado pré-L07-10 | Referência sanitizada a 257 artefatos privados do LAB-007 | `PRIVATE_REFERENCE_ONLY` | Artefatos permanecem fora do repositório |
 | SRC-017 | Instrução contextual do proprietário — LOTE-011, SHA-256 `8F54E5B8601FA7866CF54651C07B7B8C4DEB9BF284FBD7FED849059426572E59` | Dez discussões aprovadas Opção D para arquitetura e planejamento do Toolkit | `CONTEXTUAL_RECOVERY` | Não é transcrição literal, não contém IDs/timestamps/anexos nem autoriza implementação |
+| SRC-018 | Autorização explícita do proprietário — TK-04/LOTE-017 | Implementação seletiva, revisão e publicação sanitizada de TK-04 e TK-03-E01 | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; autoriza somente a fonte/listas e o escopo declarados |
 
 ## Regra de uso
 

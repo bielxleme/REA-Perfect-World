@@ -1,0 +1,24 @@
+{
+  "artifact": "TK-04 selective structured extraction initial",
+  "state": "PARTIAL / PRIVATE_SELECTIVE_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "contract_schema": "toolkit/schemas/elements-extraction-0.1.json",
+  "runtime": {"python": "3.13.17", "profile": "economic"},
+  "source_scope": "one explicitly authorized private elements.data file; no source content published",
+  "extraction": {
+    "logical_list_numbering": "zero-based",
+    "authorized_categories": {"weapon": 1489, "armor": 1036, "accessory": 561},
+    "total_private_records": 3086,
+    "pilot_records": 30,
+    "auxiliary_list_0": "identified only; not extracted"
+  },
+  "validation": {
+    "V01": "PASS", "V02": "PASS", "V03": "NOT_APPLICABLE", "V04": "NOT_TESTED", "V05": "PASS",
+    "V06": "NOT_TESTED", "V07": "NOT_TESTED", "V08": "NOT_TESTED", "V09": "NOT_TESTED", "V10": "NOT_APPLICABLE"
+  },
+  "limitations": [
+    "unknown bytes are private opaque records only",
+    "no semantic or fidelity claim",
+    "PCK and other formats are not implemented",
+    "TK-01 private-source worker integration remains partial"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "artifact": "TK-03 E01 LOTE-017 addendum",
+  "state": "PARTIAL / PRIVATE_EQUIPMENT_RECORDS_CONVERTED / SEMANTIC_LIMITATIONS_PRESERVED",
+  "historical_manifest": "toolkit/TK03-MANIFEST.json",
+  "runtime": {"python": "3.13.17", "profile": "economic"},
+  "private_equipment_conversion": {
+    "pilot_records": 30,
+    "expanded_records": {"weapon": 1489, "armor": 1036, "accessory": 561, "total": 3086},
+    "deterministic_pilot": true,
+    "source_integrity_verified_private_only": true
+  },
+  "validation": {"V01": "PASS", "V02": "PASS", "V03": "NOT_APPLICABLE", "V04": "NOT_TESTED", "V05": "PASS", "V06": "NOT_TESTED", "V07": "NOT_TESTED", "V08": "NOT_TESTED", "V09": "NOT_TESTED", "V10": "NOT_APPLICABLE"},
+  "limitations": ["no original or derived records are published", "unknown bytes remain private opaque records", "semantics, references, V04 and V06-V09 remain pending"]
+}

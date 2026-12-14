@@ -40,3 +40,13 @@ Cada saída é JSON sanitizado. O worker `data_convert` aceita somente payload s
 ## E01 — Itens e equipamentos
 
 Schemas sintéticos `item_common`, `weapon`, `armor` e `accessory` foram preparados com preservação de desconhecidos. A IR autorizada de `elements` não contém registros individuais dessas categorias; piloto privado e expansão automática permanecem `BLOCKED`. Consulte `history/TK-03-E01-REPORT.md`.
+
+## Adendo LOTE-017 — estado atual de E01
+
+O bloqueio histórico acima é preservado como o estado da IR originalmente
+autorizada. TK-04-R1 disponibilizou posteriormente, sob autorização separada,
+registros privados estruturados: 1.489 armas, 1.036 armaduras e 561
+acessórios. O piloto de 30 registros foi reproduzível em duas passagens; a
+expansão e conversão privadas foram concluídas. Isso não promove os campos
+opacos a semântica comprovada nem demonstra fidelidade funcional: V04 e
+V06–V09 continuam pendentes.

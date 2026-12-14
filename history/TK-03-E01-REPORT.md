@@ -15,3 +15,16 @@ As demonstrações sintéticas de armas, armaduras e acessórios passaram; conve
 ## TK-04
 
 TK-04 não é implementado. Uma futura autorização deve escolher: IR investigativa contendo registros individuais já exportados, ou capacidade mínima de extração que recupere somente as listas de equipamentos necessárias, preservando a mesma allow-list e isolamento.
+
+## Adendo LOTE-017 — conversão privada autorizada
+
+O estado anterior é histórico. Com autorização posterior e sem ampliar a fonte,
+TK-04-R1 extraiu seletivamente e TK-03 converteu privadamente 1.489 armas,
+1.036 armaduras e 561 acessórios. O piloto `10/10/10` foi repetido de modo
+determinístico antes da expansão. O resultado atual é
+`PARTIAL / PRIVATE_EQUIPMENT_RECORDS_CONVERTED / SEMANTIC_LIMITATIONS_PRESERVED`.
+
+Somente ID, índice, categoria, offset, tamanho, procedência, classificação e
+referência privada do registro são gerais; nomes são conhecidos apenas para
+armas e armaduras. A lista 0/addons, PCK, outras categorias, V04 e V06–V09
+permanecem fora do escopo ou pendentes.
