@@ -1,14 +1,15 @@
 """TK-04 selective, read-only extractor for the evidenced PW 1.2.6 elements variant.
 
-The module intentionally knows only the three equipment categories authorized
-for TK-04. It records entire fixed-size records privately, while exposing only
-the fields proven by the structural investigation. It is not a PCK extractor.
+The module intentionally knows only individually authorized fixed-size tables.
+It records entire records privately, while exposing only fields proven by the
+structural investigation. It is not a PCK extractor.
 """
 from __future__ import annotations
 
 import hashlib
 import os
 import stat
+import struct
 import uuid
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -17,7 +18,7 @@ from typing import Any, Iterable
 from toolkit.core.foundation import canonical, sha256
 
 EXTRACTOR_ID = "tk04.elements-selective"
-EXTRACTOR_VERSION = "0.2.0"
+EXTRACTOR_VERSION = "0.3.0"
 ELEMENTS_VERSION = 0x30000007
 
 
@@ -64,6 +65,15 @@ ELEMENTS_126_SPECS = (
     ElementsListSpec(9, "accessory", 3383788, 561, 1156,
         ("original_id:uint32@0x00",),
         ("LAB-005D structural catalog / PW-T05",)),
+    ElementsListSpec(67, "recipe_major_type", 14407118, 16, 68,
+        ("original_id:uint32@0x00", "display_name:utf16le@0x04"),
+        ("LAB-005D PW-T08", "Lab005DD08ElementsSample.java")),
+    ElementsListSpec(68, "recipe_sub_type", 14408210, 55, 68,
+        ("original_id:uint32@0x00", "display_name:utf16le@0x04"),
+        ("LAB-005D PW-T08", "Lab005DD08ElementsSample.java")),
+    ElementsListSpec(69, "recipe_essence", 14411954, 1879, 400,
+        ("original_id:uint32@0x00", "major_type_id:uint32@0x04", "sub_type_id:uint32@0x08", "display_name:utf16le@0x0c", "recipe_level:uint32@0x4c", "profession_id:uint32@0x50", "profession_level:uint32@0x54", "products:(uint32,float32)[4]@0x58", "failure_probability:float32@0x78", "produced_quantity:uint32@0x7c", "stored_cost:uint32@0x80", "crafting_duration:float32@0x84", "experience:uint32@0x88", "skill_point:uint32@0x8c", "ingredient_slots:(uint32,uint32)[32]@0x90"),
+        ("LAB-005D PW-T08", "Lab005DD08ElementsDeepSample.java")),
 )
 
 
@@ -194,6 +204,12 @@ class ElementsExtractor:
             raise ElementsFormatError("truncated int32")
         return int.from_bytes(data[offset:offset + 4], "little", signed=True)
 
+    @staticmethod
+    def _f32(data: bytes, offset: int) -> float:
+        if offset < 0 or offset + 4 > len(data):
+            raise ElementsFormatError("truncated float32")
+        return struct.unpack_from("<f", data, offset)[0]
+
     def identify(self, data: bytes, authorization: ElementsSourceAuthorization) -> dict[str, Any]:
         authorization.validate()
         if len(data) < 4 or self._u32(data, 0) != ELEMENTS_VERSION:
@@ -254,6 +270,29 @@ class ElementsExtractor:
                         "type_or_parameter_metadata": self._u32(record, 0x44),
                         "argument_words": [self._u32(record, 0x48), self._u32(record, 0x4c), self._u32(record, 0x50)],
                         "arguments_representation": "three directly stored uint32 words; signedness, numeric type, cardinality and semantics remain unverified",
+                    })
+                if spec.category in {"recipe_major_type", "recipe_sub_type"}:
+                    known["display_name"] = self._decode_utf16(record, 0x04, 64)
+                if spec.category == "recipe_essence":
+                    # Offsets are structurally evidenced by the historical
+                    # read-only recipe inspection.  Zero-valued slots remain
+                    # represented: zero has not been promoted to "absent".
+                    known.update({
+                        "major_type_id": self._u32(record, 0x04),
+                        "sub_type_id": self._u32(record, 0x08),
+                        "display_name": self._decode_utf16(record, 0x0c, 64),
+                        "recipe_level": self._u32(record, 0x4c),
+                        "profession_id": self._u32(record, 0x50),
+                        "profession_level": self._u32(record, 0x54),
+                        "products": [{"slot": slot, "original_id": self._u32(record, 0x58 + slot * 8), "probability": self._f32(record, 0x5c + slot * 8)} for slot in range(4)],
+                        "failure_probability": self._f32(record, 0x78),
+                        "produced_quantity": self._u32(record, 0x7c),
+                        "stored_cost": self._u32(record, 0x80),
+                        "crafting_duration": self._f32(record, 0x84),
+                        "experience": self._u32(record, 0x88),
+                        "skill_point": self._u32(record, 0x8c),
+                        "ingredients": [{"slot": slot, "original_id": self._u32(record, 0x90 + slot * 8), "quantity": self._u32(record, 0x94 + slot * 8)} for slot in range(32)],
+                        "reference_limitations": "Product and ingredient IDs are preserved without category/namespace inference or destination resolution.",
                     })
                 records.append({"original_id": f"{spec.category}:{known['original_id']}", "index": index, "known": known, "unknown": {"opaque_record": stored, "uninterpreted_bytes": True, "unknown_fields": ["all record bytes outside structurally evidenced fields"]}})
             categories.append({"category": spec.category, "list_number": spec.list_number, "available_records": spec.count, "extracted_records": len(records), "records": records, "classification": "PARTIAL", "limitations": ["Only fields listed in known are semantically evidenced.", "Opaque bytes are preserved privately and not published."]})

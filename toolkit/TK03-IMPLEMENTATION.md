@@ -62,3 +62,14 @@ expansão concluiu `1.649/1.649`. Referências estáticas de armas, armaduras e
 acessórios permanecem `NOT_DECODED`, pois as IRs E01 não expõem uma posição de
 origem comprovada. Consulte `history/TK-03-E02-REPORT.md` e
 `toolkit/TK03-E02-MANIFEST.json`.
+
+## Adendo TK-03-E03 — receitas
+
+O conversor agora aceita os envelopes estruturais `recipe_major_type`,
+`recipe_sub_type` e `recipe_essence` produzidos exclusivamente pelo extrator
+autorizado. Para uma receita, preserva quatro slots de produto e 32 slots de
+ingrediente, incluindo zeros e duplicidades, além de campos diretos cuja
+posição é evidenciada. A resolução só retorna `RESOLVED` quando o chamador
+fornece representação e namespace comprovados; igualdade numérica isolada não
+é uma referência. A validação de contagem não é usada como fórmula de
+fabricação: V05 fica `NOT_TESTED` até que exista regra independente.

@@ -22,6 +22,8 @@
 | SRC-017 | Instrução contextual do proprietário — LOTE-011, SHA-256 `8F54E5B8601FA7866CF54651C07B7B8C4DEB9BF284FBD7FED849059426572E59` | Dez discussões aprovadas Opção D para arquitetura e planejamento do Toolkit | `CONTEXTUAL_RECOVERY` | Não é transcrição literal, não contém IDs/timestamps/anexos nem autoriza implementação |
 | SRC-018 | Autorização explícita do proprietário — TK-04/LOTE-017 | Implementação seletiva, revisão e publicação sanitizada de TK-04 e TK-03-E01 | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; autoriza somente a fonte/listas e o escopo declarados |
 | SRC-019 | Autorização explícita do proprietário — TK-03-E02 | Extração privada exclusiva da lista 0 de `elements.data`, conversão estrutural de addons e plano E03 | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza outras listas, efeitos, referências inferidas ou E03 |
+| SRC-020 | Autorização explícita do proprietário — TK-03-E03 | Extração privada exclusiva das listas de receitas 67–69, conversão estrutural e plano E04 | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza outras listas, referências inferidas, fabricação funcional ou E04 |
+| SRC-021 | Autorização explícita do proprietário — TK-03-E03-R1/LOTE-019 | Recuperação da suíte e publicação condicionada | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; exige zero falhas e skips justificados antes da publicação |
 
 ## Regra de uso
 

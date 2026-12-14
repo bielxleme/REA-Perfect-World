@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import msvcrt
 import os
 import tempfile
@@ -20,10 +21,12 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.2.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir"}
+CONVERTER_VERSION = "0.3.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
-ADDON_REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
+REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
+# Compatibility name retained for the published TK-03-E02 API.
+ADDON_REFERENCE_STATES = REFERENCE_STATES
 _AGGREGATE_THREAD_GATE = threading.Lock()
 
 
@@ -197,6 +200,27 @@ class DataConverter:
             if any(not isinstance(known[field], int) for field in ("original_id", "type_or_parameter_metadata")): raise ConversionError("addon scalar fields must be integers")
             arguments = known["argument_words"]
             if not isinstance(arguments, list) or len(arguments) != 3 or any(not isinstance(value, int) or value < 0 or value > 0xffffffff for value in arguments): raise ConversionError("addon requires three preserved uint32 argument words")
+        if category in {"recipe_major_type", "recipe_sub_type"}:
+            if not isinstance(result["known"], dict) or not isinstance(result["known"].get("original_id"), int):
+                raise ConversionError("recipe type requires a preserved integer original_id")
+        if category == "recipe_essence":
+            known = result["known"]
+            if not isinstance(known, dict): raise ConversionError("recipe known fields must be an object")
+            required_scalars = ("original_id", "major_type_id", "sub_type_id", "recipe_level", "profession_id", "profession_level", "produced_quantity", "stored_cost", "experience", "skill_point")
+            if any(not isinstance(known.get(field), int) or known[field] < 0 or known[field] > 0xffffffff for field in required_scalars):
+                raise ConversionError("recipe preserved integer fields must be uint32 values")
+            for field in ("failure_probability", "crafting_duration"):
+                if not isinstance(known.get(field), (int, float)) or not math.isfinite(known[field]):
+                    raise ConversionError("recipe floating fields must be finite values")
+            products, ingredients = known.get("products"), known.get("ingredients")
+            if not isinstance(products, list) or len(products) != 4: raise ConversionError("recipe requires four preserved product slots")
+            if not isinstance(ingredients, list) or len(ingredients) != 32: raise ConversionError("recipe requires thirty-two preserved ingredient slots")
+            for expected_slot, product in enumerate(products):
+                if not isinstance(product, dict) or product.get("slot") != expected_slot or not isinstance(product.get("original_id"), int) or not 0 <= product["original_id"] <= 0xffffffff or not isinstance(product.get("probability"), (int, float)) or not math.isfinite(product["probability"]):
+                    raise ConversionError("recipe product slots must preserve finite direct fields")
+            for expected_slot, ingredient in enumerate(ingredients):
+                if not isinstance(ingredient, dict) or ingredient.get("slot") != expected_slot or any(not isinstance(ingredient.get(field), int) or not 0 <= ingredient[field] <= 0xffffffff for field in ("original_id", "quantity")):
+                    raise ConversionError("recipe ingredient slots must preserve direct uint32 fields")
         return result
 
     @staticmethod
@@ -227,6 +251,29 @@ class DataConverter:
             return {"state": "AMBIGUOUS", "reason": "multiple addon destinations share the identifier", "reference": reference, "candidates": sorted(matches)}
         return {"state": "RESOLVED", "reference": reference, "target_original_id": matches[0], "effect_classification": "NOT_DECODED"}
 
+    @staticmethod
+    def resolve_recipe_reference(reference: dict[str, Any], namespaces: dict[str, dict[int, list[str]]]) -> dict[str, Any]:
+        """Resolve a recipe link only after its representation and namespace are proven.
+
+        Recipe table values are deliberately *not* looked up by numeric equality
+        alone.  The caller must identify the target category/namespace from an
+        independent, proven source before this method can return RESOLVED.
+        """
+        if reference.get("representation") != "proven-category-id":
+            return {"state": "NOT_DECODED", "reason": "recipe field representation or category is not proven", "reference": reference}
+        category, original_id = reference.get("category"), reference.get("original_id")
+        if not isinstance(category, str) or not category or not isinstance(original_id, int) or not 0 <= original_id <= 0xffffffff:
+            return {"state": "INVALID", "reason": "proven recipe reference fields are invalid", "reference": reference}
+        namespace = namespaces.get(category)
+        if namespace is None:
+            return {"state": "UNRESOLVED", "reason": "target category has not been converted or authorized", "reference": reference}
+        matches = namespace.get(original_id, [])
+        if not matches:
+            return {"state": "UNRESOLVED", "reason": "no destination in proven target namespace", "reference": reference}
+        if len(matches) != 1:
+            return {"state": "AMBIGUOUS", "reason": "multiple destinations share the proven category and identifier", "reference": reference, "candidates": sorted(matches)}
+        return {"state": "RESOLVED", "reference": reference, "target_original_id": matches[0]}
+
     def convert(self, raw: dict[str, Any], *, source_hash: str, converter_id: str = "tk03.data-converter", configuration: dict[str, Any] | None = None) -> dict[str, Any]:
         manifest = next((item for item in self.registry.list() if item.converter_id == converter_id), None)
         if manifest is None: raise ConversionError("converter is not registered")
@@ -253,10 +300,14 @@ class DataConverter:
 
     @staticmethod
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else "characters_attributes")
+        recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence"}
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else "characters_attributes"))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
-        return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics={"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0})
+        # A record count is not a crafting formula. Recipe V05 intentionally
+        # stays NOT_TESTED until an independently evidenced rule is supplied.
+        mathematics = None if output["ir_type"] in recipe_categories else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
+        return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics=mathematics)
 
 
 def convert_payload(payload: dict[str, Any]) -> dict[str, Any]:

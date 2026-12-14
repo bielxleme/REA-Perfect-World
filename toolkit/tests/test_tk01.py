@@ -16,6 +16,8 @@ from toolkit.batch.processor import BatchError, BatchProcessor, BatchTask, PathS
 from toolkit.core.foundation import Config, ResourceProfile
 from toolkit.interfaces.cli import main as cli_main
 
+ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS = 30
+
 
 def digest(letter: str) -> str:
     return letter * 64
@@ -81,7 +83,7 @@ class TK01Tests(unittest.TestCase):
     def test_safe_active_pause_and_recovery_requires_explicit_resume(self) -> None:
         with TemporaryDirectory() as folder:
             processor = self.make(Path(folder)); processor.submit(self.task("active", operation="sleep", payload={"seconds": 1.5}))
-            runner = threading.Thread(target=processor.run_ready); runner.start(); time.sleep(0.25); processor.pause("active"); runner.join(timeout=10)
+            runner = threading.Thread(target=processor.run_ready); runner.start(); time.sleep(0.25); processor.pause("active"); runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "active worker did not finish before workspace cleanup")
             self.assertEqual(processor.store.row("active")["status"], "PAUSED")
             processor.resume("active"); self.assertEqual(processor.run_ready()["active"], "COMPLETED")
             processor.submit(self.task("interrupted")); processor.store.transition("interrupted", "RUNNING", "synthetic coordinator interruption")
@@ -158,13 +160,13 @@ class TK01Tests(unittest.TestCase):
             first = self.make(Path(folder)); second = self.make(Path(folder)); first.submit(self.task("long", operation="sleep", payload={"seconds": 1.0}))
             runner = threading.Thread(target=first.run_ready); runner.start(); time.sleep(0.20)
             with self.assertRaises(BatchError): second.run_ready()
-            runner.join(timeout=10); self.assertEqual(first.store.row("long")["status"], "COMPLETED")
+            runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "worker did not finish before workspace cleanup"); self.assertEqual(first.store.row("long")["status"], "COMPLETED")
             self.assertFalse(first.workspace.execution_lock_path().exists())
 
     def test_stop_persists_and_active_cancel_leaves_checkpoint(self) -> None:
         with TemporaryDirectory() as folder:
             processor = self.make(Path(folder)); processor.submit(self.task("active-cancel", operation="sleep", payload={"seconds": 1.0}))
-            runner = threading.Thread(target=processor.run_ready); runner.start(); time.sleep(0.20); processor.cancel("active-cancel"); runner.join(timeout=10)
+            runner = threading.Thread(target=processor.run_ready); runner.start(); time.sleep(0.20); processor.cancel("active-cancel"); runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "active worker did not finish before workspace cleanup")
             self.assertEqual(processor.store.row("active-cancel")["status"], "CANCELLED")
             with processor.store.connect() as db: self.assertEqual(db.execute("SELECT COUNT(*) AS count FROM checkpoints WHERE task_id='active-cancel'").fetchone()["count"], 1)
             processor.stop(); reopened = self.make(Path(folder)); self.assertTrue(reopened.store.stopped())

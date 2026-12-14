@@ -47,3 +47,12 @@ allow-list de arquivo e destino privado atômico; não criou um segundo
 extrator, não abriu outra lista e não implementou PCK. Os três valores em
 `+0x48..+0x50` são preservados como palavras `uint32` sem inferir tipo ou
 efeito. Consulte `history/TK-03-E02-REPORT.md`.
+
+## Adendo TK-03-E03
+
+O mesmo extrator recebeu três especificações fixas adicionais, habilitadas
+somente por allow-list explícita: listas lógicas `67` e `68` (`68 B`) e `69`
+(`400 B`). A execução privada autorizada confirmou respectivamente `16`, `55`
+e `1.879` registros, preservando registros completos como opacos privados e
+emitindo apenas campos de offsets estruturalmente comprovados. Nenhuma lista
+de materiais, NPCs, profissões ou outras categorias foi aberta.

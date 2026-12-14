@@ -1,0 +1,16 @@
+{
+  "artifact": "TK-03 E03 private recipe structural conversion",
+  "state": "PARTIAL / PRIVATE_STRUCTURAL_RECIPE_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "source_scope": "one explicitly authorized private elements.data file; no source content published",
+  "runtime": {"python": "3.13.17", "profile": "economic"},
+  "source_integrity_sha256": "e5f294ed6ce90191687c73a2875cc336f9138f71b4e93f76c08a40b040d4ec6b",
+  "authorized_logical_lists": {
+    "recipe_major_type": {"list": 67, "records": 16, "record_size": 68},
+    "recipe_sub_type": {"list": 68, "records": 55, "record_size": 68},
+    "recipe_essence": {"list": 69, "records": 1879, "record_size": 400}
+  },
+  "private_checkpoint_sha256": "80e6bf0f0547d1c0152e33745e692af613c2e5b740cf288dedafd52d690cc525",
+  "validation": {"V01": "PASS", "V02": "PASS", "V03": "NOT_DECODED / NOT_APPLICABLE", "V04": "NOT_TESTED", "V05": "NOT_TESTED", "V06": "NOT_TESTED", "V07": "NOT_TESTED", "V08": "NOT_TESTED", "V09": "NOT_TESTED", "V10": "NOT_APPLICABLE"},
+  "tests": {"total": 80, "passed": 75, "failed": 0, "skipped": 5, "r1_active_worker_controls": "VALIDATED"},
+  "limitations": ["no target namespace inference", "no manufacturing or probability rule", "no server or fidelity claim", "private-source Batch integration remains partial"]
+}

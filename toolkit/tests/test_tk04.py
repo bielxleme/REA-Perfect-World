@@ -129,6 +129,25 @@ class TK04Tests(unittest.TestCase):
                 ElementsExtractor((addon,)).extract(auth, PrivateRecordStore(root / "private"), per_category_limit=1)
             self.assertFalse((root / "private" / "records").exists())
 
+    def test_recipe_specs_preserve_slots_without_semantic_inference(self) -> None:
+        major = ElementsListSpec(67, "recipe_major_type", 4, 1, 68, ("synthetic",), ("synthetic",))
+        sub = ElementsListSpec(68, "recipe_sub_type", 100, 1, 68, ("synthetic",), ("synthetic",))
+        recipe = ElementsListSpec(69, "recipe_essence", 200, 1, 400, ("synthetic",), ("synthetic",))
+        data = bytearray(fixture_bytes((major, sub, recipe))); start = recipe.records_offset
+        data[start + 0x04:start + 0x08] = (7).to_bytes(4, "little")
+        data[start + 0x58:start + 0x5c] = (42).to_bytes(4, "little")
+        data[start + 0x5c:start + 0x60] = __import__("struct").pack("<f", 0.25)
+        data[start + 0x90:start + 0x94] = (9).to_bytes(4, "little")
+        data[start + 0x94:start + 0x98] = (3).to_bytes(4, "little")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(data)
+            auth = ElementsSourceAuthorization("recipes", str(path), hashlib.sha256(data).hexdigest(), allowed_lists=(67, 68, 69))
+            result = ElementsExtractor((major, sub, recipe)).extract(auth, PrivateRecordStore(root / "private"), per_category_limit=1)
+            known = result["categories"][2]["records"][0]["known"]
+            self.assertEqual(known["products"][0], {"slot": 0, "original_id": 42, "probability": 0.25})
+            self.assertEqual(known["ingredients"][0], {"slot": 0, "original_id": 9, "quantity": 3})
+            self.assertEqual(known["ingredients"][31], {"slot": 31, "original_id": 0, "quantity": 0})
+
 
 if __name__ == "__main__":
     unittest.main()

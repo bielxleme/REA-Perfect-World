@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.local/toolkit/schemas/recipe-essence-0.1.json",
+  "title": "TK-03 E03 sanitized recipe essence IR",
+  "description": "Structural contract only. Product and ingredient identifiers are preserved without category or destination inference; it does not validate manufacturing behavior.",
+  "type": "object",
+  "required": ["contract_version", "schema_version", "ir_type", "records", "provenance", "classification", "limitations", "result_hash"],
+  "properties": {
+    "contract_version": {"const": "0.1"},
+    "schema_version": {"const": "0.1"},
+    "ir_type": {"const": "recipe_essence"},
+    "records": {"type": "array", "items": {"type": "object", "required": ["original_id", "known", "unknown", "unknown_available"], "properties": {
+      "original_id": {"type": "string", "pattern": "^recipe_essence:[0-9]+$"},
+      "index": {"type": ["integer", "null"], "minimum": 0},
+      "known": {"type": "object", "required": ["original_id", "major_type_id", "sub_type_id", "products", "ingredients", "failure_probability", "produced_quantity", "stored_cost", "crafting_duration"], "properties": {
+        "original_id": {"type": "integer", "minimum": 0},
+        "products": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "object", "required": ["slot", "original_id", "probability"]}},
+        "ingredients": {"type": "array", "minItems": 32, "maxItems": 32, "items": {"type": "object", "required": ["slot", "original_id", "quantity"]}}
+      }, "additionalProperties": true},
+      "unknown": {"type": "object"},
+      "unknown_available": {"const": true}
+    }, "additionalProperties": true}},
+    "provenance": {"type": "object"},
+    "classification": {"enum": ["PARTIAL", "UNVERIFIED", "BLOCKED"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": true
+}

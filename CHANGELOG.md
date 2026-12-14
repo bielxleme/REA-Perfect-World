@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.27-lot019 — Receitas e conversão privada seletiva
+
+- executada localmente a extração/conversão privada seletiva das listas lógicas `67`–`69` de receitas: `16` tipos principais, `55` subtipos e `1.879` receitas, com piloto A/B determinístico e expansão condicionada;
+- preservados slots de produtos e ingredientes, valores zero, referências privadas opacas e a classificação `NOT_DECODED` para destinos sem namespace comprovado;
+- V05 de fabricação permanece `NOT_TESTED`; nenhuma regra de probabilidade, fabricação, economia, servidor ou fidelidade foi inferida;
+- criado somente o plano preliminar não autorizativo E04; nenhuma fonte privada foi incorporada ao repositório.
+- recuperada a suíte completa em sessão temporária persistente: 80 testes, 75 aprovados, 0 falhas e 5 skips justificados; os controles ativos agora aguardam a thread terminar antes da limpeza, sem alterar o perfil Econômico.
+
 ## 0.1.26-lot018 — Addons e conversão privada seletiva
 
 - consolidada a extração/conversão privada da lista lógica 0 de `elements.data`: 1.649 addons de 84 B, piloto A/B determinístico e expansão sem duplicar a contagem do piloto;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.26-lot018",
+  "documentationVersion": "0.1.27-lot019",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -147,6 +147,22 @@
       "reviewedOn": "2026-12-14",
       "result": "Explicit authorization for private selective list-0 addon extraction and conversion, with no authorization for other lists or semantic promotion.",
       "auditPath": "history/TK-03-E02-REPORT.md"
+    },
+    {
+      "id": "SRC-020",
+      "kind": "tk-03-e03-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-14",
+      "result": "Explicit authorization for private selective recipe-list extraction and structural conversion. It is not an original PW data source and does not authorize other lists, inferred references, manufacturing behavior, or E04.",
+      "auditPath": "history/TK-03-E03-REPORT.md"
+    },
+    {
+      "id": "SRC-021",
+      "kind": "tk-03-e03-r1-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-14",
+      "result": "Explicit authorization to recover the complete validation suite and conditionally publish LOTE-019 only after zero failures and justified skips.",
+      "auditPath": "history/TK-03-E03-R1-VALIDATION.md"
     }
   ],
   "provenance": {

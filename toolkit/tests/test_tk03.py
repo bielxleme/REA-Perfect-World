@@ -108,6 +108,33 @@ class TK03Tests(unittest.TestCase):
         self.assertEqual(DataConverter.resolve_addon_reference({"representation": "proven-addon-id", "addon_id": 7}, {7: ["a", "b"]})["state"], "AMBIGUOUS")
         self.assertEqual(DataConverter.resolve_addon_reference({"representation": "proven-addon-id", "addon_id": -1}, {})["state"], "INVALID")
 
+    def test_recipe_conversion_and_progressive_reference_states(self) -> None:
+        recipe = {"original_id": "recipe_essence:70", "index": 0, "known": {
+            "original_id": 70, "major_type_id": 1, "sub_type_id": 2, "recipe_level": 3,
+            "profession_id": 4, "profession_level": 5, "products": [
+                {"slot": 0, "original_id": 99, "probability": 1.0},
+                {"slot": 1, "original_id": 0, "probability": 0.0},
+                {"slot": 2, "original_id": 0, "probability": 0.0},
+                {"slot": 3, "original_id": 0, "probability": 0.0},
+            ], "failure_probability": 0.0, "produced_quantity": 1, "stored_cost": 0,
+            "crafting_duration": 3.0, "experience": 0, "skill_point": 0,
+            "ingredients": [{"slot": slot, "original_id": 10 if slot == 0 else 0, "quantity": 2 if slot == 0 else 0} for slot in range(32)],
+        }, "unknown": {"opaque_record": {"record_sha256": "b" * 64}}}
+        converted = DataConverter().convert(source("recipe_essence", [recipe]), source_hash="a" * 64)
+        self.assertEqual(converted["records"][0]["known"]["ingredients"][31], {"slot": 31, "original_id": 0, "quantity": 0})
+        self.assertEqual({row["level"]: row["state"] for row in DataConverter.validation_report(converted)["results"]}["V05"], "NOT_TESTED")
+        resolver = DataConverter.resolve_recipe_reference
+        self.assertEqual(resolver({"representation": "unknown"}, {})["state"], "NOT_DECODED")
+        self.assertEqual(resolver({"representation": "proven-category-id", "category": "material", "original_id": 10}, {})["state"], "UNRESOLVED")
+        self.assertEqual(resolver({"representation": "proven-category-id", "category": "material", "original_id": 10}, {"material": {10: ["material:10"]}})["state"], "RESOLVED")
+        self.assertEqual(resolver({"representation": "proven-category-id", "category": "material", "original_id": 10}, {"material": {10: ["a", "b"]}})["state"], "AMBIGUOUS")
+        self.assertEqual(resolver({"representation": "proven-category-id", "category": "material", "original_id": -1}, {})["state"], "INVALID")
+
+    def test_recipe_rejects_incomplete_or_nonfinite_direct_fields(self) -> None:
+        recipe = {"original_id": "recipe_essence:1", "known": {"original_id": 1}, "unknown": {}}
+        with self.assertRaises(ConversionError):
+            DataConverter().convert(source("recipe_essence", [recipe]), source_hash="a" * 64)
+
     def test_09_10_identifiers_unknown_and_normalization(self) -> None:
         records = [{"original_id": "level:2", "index": 2, "known": {"experience": 200}, "unknown": {"x": 7}}, {"original_id": "level:1", "index": 1, "known": {"experience": 100}, "unknown": {"x": 8}}]
         output = DataConverter().convert(source(records=records), source_hash="c" * 64)
