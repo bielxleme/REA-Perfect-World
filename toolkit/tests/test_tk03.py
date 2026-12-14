@@ -86,6 +86,12 @@ class TK03Tests(unittest.TestCase):
         classes = converter.convert(source("class_configuration", [{"original_id": "class:1", "index": 1, "known": {"name": "synthetic"}, "unknown": {"field": 9}}]), source_hash="b" * 64)
         self.assertEqual(xp["records"][0]["known"]["experience"], 100); self.assertEqual(classes["ir_type"], "class_configuration")
 
+    def test_synthetic_weapon_armor_accessory_schemas(self) -> None:
+        converter = DataConverter()
+        for category in ("weapon", "armor", "accessory"):
+            converted = converter.convert(source(category, [{"original_id": category+":1", "index": 1, "known": {"category": category, "level_required": 1}, "unknown": {"opaque": True}}]), source_hash="a" * 64)
+            self.assertEqual(converted["ir_type"], category); self.assertEqual(converted["records"][0]["unknown"], {"opaque": True})
+
     def test_09_10_identifiers_unknown_and_normalization(self) -> None:
         records = [{"original_id": "level:2", "index": 2, "known": {"experience": 200}, "unknown": {"x": 7}}, {"original_id": "level:1", "index": 1, "known": {"experience": 100}, "unknown": {"x": 8}}]
         output = DataConverter().convert(source(records=records), source_hash="c" * 64)

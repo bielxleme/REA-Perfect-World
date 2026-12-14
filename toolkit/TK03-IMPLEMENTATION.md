@@ -36,3 +36,7 @@ Cada saída é JSON sanitizado. O worker `data_convert` aceita somente payload s
 - elementos, itens, criaturas, gshop, npcgen, aipolicy, tasks e configurações complementares permanecem fora deste escopo;
 - V06–V09 permanecem não demonstrados; aprovação estrutural não prova fidelidade ao PW;
 - nenhum arquivo original, VM, Docker, TK-04+ ou REA foi iniciado.
+
+## E01 — Itens e equipamentos
+
+Schemas sintéticos `item_common`, `weapon`, `armor` e `accessory` foram preparados com preservação de desconhecidos. A IR autorizada de `elements` não contém registros individuais dessas categorias; piloto privado e expansão automática permanecem `BLOCKED`. Consulte `history/TK-03-E01-REPORT.md`.

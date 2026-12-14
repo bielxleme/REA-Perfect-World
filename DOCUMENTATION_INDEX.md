@@ -87,6 +87,8 @@
 - [Checkpoint TK-03](history/TK-03-LOCAL-CHECKPOINT.md)
 - [Consolidação LOTE-015 TK-03](history/TK-03-LOT-015-CONSOLIDATION.md)
 - [Plano de expansão TK-03](governance/toolkit/TK-03-EXPANSION-PLAN.md)
+- [Plano mínimo TK-04](governance/toolkit/TK-04-MINIMUM-PLAN.md)
+- [Consolidação LOTE-016](history/LOT-016-CONSOLIDATION.md)
 - [Checkpoint local LOTE-013](history/LOT-013-CHECKPOINT.md)
 - [Recomendação técnica pós-protótipos da DEC-025](decisions/DEC-025-TECHNICAL-RECOMMENDATION.md)
 - [Requisitos LOTE-006 — Especializações e Contratos](decisions/REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md)

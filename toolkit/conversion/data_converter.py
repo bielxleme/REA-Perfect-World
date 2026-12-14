@@ -21,7 +21,7 @@ from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
 CONVERTER_VERSION = "0.1.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir"}
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 _AGGREGATE_THREAD_GATE = threading.Lock()
 
@@ -187,6 +187,7 @@ class DataConverter:
             value = result["known"].get("experience")
             if not isinstance(value, int) or value < 0: raise ConversionError("experience must be a non-negative integer when known")
         if category == "class_configuration" and not isinstance(result["known"], dict): raise ConversionError("class known fields must be an object")
+        if category in {"item_common", "weapon", "armor", "accessory"} and not isinstance(result["known"], dict): raise ConversionError("item known fields must be an object")
         return result
 
     def convert(self, raw: dict[str, Any], *, source_hash: str, converter_id: str = "tk03.data-converter", configuration: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -215,7 +216,7 @@ class DataConverter:
 
     @staticmethod
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
-        category = "formulas" if output["ir_type"] == "experience_progression" else "characters_attributes"
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory"} else "characters_attributes")
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics={"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0})

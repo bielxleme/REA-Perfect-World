@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — LOTE-016 / TK-03-E01
+
+- consolidados schemas sintéticos `item_common`, `weapon`, `armor` e `accessory`, preservando IDs, índices, procedência e desconhecidos sem inferência de propriedades;
+- mantido o piloto privado bloqueado, pois a IR atual não contém registros individuais de equipamentos;
+- preparado, sem implementar, o plano mínimo do TK-04 para extração estruturada seletiva e retomada de TK-03-E01.
+
 ## Unreleased — LOTE-015 / TK-03
 
 - consolidado o Data Converter inicial como `PARTIAL / PRIVATE_SUBSETS_CONVERTED / LIMITATIONS_PRESERVED`, com segurança P0-R1/R2 e conversão privada controlada de 150 valores de experiência e 8 configurações de classes, sem publicar fontes, extratos ou valores;

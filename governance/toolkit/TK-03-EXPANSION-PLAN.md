@@ -2,6 +2,8 @@
 
 **Estado:** `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
 
+**E01:** schemas sintéticos de itens/equipamentos foram validados; a IR `elements` autorizada não forneceu registros individuais, portanto a conversão real continua bloqueada sem nova fonte/IR autorizada.
+
 ## Escopo recomendado
 
 A próxima expansão deve começar por um subconjunto autorizado e versionado de itens/equipamentos em IR investigativa, seguido por addons/atributos e receitas. Não presume exportação individual integral de `elements.data` nem compreensão semântica completa.
