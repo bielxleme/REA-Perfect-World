@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.27-lot019",
+  "documentationVersion": "0.1.28-lot020",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -163,6 +163,14 @@
       "reviewedOn": "2026-12-14",
       "result": "Explicit authorization to recover the complete validation suite and conditionally publish LOTE-019 only after zero failures and justified skips.",
       "auditPath": "history/TK-03-E03-R1-VALIDATION.md"
+    },
+    {
+      "id": "SRC-022",
+      "kind": "tk-03-e04-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-14",
+      "result": "Explicit authorization for selective private MONSTER_TYPE and MONSTER_ESSENCE extraction and conversion; no authorization for inferred relations or external dependencies.",
+      "auditPath": "history/TK-03-E04-REPORT.md"
     }
   ],
   "provenance": {
@@ -277,6 +285,22 @@
       "status": "PARTIAL / SANITIZED_PUBLICATION",
       "evidencePath": "history/LOT-018-CONSOLIDATION.md",
       "checkpointPath": "history/TK-03-E02-LOCAL-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-019",
+      "scope": "Selective private recipe extraction and conversion",
+      "source": "SRC-020",
+      "status": "PARTIAL / SANITIZED_PUBLICATION",
+      "evidencePath": "history/LOT-019-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-019-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-020",
+      "scope": "Selective private creature extraction and conversion",
+      "source": "SRC-022",
+      "status": "READY_FOR_MANUAL_PUSH",
+      "evidencePath": "history/LOT-020-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-020-CHECKPOINT.md"
     }
   ],
   "decisions": [

@@ -22,7 +22,7 @@ from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
 CONVERTER_VERSION = "0.3.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir"}
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
@@ -203,6 +203,18 @@ class DataConverter:
         if category in {"recipe_major_type", "recipe_sub_type"}:
             if not isinstance(result["known"], dict) or not isinstance(result["known"].get("original_id"), int):
                 raise ConversionError("recipe type requires a preserved integer original_id")
+        if category == "monster_type":
+            if not isinstance(result["known"], dict) or not isinstance(result["known"].get("original_id"), int) or result["known"]["original_id"] < 0:
+                raise ConversionError("monster type requires a preserved non-negative original_id")
+        if category == "monster_essence":
+            known = result["known"]
+            if not isinstance(known, dict): raise ConversionError("monster definition known fields must be an object")
+            required_uint32 = ("original_id", "level", "strategy_id", "hp", "physical_defense", "selectable_role_flag")
+            if any(not isinstance(known.get(field), int) or not 0 <= known[field] <= 0xffffffff for field in required_uint32):
+                raise ConversionError("monster definition preserved integer fields must be uint32 values")
+            required_floats = ("size", "walk_speed", "run_speed", "sight_range", "aggro_range")
+            if any(not isinstance(known.get(field), (int, float)) or not math.isfinite(known[field]) for field in required_floats):
+                raise ConversionError("monster definition directly stored floating fields must be finite")
         if category == "recipe_essence":
             known = result["known"]
             if not isinstance(known, dict): raise ConversionError("recipe known fields must be an object")
@@ -274,6 +286,26 @@ class DataConverter:
             return {"state": "AMBIGUOUS", "reason": "multiple destinations share the proven category and identifier", "reference": reference, "candidates": sorted(matches)}
         return {"state": "RESOLVED", "reference": reference, "target_original_id": matches[0]}
 
+    @staticmethod
+    def resolve_monster_type_reference(reference: dict[str, Any], type_ids: dict[int, list[str]]) -> dict[str, Any]:
+        """Resolve only an independently proven MONSTER_ESSENCE type field.
+
+        The current E04 layout does not establish such a field, so production
+        records retain NOT_DECODED.  This helper exists for synthetic contract
+        validation and a future separately evidenced relation.
+        """
+        if reference.get("representation") != "proven-monster-type-id":
+            return {"state": "NOT_DECODED", "reason": "monster-type field representation is not proven", "reference": reference}
+        original_id = reference.get("original_id")
+        if not isinstance(original_id, int) or not 0 <= original_id <= 0xffffffff:
+            return {"state": "INVALID", "reason": "proven monster-type identifier is invalid", "reference": reference}
+        matches = type_ids.get(original_id, [])
+        if not matches:
+            return {"state": "UNRESOLVED", "reason": "no destination in proven MONSTER_TYPE namespace", "reference": reference}
+        if len(matches) != 1:
+            return {"state": "AMBIGUOUS", "reason": "multiple MONSTER_TYPE destinations share the identifier", "reference": reference, "candidates": sorted(matches)}
+        return {"state": "RESOLVED", "reference": reference, "target_original_id": matches[0]}
+
     def convert(self, raw: dict[str, Any], *, source_hash: str, converter_id: str = "tk03.data-converter", configuration: dict[str, Any] | None = None) -> dict[str, Any]:
         manifest = next((item for item in self.registry.list() if item.converter_id == converter_id), None)
         if manifest is None: raise ConversionError("converter is not registered")
@@ -301,7 +333,8 @@ class DataConverter:
     @staticmethod
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
         recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence"}
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else "characters_attributes"))
+        monster_categories = {"monster_type", "monster_essence"}
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("characters_attributes" if output["ir_type"] in monster_categories else "characters_attributes")))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         # A record count is not a crafting formula. Recipe V05 intentionally

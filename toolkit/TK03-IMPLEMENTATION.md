@@ -73,3 +73,11 @@ posição é evidenciada. A resolução só retorna `RESOLVED` quando o chamador
 fornece representação e namespace comprovados; igualdade numérica isolada não
 é uma referência. A validação de contagem não é usada como fórmula de
 fabricação: V05 fica `NOT_TESTED` até que exista regra independente.
+
+## Adendo TK-03-E04 — criaturas
+
+Sob autorização isolada, TK-03 aceita `monster_type` e `monster_essence` do
+único extrator TK-04. A execução privada confirmou 99 tipos e 2.550 definições
+estruturais. O contrato preserva offsets observados e a referência opaca do
+registro; não cria relação por igualdade de ID e não interpreta IA, habilidades,
+drops, NPCGen ou recursos. Consulte `history/TK-03-E04-REPORT.md`.

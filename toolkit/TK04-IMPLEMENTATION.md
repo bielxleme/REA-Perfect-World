@@ -56,3 +56,11 @@ somente por allow-list explícita: listas lógicas `67` e `68` (`68 B`) e `69`
 e `1.879` registros, preservando registros completos como opacos privados e
 emitindo apenas campos de offsets estruturalmente comprovados. Nenhuma lista
 de materiais, NPCs, profissões ou outras categorias foi aberta.
+
+## Adendo TK-03-E04
+
+O extrator recebeu listas fixas 37 (`MONSTER_TYPE`, `99 × 196 B`) e 38
+(`MONSTER_ESSENCE`, `2.550 × 1.500 B`), ativadas exclusivamente por allow-list.
+Cabeçalhos, offsets, limites e hash foram revalidados; os registros permanecem
+opacos fora do repositório. Campos observados pelo cliente não autorizam
+inferir combate, IA, drops, spawn, modelos ou relação entre tabelas.

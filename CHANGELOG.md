@@ -15,6 +15,22 @@
 - consolidada a lacuna `NOT_DECODED` de referências entre equipamentos e addons, backlog de investigação futura e plano E03 estritamente não autorizativo;
 - preservados dados proprietários, IRs privadas, caches, logs, credenciais, fórmulas oficiais/experimentais e as limitações V03–V10.
 
+## v0.1.28-lot020 — TK-03-E04: criaturas
+
+- consolidada extração/conversão estrutural privada de 99 tipos e 2.550
+  definições de criaturas, com piloto A/B determinístico e limitações preservadas;
+- registrado backlog de referências de criaturas e plano E05 não autorizativo;
+- preservadas relações `NOT_DECODED`, lacunas funcionais e exclusão de dados privados.
+
+## Unreleased — TK-03-E04
+
+- ampliados seletivamente TK-04 e TK-03 para `MONSTER_TYPE` e
+  `MONSTER_ESSENCE`, com piloto A/B e expansão privada de 2.649 registros;
+- preservados campos de offsets comprovados, registros opacos, hash de fonte e
+  relação tipo-definição como `NOT_DECODED`;
+- adicionados schemas, fixtures sintéticas, matriz de aceite, manifesto,
+  checkpoint e plano não autorizativo de E05, sem abrir `gshop.data`.
+
 ## Unreleased — TK-03-E02
 
 - executada localmente a extração e conversão privada seletiva de 1.649 addons da lista lógica 0, com hash de fonte, piloto determinístico e expansão condicionada preservados;

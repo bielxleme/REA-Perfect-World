@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.local/toolkit/schemas/monster-type-0.1.json",
+  "title": "TK-03 E04 sanitized MONSTER_TYPE IR",
+  "description": "Structural contract only. The type-to-definition relationship is not inferred by identifier equality.",
+  "type": "object",
+  "required": ["contract_version", "schema_version", "ir_type", "records", "provenance", "classification", "limitations", "result_hash"],
+  "properties": {
+    "contract_version": {"const": "0.1"}, "schema_version": {"const": "0.1"}, "ir_type": {"const": "monster_type"},
+    "records": {"type": "array", "items": {"type": "object", "required": ["original_id", "known", "unknown", "unknown_available"], "properties": {"original_id": {"type": "string", "pattern": "^monster_type:[0-9]+$"}, "index": {"type": ["integer", "null"], "minimum": 0}, "known": {"type": "object", "required": ["original_id"], "properties": {"original_id": {"type": "integer", "minimum": 0}}, "additionalProperties": true}, "unknown": {"type": "object"}, "unknown_available": {"const": true}}, "additionalProperties": true}},
+    "provenance": {"type": "object"}, "classification": {"enum": ["PARTIAL", "UNVERIFIED", "BLOCKED"]}, "limitations": {"type": "array", "items": {"type": "string"}}, "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }, "additionalProperties": true
+}

@@ -18,7 +18,7 @@ from typing import Any, Iterable
 from toolkit.core.foundation import canonical, sha256
 
 EXTRACTOR_ID = "tk04.elements-selective"
-EXTRACTOR_VERSION = "0.3.0"
+EXTRACTOR_VERSION = "0.4.0"
 ELEMENTS_VERSION = 0x30000007
 
 
@@ -65,6 +65,15 @@ ELEMENTS_126_SPECS = (
     ElementsListSpec(9, "accessory", 3383788, 561, 1156,
         ("original_id:uint32@0x00",),
         ("LAB-005D structural catalog / PW-T05",)),
+    # These offsets were revalidated against the individually authorized
+    # elements.data hash for TK-03-E04.  They are fixed-size tables only;
+    # unknown record bytes remain private and opaque.
+    ElementsListSpec(37, "monster_type", 5059936, 99, 196,
+        ("original_id:uint32@0x00",),
+        ("LAB-005D D06 monster catalog", "L07-08 structural catalog", "TK-03-E04 structural revalidation")),
+    ElementsListSpec(38, "monster_essence", 5079344, 2550, 1500,
+        ("original_id:uint32@0x00", "display_name:utf16le@0x08", "property_text:utf16le@0x48", "description_text:utf16le@0x68", "size:float32@0x210", "level:uint32@0x220", "strategy_id:uint32@0x228", "hp:uint32@0x22c", "physical_defense:uint32@0x230", "walk_speed:float32@0x29c", "run_speed:float32@0x2a0", "sight_range:float32@0x2c4", "aggro_range:float32@0x2c8", "selectable_role_flag:uint32@0x2d4"),
+        ("LAB-005D D06 client consumers", "LAB-005D D06 representative samples", "TK-03-E04 structural revalidation")),
     ElementsListSpec(67, "recipe_major_type", 14407118, 16, 68,
         ("original_id:uint32@0x00", "display_name:utf16le@0x04"),
         ("LAB-005D PW-T08", "Lab005DD08ElementsSample.java")),
@@ -293,6 +302,27 @@ class ElementsExtractor:
                         "skill_point": self._u32(record, 0x8c),
                         "ingredients": [{"slot": slot, "original_id": self._u32(record, 0x90 + slot * 8), "quantity": self._u32(record, 0x94 + slot * 8)} for slot in range(32)],
                         "reference_limitations": "Product and ingredient IDs are preserved without category/namespace inference or destination resolution.",
+                    })
+                if spec.category == "monster_essence":
+                    # All offsets below are fields observed by the client in
+                    # LAB-005D D06.  Strategy is an identifier only: no AI
+                    # policy is opened or interpreted here.  The string
+                    # spans are bounded by the following evidenced offsets.
+                    known.update({
+                        "display_name": self._decode_utf16(record, 0x08, 0x40),
+                        "property_text": self._decode_utf16(record, 0x48, 0x20),
+                        "description_text": self._decode_utf16(record, 0x68, 0x40),
+                        "size": self._f32(record, 0x210),
+                        "level": self._u32(record, 0x220),
+                        "strategy_id": self._u32(record, 0x228),
+                        "hp": self._u32(record, 0x22c),
+                        "physical_defense": self._u32(record, 0x230),
+                        "walk_speed": self._f32(record, 0x29c),
+                        "run_speed": self._f32(record, 0x2a0),
+                        "sight_range": self._f32(record, 0x2c4),
+                        "aggro_range": self._f32(record, 0x2c8),
+                        "selectable_role_flag": self._u32(record, 0x2d4),
+                        "reference_limitations": "No MONSTER_TYPE, AI, skill, drop, NPCGen, model or equipment link is inferred from stored bytes.",
                     })
                 records.append({"original_id": f"{spec.category}:{known['original_id']}", "index": index, "known": known, "unknown": {"opaque_record": stored, "uninterpreted_bytes": True, "unknown_fields": ["all record bytes outside structurally evidenced fields"]}})
             categories.append({"category": spec.category, "list_number": spec.list_number, "available_records": spec.count, "extracted_records": len(records), "records": records, "classification": "PARTIAL", "limitations": ["Only fields listed in known are semantically evidenced.", "Opaque bytes are preserved privately and not published."]})

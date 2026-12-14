@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.27-lot019
+**Versão formal:** 0.1.28-lot020 (preparada localmente; publicação manual pendente)
 **Publicação:** autorizada; a confirmação do remoto e da tag é registrada após o push normal.
 **Atualizado em:** 14/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
@@ -17,7 +17,15 @@ principais, 55 subtipos e 1.879 registros estruturais de receita. O total de
 individuais. Produtos e ingredientes permanecem em slots, inclusive zeros,
 sem inferência de namespace ou fabricação funcional. A regressão R1 recuperou
 a suíte em 80 testes, 75 aprovados, zero falhas e cinco skips justificados.
-E04 permanece `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+### Adendo local TK-03-E04 — não publicado
+
+E04 está `PARTIAL / PRIVATE_STRUCTURAL_CREATURE_EXTRACTION_AND_CONVERSION_VALIDATED`.
+Somente as listas zero-based 37 e 38 de `elements.data` foram extraídas em
+ambiente privado: 99 tipos e 2.550 definições. O hash da fonte permaneceu
+imutável, o piloto A/B foi determinístico e a expansão preservou registros
+opacos. Relação tipo-definição, IA, habilidades, drops, recursos visuais e
+fidelidade funcional permanecem `NOT_DECODED` ou pendentes. E05 permanece
+`PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
 
 O LOTE-017 consolidou a extração estrutural seletiva privada de 1.489 armas,
 1.036 armaduras e 561 acessórios, seguida da conversão privada pelo TK-03.

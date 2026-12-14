@@ -24,6 +24,7 @@
 | SRC-019 | Autorização explícita do proprietário — TK-03-E02 | Extração privada exclusiva da lista 0 de `elements.data`, conversão estrutural de addons e plano E03 | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza outras listas, efeitos, referências inferidas ou E03 |
 | SRC-020 | Autorização explícita do proprietário — TK-03-E03 | Extração privada exclusiva das listas de receitas 67–69, conversão estrutural e plano E04 | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza outras listas, referências inferidas, fabricação funcional ou E04 |
 | SRC-021 | Autorização explícita do proprietário — TK-03-E03-R1/LOTE-019 | Recuperação da suíte e publicação condicionada | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; exige zero falhas e skips justificados antes da publicação |
+| SRC-022 | Autorização explícita do proprietário — TK-03-E04/LOTE-020 | Extração privada exclusiva de `MONSTER_TYPE` e `MONSTER_ESSENCE`, conversão estrutural e consolidação sanitizada | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza relações inferidas, IA, habilidades, drops ou dependências externas |
 
 ## Regra de uso
 

@@ -1,0 +1,25 @@
+{
+  "artifact": "TK-03-E04 selective creature extraction and conversion",
+  "state": "PARTIAL / PRIVATE_STRUCTURAL_CREATURE_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "source_scope": "one explicitly authorized private elements.data file; logical lists 37 and 38 only; no source content published",
+  "source_integrity_sha256": "e5f294ed6ce90191687c73a2875cc336f9138f71b4e93f76c08a40b040d4ec6b",
+  "source_size": 16649938,
+  "schemas": ["toolkit/schemas/monster-type-0.1.json", "toolkit/schemas/monster-essence-0.1.json"],
+  "extraction": {
+    "logical_list_numbering": "zero-based historical logical list numbers",
+    "monster_type": {"list": 37, "header_offset": 5059936, "records_offset": 5059940, "records_end": 5079344, "count": 99, "record_size": 196},
+    "monster_essence": {"list": 38, "header_offset": 5079344, "records_offset": 5079348, "records_end": 8904348, "count": 2550, "record_size": 1500},
+    "total_private_records": 2649,
+    "pilot_records": 20,
+    "pilot_deterministic": true,
+    "pilot_extraction_hash": "fd751fa08c2ee7316f254b5d70de5241d87348fa2223c790527355a75667e3ee",
+    "expansion_extraction_hash": "8e934be428ed392ac50ae279602074669fc9c9c5c00a2a4514c752c784426f02"
+  },
+  "conversion": {
+    "monster_type_result_hash": "69a252469af3ced6490640652b28eb056d15ce308192afc542a1398d601be981",
+    "monster_essence_result_hash": "84d95b71c144d918889d001ec71cd3f83d20ec4076384a5835095609e1518cf7",
+    "type_reference_state": "NOT_DECODED"
+  },
+  "validation": {"V01": "PASS", "V02": "PASS", "V03": "PARTIAL", "V04": "NOT_TESTED", "V05": "NOT_TESTED", "V06": "NOT_TESTED", "V07": "NOT_TESTED", "V08": "NOT_TESTED", "V09": "NOT_TESTED", "V10": "PASS"},
+  "limitations": ["opaque records and all private outputs remain outside Git", "no type relation is inferred from numeric equality", "AI, skills, drops, NPCGen, models and behavior remain out of scope", "stored values do not prove formulas, authority or fidelity"]
+}

@@ -92,6 +92,34 @@ class TK03Tests(unittest.TestCase):
             converted = converter.convert(source(category, [{"original_id": category+":1", "index": 1, "known": {"category": category, "level_required": 1}, "unknown": {"opaque": True}}]), source_hash="a" * 64)
             self.assertEqual(converted["ir_type"], category); self.assertEqual(converted["records"][0]["unknown"], {"opaque": True})
 
+    def test_monster_type_and_definition_conversion_preserve_direct_values(self) -> None:
+        converter = DataConverter()
+        monster_type = {"original_id": "monster_type:14", "index": 0, "known": {"original_id": 14}, "unknown": {"opaque_record": {"record_sha256": "a" * 64}}}
+        essence = {"original_id": "monster_essence:3619", "index": 0, "known": {
+            "original_id": 3619, "display_name": "synthetic", "property_text": "", "description_text": "", "size": 1.25,
+            "level": 8, "strategy_id": 77, "hp": 465, "physical_defense": 159, "walk_speed": 2.0,
+            "run_speed": 3.3, "sight_range": 32.0, "aggro_range": 15.0, "selectable_role_flag": 0,
+        }, "unknown": {"opaque_record": {"record_sha256": "b" * 64}}}
+        self.assertEqual(converter.convert(source("monster_type", [monster_type]), source_hash="a" * 64)["records"][0]["known"]["original_id"], 14)
+        converted = converter.convert(source("monster_essence", [essence]), source_hash="b" * 64)
+        self.assertEqual(converted["records"][0]["known"]["hp"], 465)
+        self.assertEqual(converted["records"][0]["unknown"], essence["unknown"])
+
+    def test_monster_definition_rejects_missing_or_nonfinite_direct_fields(self) -> None:
+        record = {"original_id": "monster_essence:1", "known": {"original_id": 1}, "unknown": {}}
+        with self.assertRaises(ConversionError):
+            DataConverter().convert(source("monster_essence", [record]), source_hash="a" * 64)
+        record["known"] = {"original_id": 1, "level": 1, "strategy_id": 0, "hp": 1, "physical_defense": 1, "selectable_role_flag": 0, "size": float("nan"), "walk_speed": 1.0, "run_speed": 1.0, "sight_range": 1.0, "aggro_range": 1.0}
+        with self.assertRaises(ConversionError):
+            DataConverter().convert(source("monster_essence", [record]), source_hash="a" * 64)
+
+    def test_monster_type_reference_states_require_proven_representation(self) -> None:
+        resolver = DataConverter.resolve_monster_type_reference
+        self.assertEqual(resolver({"representation": "unknown"}, {})["state"], "NOT_DECODED")
+        self.assertEqual(resolver({"representation": "proven-monster-type-id", "original_id": 14}, {14: ["monster_type:14"]})["state"], "RESOLVED")
+        self.assertEqual(resolver({"representation": "proven-monster-type-id", "original_id": 14}, {14: ["a", "b"]})["state"], "AMBIGUOUS")
+        self.assertEqual(resolver({"representation": "proven-monster-type-id", "original_id": -1}, {})["state"], "INVALID")
+
     def test_addon_conversion_preserves_structural_values(self) -> None:
         raw = source("equipment_addon", [{"original_id": "equipment_addon:7", "index": 0, "known": {"original_id": 7, "type_or_parameter_metadata": 3, "argument_words": [4, 9, 0xfffffffc]}, "unknown": {"opaque_record": {"record_sha256": "a" * 64}}}])
         converted = DataConverter().convert(raw, source_hash="a" * 64)

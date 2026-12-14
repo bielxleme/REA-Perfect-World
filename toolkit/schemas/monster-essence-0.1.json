@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.local/toolkit/schemas/monster-essence-0.1.json",
+  "title": "TK-03 E04 sanitized MONSTER_ESSENCE IR",
+  "description": "Structural contract only. It preserves directly observed stored fields and opaque records; it does not validate combat, AI, drops, models or behavior.",
+  "type": "object",
+  "required": ["contract_version", "schema_version", "ir_type", "records", "provenance", "classification", "limitations", "result_hash"],
+  "properties": {
+    "contract_version": {"const": "0.1"}, "schema_version": {"const": "0.1"}, "ir_type": {"const": "monster_essence"},
+    "records": {"type": "array", "items": {"type": "object", "required": ["original_id", "known", "unknown", "unknown_available"], "properties": {"original_id": {"type": "string", "pattern": "^monster_essence:[0-9]+$"}, "index": {"type": ["integer", "null"], "minimum": 0}, "known": {"type": "object", "required": ["original_id", "level", "strategy_id", "hp", "physical_defense", "size", "walk_speed", "run_speed", "sight_range", "aggro_range", "selectable_role_flag"], "additionalProperties": true}, "unknown": {"type": "object"}, "unknown_available": {"const": true}}, "additionalProperties": true}},
+    "provenance": {"type": "object"}, "classification": {"enum": ["PARTIAL", "UNVERIFIED", "BLOCKED"]}, "limitations": {"type": "array", "items": {"type": "string"}}, "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }, "additionalProperties": true
+}

@@ -148,6 +148,35 @@ class TK04Tests(unittest.TestCase):
             self.assertEqual(known["ingredients"][0], {"slot": 0, "original_id": 9, "quantity": 3})
             self.assertEqual(known["ingredients"][31], {"slot": 31, "original_id": 0, "quantity": 0})
 
+    def test_monster_specs_preserve_evidenced_fields_and_opaque_record(self) -> None:
+        monster_type = ElementsListSpec(37, "monster_type", 4, 1, 196, ("synthetic",), ("synthetic",))
+        monster = ElementsListSpec(38, "monster_essence", 400, 1, 1500, ("synthetic",), ("synthetic",))
+        data = bytearray(fixture_bytes((monster_type, monster))); start = monster.records_offset
+        data[start + 0x08:start + 0x0c] = "M".encode("utf-16-le") + b"\0\0"
+        data[start + 0x210:start + 0x214] = __import__("struct").pack("<f", 1.5)
+        for offset, value in ((0x220, 12), (0x228, 77), (0x22c, 955), (0x230, 177), (0x2d4, 0)):
+            data[start + offset:start + offset + 4] = value.to_bytes(4, "little")
+        for offset, value in ((0x29c, 2.0), (0x2a0, 3.3), (0x2c4, 36.0), (0x2c8, 15.0)):
+            data[start + offset:start + offset + 4] = __import__("struct").pack("<f", value)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(data)
+            auth = ElementsSourceAuthorization("monsters", str(path), hashlib.sha256(data).hexdigest(), allowed_lists=(37, 38))
+            result = ElementsExtractor((monster_type, monster)).extract(auth, PrivateRecordStore(root / "private"), per_category_limit=1)
+            known = result["categories"][1]["records"][0]["known"]
+            self.assertEqual((known["level"], known["hp"], known["physical_defense"], known["strategy_id"]), (12, 955, 177, 77))
+            self.assertEqual(known["walk_speed"], 2.0)
+            self.assertTrue(result["categories"][1]["records"][0]["unknown"]["uninterpreted_bytes"])
+
+    def test_monster_structural_count_and_bounds_fail_before_private_write(self) -> None:
+        monster = ElementsListSpec(38, "monster_essence", 4, 1, 1500, ("synthetic",), ("synthetic",))
+        data = bytearray(fixture_bytes((monster,))); data[4:8] = (2).to_bytes(4, "little")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(data)
+            auth = ElementsSourceAuthorization("monster-count", str(path), hashlib.sha256(data).hexdigest(), allowed_lists=(38,))
+            with self.assertRaises(ElementsFormatError):
+                ElementsExtractor((monster,)).extract(auth, PrivateRecordStore(root / "private"), per_category_limit=1)
+            self.assertFalse((root / "private" / "records").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
