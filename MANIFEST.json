@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.25-lot017",
+  "documentationVersion": "0.1.26-lot018",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -139,6 +139,14 @@
       "reviewedOn": "2026-12-14",
       "result": "Explicit authorization for selective private equipment extraction, TK-03-E01 conversion, and sanitised LOTE-017 consolidation. It is not a source of original PW data and authorizes no further category.",
       "auditPath": "history/LOT-017-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-019",
+      "kind": "tk-03-e02-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-14",
+      "result": "Explicit authorization for private selective list-0 addon extraction and conversion, with no authorization for other lists or semantic promotion.",
+      "auditPath": "history/TK-03-E02-REPORT.md"
     }
   ],
   "provenance": {
@@ -245,6 +253,14 @@
       "status": "PARTIAL / SANITIZED_PUBLICATION",
       "evidencePath": "history/LOT-017-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-017-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-018",
+      "scope": "Selective private equipment-addon extraction and conversion",
+      "source": "SRC-019",
+      "status": "PARTIAL / SANITIZED_PUBLICATION",
+      "evidencePath": "history/LOT-018-CONSOLIDATION.md",
+      "checkpointPath": "history/TK-03-E02-LOCAL-CHECKPOINT.md"
     }
   ],
   "decisions": [

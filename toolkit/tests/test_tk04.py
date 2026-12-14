@@ -75,7 +75,7 @@ class TK04Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "elements.data"; path.write_bytes(self.data)
             authorization = ElementsSourceAuthorization("bad-list", str(path), self.digest, allowed_lists=(0,))
-            with self.assertRaises(ValueError):
+            with self.assertRaises(ElementsFormatError):
                 ElementsExtractor(self.specs).identify(self.data, authorization)
 
     def test_06_rejects_pilot_limit_outside_authorized_range(self) -> None:
@@ -100,6 +100,34 @@ class TK04Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(ElementsFormatError):
                 PrivateRecordStore(Path(folder) / "private").write_json("../escape.json", {"synthetic": True})
+
+    def test_09_extracts_only_authorized_addon_table_fields(self) -> None:
+        addon = ElementsListSpec(0, "equipment_addon", 4, 2, 84, ("synthetic",), ("synthetic",))
+        data = bytearray(fixture_bytes((addon,)))
+        first = addon.records_offset
+        data[first + 4:first + 12] = ("A".encode("utf-16-le") + b"\0\0").ljust(8, b"\0")
+        data[first + 0x44:first + 0x48] = (7).to_bytes(4, "little")
+        data[first + 0x48:first + 0x4c] = (2).to_bytes(4, "little")
+        data[first + 0x4c:first + 0x50] = (0xfffffffd).to_bytes(4, "little")
+        data[first + 0x50:first + 0x54] = (9).to_bytes(4, "little")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(data)
+            auth = ElementsSourceAuthorization("addons", str(path), hashlib.sha256(data).hexdigest(), allowed_lists=(0,))
+            result = ElementsExtractor((addon,)).extract(auth, PrivateRecordStore(root / "private"), per_category_limit=2)
+            record = result["categories"][0]["records"][0]
+            self.assertEqual(record["known"]["argument_words"], [2, 0xfffffffd, 9])
+            self.assertEqual(record["known"]["type_or_parameter_metadata"], 7)
+            self.assertTrue(record["unknown"]["uninterpreted_bytes"])
+
+    def test_10_addon_count_mismatch_is_rejected_before_private_write(self) -> None:
+        addon = ElementsListSpec(0, "equipment_addon", 4, 2, 84, ("synthetic",), ("synthetic",))
+        data = bytearray(fixture_bytes((addon,))); data[4:8] = (3).to_bytes(4, "little")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / "elements.data"; path.write_bytes(data)
+            auth = ElementsSourceAuthorization("addons", str(path), hashlib.sha256(data).hexdigest(), allowed_lists=(0,))
+            with self.assertRaises(ElementsFormatError):
+                ElementsExtractor((addon,)).extract(auth, PrivateRecordStore(root / "private"), per_category_limit=1)
+            self.assertFalse((root / "private" / "records").exists())
 
 
 if __name__ == "__main__":

@@ -24,3 +24,17 @@
 categorias autorizadas pelo TK-04-R1: fonte inalterada, registros completos
 opacos e referências verificáveis por hash. O resultado histórico da matriz
 permanece preservado; a evidência não encerra V04 nem V06–V09.
+
+## Adendo TK-03-E02
+
+| Critério | Estado E02 | Evidência sanitizada |
+|---|---|---|
+| TK-AC-01–03 | `VALIDATED` | schema de addon, 77 testes totais e piloto A/B determinístico |
+| TK-AC-04–05 | `VALIDATED` | lista 0 allow-list, hash de fonte, hashes de registros e checkpoint privado |
+| TK-AC-06 / 08–10 | `PARTIAL` | controles TK-01 permanecem sintéticos; fonte privada usou rota direta controlada |
+| TK-AC-07 | `PARTIAL` | V01/V02/V05 aprovados; demais níveis preservados conforme aplicabilidade |
+| TK-AC-11–12 | `VALIDATED` | três palavras e bytes opacos preservados; rejeições sintéticas exercitadas |
+| TK-AC-13–15 | `VALIDATED` | relatório, checkpoint, plano E03 e regressões TK-00–04 |
+
+O adendo não muda os resultados históricos e não converte `NOT_DECODED` em
+referência inválida ou efeito comprovado.

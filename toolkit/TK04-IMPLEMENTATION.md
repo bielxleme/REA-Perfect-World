@@ -38,3 +38,12 @@ bytes brutos, nomes de caminhos pessoais ou conteúdo da fonte.
   ao Perfect World original;
 - PCK, contêineres, outras versões e outras categorias permanecem fora do
   escopo.
+
+## Adendo TK-03-E02
+
+A capacidade existente recebeu uma única expansão autorizada: lista lógica 0
+`equipment_addon`, com `1.649 × 84 B`. Ela reutiliza o mesmo extrator,
+allow-list de arquivo e destino privado atômico; não criou um segundo
+extrator, não abriu outra lista e não implementou PCK. Os três valores em
+`+0x48..+0x50` são preservados como palavras `uint32` sem inferir tipo ou
+efeito. Consulte `history/TK-03-E02-REPORT.md`.

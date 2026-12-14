@@ -17,7 +17,7 @@ from typing import Any, Iterable
 from toolkit.core.foundation import canonical, sha256
 
 EXTRACTOR_ID = "tk04.elements-selective"
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 ELEMENTS_VERSION = 0x30000007
 
 
@@ -52,6 +52,9 @@ class ElementsListSpec:
 # Historical reports use zero-based logical list names. The header offsets,
 # counts, and record sizes were independently observed by LAB-005D scripts.
 ELEMENTS_126_SPECS = (
+    ElementsListSpec(0, "equipment_addon", 4, 1649, 84,
+        ("original_id:uint32@0x00", "display_name:utf16le@0x04", "type_or_parameter_metadata:uint32@0x44", "argument_words:uint32[3]@0x48"),
+        ("LAB-005C elementdataman loader", "LAB-005D D04 equipment/addon catalog", "PW-T01")),
     ElementsListSpec(3, "weapon", 147196, 1489, 1404,
         ("original_id:uint32@0x00", "display_name:utf16le@0x0c"),
         ("LAB-005D Lab005DD08ElementsDeepSample.java", "PW-T05")),
@@ -102,7 +105,7 @@ class ElementsSourceAuthorization:
             raise ValueError("authorized lists must be unique and sorted")
         known = {item.list_number for item in ELEMENTS_126_SPECS}
         if not set(self.allowed_lists) <= known:
-            raise ValueError("authorization names a non-equipment list")
+            raise ValueError("authorization names an unsupported elements list")
         if len(self.expected_sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in self.expected_sha256):
             raise ValueError("expected SHA-256 is required")
 
@@ -185,6 +188,12 @@ class ElementsExtractor:
             raise ElementsFormatError("truncated uint32")
         return int.from_bytes(data[offset:offset + 4], "little")
 
+    @staticmethod
+    def _i32(data: bytes, offset: int) -> int:
+        if offset < 0 or offset + 4 > len(data):
+            raise ElementsFormatError("truncated int32")
+        return int.from_bytes(data[offset:offset + 4], "little", signed=True)
+
     def identify(self, data: bytes, authorization: ElementsSourceAuthorization) -> dict[str, Any]:
         authorization.validate()
         if len(data) < 4 or self._u32(data, 0) != ELEMENTS_VERSION:
@@ -192,6 +201,8 @@ class ElementsExtractor:
         verified: list[dict[str, Any]] = []
         ranges: list[tuple[int, int, int]] = []
         for list_number in authorization.allowed_lists:
+            if list_number not in self.specifications:
+                raise ElementsFormatError(f"extractor has no approved specification for list {list_number}")
             spec = self.specifications[list_number]
             if spec.records_end > len(data):
                 raise ElementsFormatError(f"list {list_number} exceeds source bounds")
@@ -233,9 +244,20 @@ class ElementsExtractor:
                 known: dict[str, Any] = {"category": spec.category, "original_id": self._u32(record, 0), "list_number": spec.list_number, "record_offset": offset, "record_size": spec.record_size}
                 if spec.category in {"weapon", "armor"}:
                     known["display_name"] = self._decode_utf16(record, 0x0c, 128)
-                records.append({"original_id": f"{spec.category}:{known['original_id']}", "index": index, "known": known, "unknown": {"opaque_record": stored, "uninterpreted_bytes": True}})
+                if spec.category == "equipment_addon":
+                    # These fields are directly stored in the fixed table.  The
+                    # meaning of addon_type and of each argument is deliberately
+                    # not inferred here; packed runtime properties are a distinct
+                    # representation evidenced in LAB-005D.
+                    known.update({
+                        "display_name": self._decode_utf16(record, 0x04, 64),
+                        "type_or_parameter_metadata": self._u32(record, 0x44),
+                        "argument_words": [self._u32(record, 0x48), self._u32(record, 0x4c), self._u32(record, 0x50)],
+                        "arguments_representation": "three directly stored uint32 words; signedness, numeric type, cardinality and semantics remain unverified",
+                    })
+                records.append({"original_id": f"{spec.category}:{known['original_id']}", "index": index, "known": known, "unknown": {"opaque_record": stored, "uninterpreted_bytes": True, "unknown_fields": ["all record bytes outside structurally evidenced fields"]}})
             categories.append({"category": spec.category, "list_number": spec.list_number, "available_records": spec.count, "extracted_records": len(records), "records": records, "classification": "PARTIAL", "limitations": ["Only fields listed in known are semantically evidenced.", "Opaque bytes are preserved privately and not published."]})
-        manifest = {"contract_version": "0.1", "extractor_id": EXTRACTOR_ID, "extractor_version": EXTRACTOR_VERSION, "source": identity, "authorization": {"authorization_id": authorization.authorization_id, "purpose": authorization.purpose, "allowed_lists": list(authorization.allowed_lists), "operations": list(authorization.operations)}, "categories": categories, "classification": "PARTIAL", "limitations": ["No combat, economy, requirement, durability, addon, or reference semantics are inferred.", "This is structural extraction, not a fidelity claim."], "result_hash": ""}
+        manifest = {"contract_version": "0.1", "extractor_id": EXTRACTOR_ID, "extractor_version": EXTRACTOR_VERSION, "source": identity, "authorization": {"authorization_id": authorization.authorization_id, "purpose": authorization.purpose, "allowed_lists": list(authorization.allowed_lists), "operations": list(authorization.operations)}, "categories": categories, "classification": "PARTIAL", "limitations": ["No combat, economy, requirement, durability, addon effect, or reference semantics are inferred.", "Static addon table fields and packed runtime addon-property headers are distinct representations.", "This is structural extraction, not a fidelity claim."], "result_hash": ""}
         manifest["result_hash"] = sha256({key: value for key, value in manifest.items() if key != "result_hash"})
         store.write_json("manifests/tk04-elements-extraction.json", manifest)
         return manifest

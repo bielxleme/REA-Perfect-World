@@ -15,6 +15,22 @@ PW permanecem pendentes. Nenhum byte original, registro, caminho pessoal,
 cache ou log privado foi incorporado. A lista 0/addons permanece não
 autorizada; consulte [LOTE-017](history/LOT-017-CONSOLIDATION.md).
 
+### Adendo local TK-03-E02 — não publicado
+
+A autorização posterior restrita à lista 0 permitiu extração e conversão
+privadas de `1.649` addons, sem alterar a classificação do LOTE-017. O estado
+é `PARTIAL / PRIVATE_SELECTIVE_ADDON_EXTRACTION_AND_CONVERSION_VALIDATED`:
+V01/V02/V05 passaram; V04 e V06–V09 continuam pendentes. As referências de
+equipamento permanecem `NOT_DECODED`, e E03 não foi iniciado. Consulte
+[TK-03-E02](history/TK-03-E02-REPORT.md).
+
+## LOTE-018 — consolidação sanitizada de addons
+
+O LOTE-018 consolida o E02 como `PARTIAL`: a estrutura e procedência da lista
+0 foram validadas, mas referências entre equipamentos/addons, semântica e
+fidelidade permanecem abertas. O próximo trabalho possível é E03 apenas após
+autorização específica; não há implementação de receitas nesta versão.
+
 ## Preparação local LOTE-011 — Toolkit de Conversão
 
 O LOTE-011 está `APPROVED_FOR_PUBLICATION / CONTEXTUAL_RECOVERY`. Dez discussões Opção D foram documentadas como planejamento de arquitetura, contratos, IR, cache, validação, interface, executores, 14 módulos e roadmap TK-00–TK-13. A fonte `SRC-017` não é transcrição literal e não autoriza a implementação de TK-00, VMs, S2/S3, PW Reference, gates ou REA.

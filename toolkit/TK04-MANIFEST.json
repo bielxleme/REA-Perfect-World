@@ -15,6 +15,15 @@
     "V01": "PASS", "V02": "PASS", "V03": "NOT_APPLICABLE", "V04": "NOT_TESTED", "V05": "PASS",
     "V06": "NOT_TESTED", "V07": "NOT_TESTED", "V08": "NOT_TESTED", "V09": "NOT_TESTED", "V10": "NOT_APPLICABLE"
   },
+  "addenda": {
+    "TK-03-E02": {
+      "state": "PARTIAL / PRIVATE_SELECTIVE_ADDON_EXTRACTION_AND_CONVERSION_VALIDATED",
+      "logical_list": 0,
+      "private_records": 1649,
+      "manifest": "toolkit/TK03-E02-MANIFEST.json",
+      "limitations": ["no semantic addon effect or static equipment-reference claim"]
+    }
+  },
   "limitations": [
     "unknown bytes are private opaque records only",
     "no semantic or fidelity claim",

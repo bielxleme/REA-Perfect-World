@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.26-lot018 — Addons e conversão privada seletiva
+
+- consolidada a extração/conversão privada da lista lógica 0 de `elements.data`: 1.649 addons de 84 B, piloto A/B determinístico e expansão sem duplicar a contagem do piloto;
+- preservada a correção da hipótese de `+0x48`: três palavras brutas permanecem sem semântica, unidade, tipo ou cardinalidade inferidos;
+- consolidada a lacuna `NOT_DECODED` de referências entre equipamentos e addons, backlog de investigação futura e plano E03 estritamente não autorizativo;
+- preservados dados proprietários, IRs privadas, caches, logs, credenciais, fórmulas oficiais/experimentais e as limitações V03–V10.
+
+## Unreleased — TK-03-E02
+
+- executada localmente a extração e conversão privada seletiva de 1.649 addons da lista lógica 0, com hash de fonte, piloto determinístico e expansão condicionada preservados;
+- corrigida antes da consolidação a interpretação indevida de uma palavra estrutural como contagem; três palavras agora permanecem opacas e sem semântica inferida;
+- preservado `NOT_DECODED` para referências estáticas de equipamentos, pois as IRs E01 não comprovam uma posição de origem; criado somente o plano não autorizativo E03.
+
 ## 0.1.25-lot017 — TK-04 e conversão privada de equipamentos
 
 - consolidada a implementação parcial do TK-04 para extração seletiva, somente leitura e com procedência verificável de armas, armaduras e acessórios da variante autorizada de `elements.data`;

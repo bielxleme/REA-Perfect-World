@@ -17,3 +17,11 @@
 | TK-AC-13 documentação | `VALIDATED` | plano, contrato, matriz, manifesto e checkpoint sanitizados |
 | TK-AC-14 sem IA generativa | `VALIDATED` | Python padrão; nenhuma dependência de IA no extrator |
 | TK-AC-15 regressões | `VALIDATED` | TK-00 a TK-04 e documentação reexecutados |
+
+## Adendo TK-03-E02
+
+| Critério | Estado E02 | Evidência |
+|---|---|---|
+| estrutura, fonte, determinismo, desconhecidos e erros | `VALIDATED` | lista 0, piloto A/B e expansão privada; testes sintéticos de limites e rejeições |
+| Batch/cache/recuperação/limites | `PARTIAL` | controles TK-01 sintéticos reutilizados; não houve propagação de fonte privada |
+| semântica/fidelidade | `NOT_TESTED` | V04 e V06–V09 permanecem pendentes |

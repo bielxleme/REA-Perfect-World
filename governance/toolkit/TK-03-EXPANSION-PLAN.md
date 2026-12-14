@@ -43,3 +43,13 @@ foram comprovados.
 E02 (addons e atributos adicionais) permanece `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
 O plano preliminar está em `history/TK-03-E02-PRELIMINARY-PLAN.md`; não
 autoriza abrir fonte, extrair lista 0 ou converter addons.
+
+## Adendo TK-03-E02 — execução autorizada posterior
+
+E02 foi posteriormente autorizado e concluído como
+`PARTIAL / PRIVATE_SELECTIVE_ADDON_EXTRACTION_AND_CONVERSION_VALIDATED`.
+Somente a lista 0 foi lida e convertida privadamente. A estrutura de três
+palavras após o metadado `+0x44` é preservada sem atribuição semântica; uma
+leitura inicial de `+0x48` como contagem foi rejeitada pelos valores observados
+e não foi mantida. E03 continua `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`; ver
+`history/TK-03-E03-PRELIMINARY-PLAN.md`.

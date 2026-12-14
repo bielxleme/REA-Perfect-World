@@ -92,6 +92,22 @@ class TK03Tests(unittest.TestCase):
             converted = converter.convert(source(category, [{"original_id": category+":1", "index": 1, "known": {"category": category, "level_required": 1}, "unknown": {"opaque": True}}]), source_hash="a" * 64)
             self.assertEqual(converted["ir_type"], category); self.assertEqual(converted["records"][0]["unknown"], {"opaque": True})
 
+    def test_addon_conversion_preserves_structural_values(self) -> None:
+        raw = source("equipment_addon", [{"original_id": "equipment_addon:7", "index": 0, "known": {"original_id": 7, "type_or_parameter_metadata": 3, "argument_words": [4, 9, 0xfffffffc]}, "unknown": {"opaque_record": {"record_sha256": "a" * 64}}}])
+        converted = DataConverter().convert(raw, source_hash="a" * 64)
+        self.assertEqual(converted["ir_type"], "equipment_addon")
+        self.assertEqual(converted["records"][0]["known"]["argument_words"], [4, 9, 0xfffffffc])
+
+    def test_addon_header_and_progressive_reference_states(self) -> None:
+        header = DataConverter.decode_runtime_addon_header((2 << 13) | (1 << 15) | 17)
+        self.assertEqual((header["property_id"], header["parameter_count"], header["embedded"]), (17, 2, True))
+        resolved = DataConverter.resolve_addon_reference({"representation": "proven-addon-id", "addon_id": 7}, {7: ["equipment_addon:7"]})
+        self.assertEqual((resolved["state"], resolved["effect_classification"]), ("RESOLVED", "NOT_DECODED"))
+        self.assertEqual(DataConverter.resolve_addon_reference({"representation": "unknown"}, {})["state"], "NOT_DECODED")
+        self.assertEqual(DataConverter.resolve_addon_reference({"representation": "proven-addon-id", "addon_id": 8}, {})["state"], "UNRESOLVED")
+        self.assertEqual(DataConverter.resolve_addon_reference({"representation": "proven-addon-id", "addon_id": 7}, {7: ["a", "b"]})["state"], "AMBIGUOUS")
+        self.assertEqual(DataConverter.resolve_addon_reference({"representation": "proven-addon-id", "addon_id": -1}, {})["state"], "INVALID")
+
     def test_09_10_identifiers_unknown_and_normalization(self) -> None:
         records = [{"original_id": "level:2", "index": 2, "known": {"experience": 200}, "unknown": {"x": 7}}, {"original_id": "level:1", "index": 1, "known": {"experience": 100}, "unknown": {"x": 8}}]
         output = DataConverter().convert(source(records=records), source_hash="c" * 64)

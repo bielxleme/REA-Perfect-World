@@ -1,0 +1,11 @@
+{
+  "artifact": "TK-03-E02 selective equipment addon conversion",
+  "state": "PARTIAL / PRIVATE_SELECTIVE_ADDON_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "runtime": {"python": "3.13.17", "profile": "economic"},
+  "source_scope": "one explicitly authorized private elements.data file; list 0 only; no source content published",
+  "source_sha256": "e5f294ed6ce90191687c73a2875cc336f9138f71b4e93f76c08a40b040d4ec6b",
+  "structure": {"logical_list": 0, "count": 1649, "record_size": 84, "header_offset": 4, "records_offset": 8, "records_end": 138524},
+  "results": {"pilot_records": 10, "pilot_manifest_hash": "2439f3ac333c688ede9ca9787f6d7cd4e23f56358e3d83cff3fb4243d923c244", "pilot_conversion_hash": "de7dfabcf6fbd525220708b93ebfc06f4e377343f33cca96b1bfefd6402dceb8", "expanded_records": 1649, "expansion_manifest_hash": "8da9fe45f5b94361f277d3d8d24bc9e1ce94f7a9ba5cc97dbf410d19da85d560", "expansion_conversion_hash": "9bbbf5aaa7380e384dbac44bb9125ff1e1ce509695226b8921df4e1c5d48cef8", "checkpoint_hash": "009a5dad938b93f42f0dd77dd0841056b06d7e085839890a34696e1ca46454a1"},
+  "validation": {"V01": "PASS", "V02": "PASS", "V03": "NOT_APPLICABLE", "V04": "NOT_TESTED", "V05": "PASS", "V06": "NOT_TESTED", "V07": "NOT_TESTED", "V08": "NOT_TESTED", "V09": "NOT_TESTED", "V10": "NOT_APPLICABLE"},
+  "limitations": ["three stored words remain structurally preserved without inferred numeric type, cardinality, unit, or effect", "equipment addon reference fields remain NOT_DECODED in E01-derived IRs", "runtime packed property headers are not applied to static table records", "no original records, private IRs, caches, paths, or credentials are published"]
+}

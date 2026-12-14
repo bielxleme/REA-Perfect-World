@@ -20,9 +20,10 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.1.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir"}
+CONVERTER_VERSION = "0.2.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
+ADDON_REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 _AGGREGATE_THREAD_GATE = threading.Lock()
 
 
@@ -188,7 +189,43 @@ class DataConverter:
             if not isinstance(value, int) or value < 0: raise ConversionError("experience must be a non-negative integer when known")
         if category == "class_configuration" and not isinstance(result["known"], dict): raise ConversionError("class known fields must be an object")
         if category in {"item_common", "weapon", "armor", "accessory"} and not isinstance(result["known"], dict): raise ConversionError("item known fields must be an object")
+        if category == "equipment_addon":
+            known = result["known"]
+            if not isinstance(known, dict): raise ConversionError("addon known fields must be an object")
+            required = ("original_id", "type_or_parameter_metadata", "argument_words")
+            if any(field not in known for field in required): raise ConversionError("addon structural fields are required")
+            if any(not isinstance(known[field], int) for field in ("original_id", "type_or_parameter_metadata")): raise ConversionError("addon scalar fields must be integers")
+            arguments = known["argument_words"]
+            if not isinstance(arguments, list) or len(arguments) != 3 or any(not isinstance(value, int) or value < 0 or value > 0xffffffff for value in arguments): raise ConversionError("addon requires three preserved uint32 argument words")
         return result
+
+    @staticmethod
+    def decode_runtime_addon_header(raw_id: int) -> dict[str, Any]:
+        """Decode the evidenced *runtime item-instance* property header.
+
+        This helper does not claim that a list-0 table record uses this packed
+        encoding.  It only preserves the separate, client-observed layout for
+        callers with a proven source field.
+        """
+        if not isinstance(raw_id, int) or raw_id < 0 or raw_id > 0xffffffff:
+            raise ConversionError("runtime addon header must be a uint32")
+        return {"property_id": raw_id & 0x1fff, "parameter_count": (raw_id >> 13) & 0x3, "embedded": bool((raw_id >> 15) & 1), "suite_or_refine_flag": bool((raw_id >> 16) & 1), "representation": "runtime_item_instance_header_uint32", "classification": "PROVEN"}
+
+    @staticmethod
+    def resolve_addon_reference(reference: dict[str, Any], addon_ids: dict[int, list[str]]) -> dict[str, Any]:
+        """Resolve only a caller-proven addon-id field; never infer offsets."""
+        representation = reference.get("representation")
+        if representation != "proven-addon-id":
+            return {"state": "NOT_DECODED", "reason": "source field layout or representation is not proven", "reference": reference}
+        addon_id = reference.get("addon_id")
+        if not isinstance(addon_id, int) or addon_id < 0:
+            return {"state": "INVALID", "reason": "proven addon-id field is invalid", "reference": reference}
+        matches = addon_ids.get(addon_id, [])
+        if not matches:
+            return {"state": "UNRESOLVED", "reason": "no uniquely identified addon destination", "reference": reference}
+        if len(matches) != 1:
+            return {"state": "AMBIGUOUS", "reason": "multiple addon destinations share the identifier", "reference": reference, "candidates": sorted(matches)}
+        return {"state": "RESOLVED", "reference": reference, "target_original_id": matches[0], "effect_classification": "NOT_DECODED"}
 
     def convert(self, raw: dict[str, Any], *, source_hash: str, converter_id: str = "tk03.data-converter", configuration: dict[str, Any] | None = None) -> dict[str, Any]:
         manifest = next((item for item in self.registry.list() if item.converter_id == converter_id), None)
@@ -216,7 +253,7 @@ class DataConverter:
 
     @staticmethod
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory"} else "characters_attributes")
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else "characters_attributes")
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics={"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0})

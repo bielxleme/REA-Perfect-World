@@ -50,3 +50,15 @@ acessórios. O piloto de 30 registros foi reproduzível em duas passagens; a
 expansão e conversão privadas foram concluídas. Isso não promove os campos
 opacos a semântica comprovada nem demonstra fidelidade funcional: V04 e
 V06–V09 continuam pendentes.
+
+## Adendo TK-03-E02 — addons
+
+Sob autorização posterior e isolada, TK-03/TK-04 extraíram e converteram
+privadamente os 1.649 registros da lista lógica zero-based 0. O contrato
+preserva ID, nome, um metadado estrutural e três palavras brutas, além da
+referência opaca a cada registro; não interpreta tipo numérico, cardinalidade,
+unidade ou efeito. O piloto de 10 registros teve duas passagens idênticas e a
+expansão concluiu `1.649/1.649`. Referências estáticas de armas, armaduras e
+acessórios permanecem `NOT_DECODED`, pois as IRs E01 não expõem uma posição de
+origem comprovada. Consulte `history/TK-03-E02-REPORT.md` e
+`toolkit/TK03-E02-MANIFEST.json`.

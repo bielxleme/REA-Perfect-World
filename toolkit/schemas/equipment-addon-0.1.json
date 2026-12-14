@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.local/toolkit/schemas/equipment-addon-0.1.json",
+  "title": "TK-03 E02 sanitized equipment addon IR",
+  "description": "Structural contract only. It does not define an addon effect or prove a reference from an equipment template.",
+  "type": "object",
+  "required": ["contract_version", "schema_version", "ir_type", "records", "provenance", "classification", "limitations", "result_hash"],
+  "properties": {
+    "contract_version": {"const": "0.1"},
+    "schema_version": {"const": "0.1"},
+    "ir_type": {"const": "equipment_addon"},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["original_id", "known", "unknown", "unknown_available"],
+        "properties": {
+          "original_id": {"type": "string", "pattern": "^equipment_addon:[0-9]+$"},
+          "index": {"type": ["integer", "null"], "minimum": 0},
+          "known": {
+            "type": "object",
+            "required": ["original_id", "type_or_parameter_metadata", "argument_words"],
+            "properties": {
+              "original_id": {"type": "integer", "minimum": 0},
+              "type_or_parameter_metadata": {"type": "integer", "minimum": 0},
+              "argument_words": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}}
+            },
+            "additionalProperties": true
+          },
+          "unknown": {"type": "object"},
+          "unknown_available": {"const": true}
+        },
+        "additionalProperties": true
+      }
+    },
+    "provenance": {"type": "object"},
+    "classification": {"enum": ["PARTIAL", "UNVERIFIED", "BLOCKED"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": true
+}
