@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TK-03-E06-R1-V",
+  "title": "Sanitized Empirical Validation Evidence Catalog for NPCGen v10",
+  "generatedOn": "2026-12-15",
+  "sourceScope": "Single allow-listed read-only npcgen.data (2.217.119 B, SHA-256 4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4, version=10); zero Docker, zero Ghidra, zero raw content exported.",
+  "verdict": "PASS_EXACT_EOF",
+  "preservesOfficialClassification": "TK-03-E06 / BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+  "resourceTelemetry": {
+    "mechanism": "toolkit.batch.processor.WindowsJob (25% CPU, 512 MiB RAM, TerminateJobObject, host guard >= 2048 MiB start / < 1024 MiB abort, timeout 900s)",
+    "dockerUsed": false,
+    "ghidraUsed": false,
+    "runs": [
+      {
+        "stage": "R1-V01 (16 synthetic tests across Validators A & B)",
+        "elapsedSeconds": 0.3226,
+        "peakJobMemoryMiB": 15.93,
+        "hostAvailBeforeMiB": 2613.2,
+        "hostAvailAfterMiB": 2602.5
+      },
+      {
+        "stage": "R1-V02..V06 (empirical validation, A/B comparison, segment reconstruction, characterization)",
+        "elapsedSeconds": 1.0695,
+        "peakJobMemoryMiB": 94.23,
+        "hostAvailBeforeMiB": 2218.1,
+        "hostAvailAfterMiB": 2194.3
+      }
+    ]
+  },
+  "syntheticTestSuiteR1V01": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "cases": [
+      "test_01_wrong_version",
+      "test_02_truncated_header",
+      "test_03_negative_main_counters",
+      "test_04_negative_internal_counters",
+      "test_05_excessive_counters",
+      "test_06_areas_without_children",
+      "test_07_areas_with_multiple_children",
+      "test_08_truncated_records_each_region",
+      "test_09_boundary_extrapolation",
+      "test_10_residual_bytes",
+      "test_11_fixed_strings_without_nul",
+      "test_12_non_textual_and_post_nul_bytes_in_strings",
+      "test_13_non_boolean_flag_values",
+      "test_14_special_float32_bit_patterns",
+      "test_15_full_reconstruction_and_partition",
+      "test_16_determinism_and_ab_equivalence"
+    ]
+  },
+  "sanitizedCharacterizationR1V06": {
+    "szName_128_stats": {
+      "controllers_inspected": 455,
+      "total_field_bytes": 58240,
+      "records_with_nul_terminator": 455,
+      "records_without_nul_terminator": 0,
+      "records_with_empty_prefix_at_0": 0,
+      "records_with_nonempty_prefix": 455,
+      "nonempty_prefix_byte_length_min": 8,
+      "nonempty_prefix_byte_length_max": 35,
+      "prefixes_containing_high_bytes_0x80_0xff": 454,
+      "records_with_nonzero_bytes_after_first_nul": 0,
+      "total_nonzero_bytes_after_first_nul": 0,
+      "all_128B_byte_distribution": {
+        "nul_0x00": 48519,
+        "ctrl_0x01_0x1f_0x7f": 0,
+        "ascii_printable_0x20_0x7e": 1495,
+        "high_0x80_0xff": 8226
+      },
+      "pre_nul_prefix_byte_distribution": {
+        "ctrl_0x01_0x1f_0x7f": 0,
+        "ascii_printable_0x20_0x7e": 1495,
+        "high_0x80_0xff": 8226
+      },
+      "after_first_nul_byte_distribution": {
+        "nul_0x00": 48064,
+        "ctrl_0x01_0x1f_0x7f": 0,
+        "ascii_printable_0x20_0x7e": 0,
+        "high_0x80_0xff": 0
+      },
+      "strict_decode_success_counts_on_prefix": {
+        "ascii": 1,
+        "utf-8": 1,
+        "gbk": 455,
+        "gb18030": 455,
+        "big5": 284
+      },
+      "encoding_classification": "UNKNOWN"
+    },
+    "flag_bytes_outside_0_or_1": {
+      "AREA7_flags_52_54": 0,
+      "AIGEN_flags_40_43": 0,
+      "RESAREA7_flags_24_26": 0,
+      "CTRL8_flags_136_145_146": 0
+    },
+    "discarded_file_only_fields_nonzero_counts": {
+      "AREA7_bInitGen_nonzero": 12972,
+      "AREA7_bValidOnce_nonzero": 6865,
+      "AREA7_dwGenID_nonzero": 0,
+      "RESAREA7_bInitGen_nonzero": 2237,
+      "RESAREA7_bValidOnce_nonzero": 2237,
+      "RESAREA7_dwGenID_nonzero": 0
+    },
+    "ieee754_float32_stats": {
+      "total_floats_checked": 168887,
+      "finite": 168887,
+      "nan": 0,
+      "inf": 0,
+      "neg_zero": 0
+    }
+  },
+  "evidences": [
+    {
+      "id": "EV-V01-01",
+      "stage": "R1-V01",
+      "evidenceType": "SYNTHETIC_DUAL_VALIDATOR_CONTRACT",
+      "provenInformation": [
+        "Dois validadores privados independentes (Validador A por cursor sequencial e Validador B por descritores declarativos de campos e slicing por offset) aprovaram 16/16 cenários sintéticos antes da abertura de npcgen.data, incluindo rejeição de contadores negativos/excessivos, extrapolação de fronteira, truncamento em cada região, bytes residuais e preservação bit-a-bit de floats especiais, flags não booleanas e strings sem NUL."
+      ],
+      "limitations": [
+        "Valida apenas os invariantes dos validadores antes da leitura da fonte real."
+      ]
+    },
+    {
+      "id": "EV-V02-01",
+      "stage": "R1-V02",
+      "evidenceType": "EMPIRICAL_SOURCE_AND_HEADER_VERIFICATION",
+      "provenInformation": [
+        "Fonte autorizada verificada antes e depois: arquivo regular sem symlinks/reparse points na cadeia completa de diretórios, 2.217.119 bytes, SHA-256 4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4, cabeçalho (10, 12972, 2237, 1157, 455)."
+      ],
+      "limitations": [
+        "Escopo restrito exclusivamente a este arquivo versão 10."
+      ]
+    },
+    {
+      "id": "EV-V03-01",
+      "stage": "R1-V03 / R1-V04",
+      "evidenceType": "EMPIRICAL_SEGMENTATION_AND_MATH_RECONCILIATION",
+      "provenInformation": [
+        "Segmentação integral em 37.597 segmentos individuais (1 HEADER_V10, 12.972 NPCGENFILEAREA7, G=16.708 NPCGENFILEAIGEN, 2.237 NPCGENFILERESAREA7, R=4.067 NPCGENFILERES, 1.157 NPCGENFILEDYNOBJ10, 455 NPCGENFILECTRL8).",
+        "Comprova empiricamente 3G + R = 3*16708 + 4067 = 54.191, 60G + 20R = 1.083.820 e soma total 2.217.119 bytes com cursor_final = 2.217.119 e residual_bytes = 0.",
+        "Identifica 20 áreas de criaturas com iNumGen = 0 (faixa 0..7) e 1 área de recursos com iNumRes = 0 (faixa 0..7)."
+      ],
+      "limitations": [
+        "Valida delimitação binária e hierarquia pai-filho; não resolve referências externas nem unidades funcionais."
+      ]
+    },
+    {
+      "id": "EV-V05-01",
+      "stage": "R1-V05",
+      "evidenceType": "INDEPENDENT_AB_CONCORDANCE_AND_BYTE_RECONSTRUCTION",
+      "provenInformation": [
+        "Concordância 100% entre Validador A e Validador B: 0 segmentos divergentes em 37.597 e mesmo SHA-256 de manifesto estrutural determinístico (ef81b8d3b26bee9bdd6b2507c5ce6f8bae57f61df6fc39eb18447e0ab641f2c3).",
+        "Partição integral sem lacunas (0), sem sobreposições (0), sem extrapolação (0), cobertura de 100,0% e reconstrução estrutural segmento-a-segmento com 2.217.119 bytes, 0 diferenças de byte e SHA-256 idêntico ao original."
+      ],
+      "limitations": [
+        "Reconstrução estrutural por segmentos brutos difere de futura serialização a partir de IR semântica."
+      ]
+    },
+    {
+      "id": "EV-V06-01",
+      "stage": "R1-V06",
+      "evidenceType": "SANITIZED_FIELD_CHARACTERIZATION",
+      "provenInformation": [
+        "Em szName[128] (455 registros): 455/455 terminados em NUL com prefixo não vazio (8..35 B) e 0 bytes não nulos após o primeiro NUL; 454/455 contêm bytes 0x80..0xFF; decodificação estrita sem erro em 455/455 para GBK/GB18030, 284/455 para Big5 e 1/455 para ASCII/UTF-8 (encoding mantido como UNKNOWN).",
+        "Campos descartados pelo servidor em RAM contêm valores não nulos reais no arquivo (AREA7: bInitGen!=0 em 12.972, bValidOnce!=0 em 6.865; RESAREA7: bInitGen!=0 em 2.237, bValidOnce!=0 em 2.237), comprovando que sua preservação opaca é obrigatória para roundtrip fiel.",
+        "0 bytes fora de {0, 1} nos campos de flag inspecionados e 168.887/168.887 float32 finitos (0 NaN, 0 Inf, 0 -0.0)."
+      ],
+      "limitations": [
+        "Semântica funcional de flags, enums, ângulos, escalas, unidades de tempo e referências externas permanece NOT_DECODED."
+      ]
+    }
+  ]
+}

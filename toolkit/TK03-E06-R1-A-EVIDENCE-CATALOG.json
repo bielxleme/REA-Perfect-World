@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TK-03-E06-R1-A",
+  "title": "Sanitized Documentary Evidence Catalog for npcgen.data v10",
+  "generatedOn": "2026-12-15",
+  "sourceScope": "Authorized sanitized repository documents only (D:\\Claude\\REA-Perfect-World); zero external private files, binaries, VMDKs, or raw npcgen.data reopened.",
+  "conclusion": "INSUFFICIENT_FOR_INDIVIDUAL_SEGMENTATION_SPECIFICATION",
+  "preservesClassification": "TK-03-E06 / BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+  "independentPrimaryEvidenceClusters": 5,
+  "repeatedReferenceDocuments": 4,
+  "evidences": [
+    {
+      "id": "EV-01",
+      "documentAndLocation": "governance/labs/LAB-005F/LAB-005F-relatorio.md (§9.1 L523, §9.3 L542-545, §9.8 L586)",
+      "originLab": "LAB-005F (F06 — SRV-12)",
+      "relatedFunctionOrStructure": "npcgen.data header + npc_generator (0x080f38fa, 0x080f36c4, 0x080fa186), InsertSpawnControl, crontab_t, entry_t, spawner_ctrl, base_spawner (SetRegion, GeneratePos, Heartbeat @ 0x0805f468 com mutex_spinlock), npc_spawner (SetRebornTime, SetGenLimit, CreateMobBase), mobs_spawner, group_spawner, boss_spawner (CreateMasterMob @ 0x080f6f46, CreateMinorMob), server_spawner, PlayerTaskInterface::SetMonsterController (0x081ff08e -> world::TriggerSpawn / ClearSpawn)",
+      "historicalSourceIdentityAndVersion": "/PWServer/gamed/config/world/npcgen.data (2.217.119 B, version=10, SHA-256 4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4) + /PWServer/gamed/gs (135.643.138 B, ELF32 GCC 3.3.3, SHA-256 812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e, 86.833 .symtab symbols, 103,22 MiB DWARF .debug_info)",
+      "provenInformation": [
+        "Tamanho exato (2.217.119 B), SHA-256 e exclusividade do servidor para world/npcgen.data.",
+        "Cabeçalho de versão 10 com agregados: 12.972 creature sets, 2.237 resource sets, 1.157 dynamics e 455 controllers/triggers.",
+        "Existência e endereços em memória de npc_generator, hierarquia runtime base_spawner -> npc_spawner -> {mobs, group, boss, server}_spawner, crontab_t e acionamento por SetMonsterController."
+      ],
+      "limitations": [
+        "Documenta apenas classes de runtime/memória e três endereços de npc_generator; não fornece pseudocódigo de leitura de arquivo, offsets de disco, tamanhos de struct em arquivo, ordem das 4 seções, subcontadores, padding, strings ou condição exata de EOF.",
+        "Os artefatos privados detalhados citados (lab005f-f06-symbols.txt, lab005f-f06-gs-decomp.txt, projeto Ghidra lab005f-server:/gs) não residem no repositório público."
+      ],
+      "dependencies": [
+        "elements.data List 38 (tid da criatura)",
+        "aipolicy.data (id_strategy)",
+        "tasks.data / PlayerTaskInterface (controller_id)"
+      ],
+      "compatibilityWithNpcgenV10": "PARTIALLY_PROVEN (identidade, versão 10 e agregados de cabeçalho comprovados; rotina de desserialização em disco não documentada neste repositório)",
+      "confidenceClassification": "PROVEN_HEADER_AND_RUNTIME_SYMBOLS_ONLY",
+      "independentConfirmationCluster": "CLUSTER-LAB005F-F06"
+    },
+    {
+      "id": "EV-02",
+      "documentAndLocation": "toolkit/extraction/npcgen.py (L23-33, L120-144) + history/TK-03-E06-REPORT.md (L18-39) + toolkit/TK03-E06-MANIFEST.json",
+      "originLab": "TK-03-E06 (LOTE-022)",
+      "relatedFunctionOrStructure": "NpcgenExtractor.probe (<IIIII em 0..19) + NpcgenRegion / coverage_map",
+      "historicalSourceIdentityAndVersion": "npcgen.data privado autorizado (2.217.119 B, version=10, SHA-256 4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4)",
+      "provenInformation": [
+        "Reconfirmou por leitura direta somente-leitura os primeiros 20 bytes little-endian (offset 0..19): 5 uint32 = (10, 12972, 2237, 1157, 455).",
+        "Confirmou que os 2.217.099 bytes restantes (20..2217118) permanecem OPAQUE_NOT_INDIVIDUALLY_DELIMITED."
+      ],
+      "limitations": [
+        "Não decodifica nenhum byte após o offset 19.",
+        "Não comprova ordem das regiões, limites individuais, strings, padding ou EOF."
+      ],
+      "dependencies": [
+        "Autorização privada estrita NpcgenSourceAuthorization"
+      ],
+      "compatibilityWithNpcgenV10": "PROVEN_FOR_20_BYTE_HEADER_ONLY",
+      "confidenceClassification": "PROVEN_HEADER_ONLY",
+      "independentConfirmationCluster": "CLUSTER-TK03-E06-PROBE"
+    },
+    {
+      "id": "EV-03",
+      "documentAndLocation": "governance/labs/LAB-005D/LAB-005D-relatorio.md (§13.3 L805, L834)",
+      "originLab": "LAB-005D (D06)",
+      "relatedFunctionOrStructure": "elementclient-126.exe (CECServerNPC / CECMonster @ 0x0047d960..0x0047db80)",
+      "historicalSourceIdentityAndVersion": "PW 1.2.6 cliente elementclient-126.exe (análise estática offline)",
+      "provenInformation": [
+        "Comprova por exclusão que o cliente original não contém parser de npcgen.data nem lógica de spawn/respawn; apenas instancia/remove entidades ao receber pacotes de entrada/saída de visão do servidor gs."
+      ],
+      "limitations": [
+        "Evidência negativa de localização (exclui elementclient-126.exe como fonte para R1-B); não descreve o formato de disco."
+      ],
+      "dependencies": [
+        "Nenhum"
+      ],
+      "compatibilityWithNpcgenV10": "NOT_APPLICABLE_EXCLUSION_EVIDENCE",
+      "confidenceClassification": "PROVEN_CLIENT_EXCLUSION",
+      "independentConfirmationCluster": "CLUSTER-LAB005D-EXCLUSION"
+    },
+    {
+      "id": "EV-04",
+      "documentAndLocation": "governance/labs/LAB-007/LAB-007-CONSOLIDATION-CATALOG.md (L19, L26) + LAB-007-MANIFEST.json + history/LAB-007-TECHNICAL-GAPS.md (L19)",
+      "originLab": "LAB-007 (L07-02 / L07-02-R2 / L07-08, consolidado no LOTE-010)",
+      "relatedFunctionOrStructure": "IRs investigativas L07-02 e catálogo de spawns L07-08",
+      "historicalSourceIdentityAndVersion": "Índice privado L07-10-source-index.json (257 artefatos privados, SHA-256 73287F87669087FCFEECC08CE34081AED8ADA3D7BA0968FC6E2C1613058E1D22)",
+      "provenInformation": [
+        "Registra explicitamente L07-02 / R1 / R2 como PARTIAL / SOURCE_RECOVERED: npcgen.data recuperado estaticamente com hash histórico confirmado, porém 'parsers semânticos individuais de elements/aipolicy/npcgen incompletos'.",
+        "Registra L07-08 como PARTIAL / STATIC_VALIDATED_SUBSET com 'spawns individuais pendentes'."
+      ],
+      "limitations": [
+        "Não disponibiliza no repositório nenhum parser completo, especificação binária ou IR individual de npcgen.data."
+      ],
+      "dependencies": [
+        "Índice privado externo ao workspace (inacessível sob R1-A)"
+      ],
+      "compatibilityWithNpcgenV10": "UNVERIFIED_INCOMPLETE_IN_REPO",
+      "confidenceClassification": "PARTIAL_SOURCE_RECOVERED",
+      "independentConfirmationCluster": "CLUSTER-LAB007-LOTE010"
+    },
+    {
+      "id": "EV-05",
+      "documentAndLocation": "history/TK-03-E04-REPORT.md (L12-41) + governance/toolkit/TK-03-E04-CREATURE-REFERENCE-BACKLOG.md (L24) + toolkit/TK03-E04-MANIFEST.json",
+      "originLab": "TK-03-E04 (LOTE-020)",
+      "relatedFunctionOrStructure": "MONSTER_TYPE (Lista 37: 99 x 196 B) e MONSTER_ESSENCE (Lista 38: 2.550 x 1.500 B)",
+      "historicalSourceIdentityAndVersion": "elements.data ver=7 (16.649.938 B, SHA-256 e5f294ed6ce90191687c73a2875cc336f9138f71b4e93f76c08a40b040d4ec6b)",
+      "provenInformation": [
+        "Separa estritamente os templates de criaturas em elements.data das entradas de spawn em npcgen.data.",
+        "Confirma que referências entre criaturas e NPCGen permanecem NOT_DECODED e não podem ser inferidas por igualdade numérica de IDs."
+      ],
+      "limitations": [
+        "Não contém dados de formato ou offsets de npcgen.data."
+      ],
+      "dependencies": [
+        "Dependência futura unidirecional/referencial a ser resolvida apenas após segmentação e campo de tid comprovados em npcgen.data"
+      ],
+      "compatibilityWithNpcgenV10": "NOT_APPLICABLE_EXTERNAL_CATALOG",
+      "confidenceClassification": "PROVEN_BOUNDARY_SEPARATION",
+      "independentConfirmationCluster": "CLUSTER-TK03-E04"
+    },
+    {
+      "id": "EV-06",
+      "documentAndLocation": "governance/labs/LAB-005F/PW126-CATALOGO-UNIFICADO.md (§2 L59, §4 L104, §5.2 L134)",
+      "originLab": "LAB-005F (consolidação)",
+      "relatedFunctionOrStructure": "world/npcgen.data e spawner_ctrl",
+      "historicalSourceIdentityAndVersion": "Derivado diretamente de LAB-005F-relatorio.md (EV-01)",
+      "provenInformation": [
+        "Sintetiza os mesmos fatos de EV-01, explicitando que os 455 triggers de world/npcgen.data (spawner_ctrl) são distintos das 293 políticas de aipolicy.data e dos 8 perfis de ai_policy."
+      ],
+      "limitations": [
+        "Repetição documental de EV-01; NÃO conta como confirmação independente."
+      ],
+      "dependencies": [
+        "EV-01"
+      ],
+      "compatibilityWithNpcgenV10": "REPEATED_REFERENCE_TO_EV01",
+      "confidenceClassification": "REPEATED_DERIVED_DOCUMENT",
+      "independentConfirmationCluster": "CLUSTER-LAB005F-F06"
+    },
+    {
+      "id": "EV-07",
+      "documentAndLocation": "governance/labs/LAB-006/LAB-006-CONSOLIDATION-CATALOG.md (L22) + governance/toolkit/TK-03-PREPARATION.md (L24)",
+      "originLab": "LAB-006D07 / LAB-006D13 / TK-03 Prep",
+      "relatedFunctionOrStructure": "12.972 mob sets e 2.237 resource sets",
+      "historicalSourceIdentityAndVersion": "Derivado de LAB-005F (EV-01)",
+      "provenInformation": [
+        "Cita novamente contagens agregadas de cabeçalho sem detalhes de serialização binária individual."
+      ],
+      "limitations": [
+        "Repetição documental de EV-01; NÃO conta como confirmação independente."
+      ],
+      "dependencies": [
+        "EV-01"
+      ],
+      "compatibilityWithNpcgenV10": "REPEATED_REFERENCE_TO_EV01",
+      "confidenceClassification": "REPEATED_DERIVED_DOCUMENT",
+      "independentConfirmationCluster": "CLUSTER-LAB005F-F06"
+    },
+    {
+      "id": "EV-08",
+      "documentAndLocation": "history/TK-03-E06-R1-PLAN.md + history/LOT-022-CONSOLIDATION.md + history/TK-03-E06-LOCAL-CHECKPOINT.md",
+      "originLab": "TK-03-E06 / LOTE-022",
+      "relatedFunctionOrStructure": "Planejamento R1 e contrato sintético NpcgenExtractor",
+      "historicalSourceIdentityAndVersion": "Derivado de EV-01 e EV-02",
+      "provenInformation": [
+        "Reitera a insuficiência das evidências documentais até LOTE-022 e registra os requisitos mínimos para R1-A e R1-B."
+      ],
+      "limitations": [
+        "Repetição documental e planejamento; não traz dados binários novos além do cabeçalho de 20 bytes de EV-02."
+      ],
+      "dependencies": [
+        "EV-01",
+        "EV-02"
+      ],
+      "compatibilityWithNpcgenV10": "REPEATED_REFERENCE_TO_EV01_EV02",
+      "confidenceClassification": "REPEATED_DERIVED_DOCUMENT",
+      "independentConfirmationCluster": "CLUSTER-TK03-E06-PROBE"
+    },
+    {
+      "id": "EV-09",
+      "documentAndLocation": "toolkit/conversion/data_converter.py (L260-275) + toolkit/schemas/npcgen-catalog-0.1.json",
+      "originLab": "TK-03-E06 P1 (LOTE-022)",
+      "relatedFunctionOrStructure": "DataConverter.convert(category='npcgen_catalog')",
+      "historicalSourceIdentityAndVersion": "Contrato estrutural sintético v0.1.0",
+      "provenInformation": [
+        "Define invariantes obrigatórias de validação do conversor: exige source_index >= 0, region_kind não vazio, source_offset >= 0, source_size > 0 e references.state == 'NOT_DECODED' na ausência de prova independente."
+      ],
+      "limitations": [
+        "É contrato de validação de saída estrutural do toolkit, não evidência do formato binário PW 1.2.6."
+      ],
+      "dependencies": [
+        "Spec segmentada verificada (atualmente ausente)"
+      ],
+      "compatibilityWithNpcgenV10": "CONTRACT_ONLY_REQUIRES_VERIFIED_LAYOUT",
+      "confidenceClassification": "SYNTHETIC_CONTRACT_DEFINITION",
+      "independentConfirmationCluster": "CLUSTER-TK03-E06-CONTRACT"
+    }
+  ]
+}

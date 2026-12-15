@@ -1,0 +1,110 @@
+{
+  "artifact": "TK-03-E06-R1-V Empirical Validation Manifest (NPCGen v10)",
+  "generatedOn": "2026-12-15",
+  "verdict": "PASS_EXACT_EOF",
+  "official_e06_classification_preserved": "TK-03-E06 / BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+  "proposed_classification_pending_approval": "TK-03-E06 / READY_FOR_P2_P5_RESUMPTION / SEGMENTATION_VERIFIED_V10",
+  "source_integrity": {
+    "historical_origin": "/PWServer/gamed/config/world/npcgen.data (provenance aligned with LAB-007 / L07-02-R2 and TK-03-E06 P2; raw private host path omitted from Git)",
+    "is_regular_file": true,
+    "is_symlink_or_reparse": false,
+    "read_only_mode": true,
+    "size_bytes_before": 2217119,
+    "size_bytes_after": 2217119,
+    "sha256_before": "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4",
+    "sha256_after": "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4",
+    "integrity_preserved": true
+  },
+  "synthetic_suite_r1_v01": {
+    "executed_before_real_source": true,
+    "tests_run": 16,
+    "passed": 16,
+    "failed": 0,
+    "errors": 0
+  },
+  "header_v10": {
+    "dwVersion": 10,
+    "iNumAIGen": 12972,
+    "iNumResArea": 2237,
+    "iNumDynObj": 1157,
+    "iNumNPCCtrl": 455
+  },
+  "empirical_counts": {
+    "G_sum_iNumGen": 16708,
+    "iNumGen_min": 0,
+    "iNumGen_max": 7,
+    "creature_areas_with_zero_children": 20,
+    "R_sum_iNumRes": 4067,
+    "iNumRes_min": 0,
+    "iNumRes_max": 7,
+    "resource_areas_with_zero_children": 1,
+    "counts_by_structural_type": {
+      "HEADER_V10": 1,
+      "NPCGENFILEAREA7": 12972,
+      "NPCGENFILEAIGEN": 16708,
+      "NPCGENFILERESAREA7": 2237,
+      "NPCGENFILERES": 4067,
+      "NPCGENFILEDYNOBJ10": 1157,
+      "NPCGENFILECTRL8": 455,
+      "total_segments": 37597
+    }
+  },
+  "regions": {
+    "header": {
+      "start": 0,
+      "end": 20,
+      "size": 20
+    },
+    "region1_creatures": {
+      "start": 20,
+      "end": 1923512,
+      "size": 1923492
+    },
+    "region2_resources": {
+      "start": 1923512,
+      "end": 2098806,
+      "size": 175294
+    },
+    "region3_dynamics": {
+      "start": 2098806,
+      "end": 2126574,
+      "size": 27768
+    },
+    "region4_controllers": {
+      "start": 2126574,
+      "end": 2217119,
+      "size": 90545
+    }
+  },
+  "mathematical_reconciliation": {
+    "fixed_bytes_sum": 1133299,
+    "variable_bytes_60G_plus_20R": 1083820,
+    "expected_60G_plus_20R": 1083820,
+    "linear_3G_plus_R": 54191,
+    "expected_3G_plus_R": 54191,
+    "total_bytes_formula": 2217119,
+    "final_cursor": 2217119,
+    "residual_bytes": 0,
+    "coverage_percent": 100.0
+  },
+  "independent_validation_and_reconstruction": {
+    "validator_a_segments": 37597,
+    "validator_b_segments": 37597,
+    "differing_segments": 0,
+    "deterministic_structural_manifest_sha256_a": "ef81b8d3b26bee9bdd6b2507c5ce6f8bae57f61df6fc39eb18447e0ab641f2c3",
+    "deterministic_structural_manifest_sha256_b": "ef81b8d3b26bee9bdd6b2507c5ce6f8bae57f61df6fc39eb18447e0ab641f2c3",
+    "manifests_identical": true,
+    "gaps": 0,
+    "overlaps": 0,
+    "out_of_bounds": 0,
+    "reconstructed_size_bytes": 2217119,
+    "reconstructed_byte_differences": 0,
+    "reconstructed_sha256": "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4",
+    "reconstructed_matches_source": true
+  },
+  "official_inventory_guard": {
+    "official_extracted_records_added": 0,
+    "accumulated_private_inventory_preserved": 9556,
+    "raw_source_or_names_in_git": false
+  }
+}

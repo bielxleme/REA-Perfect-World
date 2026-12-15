@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TK-03-E06-R1-B01",
+  "title": "Sanitized Evidence Catalog from Historical LAB-005F F06 Artifacts",
+  "generatedOn": "2026-12-15",
+  "sourceScope": "Authorized read-only single-file/evidence-subpath mounts from Docker volume rea-pw-lab-data (/data/evidence/lab005f-f06-symbols.txt and /data/evidence/lab005f-f06-gs-decomp.txt only); gs binary and Ghidra project lab005f-server:/gs NOT accessed.",
+  "conclusion": "INSUFFICIENT_FOR_DISK_SERIALIZATION_NARROWS_TARGET_TO_CNPCGENMAN",
+  "preservesClassification": "TK-03-E06 / BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+  "gapsResolvedCount": 0,
+  "gapsOpenCount": 9,
+  "sourceIntegrity": [
+    {
+      "historicalPath": "/data/evidence/lab005f-f06-symbols.txt",
+      "volume": "rea-pw-lab-data",
+      "isRegularFile": true,
+      "isSymlink": false,
+      "readOnlyEnforced": true,
+      "sizeBytes": 26486,
+      "linefeedCount": 287,
+      "sha256Before": "3e43ea0f838c85074bc053da6e0a1106c6da7b206dcc96c69ea4ecdec9c76201",
+      "sha256After": "3e43ea0f838c85074bc053da6e0a1106c6da7b206dcc96c69ea4ecdec9c76201",
+      "expectedSha256": "3e43ea0f838c85074bc053da6e0a1106c6da7b206dcc96c69ea4ecdec9c76201",
+      "integrityVerified": true
+    },
+    {
+      "historicalPath": "/data/evidence/lab005f-f06-gs-decomp.txt",
+      "volume": "rea-pw-lab-data",
+      "isRegularFile": true,
+      "isSymlink": false,
+      "readOnlyEnforced": true,
+      "sizeBytes": 28708,
+      "linefeedCount": 915,
+      "sha256Before": "5c20e9c06b05bbffa6b830b45bd80c28afe2d5d73215ca1c3b915f9a5c09533b",
+      "sha256After": "5c20e9c06b05bbffa6b830b45bd80c28afe2d5d73215ca1c3b915f9a5c09533b",
+      "expectedSha256": "5c20e9c06b05bbffa6b830b45bd80c28afe2d5d73215ca1c3b915f9a5c09533b",
+      "integrityVerified": true
+    }
+  ],
+  "evidences": [
+    {
+      "id": "EV-B01-01",
+      "documentAndLocation": "/data/evidence/lab005f-f06-symbols.txt (Section 2 'SRV-12: npc_generator, spawner', lines 65-108, especially line 89)",
+      "originLab": "LAB-005F (F06 — SRV-12, derived from gs .symtab)",
+      "relatedFunctionOrStructure": "_ZN13npc_generator11LoadGenDataER10CNPCGenManR4rect @ 0x080f38fa (size 4339 B)",
+      "epistemicCategory": "A_MEMORY_RUNTIME_STRUCTURE_AND_CONSUMER",
+      "provenInformation": [
+        "O endereço histórico 0x080f38fa (4.339 bytes) corresponde a npc_generator::LoadGenData(CNPCGenMan &, rect &).",
+        "Essa rotina NÃO recebe caminho de arquivo, descritor FILE* ou buffer bruto: recebe por referência um objeto CNPCGenMan já carregado em memória e um filtro espacial rect&, populando as estruturas runtime de npc_generator.",
+        "Comprova a existência da classe CNPCGenMan no binário gs como estrutura intermediária que detém os dados carregados de npcgen.data."
+      ],
+      "limitations": [
+        "Nenhum símbolo da classe CNPCGenMan (ex.: CNPCGenMan::Load) foi incluído em lab005f-f06-symbols.txt porque a filtragem histórica de F06 buscou apenas npc_generator e spawner na seção 2.",
+        "Não comprova como CNPCGenMan lê npcgen.data do disco."
+      ],
+      "dependencies": [
+        "Classe CNPCGenMan em /PWServer/gamed/gs (pendente de R1-B02/B03)"
+      ],
+      "independentConfirmationCluster": "CLUSTER-LAB005F-F06"
+    },
+    {
+      "id": "EV-B01-02",
+      "documentAndLocation": "/data/evidence/lab005f-f06-symbols.txt (lines 66-108, 142)",
+      "originLab": "LAB-005F (F06 — SRV-12, derived from gs .symtab)",
+      "relatedFunctionOrStructure": "Demais símbolos de npc_generator, base_spawner, npc_spawner, mobs_spawner, group_spawner, boss_spawner, server_spawner e spawner_ctrl (43 entradas na seção 2)",
+      "epistemicCategory": "A_MEMORY_RUNTIME_STRUCTURES",
+      "provenInformation": [
+        "0x080f36c4 (173 B) é npc_generator::TriggerSpawn(int) e 0x080fa186 (423 B) é npc_generator::InsertSpawnControl(int, int, bool, int, int, int, crontab_t::entry_t const*, crontab_t::entry_t const*); nenhuma das duas lê arquivo em disco.",
+        "Cataloga assinaturas mangled e tamanhos em memória: npc_generator::{Release (0x080f380e, 235 B), InitIncubator (0x080f35ee, 62 B), ClearSpawn (0x080f3772, 156 B), BeginSpawn (0x080f362c, 152 B), InsertSpawner (0x080fa112, 115 B), StartHeartbeat (0x0805bea0, 55 B), Run (0x0805bed8, 378 B)}; base_spawner::{SetRegion (0x080f49ee, 628 B), SetDir (0x080f9664, 53 B), GeneratePos (0x080f969a, 55 B), GenDir (0x080f96d2, 89 B), BeginSpawn (0x080f977c, 116 B), EndSpawn (0x080f97f0, 114 B), Heartbeat (0x0805f468, 86 B), IsSpawned (0x08060aa8, 12 B), SetRespawn (0x080f9764, 23 B), SetSpawned (0x080fb990, 23 B)}; npc_spawner::{Init(void const*, uint) (0x080f9b38, 10 B), AddEntry(npc_spawner::entry_t const&) (0x080f9b98, 63 B), SetGenLimit(int, int) (0x080f9b80, 23 B), SetRebornTime(int) (0x080f9c30, 14 B), CreateMobBase (0x080f206a, 2020 B)}; spawner_ctrl::AddSpawner(base_spawner*) (0x080fba7a, 30 B)."
+      ],
+      "limitations": [
+        "Todas as 43 rotinas listadas operam sobre objetos em RAM durante inicialização do mundo ou simulação; nenhuma realiza fopen/fread de npcgen.data."
+      ],
+      "dependencies": [
+        "npc_generator::LoadGenData (0x080f38fa)"
+      ],
+      "independentConfirmationCluster": "CLUSTER-LAB005F-F06"
+    },
+    {
+      "id": "EV-B01-03",
+      "documentAndLocation": "/data/evidence/lab005f-f06-gs-decomp.txt (lines 324-412; outline total 916 linhas / 18 funções decompiladas em SRV-11..SRV-15)",
+      "originLab": "LAB-005F (F06 — Ghidra headless selective decompilation)",
+      "relatedFunctionOrStructure": "base_spawner::Heartbeat (0x0805f468), npc_generator::TriggerSpawn (0x080f36c4), boss_spawner::CreateMasterMob (0x080f6f46)",
+      "epistemicCategory": "A_MEMORY_RUNTIME_ONLY_AND_C_INCOMPLETE_ARTIFACT",
+      "provenInformation": [
+        "Confirma que lab005f-f06-gs-decomp.txt contém apenas 3 funções de SRV-12 (0x0805f468, 0x080f36c4 e 0x080f6f46) e NÃO inclui a decompilação de npc_generator::LoadGenData (0x080f38fa), de InsertSpawnControl (0x080fa186) nem de métodos de CNPCGenMan.",
+        "Em memória, npc_generator mantém spinlock em +0x68, hash_map<int, spawner_ctrl*> em +0x28 e ponteiro world* em +0x6c; npc_spawner::entry_t em memória possui campo float em +0x44 consumido por base_spawner::GeneratePos(A3DVECTOR&, float)."
+      ],
+      "limitations": [
+        "Offsets em memória (+0x28, +0x68, +0x6c em npc_generator; +0x44 em npc_spawner::entry_t) pertencem exclusivamente às classes C++ de runtime e NÃO podem ser extrapolados como offsets binários de npcgen.data em disco."
+      ],
+      "dependencies": [
+        "EV-B01-01",
+        "EV-B01-02"
+      ],
+      "independentConfirmationCluster": "CLUSTER-LAB005F-F06"
+    }
+  ]
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.31-lot023 — TK-03-E06-R1: recuperação estrutural e validação empírica NPCGen v10
+
+- consolidados `TK-03-E06-R1-A`, `R1-B00..B06` (`CNPCGenMan::Load` em `gs`) e `R1-V` (`PASS_EXACT_EOF` em `npcgen.data` v10);
+- validados empiricamente por dois validadores independentes `37.597` segmentos (`37.596` registros estruturais, `G = 16.708`, `R = 4.067`, cobertura `100,0%`, `0` lacunas/sobreposições/bytes residuais) e reconstrução byte-a-byte de `2.217.119` B (`SHA-256 4217fc2e...`);
+- preservado historicamente `TK-03-E06 / BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED` e atualizado estado para `TK-03-E06 / READY_FOR_P2_REVALIDATION` (`R1-C`/`R1-D` dispensadas para o escopo estrutural atual; `E06` não concluído; `P2..P5` em `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`);
+- preservados o inventário oficial (`9.556`), as fórmulas oficiais (`111`), o encoding `szName` (`UNKNOWN`) e as referências externas (`NOT_DECODED`).
+
 ## v0.1.30-lot022 — TK-03-E06: checkpoint NPCGen bloqueado
 
 - consolidado o resultado de E06 sem alegar conversão individual: identidade e

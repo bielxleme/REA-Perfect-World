@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TK-03-E06-R1-B02..B06",
+  "title": "Sanitized Static Evidence Catalog for CNPCGenMan and npcgen.data v10 Serialization in gs",
+  "generatedOn": "2026-12-15",
+  "sourceScope": "Authorized offline read-only static inspection of /PWServer/gamed/gs (D:\\REA-PW-Lab\\server-samples\\f04\\gs) only; zero execution of gs, zero access to npcgen.data, Ghidra project, VM, or VMDK.",
+  "conclusion": "STATIC_SPECIFICATION_RECOVERED_PENDING_R1V_EMPIRICAL_VALIDATION",
+  "preservesClassification": "TK-03-E06 / BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+  "gapsStaticallyResolved": 9,
+  "gapsEmpiricallyValidatedAgainstNpcgenData": 0,
+  "sourceIntegrity": {
+    "historicalPath": "/PWServer/gamed/gs",
+    "localPath": "D:\\REA-PW-Lab\\server-samples\\f04\\gs",
+    "format": "ELF32 x86 LSB (GCC 3.3.3)",
+    "isRegularFile": true,
+    "isSymlink": false,
+    "sizeBytes": 135643138,
+    "expectedSizeBytes": 135643138,
+    "sha256Before": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+    "sha256After": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+    "expectedSha256": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+    "integrityVerified": true
+  },
+  "environmentAndResources": {
+    "dockerUsed": false,
+    "initialDockerDesktopStatePreserved": "STOPPED",
+    "nativeTools": "Python 3.13.14 selective ELF32/DWARF2 CU reader and strict IA-32 decoder wrapped in toolkit.batch.processor.WindowsJob + TerminateJobObject",
+    "configuredLimits": {
+      "cpuPercent": 25,
+      "memoryMiB": 512,
+      "timeoutSeconds": 900,
+      "hostMinStartAvailMiB": 2048,
+      "hostAbortBelowAvailMiB": 1024
+    },
+    "observedRuns": [
+      {
+        "stage": "R1-B02",
+        "elapsedSeconds": 1.223,
+        "peakJobMemoryMiB": 63.61,
+        "hostAvailBeforeMiB": 2983.8,
+        "hostAvailAfterMiB": 2989.1
+      },
+      {
+        "stage": "R1-B03/B04",
+        "elapsedSeconds": 0.831,
+        "peakJobMemoryMiB": 50.78,
+        "hostAvailBeforeMiB": 3284.4,
+        "hostAvailAfterMiB": 3270.1
+      },
+      {
+        "stage": "R1-B03-callers+posthash",
+        "elapsedSeconds": 0.418,
+        "peakJobMemoryMiB": 39.47,
+        "hostAvailBeforeMiB": 2333.1,
+        "hostAvailAfterMiB": 2348.5
+      }
+    ]
+  },
+  "evidences": [
+    {
+      "id": "EV-B02-01",
+      "stage": "R1-B02",
+      "sourceSection": ".symtab / .strtab / .debug_info (CU npcgendata.cpp)",
+      "symbolOrStructure": "_ZN10CNPCGenMan4LoadEPKc @ 0x081f83a4 (2.087 B); constructors/destructors 0x081f7da4..0x081f83a3; getters 0x080fa860..0x080fa97b",
+      "evidenceType": "STATIC_ELF_SYMTAB_AND_DWARF_CU",
+      "provenInformation": [
+        "Identifica a compilation unit npcgendata.cpp contendo CNPCGenMan (100 B em memória com 6 vetores abase::vector) e todas as estruturas packed de arquivo (NPCGENFILEHEADER/6/7, NPCGENFILEAREA/7, NPCGENFILEAIGEN, NPCGENFILERESAREA/6/7, NPCGENFILERES, NPCGENFILEDYNOBJ/9/10, NPCGENFILECTRL/8, NPCCTRLTIME) distintas das estruturas alinhadas em RAM (AREA 72 B, NPCGEN 64 B, RESAREA 44 B, RES 20 B, DYNOBJ 28 B, CONTROLLER 204 B)."
+      ],
+      "limitations": [
+        "Definições DWARF isoladas não provam ordem de leitura em arquivo nem validação de versão/EOF; confirmadas somente em EV-B03-01..EV-B04-05."
+      ]
+    },
+    {
+      "id": "EV-B03-01",
+      "stage": "R1-B03",
+      "sourceSection": ".text + .rodata + .rel.plt",
+      "symbolOrStructure": "global_world_manager::Init (call @ 0x08161dcd, rodata 'NPCGenFile' @ 0x0850990c), instance_world_manager::Init (call @ 0x081532a6, rodata 'NPCGenFile' @ 0x08507200), world::InitNPCGenerator @ 0x08055e9c (148 B)",
+      "evidenceType": "STATIC_CALLGRAPH_AND_DISASSEMBLY",
+      "provenInformation": [
+        "Comprova a cadeia completa: world_manager::Init lê chave 'NPCGenFile', constrói CNPCGenMan (0x081f7ec4), chama CNPCGenMan::Load(const char*) (0x081f83a4) e posteriormente chama world::InitNPCGenerator(CNPCGenMan&) (0x08055e9c), que consulta world::GetGrid() (+20 = rect) e invoca npc_generator::LoadGenData(CNPCGenMan&, rect&) (0x080f38fa), InitIncubator, StartHeartbeat e BeginSpawn."
+      ],
+      "limitations": [
+        "A leitura efetiva de arquivo ocorre integralmente dentro de CNPCGenMan::Load; npc_generator::LoadGenData apenas consome CNPCGenMan em memória."
+      ]
+    },
+    {
+      "id": "EV-B03-02",
+      "stage": "R1-B03",
+      "sourceSection": ".text (0x081f83a4..0x081f8487) + .rodata (0x08519074)",
+      "symbolOrStructure": "CNPCGenMan::Load — abertura, versão e cabeçalho",
+      "evidenceType": "STATIC_DISASSEMBLY_VERIFIED",
+      "provenInformation": [
+        "Abre arquivo com fopen(szFileName, 'rb') (0x081f83ba); retorna 0 se fp == NULL.",
+        "Lê 4 bytes via fread(&dwVersion, 1, 4, fp) (0x081f83e5) e valida 'cmp dword [ebp-0x10], 10; jbe 0x081f8402' (aceita dwVersion <= 10 em comparação unsigned; se > 10 retorna 0 sem chamar fclose).",
+        "Zera 16 bytes de Header via memset (0x081f840d) e lê 8 B (dwVersion <= 5), 12 B (dwVersion == 6) ou 16 B (dwVersion >= 7, via fread(&Header, 1, 16, fp) em 0x081f8480)."
+      ],
+      "limitations": [
+        "Não verifica valor de retorno de fread."
+      ]
+    },
+    {
+      "id": "EV-B04-01",
+      "stage": "R1-B04",
+      "sourceSection": ".text (0x081f8488..0x081f872b)",
+      "symbolOrStructure": "CNPCGenMan::Load — Região 1 (Areas + NPCGens)",
+      "evidenceType": "STATIC_DISASSEMBLY_AND_DWARF",
+      "provenInformation": [
+        "Laço externo i = 0 .. Header.iNumAIGen - 1 (comparação assinada jl em 0x081f8495): para dwVersion <= 6 lê 59 B (NPCGENFILEAREA); para dwVersion >= 7 (v10) lê 71 B (NPCGENFILEAREA7, fread em 0x081f84f8).",
+        "Descarta bInitGen (+52), bValidOnce (+54) e dwGenID (+55..+58) ao popular CNPCGenMan::AREA (72 B em RAM), gravando iFirstGen = m_aNPCGens.size().",
+        "Laço interno j = 0 .. SrcArea.iNumGen - 1 (jl em 0x081f85fe): lê 60 B fixos (NPCGENFILEAIGEN, fread em 0x081f8613) e empilha CNPCGenMan::NPCGEN (64 B com iArea = i em +0)."
+      ],
+      "limitations": [
+        "Sem validação contra npcgen.data real até R1-V."
+      ]
+    },
+    {
+      "id": "EV-B04-02",
+      "stage": "R1-B04",
+      "sourceSection": ".text (0x081f872c..0x081f894c)",
+      "symbolOrStructure": "CNPCGenMan::Load — Região 2 (ResAreas + Res)",
+      "evidenceType": "STATIC_DISASSEMBLY_AND_DWARF",
+      "provenInformation": [
+        "Laço externo i = 0 .. Header.iNumResArea - 1 (jl em 0x081f8739): lê 31 B (v <= 5), 34 B (v == 6) ou 42 B (v >= 7, NPCGENFILERESAREA7, fread em 0x081f87fd).",
+        "Descarta bInitGen (+24), bValidOnce (+26) e dwGenID (+27..+30) ao popular CNPCGenMan::RESAREA (44 B em RAM), gravando iFirstRes = m_aRes.size().",
+        "Laço interno j = 0 .. src.iNumRes - 1 (jl em 0x081f88dc): lê 20 B fixos (NPCGENFILERES, fread em 0x081f88eb) e empilha CNPCGenMan::RES (20 B)."
+      ],
+      "limitations": [
+        "Sem validação contra npcgen.data real até R1-V."
+      ]
+    },
+    {
+      "id": "EV-B04-03",
+      "stage": "R1-B04",
+      "sourceSection": ".text (0x081f894d..0x081f8a62)",
+      "symbolOrStructure": "CNPCGenMan::Load — Região 3 (DynObjs)",
+      "evidenceType": "STATIC_DISASSEMBLY_AND_DWARF",
+      "provenInformation": [
+        "Laço i = 0 .. Header.iNumDynObj - 1 (jl em 0x081f895a): lê 19 B (v <= 8, zera idController e define scale = 0x10), 23 B (v == 9, define scale = 0x10) ou 24 B (v >= 10, NPCGENFILEDYNOBJ10, fread em 0x081f89e7).",
+        "Copia campos para CNPCGenMan::DYNOBJ (28 B alinhado em RAM)."
+      ],
+      "limitations": [
+        "Sem validação contra npcgen.data real até R1-V."
+      ]
+    },
+    {
+      "id": "EV-B04-04",
+      "stage": "R1-B04",
+      "sourceSection": ".text (0x081f8a63..0x081f8bca)",
+      "symbolOrStructure": "CNPCGenMan::Load — Região 4 (Controllers) e encerramento sem verificação de EOF",
+      "evidenceType": "STATIC_DISASSEMBLY_AND_DWARF",
+      "provenInformation": [
+        "Laço i = 0 .. Header.iNumNPCCtrl - 1 (jl em 0x081f8a70): lê 195 B (0xc3, v <= 7, zera iActiveTimeRange) ou 199 B (0xc7, v >= 8 / v10, NPCGENFILECTRL8, fread em 0x081f8ace).",
+        "String szName é campo fixo de 128 bytes em +8 copiado via strncpy(..., 0x80) em 0x081f8b7b; ActiveTime (+147, 24 B) e StopTime (+171, 24 B) são copiados via rep movsd (6 dwords cada).",
+        "Ao encerrar o laço, chama diretamente fclose(fp) (0x081f8bac) e retorna 1 (true), SEM verificar retorno de fread, feof, ftell ou bytes residuais."
+      ],
+      "limitations": [
+        "O comportamento real de ausência de checagem de EOF no servidor original permanece separado da exigência de cobertura integral do toolkit REA."
+      ]
+    }
+  ]
+}

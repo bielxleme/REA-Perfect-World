@@ -27,6 +27,7 @@
 | SRC-022 | Autorização explícita do proprietário — TK-03-E04/LOTE-020 | Extração privada exclusiva de `MONSTER_TYPE` e `MONSTER_ESSENCE`, conversão estrutural e consolidação sanitizada | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza relações inferidas, IA, habilidades, drops ou dependências externas |
 | SRC-023 | Autorização explícita do proprietário — TK-03-E06 | Leitura estrutural exclusiva, privada e limitada de `npcgen.data`, com identidade por tamanho/hash e interrupção se entradas não fossem delimitáveis | `AVAILABLE_IN_CONVERSATION` | Não autoriza VMDK, VM, cliente, servidor, outras fontes privadas, inferência de layout por contagens/IDs ou etapas posteriores |
 | SRC-024 | Autorização explícita do proprietário — LOTE-022 | Consolidação sanitizada do bloqueio E06 e plano não autorizativo E06-R1 | `AVAILABLE_IN_CONVERSATION` | Não autoriza reabrir `npcgen.data`, engenharia reversa adicional, novas fontes ou retomada de P3–P5 |
+| SRC-025 | Autorizações explícitas — TK-03-E06-R1 e LOTE-023 | Recuperação estática `CNPCGenMan::Load` em `gs` (`R1-B`), validação empírica `PASS_EXACT_EOF` em `npcgen.data` v10 (`R1-V`) e consolidação `LOTE-023` | `AVAILABLE_IN_CONVERSATION` | Não autoriza retomar `E06-P2..P5`, alterar extrator oficial, contabilizar os `37.596` registros ou publicar sem autorização |
 
 ## Regra de uso
 
