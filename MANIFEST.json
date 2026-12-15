@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.31-lot023",
+  "documentationVersion": "0.1.32-lot024",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -195,6 +195,14 @@
       "reviewedOn": "2026-12-15",
       "result": "Explicit authorizations for TK-03-E06-R1-A, R1-B00..B06 (CNPCGenMan::Load static recovery in gs), R1-V (PASS_EXACT_EOF empirical validation of 37.597 segments in npcgen.data v10), and LOTE-023 local consolidation; P2..P5 remain PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT.",
       "auditPath": "history/LOT-023-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-026",
+      "kind": "tk-03-e06-p1-p5-and-lot-024-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-15",
+      "result": "Explicit authorizations for TK-03-E06 complementary P1 update, sequential P2..P5 private structural extraction/conversion of 37.596 NPCGen v10 records (dual binary reconstruction 2.217.119 B, SHA-256 4217fc2e..., inventory 9.556 -> 47.152), and LOTE-024 local consolidation; E06-P6 remains PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT.",
+      "auditPath": "history/LOT-024-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -333,6 +341,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-022-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-022-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-024",
+      "scope": "Official toolkit update and private structural NPCGen v10 extraction/conversion consolidation",
+      "source": "SRC-026",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-024-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-024-CHECKPOINT.md"
     }
   ],
   "decisions": [

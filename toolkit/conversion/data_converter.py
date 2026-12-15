@@ -264,15 +264,47 @@ class DataConverter:
             required = ("source_index", "region_kind", "source_offset", "source_size", "references")
             if any(field not in known for field in required):
                 raise ConversionError("npcgen catalog requires provenance-bound structural fields")
-            if not isinstance(known["source_index"], int) or known["source_index"] < 0:
+            if isinstance(known["source_index"], bool) or not isinstance(known["source_index"], int) or known["source_index"] < 0:
                 raise ConversionError("npcgen source index must be non-negative")
             if not isinstance(known["region_kind"], str) or not known["region_kind"]:
                 raise ConversionError("npcgen region kind is required")
-            if any(not isinstance(known[field], int) or known[field] < 0 for field in ("source_offset", "source_size")) or known["source_size"] == 0:
+            if any(isinstance(known[field], bool) or not isinstance(known[field], int) or known[field] < 0 for field in ("source_offset", "source_size")) or known["source_size"] == 0:
                 raise ConversionError("npcgen source range is invalid")
             references = known["references"]
             if not isinstance(references, dict) or references.get("state") != "NOT_DECODED":
                 raise ConversionError("npcgen references must remain NOT_DECODED without independent proof")
+            if known.get("layout_version") is not None or "structural_type" in known:
+                from toolkit.extraction.npcgen import (
+                    NPCGEN_VERSION,
+                    V10_REGION_KIND_MAP,
+                    V10_STRUCT_SIZES,
+                    NpcgenFormatError,
+                    pack_v10_record_fields,
+                )
+                if known.get("layout_version") != NPCGEN_VERSION:
+                    raise ConversionError("npcgen v10 record requires layout_version == 10")
+                st_type = known.get("structural_type")
+                seg_idx = known.get("segment_index")
+                if st_type not in V10_REGION_KIND_MAP or known["region_kind"] != V10_REGION_KIND_MAP[st_type]:
+                    raise ConversionError("npcgen v10 structural_type or region_kind mismatch")
+                if isinstance(seg_idx, bool) or not isinstance(seg_idx, int) or seg_idx < 1 or seg_idx != known["source_index"] or result["index"] != seg_idx:
+                    raise ConversionError("npcgen v10 segment_index must match positive source_index and record index")
+                expected_id = f"npcgen:{st_type}:{seg_idx:06d}"
+                if result["original_id"] != expected_id:
+                    raise ConversionError("npcgen v10 original_id must follow deterministic namespace")
+                expected_sz = V10_STRUCT_SIZES[st_type]
+                if known["source_size"] != expected_sz or known.get("end_offset") != known["source_offset"] + expected_sz:
+                    raise ConversionError("npcgen v10 byte size or end_offset mismatch")
+                try:
+                    repacked = pack_v10_record_fields(st_type, known.get("fields"))
+                except NpcgenFormatError as error:
+                    raise ConversionError(f"npcgen v10 binary field preservation invalid: {error}") from error
+                repacked_hash = _digest(repacked)
+                opaque = result["unknown"].get("opaque_record") if isinstance(result["unknown"], dict) else None
+                if not isinstance(opaque, dict) or result["unknown"].get("record_bytes_preserved") is not True:
+                    raise ConversionError("npcgen v10 record requires preserved opaque_record metadata")
+                if known.get("segment_sha256") != repacked_hash or opaque.get("record_sha256") != repacked_hash or opaque.get("record_size") != expected_sz:
+                    raise ConversionError("npcgen v10 preserved fields disagree with opaque_record hash or size")
         return result
 
     @staticmethod
@@ -354,6 +386,8 @@ class DataConverter:
         records = self._validate_input(raw, category)
         normalized = [self._normalize_record(record, category) for record in records]
         ordered = sorted(normalized, key=lambda value: (value["index"] is None, value["index"], value["original_id"]))
+        if category == "npcgen_catalog" and any("structural_type" in item["known"] or item["known"].get("layout_version") is not None for item in ordered):
+            self._validate_npcgen_v10_hierarchy(ordered)
         transformations = ("canonical-record-order", "known-unknown-separation", "original-id-preserved")
         output = {"contract_version": "0.1", "schema_version": "0.1", "ir_type": category, "records": ordered, "provenance": {"source_hash": source_hash, "source_scope": raw["source_scope"], "historical_classification": raw["classification"], "limitations": raw.get("limitations", []), "converter_id": manifest.converter_id, "converter_version": manifest.version, "configuration_hash": sha256(configuration or {}), "transformations": transformations}, "classification": raw["classification"], "limitations": raw.get("limitations", [])}
         output["result_hash"] = sha256(output)
@@ -379,8 +413,163 @@ class DataConverter:
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         # A record count is not a crafting formula. Recipe V05 intentionally
         # stays NOT_TESTED until an independently evidenced rule is supplied.
-        mathematics = None if output["ir_type"] in recipe_categories else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
+        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] == "npcgen_catalog") else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
         return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics=mathematics)
+
+    @staticmethod
+    def _validate_npcgen_v10_hierarchy(ordered: list[dict[str, Any]]) -> None:
+        if not all("structural_type" in r["known"] and r["known"].get("layout_version") == 10 for r in ordered):
+            raise ConversionError("cannot mix legacy synthetic and v10 npcgen records")
+        by_seg: dict[int, dict[str, Any]] = {}
+        children_of: dict[int, list[dict[str, Any]]] = {}
+        for rec in ordered:
+            seg_idx = rec["known"]["segment_index"]
+            if seg_idx in by_seg:
+                raise ConversionError("duplicate npcgen v10 segment_index")
+            by_seg[seg_idx] = rec
+
+        prev_end = -1
+        prev_seg = -1
+        for rec in ordered:
+            kn = rec["known"]
+            seg_idx = kn["segment_index"]
+            st_type = kn["structural_type"]
+            hier = kn.get("hierarchy")
+            if not isinstance(hier, dict):
+                raise ConversionError("npcgen v10 record requires hierarchy object")
+            if prev_end != -1 and kn["source_offset"] < prev_end:
+                raise ConversionError("overlapping or out-of-order source_offset in npcgen v10 records")
+            if prev_seg != -1 and seg_idx <= prev_seg:
+                raise ConversionError("out-of-order segment_index in npcgen v10 records")
+            prev_end = kn["end_offset"]
+            prev_seg = seg_idx
+
+            p_idx = hier.get("parent_segment_index")
+            c_loc = hier.get("child_local_index")
+            exp_ch = hier.get("expected_child_count")
+            if st_type in {"NPCGENFILEAREA7", "NPCGENFILERESAREA7"}:
+                cnt_field = "iNumGen" if st_type == "NPCGENFILEAREA7" else "iNumRes"
+                if hier.get("role") != "parent" or p_idx is not None or c_loc is not None or exp_ch != kn["fields"][cnt_field]:
+                    raise ConversionError(f"invalid parent hierarchy metadata on segment {seg_idx}")
+            elif st_type in {"NPCGENFILEAIGEN", "NPCGENFILERES"}:
+                if hier.get("role") != "child" or not isinstance(p_idx, int) or not isinstance(c_loc, int) or c_loc < 0 or exp_ch != 0:
+                    raise ConversionError(f"invalid child hierarchy metadata on segment {seg_idx}")
+                if p_idx not in by_seg:
+                    raise ConversionError(f"orphan child segment {seg_idx} missing parent {p_idx}")
+                parent_type = by_seg[p_idx]["known"]["structural_type"]
+                expected_parent = "NPCGENFILEAREA7" if st_type == "NPCGENFILEAIGEN" else "NPCGENFILERESAREA7"
+                if parent_type != expected_parent:
+                    raise ConversionError(f"child segment {seg_idx} linked to incompatible parent type {parent_type}")
+                children_of.setdefault(p_idx, []).append(rec)
+            else:
+                if hier.get("role") != "standalone" or p_idx is not None or c_loc is not None or exp_ch != 0:
+                    raise ConversionError(f"invalid standalone hierarchy metadata on segment {seg_idx}")
+
+        for seg_idx, rec in by_seg.items():
+            kn = rec["known"]
+            st_type = kn["structural_type"]
+            if st_type in {"NPCGENFILEAREA7", "NPCGENFILERESAREA7"}:
+                exp_n = kn["hierarchy"]["expected_child_count"]
+                actual = children_of.get(seg_idx, [])
+                if len(actual) != exp_n:
+                    raise ConversionError(f"incomplete child set for parent {seg_idx}: {len(actual)} != {exp_n}")
+                running_off = kn["end_offset"]
+                for expected_local, ch in enumerate(actual):
+                    ck = ch["known"]
+                    if ck["segment_index"] != seg_idx + 1 + expected_local:
+                        raise ConversionError(f"non-contiguous child segment_index under parent {seg_idx}")
+                    if ck["hierarchy"]["child_local_index"] != expected_local:
+                        raise ConversionError(f"non-contiguous child_local_index under parent {seg_idx}")
+                    if ck["source_offset"] != running_off:
+                        raise ConversionError(f"byte gap between parent {seg_idx} and child {ck['segment_index']}")
+                    running_off = ck["end_offset"]
+
+    @classmethod
+    def reconstruct_npcgen(
+        cls,
+        converted: dict[str, Any],
+        store: Any,
+        *,
+        header_segment: dict[str, Any] | None = None,
+        full_source_size: int | None = None,
+        full_source_sha256: str | None = None,
+    ) -> bytes:
+        """Mechanism B: reconstruct bytes from converted IR + associated private binary store without reading source."""
+        from toolkit.extraction.npcgen import (
+            NPCGEN_HEADER_BYTES,
+            NpcgenFormatError,
+            _ensure_safe_store_dir,
+            pack_v10_record_fields,
+            validate_npcgen_schema,
+        )
+        try:
+            validate_npcgen_schema(converted)
+        except NpcgenFormatError as error:
+            raise ConversionError(f"converted IR failed schema check: {error}") from error
+        if converted.get("ir_type") != "npcgen_catalog":
+            raise ConversionError("converted IR is not npcgen_catalog")
+        check_copy = {k: v for k, v in converted.items() if k != "result_hash"}
+        if sha256(check_copy) != converted.get("result_hash"):
+            raise ConversionError("converted IR result_hash mismatch (corrupted IR document)")
+
+        records = converted["records"]
+        cls._validate_npcgen_v10_hierarchy(records)
+        store_root = _ensure_safe_store_dir(Path(store.root))
+
+        chunks: list[bytes] = []
+        is_full = header_segment is not None or full_source_size is not None or full_source_sha256 is not None
+        if is_full:
+            if not isinstance(header_segment, dict):
+                raise ConversionError("full Reconstruction B requires header_segment metadata")
+            hp = store_root / header_segment.get("private_reference", "")
+            if not hp.is_file():
+                raise ConversionError("missing associated private header artifact")
+            hbar = hp.read_bytes()
+            if len(hbar) != NPCGEN_HEADER_BYTES or len(hbar) != header_segment.get("record_size") or _digest(hbar) != header_segment.get("record_sha256"):
+                raise ConversionError("corrupted associated private header artifact")
+            chunks.append(hbar)
+            expected_cursor = NPCGEN_HEADER_BYTES
+        else:
+            expected_cursor = -1
+
+        pack_cache: dict[str, bytes] = {}
+        for rec in records:
+            norm = cls._normalize_record(rec, "npcgen_catalog")
+            kn = norm["known"]
+            opaque = norm["unknown"]["opaque_record"]
+            try:
+                from_ir_bytes = pack_v10_record_fields(kn["structural_type"], kn["fields"])
+            except NpcgenFormatError as error:
+                raise ConversionError(f"corrupted converted fields: {error}") from error
+
+            pack_rel = opaque.get("pack_reference")
+            if not isinstance(pack_rel, str) or not pack_rel:
+                raise ConversionError("missing associated binary pack_reference")
+            if pack_rel not in pack_cache:
+                pp = store_root / pack_rel
+                if not pp.is_file():
+                    raise ConversionError(f"missing associated binary artifact {pack_rel}")
+                pack_cache[pack_rel] = pp.read_bytes()
+            pbuf = pack_cache[pack_rel]
+            poff = opaque.get("pack_offset")
+            psz = opaque.get("record_size")
+            if not isinstance(poff, int) or not isinstance(psz, int) or poff < 0 or psz <= 0 or poff + psz > len(pbuf):
+                raise ConversionError("invalid associated binary pack offset/size")
+            assoc_bytes = pbuf[poff : poff + psz]
+            if assoc_bytes != from_ir_bytes or _digest(assoc_bytes) != opaque.get("record_sha256"):
+                raise ConversionError("mismatch between converted IR binary fields and associated binary artifact")
+            if is_full:
+                if kn["source_offset"] != expected_cursor:
+                    raise ConversionError("gap or missing segment detected during full Reconstruction B")
+                expected_cursor += psz
+            chunks.append(from_ir_bytes)
+
+        rebuilt = b"".join(chunks)
+        if full_source_size is not None and len(rebuilt) != full_source_size:
+            raise ConversionError("full Reconstruction B size mismatch")
+        if full_source_sha256 is not None and _digest(rebuilt).casefold() != full_source_sha256.casefold():
+            raise ConversionError("full Reconstruction B SHA-256 mismatch")
+        return rebuilt
 
 
 def convert_payload(payload: dict[str, Any]) -> dict[str, Any]:

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.32-lot024 — TK-03-E06: atualização oficial do toolkit e extração/conversão estrutural NPCGen v10
+
+- revisado e aprovado `E06-P1` complementar (`npcgen.py` `0.2.0`, `npcgen-catalog-0.1.json`, `data_converter.py` `0.5.0`, `test_tk06.py`) preservando compatibilidade retroativa da API `0.1`, preservação bit a bit IEEE-754 `float32`, flags `uint8`, `szName[128]` (`encoding = UNKNOWN`), campos descartados por `gs` e reconstrução `B` por IR convertida + store binário associado;
+- aprovadas sequencialmente `E06-P2` (revalidação estrutural), `E06-P3` (Piloto A de `10` registros), `E06-P4` (Piloto B independente, `0` divergências em `9` dimensões) e `E06-P5` (`37.597` segmentos / `37.596` registros estruturais convertidos, `100,0%` cobertura, `0` resíduos, dupla reconstrução `A` e `B` de `2.217.119` B com `0` diferenças e SHA-256 `4217fc2e...`);
+- classificado `TK-03-E06` como `PARTIAL / PRIVATE_STRUCTURAL_NPCGEN_EXTRACTION_AND_CONVERSION_VALIDATED`, preservando os estados históricos anteriores, `V01..V10` (`V01 PASS`, `V02 PASS`, `V03 EVIDENCE_ONLY`, `V04 PARTIAL`, `V05..V09 NOT_TESTED`, `V10 PASS`) e `E06-P6` em `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`;
+- atualizado o inventário privado acumulado de `9.556` para `47.152` (`+37.596` registros estruturais individuais de `E06`), preservando as `111` fórmulas oficiais (`63` asserções) e todos os documentos históricos de `R1` e `LOTE-023`.
+
 ## v0.1.31-lot023 — TK-03-E06-R1: recuperação estrutural e validação empírica NPCGen v10
 
 - consolidados `TK-03-E06-R1-A`, `R1-B00..B06` (`CNPCGenMan::Load` em `gs`) e `R1-V` (`PASS_EXACT_EOF` em `npcgen.data` v10);

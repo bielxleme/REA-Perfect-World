@@ -1,23 +1,182 @@
 {
   "artifact": "TK-03-E06 NPCGen",
-  "classification": "BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+  "classification": "PARTIAL / PRIVATE_STRUCTURAL_NPCGEN_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "historical_classifications_preserved": [
+    "TK-03-E06 / BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+    "TK-03-E06 / READY_FOR_P2_REVALIDATION"
+  ],
+  "contract": {
+    "ir_type": "npcgen_catalog",
+    "schema": "toolkit/schemas/npcgen-catalog-0.1.json",
+    "contract_version": "0.1",
+    "schema_version": "0.1",
+    "extractor_version": "0.2.0",
+    "converter_version": "0.5.0",
+    "layout_version": 10
+  },
   "source": {
+    "canonical_server_path": "/PWServer/gamed/config/world/npcgen.data",
     "size_bytes": 2217119,
     "sha256": "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4",
     "version": 10,
-    "scope": "single private allow-listed source; no path published"
+    "scope": "single private allow-listed source; read-only descriptor access; no host path published",
+    "pre_and_post_sha256_verified_across_p2_p3_p4_p5": true
   },
   "header_aggregates": {
     "creature_sets": 12972,
     "resource_sets": 2237,
     "dynamics": 1157,
     "controllers_triggers": 455,
-    "classification": "PROVEN_HEADER_AGGREGATES_ONLY"
+    "classification": "PROVEN_V10_HEADER_AND_INDIVIDUAL_SEGMENTS"
   },
-  "private_checkpoint_sha256": "f028df3ebed5165c275a67dc0d069f4953a71b6164fb6883a2ffea14b39a19b9",
-  "converted_records": 0,
-  "inventory_accumulated_private_records_or_values": 9556,
-  "stages": {"P1": "VALIDATED_SYNTHETIC_CONTRACT", "P2": "VALIDATED_IDENTITY_HEADER_ONLY", "P3": "NOT_STARTED", "P4": "NOT_STARTED", "P5": "NOT_STARTED"},
+  "counts_by_type": {
+    "HEADER_V10": 1,
+    "NPCGENFILEAREA7": 12972,
+    "NPCGENFILEAIGEN": 16708,
+    "NPCGENFILERESAREA7": 2237,
+    "NPCGENFILERES": 4067,
+    "NPCGENFILEDYNOBJ10": 1157,
+    "NPCGENFILECTRL8": 455,
+    "total_segments": 37597,
+    "structural_records_excluding_header": 37596
+  },
+  "child_aggregates": {
+    "G_sum_iNumGen": 16708,
+    "iNumGen_min": 0,
+    "iNumGen_max": 7,
+    "creature_areas_with_zero_children": 20,
+    "R_sum_iNumRes": 4067,
+    "iNumRes_min": 0,
+    "iNumRes_max": 7,
+    "resource_areas_with_zero_children": 1
+  },
+  "regions": {
+    "header": {
+      "start": 0,
+      "end": 20,
+      "size": 20
+    },
+    "region1_creatures": {
+      "start": 20,
+      "end": 1923512,
+      "size": 1923492
+    },
+    "region2_resources": {
+      "start": 1923512,
+      "end": 2098806,
+      "size": 175294
+    },
+    "region3_dynamics": {
+      "start": 2098806,
+      "end": 2126574,
+      "size": 27768
+    },
+    "region4_controllers": {
+      "start": 2126574,
+      "end": 2217119,
+      "size": 90545
+    },
+    "coverage_percent": 100.0,
+    "final_cursor": 2217119,
+    "residual_bytes": 0
+  },
+  "p2_revalidation": {
+    "r1v_manifest_sha256": "ef81b8d3b26bee9bdd6b2507c5ce6f8bae57f61df6fc39eb18447e0ab641f2c3",
+    "matches_r1v_manifest": true
+  },
+  "pilot_p3_p4": {
+    "selected_count": 10,
+    "selected_segment_indices": [
+      957,
+      958,
+      959,
+      2826,
+      32148,
+      32149,
+      32150,
+      32151,
+      35985,
+      37142
+    ],
+    "selected_tier": "priority_2_both_multi_plus_r1_zero",
+    "priority_1_full_4_areas_feasible": false,
+    "priority_1_min_records": 11,
+    "priority_1_infeasibility_note": "0 resource areas have iNumRes == 2 (min iNumRes >= 2 is 3), so simultaneous R1(0)+R1(2)+R2(0)+R2(3)+R3+R4 requires 11 > 10 records; priority_2 covers all 4 regions, all 6 structural types, R1(0), R1(2), R2(3), R3, and R4 in 10 records with full hierarchies",
+    "pilot_a_manifest_sha256": "828e71431de5c1deb90710ddae511ccb15ecb758792f00226c003b28e8ff5088",
+    "pilot_b_manifest_sha256": "828e71431de5c1deb90710ddae511ccb15ecb758792f00226c003b28e8ff5088",
+    "extraction_result_hash": "83da9304cf3a1d41aa67be951a9339be4c56bd0a2ddddffc91fadf50b8041fda",
+    "converted_result_hash": "2b385fc475f46fa8a6bd00214af0b7d1ce52bdbd93f2834c40097cee97bc071b",
+    "reconstructed_selected_bytes": 587,
+    "reconstructed_selected_a_sha256": "3ac8c44247a811ab81fbd21483f49d80908d219a925fcae40b1b98b0588c9205",
+    "reconstructed_selected_b_sha256": "3ac8c44247a811ab81fbd21483f49d80908d219a925fcae40b1b98b0588c9205",
+    "p4_divergences_count": 0
+  },
+  "expansion_p5": {
+    "extraction_result_hash": "b2cfe638d8f3e34cc1d4c7c08080eea92dddce08e4f39615410237a72d528249",
+    "converted_result_hash": "12c19d129db1a6efdc72d971ea61dc9782ccf9561e950c4dc17f62fa34107b7a",
+    "extraction_json_sha256": "bde068053a7f78bf25a69d459468b750d728129cc1a4619bd7bfe8802de200f4",
+    "converted_json_sha256": "cf7f69180e9c63b34edf51c548582273f31483e1f9577b5d427f8944ae6828af",
+    "reconstruction_a_from_extracted_segments": {
+      "size_bytes": 2217119,
+      "byte_differences": 0,
+      "sha256": "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4",
+      "status": "VALIDATED"
+    },
+    "reconstruction_b_from_converted_ir_and_binary_store": {
+      "size_bytes": 2217119,
+      "byte_differences": 0,
+      "sha256": "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4",
+      "status": "VALIDATED"
+    },
+    "semantic_serialization_c": {
+      "status": "NOT_PROVEN_FUTURE_SCOPE"
+    },
+    "pilot_records_verified_in_expansion": 10,
+    "pilot_vs_expansion_mismatches": 0
+  },
+  "historical_blocked_probe_checkpoint_sha256": "f028df3ebed5165c275a67dc0d069f4953a71b6164fb6883a2ffea14b39a19b9",
+  "private_checkpoint_sha256": "e7f97d948b91c10e4547d4e29f4512a6b96ef7092dedb771c7d4f71284a056b5",
+  "inventory_previous_private_records_or_values": 9556,
+  "converted_records": 37596,
+  "inventory_accumulated_private_records_or_values": 47152,
+  "stages": {
+    "P1": "VALIDATED_OFFICIAL_V10_CONTRACT_AND_SYNTHETIC_SUITE",
+    "P2": "VALIDATED_V10_STRUCTURAL_REVALIDATION",
+    "P3": "VALIDATED_PILOT_A_10_RECORDS",
+    "P4": "VALIDATED_PILOT_B_INDEPENDENT_REPEATABILITY",
+    "P5": "VALIDATED_FULL_EXPANSION_AND_DUAL_RECONSTRUCTION",
+    "P6": "PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT"
+  },
+  "acceptance_matrix_v01_v10": {
+    "V01": "PASS",
+    "V02": "PASS",
+    "V03": "EVIDENCE_ONLY",
+    "V04": "PARTIAL",
+    "V05": "NOT_TESTED",
+    "V06": "NOT_TESTED",
+    "V07": "NOT_TESTED",
+    "V08": "NOT_TESTED",
+    "V09": "NOT_TESTED",
+    "V10": "PASS"
+  },
+  "resources_economic_profile": {
+    "cpu_limit_percent": 25,
+    "memory_limit_mib": 512,
+    "timeout_limit_s": 900,
+    "p2_peak_memory_mib": 60.77,
+    "p3_peak_memory_mib": 80.56,
+    "p4_peak_memory_mib": 81.17,
+    "p5_peak_memory_mib": 271.65,
+    "p5_elapsed_s": 12.5002
+  },
   "raw_source_in_git": false,
-  "limitations": ["individual entry layout NOT_DECODED", "all bytes after fixed header remain opaque", "no semantic field or external reference inference"]
+  "limitations": [
+    "external references (dwID, idTemplate, dwDynObjID, iPathID, idCtrl/idController) remain NOT_DECODED",
+    "MONSTER_TYPE <-> MONSTER_ESSENCE relation remains NOT_DECODED; no numeric ID equality assumed",
+    "NPCGENFILECTRL8.szName[128] encoding remains UNKNOWN; raw 128 bytes preserved without re-encoding",
+    "temporal, angular, and scale units remain UNPROVEN_RAW_STORED_VALUE",
+    "fields discarded in RAM by CNPCGenMan::Load (bInitGen, bValidOnce, dwGenID) preserved structurally; external editor semantics remain UNVERIFIED",
+    "mechanism C (future semantic serialization without raw preserved artifacts) is not proven",
+    "functional runtime NPCGen spawn system is NOT_TESTED and not implemented"
+  ]
 }

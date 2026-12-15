@@ -1,15 +1,88 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://rea-perfect-world.invalid/toolkit/npcgen-catalog-0.1.json",
-  "title": "NPCGen investigative catalog",
+  "title": "NPCGen investigative extraction and converted IR catalog (0.1)",
+  "description": "Backward-compatible 0.1 structural contract for NPCGen v10 extraction and DataConverter IR envelopes. Preserves opaque bytes, hierarchy, raw binary representations, UNKNOWN string encoding, and NOT_DECODED external references.",
   "type": "object",
-  "required": ["source_scope", "format", "category", "classification", "records"],
-  "properties": {
-    "source_scope": {"enum": ["synthetic", "investigative_ir"]},
-    "format": {"const": "json-ir"},
-    "category": {"const": "npcgen_catalog"},
-    "classification": {"type": "string"},
-    "records": {"type": "array"}
-  },
-  "additionalProperties": true
+  "oneOf": [
+    {
+      "title": "Extraction investigative IR envelope",
+      "required": ["source_scope", "format", "category", "classification", "records"],
+      "properties": {
+        "source_scope": {"enum": ["synthetic", "investigative_ir"]},
+        "format": {"const": "json-ir"},
+        "category": {"const": "npcgen_catalog"},
+        "classification": {"type": "string", "minLength": 1},
+        "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+      },
+      "additionalProperties": true
+    },
+    {
+      "title": "Converted toolkit IR envelope",
+      "required": [
+        "contract_version",
+        "schema_version",
+        "ir_type",
+        "records",
+        "provenance",
+        "classification",
+        "limitations",
+        "result_hash"
+      ],
+      "properties": {
+        "contract_version": {"const": "0.1"},
+        "schema_version": {"const": "0.1"},
+        "ir_type": {"const": "npcgen_catalog"},
+        "records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/converted_record"}},
+        "provenance": {"type": "object"},
+        "classification": {"enum": ["PARTIAL", "UNVERIFIED", "BLOCKED"]},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": true
+    }
+  ],
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": ["original_id", "known", "unknown"],
+      "properties": {
+        "original_id": {"type": "string", "minLength": 1},
+        "index": {"type": ["integer", "null"], "minimum": 0},
+        "known": {
+          "type": "object",
+          "required": ["source_index", "region_kind", "source_offset", "source_size", "references"],
+          "properties": {
+            "source_index": {"type": "integer", "minimum": 0},
+            "region_kind": {"type": "string", "minLength": 1},
+            "source_offset": {"type": "integer", "minimum": 0},
+            "source_size": {"type": "integer", "minimum": 1},
+            "references": {
+              "type": "object",
+              "required": ["state"],
+              "properties": {
+                "state": {"const": "NOT_DECODED"}
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "unknown": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "converted_record": {
+      "allOf": [
+        {"$ref": "#/$defs/record"},
+        {
+          "type": "object",
+          "required": ["unknown_available"],
+          "properties": {
+            "unknown_available": {"const": true}
+          }
+        }
+      ]
+    }
+  }
 }
