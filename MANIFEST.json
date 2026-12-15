@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.29-lot021",
+  "documentationVersion": "0.1.30-lot022",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -171,6 +171,22 @@
       "reviewedOn": "2026-12-14",
       "result": "Explicit authorization for selective private MONSTER_TYPE and MONSTER_ESSENCE extraction and conversion; no authorization for inferred relations or external dependencies.",
       "auditPath": "history/TK-03-E04-REPORT.md"
+    },
+    {
+      "id": "SRC-023",
+      "kind": "tk-03-e06-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-15",
+      "result": "Explicit authorization for one private, read-only NPCGen integrity/header probe and synthetic structural contracts; individual segmentation had to block P3–P5 if not independently proven.",
+      "auditPath": "history/TK-03-E06-REPORT.md"
+    },
+    {
+      "id": "SRC-024",
+      "kind": "lot-022-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-15",
+      "result": "Explicit authorization to consolidate the blocked E06 result and prepare, without starting, the E06-R1 evidence-recovery plan.",
+      "auditPath": "history/LOT-022-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -301,6 +317,14 @@
       "status": "READY_FOR_MANUAL_PUSH",
       "evidencePath": "history/LOT-020-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-020-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-022",
+      "scope": "NPCGen structural investigation and blocked checkpoint",
+      "source": "SRC-024",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-022-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-022-CHECKPOINT.md"
     }
   ],
   "decisions": [

@@ -1,0 +1,23 @@
+{
+  "artifact": "TK-03-E06 NPCGen",
+  "classification": "BLOCKED / INDIVIDUAL_SEGMENTATION_UNVERIFIED",
+  "source": {
+    "size_bytes": 2217119,
+    "sha256": "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4",
+    "version": 10,
+    "scope": "single private allow-listed source; no path published"
+  },
+  "header_aggregates": {
+    "creature_sets": 12972,
+    "resource_sets": 2237,
+    "dynamics": 1157,
+    "controllers_triggers": 455,
+    "classification": "PROVEN_HEADER_AGGREGATES_ONLY"
+  },
+  "private_checkpoint_sha256": "f028df3ebed5165c275a67dc0d069f4953a71b6164fb6883a2ffea14b39a19b9",
+  "converted_records": 0,
+  "inventory_accumulated_private_records_or_values": 9556,
+  "stages": {"P1": "VALIDATED_SYNTHETIC_CONTRACT", "P2": "VALIDATED_IDENTITY_HEADER_ONLY", "P3": "NOT_STARTED", "P4": "NOT_STARTED", "P5": "NOT_STARTED"},
+  "raw_source_in_git": false,
+  "limitations": ["individual entry layout NOT_DECODED", "all bytes after fixed header remain opaque", "no semantic field or external reference inference"]
+}

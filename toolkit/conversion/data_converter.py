@@ -21,8 +21,8 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.4.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir"}
+CONVERTER_VERSION = "0.5.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
@@ -257,6 +257,22 @@ class DataConverter:
                     raise ConversionError("premium offer exact decimal representation is required")
                 if not isinstance(offer.get("unknown_words"), list) or len(offer["unknown_words"]) != 6 or any(not isinstance(value, int) or not 0 <= value <= 0xffffffff for value in offer["unknown_words"]):
                     raise ConversionError("premium offer must preserve six uninterpreted words")
+        if category == "npcgen_catalog":
+            known = result["known"]
+            if not isinstance(known, dict):
+                raise ConversionError("npcgen catalog known fields must be an object")
+            required = ("source_index", "region_kind", "source_offset", "source_size", "references")
+            if any(field not in known for field in required):
+                raise ConversionError("npcgen catalog requires provenance-bound structural fields")
+            if not isinstance(known["source_index"], int) or known["source_index"] < 0:
+                raise ConversionError("npcgen source index must be non-negative")
+            if not isinstance(known["region_kind"], str) or not known["region_kind"]:
+                raise ConversionError("npcgen region kind is required")
+            if any(not isinstance(known[field], int) or known[field] < 0 for field in ("source_offset", "source_size")) or known["source_size"] == 0:
+                raise ConversionError("npcgen source range is invalid")
+            references = known["references"]
+            if not isinstance(references, dict) or references.get("state") != "NOT_DECODED":
+                raise ConversionError("npcgen references must remain NOT_DECODED without independent proof")
         return result
 
     @staticmethod
@@ -358,7 +374,7 @@ class DataConverter:
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
         recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence", "premium_shop_catalog"}
         monster_categories = {"monster_type", "monster_essence"}
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("characters_attributes" if output["ir_type"] in monster_categories else "characters_attributes")))
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         # A record count is not a crafting formula. Recipe V05 intentionally

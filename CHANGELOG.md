@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.1.30-lot022 — TK-03-E06: checkpoint NPCGen bloqueado
+
+- consolidado o resultado de E06 sem alegar conversão individual: identidade e
+  cabeçalho comprovados, regiões posteriores opacas e P3–P5 não iniciados;
+- documentado o plano R1 não autorizativo, priorizando a recuperação de
+  evidências sanitizadas antes de qualquer nova fonte ou investigação estática;
+- preservados o checkpoint privado, V01–V10, fórmulas, lacunas e referências
+  `NOT_DECODED`.
+
+## Unreleased — TK-03-E06: NPCGen
+
+- formalizado o contrato estrutural de NPCGen, com fixture sintética, schema,
+  conversor e rejeições para layout ambíguo, preservando regiões opacas;
+- confirmados exclusivamente identidade e cabeçalho v10 da fonte privada
+  autorizada; P3–P5 não foram iniciados por falta de segmentação individual
+  comprovada;
+- preservado o bloqueio, referências `NOT_DECODED` e ausência de dados
+  proprietários no repositório.
+
 ## v0.1.29-lot021 — TK-03-E05: catálogo Premium
 
 - Adicionado conversor estrutural privado para o catálogo premium autorizado,

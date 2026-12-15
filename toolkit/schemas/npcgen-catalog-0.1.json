@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.invalid/toolkit/npcgen-catalog-0.1.json",
+  "title": "NPCGen investigative catalog",
+  "type": "object",
+  "required": ["source_scope", "format", "category", "classification", "records"],
+  "properties": {
+    "source_scope": {"enum": ["synthetic", "investigative_ir"]},
+    "format": {"const": "json-ir"},
+    "category": {"const": "npcgen_catalog"},
+    "classification": {"type": "string"},
+    "records": {"type": "array"}
+  },
+  "additionalProperties": true
+}
