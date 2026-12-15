@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.29-lot021 — TK-03-E05: catálogo Premium
+
+- Adicionado conversor estrutural privado para o catálogo premium autorizado,
+  com reconstrução byte a byte, validação independente e sem publicação de
+  dados proprietários.
+
 ## 0.1.27-lot019 — Receitas e conversão privada seletiva
 
 - executada localmente a extração/conversão privada seletiva das listas lógicas `67`–`69` de receitas: `16` tipos principais, `55` subtipos e `1.879` receitas, com piloto A/B determinístico e expansão condicionada;

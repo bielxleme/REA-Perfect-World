@@ -26,6 +26,8 @@
 - [Manifesto de integridade do LOTE-011](history/recovery_batches/LOT-011-MANIFEST.json)
 - [Checkpoint local do LOTE-011](history/LOT-011-CHECKPOINT.md)
 - [Checkpoint local do LOTE-010](history/LOT-010-CHECKPOINT.md)
+- [Consolidação LOTE-021 — catálogo Premium](history/LOT-021-CONSOLIDATION.md)
+- [Checkpoint LOTE-021](history/LOT-021-CHECKPOINT.md)
 - [Consolidação LOTE-017 — extração seletiva](history/LOT-017-CONSOLIDATION.md)
 - [Checkpoint LOTE-017](history/LOT-017-CHECKPOINT.md)
 - [Lacunas técnicas consolidadas do LAB-007](history/LAB-007-TECHNICAL-GAPS.md)

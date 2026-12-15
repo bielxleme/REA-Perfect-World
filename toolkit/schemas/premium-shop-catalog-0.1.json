@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rea-toolkit/premium-shop-catalog-0.1",
+  "title": "Investigative premium shop catalog",
+  "type": "object",
+  "required": ["contract_version", "schema_version", "ir_type", "records", "provenance", "classification", "limitations"],
+  "properties": {
+    "ir_type": {"const": "premium_shop_catalog"},
+    "records": {"type": "array", "minItems": 1},
+    "classification": {"type": "string"},
+    "limitations": {"type": "array"}
+  },
+  "additionalProperties": true
+}

@@ -81,3 +81,12 @@ Sob autorização isolada, TK-03 aceita `monster_type` e `monster_essence` do
 estruturais. O contrato preserva offsets observados e a referência opaca do
 registro; não cria relação por igualdade de ID e não interpreta IA, habilidades,
 drops, NPCGen ou recursos. Consulte `history/TK-03-E04-REPORT.md`.
+
+## Adendo TK-03-E05 — catálogo premium
+
+Sob autorização isolada, TK-03 aceita somente a representação estrutural de
+`premium_shop_catalog`: 64 registros, oito slots de categoria e quatro slots
+de oferta por registro. Preços brutos e sua representação decimal exata são
+preservados sem inferir regra econômica; referências de produto e campos
+auxiliares continuam `NOT_DECODED`. Consulte
+`history/TK-03-E05-REPORT.md` e `toolkit/TK03-E05-MANIFEST.json`.

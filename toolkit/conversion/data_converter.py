@@ -21,8 +21,8 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.3.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir"}
+CONVERTER_VERSION = "0.4.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
@@ -233,6 +233,30 @@ class DataConverter:
             for expected_slot, ingredient in enumerate(ingredients):
                 if not isinstance(ingredient, dict) or ingredient.get("slot") != expected_slot or any(not isinstance(ingredient.get(field), int) or not 0 <= ingredient[field] <= 0xffffffff for field in ("original_id", "quantity")):
                     raise ConversionError("recipe ingredient slots must preserve direct uint32 fields")
+        if category == "premium_shop_catalog":
+            known = result["known"]
+            if not isinstance(known, dict):
+                raise ConversionError("premium catalog known fields must be an object")
+            required_scalars = ("source_index", "activation_raw", "category_slot", "sub_category_raw", "item_quantity_raw")
+            if any(not isinstance(known.get(field), int) for field in required_scalars):
+                raise ConversionError("premium catalog direct scalar fields must be preserved integers")
+            if known["source_index"] < 0 or known["category_slot"] not in range(8):
+                raise ConversionError("premium catalog source index or category slot is invalid")
+            reference = known.get("item_reference")
+            if not isinstance(reference, dict) or not isinstance(reference.get("raw_item_id"), int) or reference.get("state") != "NOT_DECODED":
+                raise ConversionError("premium product reference must remain NOT_DECODED without independent proof")
+            offers = known.get("offer_slots")
+            if not isinstance(offers, list) or len(offers) != 4:
+                raise ConversionError("premium catalog requires exactly four preserved offer slots")
+            for slot, offer in enumerate(offers):
+                if not isinstance(offer, dict) or offer.get("slot") != slot:
+                    raise ConversionError("premium offer slots must retain deterministic positions")
+                if any(not isinstance(offer.get(field), int) or not 0 <= offer[field] <= 0xffffffff for field in ("price_raw_centigold", "expire_time_raw", "duration_raw")):
+                    raise ConversionError("premium offer direct raw values must be uint32")
+                if not isinstance(offer.get("price_gold_decimal"), str) or not offer["price_gold_decimal"].replace(".", "", 1).isdigit():
+                    raise ConversionError("premium offer exact decimal representation is required")
+                if not isinstance(offer.get("unknown_words"), list) or len(offer["unknown_words"]) != 6 or any(not isinstance(value, int) or not 0 <= value <= 0xffffffff for value in offer["unknown_words"]):
+                    raise ConversionError("premium offer must preserve six uninterpreted words")
         return result
 
     @staticmethod
@@ -332,7 +356,7 @@ class DataConverter:
 
     @staticmethod
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
-        recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence"}
+        recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence", "premium_shop_catalog"}
         monster_categories = {"monster_type", "monster_essence"}
         category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("characters_attributes" if output["ir_type"] in monster_categories else "characters_attributes")))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
