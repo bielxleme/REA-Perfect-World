@@ -32,3 +32,12 @@ As contagens acima são as da entrega original do TK-01. A estabilização acres
 | Causa de falha persistente e sanitizada | `VALIDATED` | falha de memória real e traceback longo sintético |
 | Recuperação explícita de `FAILED` | `VALIDATED` | sem retentativa automática; resultado não verificado rejeitado |
 | Temporização dos testes TK-01 | `VALIDATED` | sincronização pelo estado persistido; conjunto repetido 5 vezes |
+
+### Revisão `v0.1.39-lot030-r1`
+
+| Critério | Estado | Evidência |
+|---|---|---|
+| Cancelamento aceito impede `COMPLETED` e cache | `VALIDATED` | confirmação interceptada, falha do worker, queda do coordenador e corrida pela CLI |
+| PAUSE e STOP no próximo limite seguro | `VALIDATED` | operação sem ponto seguro termina; STOP impede a onda seguinte |
+| Coordenador antigo ativo preservado | `VALIDATED` | somente Windows, com lock antigo simulado |
+| Diagnósticos sensíveis privados | `VALIDATED` | amostras sintéticas e erro da CLI; sanitização por padrões |

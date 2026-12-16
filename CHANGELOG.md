@@ -1,11 +1,16 @@
 # Changelog
 
+## v0.1.39-lot030-r1 — Revisão definitiva da estabilização do TK-01
+
+- cancelamento aceito antes da confirmação passa a prevalecer (`CANCELLED`, sem cache nem saída), inclusive em operações sem ponto seguro, falha do worker ou queda do coordenador;
+- coordenador anterior ao LOTE-030 com o lock aberto deixa de ter tarefas recuperadas (Windows); sanitização ampliada, inclusive nas mensagens da CLI;
+- `161` testes (`157 PASS, 0 FAIL, 4 SKIP`) e TK-01 repetido `5` vezes; fórmulas e inventário inalterados; `v0.1.38-lot030` preservada sem estas correções.
+
 ## v0.1.38-lot030 — Estabilização corretiva do TK-01 (processador em lote)
 
 - corrigidos: status ou nova instância alterando tarefas ativas; pausa, cancelamento e STOP entre processos; worker órfão após encerramento do coordenador; causa de falha perdida; e aceitação de saída não verificada;
 - `batch-resume --id` passa a recuperar tarefas `FAILED`, sem retentativa automática; erros do processador na CLI saem como JSON;
 - adicionado `test_tk01_control.py` (suíte total em `151` testes: `147 PASS, 0 FAIL, 4 SKIP`) e removidas esperas fixas de `test_tk01.py`; fórmulas e inventário inalterados; gatilho da falha intermitente do LOTE-029 segue `UNVERIFIED`.
-
 ## v0.1.37-lot029 — TK-03-E11: extração e conversão estrutural de Regiões e Territórios (`precinct.sev` v6, `region.sev` v5)
 
 - recuperados estaticamente em `gs` os dois layouts e implementados `territories.py` (`0.1.0`), `precinct-catalog-0.1.json`, `region-catalog-0.1.json`, suporte `precinct_catalog`/`region_catalog` em `data_converter.py` (`0.10.0`) e `test_tk11.py` (suíte total em `136` testes: `132 PASS, 0 FAIL, 4 SKIP`);

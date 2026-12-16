@@ -9,6 +9,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
 import unittest
 from ctypes import wintypes
@@ -17,7 +18,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from toolkit.batch.processor import BatchError, BatchProcessor, BatchTask, WindowsJob
+from toolkit.batch import processor as processor_module
+from toolkit.batch.processor import BatchError, BatchProcessor, BatchTask, StopRequired, WindowsJob
 from toolkit.core.foundation import Config, ResourceProfile
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -329,6 +331,133 @@ class TK01ControlTests(unittest.TestCase):
         completed = subprocess.run([sys.executable, "-B", "-m", "toolkit.batch.processor", "--worker", str(spec)], cwd=REPOSITORY, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=WAIT_SECONDS)
         self.assertEqual(completed.returncode, 4)
         self.assertFalse(output.exists())
+
+    def during_confirmation(self, processor: BatchProcessor, action) -> str:
+        """Run ``action`` after the worker finished and before its result is confirmed."""
+        original = processor_module.file_hash
+
+        def hooked(path):
+            action()
+            return original(path)
+
+        with patch.object(processor_module, "file_hash", hooked):
+            return processor.run_ready()
+
+    def output_of(self, task_id: str) -> Path:
+        return self.root / "workspace" / "converted" / "results" / f"{task_id}.json"
+
+    def cache_total(self) -> int:
+        return self.query("SELECT COUNT(*) AS total FROM cache_entries")[0]["total"]
+
+    def test_cancel_accepted_before_confirmation_discards_the_result(self) -> None:
+        processor = self.processor(); processor.submit(self.task("late"))
+        self.during_confirmation(processor, lambda: self.processor().cancel("late"))
+        self.assertEqual(self.status("late"), "CANCELLED")
+        self.assertEqual(self.cache_total(), 0)
+        self.assertFalse(self.output_of("late").exists())
+        self.assertIsNone(processor.store.row("late")["output_path"])
+
+    def test_cancel_accepted_wins_over_a_worker_failure(self) -> None:
+        processor = self.processor(); processor.submit(self.task("broken", operation="fail"))
+        original = processor_module.failure_diagnostic
+
+        def cancel_first(*arguments):
+            self.processor().cancel("broken")
+            return original(*arguments)
+
+        with patch.object(processor_module, "failure_diagnostic", cancel_first):
+            processor.run_ready()
+        self.assertEqual(self.status("broken"), "CANCELLED")
+        with self.assertRaises(ValueError):
+            processor.resume("broken")
+
+    def test_cancel_after_confirmation_is_rejected(self) -> None:
+        processor = self.processor(); processor.submit(self.task("early")); processor.run_ready()
+        with self.assertRaises(ValueError):
+            self.processor().cancel("early")
+        self.assertEqual((self.status("early"), self.cache_total()), ("COMPLETED", 1))
+
+    def test_racing_cancel_is_either_honoured_or_rejected(self) -> None:
+        processor = self.processor()
+        for index in range(4):
+            task_id = f"race-{index}"
+            processor.submit(self.task(task_id, payload={"value": index}))
+            runner = threading.Thread(target=processor.run_ready); runner.start()
+            wait_for(lambda: self.status(task_id) != "PENDING", "task never started")
+            time.sleep(index * 0.15)
+            code, _ = self.cli("batch-cancel", "--id", task_id)
+            runner.join(timeout=WAIT_SECONDS); self.assertFalse(runner.is_alive())
+            published = len(self.query("SELECT 1 FROM cache_entries WHERE provenance_json LIKE ?", f'%"{task_id}"%'))
+            self.assertEqual((self.status(task_id), published), ("CANCELLED", 0) if code == 0 else ("COMPLETED", 1))
+
+    def test_accepted_cancel_survives_an_interrupted_coordinator(self) -> None:
+        processor = self.processor(); processor.submit(self.task("orphaned"))
+        processor.store.transition("orphaned", "RUNNING", "synthetic coordinator interruption")
+        processor.cancel("orphaned")
+        self.processor()
+        self.assertEqual(self.status("orphaned"), "CANCELLED")
+
+    def test_a_weaker_request_does_not_replace_a_stronger_one(self) -> None:
+        processor = self.processor()
+        for task_id, requests in (("first", ("cancel", "stop", "pause")), ("second", ("stop", "pause"))):
+            processor.submit(self.task(task_id))
+            processor.store.transition(task_id, "RUNNING", "synthetic")
+            for request in requests:
+                processor.stop() if request == "stop" else getattr(processor, request)(task_id)
+            control = self.root / "workspace" / "checkpoints" / "controls" / f"{task_id}.json"
+            self.assertEqual(json.loads(control.read_text(encoding="utf-8"))["action"], requests[0])
+            processor.store.transition(task_id, "BLOCKED", "synthetic end")
+
+    def test_resume_never_removes_a_request_made_for_the_next_attempt(self) -> None:
+        processor = self.processor(); processor.submit(self.task("again")); processor.pause("again")
+        original = processor.store.request_resume
+
+        def claimed_and_cancelled(task_id):
+            original(task_id)
+            processor.store.transition(task_id, "RUNNING", "synthetic claim by another coordinator")
+            processor.cancel(task_id)
+
+        with patch.object(processor.store, "request_resume", claimed_and_cancelled):
+            processor.resume("again")
+        self.assertTrue((self.root / "workspace" / "checkpoints" / "controls" / "again.json").exists())
+
+    def test_pause_and_stop_without_safe_points_take_effect_at_the_wave_boundary(self) -> None:
+        processor = self.processor()
+        processor.submit(self.task("paused-late")); self.during_confirmation(processor, lambda: self.processor().pause("paused-late"))
+        self.assertEqual(self.status("paused-late"), "COMPLETED")
+        processor.submit(self.task("running", priority=1, payload={"value": 1})); processor.submit(self.task("queued", payload={"value": 2}))
+        self.during_confirmation(processor, lambda: self.processor().stop())
+        self.assertEqual((self.status("running"), self.status("queued")), ("COMPLETED", "PENDING"))
+        with self.assertRaises(StopRequired):
+            processor.run_ready()
+
+    def legacy_lock(self) -> tuple[BatchProcessor, int, Path]:
+        """Reproduce a pre-LOT-030 coordinator: it holds the lock file open and no guard."""
+        processor = self.processor(); processor.submit(self.task("legacy"))
+        processor.store.transition("legacy", "RUNNING", "legacy coordinator")
+        path = processor.workspace.execution_lock_path()
+        return processor, os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY), path
+
+    def test_live_legacy_coordinator_is_left_untouched(self) -> None:
+        processor, handle, path = self.legacy_lock()
+        try:
+            self.assertEqual(self.processor().store.row("legacy")["status"], "RUNNING")
+            with self.assertRaises(BatchError):
+                processor.unlock_stale_execution()
+            self.assertEqual(self.status("legacy"), "RUNNING")
+        finally:
+            os.close(handle)
+        self.assertEqual(self.processor().store.row("legacy")["status"], "PARTIAL")
+        processor.unlock_stale_execution()
+        self.assertFalse(path.exists())
+
+    def test_diagnostics_and_cli_errors_keep_private_data_out(self) -> None:
+        for sample in ("KeyError: {'password': 'hunter2'}", 'ValueError: "token": "hunter2"', "RuntimeError: Authorization: Bearer hunter2", "OSError: Bearer hunter2"):
+            self.assertNotIn("hunter2", processor_module.sanitize_diagnostic(sample), sample)
+        self.config_path = self.root / "private folder" / "absent.json"
+        code, report = self.cli("batch-status")
+        self.assertEqual((code, report["error_type"]), (2, "FileNotFoundError"))
+        self.assertNotIn("private folder", report["error"])
 
     def test_recovery_is_refused_for_finished_tasks(self) -> None:
         processor = self.processor(); processor.submit(self.task("done")); processor.run_ready()

@@ -18,10 +18,13 @@
 - Abrir o processador ou consultar o status não altera tarefas de um coordenador ativo. Só tarefas `RUNNING` sem coordenador vivo passam a `PARTIAL`; não ocorre retomada automática.
 - `resume` é explícito; STOP bloqueia novas ondas e exige continuação explícita.
 - Uma tarefa `FAILED` pode ser recuperada por `resume` com o identificador da tarefa (`batch-resume --id`): volta a `PENDING`, sem saída herdada e sem nova tentativa automática. Dependentes que ficaram `BLOCKED` exigem o próprio `resume`.
-- Pausa, cancelamento e STOP funcionam a partir de outro processo por arquivo de controle privado. São cooperativos: só são observados nos pontos seguros dos workers sintéticos `sleep`, `busy_cpu` e `allocate_memory`. As demais operações terminam, e um pedido de pausa ou cancelamento aceito durante a execução pode resultar em `COMPLETED`.
+- Pausa, cancelamento e STOP funcionam a partir de outro processo por arquivo de controle privado. São cooperativos: só são observados nos pontos seguros dos workers sintéticos `sleep`, `busy_cpu` e `allocate_memory`. Nas demais operações, o próximo limite seguro é o fim da própria operação: pausa resulta em `COMPLETED` e STOP impede a onda seguinte.
+- Cancelamento aceito durante a execução vale para qualquer operação: a tarefa fica `CANCELLED`, sem cache nem saída, mesmo que o worker falhe ou o coordenador seja interrompido. Depois de confirmado o resultado, o cancelamento é rejeitado. Um pedido mais fraco não substitui um mais forte (cancelar, STOP, pausar).
+- Migração: encerre os coordenadores antigos antes de atualizar. No Windows, um lock antigo ainda aberto impede a recuperação e o `batch-unlock`; um lock residual fechado segue o fluxo normal. O esquema SQLite não muda.
+- Diagnósticos ficam no workspace privado; as mensagens de erro da CLI também são sanitizadas.
 - A causa de uma falha fica em `tasks.error` e no histórico, com código de saída, mensagem final e quadros mais internos, após remoção por padrões de caminhos, nome de usuário, e-mail e segredos evidentes.
 - Saídas incompletas, ilegíveis ou com hash divergente, worker com falha, timeout e cache corrompido não são aceitos como cache válido.
-- Não misture versões do toolkit no mesmo workspace: um coordenador anterior ao LOTE-030 não mantém a guarda e não é reconhecido como ativo.
+- Não misture versões do toolkit no mesmo workspace: a proteção contra coordenadores anteriores ao LOTE-030 é parcial e só existe no Windows.
 
 ## Semântica de recursos
 

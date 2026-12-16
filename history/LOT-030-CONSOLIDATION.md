@@ -3,6 +3,7 @@
 **Estado:** `LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION`
 **Versão documental:** `v0.1.38-lot030` (base: `v0.1.37-lot029`, `2dcfcd0fd779e46132e0dfec6061d58a14f76433`)
 **Classificação:** `TK-01 / CORRECTIVE_STABILIZATION / VALIDATED_WITH_SYNTHETIC_FIXTURES`
+**Revisão definitiva:** `v0.1.39-lot030-r1` (seção 5); substitui `v0.1.38-lot030`, que permanece preservada.
 
 ## 1. Achados
 
@@ -42,5 +43,27 @@ Suíte completa com `151` testes (`147 PASS`, `0 FAIL`, `4 SKIP`), conjunto TK-0
 - A sanitização é por padrões e não garante a remoção de qualquer segredo presente em uma mensagem de exceção.
 - Inventário privado, `SOURCE_INVENTORY.md` e fórmulas não foram alterados, por instrução do proprietário; a autorização deste lote não recebeu novo registro de fonte.
 - Nenhum lote real, E12 ou P6 foi executado.
+
+## 5. Revisão definitiva `v0.1.39-lot030-r1` (base: `c7591a3a9cc9c253e347ee47811efb43992b7c5d`)
+
+O proprietário aprovou o JSON de erros da CLI com código `2` e a recuperação explícita de `FAILED`. A revisão confirmou com testes sintéticos `8` falhas e as corrigiu; este adendo substitui, quanto ao cancelamento, a limitação da seção 4.
+
+- cancelamento aceito podia terminar `COMPLETED` (com cache) ou `FAILED`, inclusive em corrida com a confirmação, e se perdia se o coordenador caísse: agora resulta em `CANCELLED`;
+- um pedido mais fraco substituía o cancelamento, e `resume` podia apagar um pedido da tentativa seguinte;
+- um coordenador antigo ativo tinha as tarefas convertidas: o lock ainda aberto agora impede a recuperação (Windows);
+- segredos entre aspas e caminhos em erros da CLI escapavam da sanitização.
+
+`PAUSE` e STOP já seguiam o contrato de limite seguro. Verificação: `161` testes (`157 PASS`, `0 FAIL`, `4 SKIP`) e conjunto TK-01 (`40` testes, `1` skip) repetido `5` vezes, com o código desta revisão.
+
+### 5.1 Compatibilidade
+
+Sem mudança de esquema SQLite, estados ou assinaturas públicas. O proprietário aprovou o JSON de erros com código `2` e a recuperação de `FAILED`. Um cancelamento aceito agora altera o resultado final para `CANCELLED`. Esta subseção substitui, na seção 2, o aviso de que um coordenador anterior não é reconhecido.
+
+### 5.2 Limitações
+
+- pausa e STOP são cooperativos: sem ponto seguro, a operação termina;
+- a detecção de coordenador antigo existe só no Windows e depende de o lock estar aberto; encerre coordenadores antigos antes de atualizar, pois um worker órfão deles não é encerrado;
+- a sanitização é por padrões e diagnósticos devem continuar no workspace privado;
+- o gatilho da falha intermitente do LOTE-029 continua `UNVERIFIED`.
 
 Detalhes: [TK01-IMPLEMENTATION.md](../toolkit/TK01-IMPLEMENTATION.md), [TK01-ACCEPTANCE-MATRIX.md](../toolkit/TK01-ACCEPTANCE-MATRIX.md), [LOT-030-CHECKPOINT.md](LOT-030-CHECKPOINT.md).

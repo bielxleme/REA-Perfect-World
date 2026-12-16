@@ -48,7 +48,10 @@ class ClosingConnection(sqlite3.Connection):
 _QUOTED_PATH = re.compile(r"""(['"])(?:(?!\1)[^\r\n])*?[\\/](?:(?!\1)[^\r\n])*\1""")
 # Unquoted paths may contain spaces, so redaction runs to the end of the line.
 _BARE_PATH = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\|(?<![\w.<])/(?=[\w.-]+/))[^\r\n]*")
-_SECRET = re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key)\b(\s*[=:]\s*)\S+")
+_SECRET = re.compile(r"""(?i)\b(password|passwd|secret|token|api[_-]?key|authorization)\b(['"]?\s*[=:]\s*)(?:(?:bearer|basic)\s+)?(?:'[^']*'|"[^"]*"|[^\s,;}]+)""")
+_BEARER = re.compile(r"(?i)\bbearer\s+[\w.~+/=-]+")
+# A later, weaker request must not replace a stronger one that was already accepted.
+_CONTROL_RANK = {"pause": 1, "stop": 2, "cancel": 3}
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _FRAME = re.compile(r'File "([^"\r\n]+)", line (\d+), in (\S+)')
 _EXCEPTION_LINE = re.compile(r"^(?:[\w.]+\.)?[A-Za-z_]\w*(?:Error|Exception|Interrupt|Exit)(?::|$)")
@@ -59,6 +62,7 @@ def sanitize_diagnostic(text: str, limit: int = 600) -> str:
     value = _QUOTED_PATH.sub("<path>", str(text)[-4000:])
     value = _BARE_PATH.sub("<path>", value)
     value = _SECRET.sub(r"\1\2<redacted>", value)
+    value = _BEARER.sub("Bearer <redacted>", value)
     value = _EMAIL.sub("<email>", value)
     user = Path.home().name
     if len(user) >= 3:
@@ -348,6 +352,22 @@ class WindowsJob:
             self.kernel32.CloseHandle(self.handle); self.handle = None
 
 
+def _held_open(path: Path) -> bool:
+    """True while some process keeps ``path`` open, as a coordinator older than the guard does."""
+    if os.name != "nt" or not path.exists():
+        return False
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.argtypes = (ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p)
+    kernel32.CreateFileW.restype = ctypes.c_void_p
+    kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+    # Asking for DELETE access changes nothing and fails with a sharing violation on an open handle.
+    handle = kernel32.CreateFileW(str(path), 0x00010000, 0x7, None, 3, 0, None)
+    if handle == ctypes.c_void_p(-1).value:
+        return ctypes.get_last_error() == 32
+    kernel32.CloseHandle(handle)
+    return False
+
+
 class BatchStore:
     SCHEMA_VERSION = 1
 
@@ -383,9 +403,37 @@ class BatchStore:
         if not guard.acquire():
             return
         try:
-            self.recover_unowned()
+            if not _held_open(self.workspace.execution_lock_path()):
+                self.recover_unowned()
         finally:
             guard.release()
+
+    def control_path(self, task_id: str) -> Path:
+        return self.workspace.child("checkpoints", f"controls/{task_id}.json")
+
+    def pending_action(self, task_id: str) -> str | None:
+        path = self.control_path(task_id)
+        for attempt in range(50):
+            try:
+                return json.loads(path.read_text(encoding="utf-8")).get("action")
+            except (FileNotFoundError, ValueError, AttributeError):
+                return None
+            except PermissionError:  # briefly unavailable while another process replaces it
+                if attempt == 49: raise
+                time.sleep(0.02)
+        return None
+
+    def signal(self, task_id: str, action: str) -> None:
+        """Call inside a write transaction, so acceptance cannot interleave with result confirmation."""
+        if _CONTROL_RANK.get(self.pending_action(task_id), 0) > _CONTROL_RANK[action]:
+            return
+        for attempt in range(50):
+            try:
+                self.workspace.atomic_json("checkpoints", f"controls/{task_id}.json", {"action": action, "task_id": task_id})
+                return
+            except PermissionError:  # the worker is reading the current file
+                if attempt == 49: raise
+                time.sleep(0.02)
 
     def recover_unowned(self) -> None:
         """The caller must hold the coordinator guard."""
@@ -393,6 +441,9 @@ class BatchStore:
             db.execute("BEGIN IMMEDIATE")
             rows = db.execute("SELECT task_id FROM tasks WHERE status='RUNNING'").fetchall()
             for row in rows:
+                if self.pending_action(row["task_id"]) == "cancel":
+                    self._apply(db, row["task_id"], "RUNNING", "CANCELLED", "explicit cancellation accepted before the interruption")
+                    continue
                 db.execute("UPDATE tasks SET status='PARTIAL', resume_requested=0, error=? WHERE task_id=?", ("coordinator or worker interrupted; explicit resume required", row["task_id"]))
                 db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (row["task_id"], "RUNNING", "PARTIAL", "recovery"))
 
@@ -461,9 +512,15 @@ class BatchStore:
     def is_ready(row: sqlite3.Row) -> bool:
         return row["status"] == "PENDING" or (row["status"] in {"PAUSED", "PARTIAL"} and bool(row["resume_requested"]))
 
+    def _settle(self, db: sqlite3.Connection, task_id: str, current: str, target: str, detail: str) -> None:
+        """Apply an outcome; a cancellation accepted while RUNNING prevails over it."""
+        if current == "RUNNING" and target in {"PAUSED", "BLOCKED", "FAILED"} and self.pending_action(task_id) == "cancel":
+            target, detail = "CANCELLED", f"explicit cancellation; {detail}"
+        self._apply(db, task_id, current, target, detail)
+
     def transition(self, task_id: str, target: str, detail: str = "") -> None:
         with self.connect() as db:
-            self._apply(db, task_id, self._locked_row(db, task_id)["status"], target, detail)
+            self._settle(db, task_id, self._locked_row(db, task_id)["status"], target, detail)
 
     def claim(self, task_id: str, cache_key: str) -> bool:
         """Mark RUNNING only if no other process changed the row since it was selected."""
@@ -480,21 +537,27 @@ class BatchStore:
             db.execute("UPDATE tasks SET status='CACHED', output_path=?, output_hash=?, cache_key=?, error=NULL, resume_requested=0 WHERE task_id=?", (entry["output_path"], entry["output_hash"], cache_key, task_id))
             return True
 
-    def change_unless_running(self, task_id: str, target: str, detail: str) -> bool:
-        """Apply an operator request atomically; False means a coordinator owns the row and must be signalled."""
+    def request(self, task_id: str, target: str, detail: str, action: str) -> None:
+        """Apply an operator request atomically, or signal the coordinator that owns the row."""
         with self.connect() as db:
             current = self._locked_row(db, task_id)["status"]
-            if current == "RUNNING": return False
-            if current == "PENDING" and target == "PAUSED":
+            if current == "RUNNING":
+                self.signal(task_id, action)
+            elif current == "PENDING" and target == "PAUSED":
                 db.execute("UPDATE tasks SET status='PAUSED' WHERE task_id=?", (task_id,))
                 db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, "PENDING", "PAUSED", "explicit queued pause"))
             else:
                 self._apply(db, task_id, current, target, detail)
-            return True
+
+    def signal_running(self, action: str) -> None:
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            for row in db.execute("SELECT task_id FROM tasks WHERE status='RUNNING'").fetchall():
+                self.signal(row["task_id"], action)
 
     def fail_if_running(self, task_id: str, detail: str) -> None:
         with self.connect() as db:
-            if self._locked_row(db, task_id)["status"] == "RUNNING": self._apply(db, task_id, "RUNNING", "FAILED", detail)
+            if self._locked_row(db, task_id)["status"] == "RUNNING": self._settle(db, task_id, "RUNNING", "FAILED", detail)
 
     def request_resume(self, task_id: str) -> None:
         with self.connect() as db:
@@ -573,30 +636,23 @@ class BatchProcessor:
         return True, entry
 
     def _control_path(self, task_id: str) -> Path:
-        return self.workspace.child("checkpoints", f"controls/{task_id}.json")
-
-    def _set_control(self, task_id: str, action: str) -> None:
-        self.workspace.atomic_json("checkpoints", f"controls/{task_id}.json", {"action": action, "task_id": task_id})
+        return self.store.control_path(task_id)
 
     def pause(self, task_id: str) -> None:
-        if not self.store.change_unless_running(task_id, "PAUSED", "explicit pause"): self._set_control(task_id, "pause")
+        self.store.request(task_id, "PAUSED", "explicit pause", "pause")
 
     def cancel(self, task_id: str) -> None:
-        if not self.store.change_unless_running(task_id, "CANCELLED", "explicit cancellation"): self._set_control(task_id, "cancel")
+        self.store.request(task_id, "CANCELLED", "explicit cancellation", "cancel")
 
     def stop(self) -> None:
-        self.store.set_stopped(True)
-        for row in self.store.list():
-            if row["status"] == "RUNNING": self._set_control(row["task_id"], "stop")
+        self.store.set_stopped(True)  # committed first: STOP persists even if a signal cannot be written
+        self.store.signal_running("stop")
 
     def resume(self, task_id: str | None = None) -> None:
         if task_id is None:
             self.store.set_stopped(False); return
+        # Old controls are cleared when the next attempt is claimed; removing one here could drop a newer request.
         self.store.request_resume(task_id)
-        try:
-            self._control_path(task_id).unlink(missing_ok=True)
-        except OSError as error:
-            raise PathSafetyError("unable to remove prior worker control") from error
 
     def unlock_stale_execution(self) -> None:
         """Explicit recovery only; refuses to remove a lock while a coordinator is alive."""
@@ -604,6 +660,8 @@ class BatchProcessor:
         if not guard.acquire():
             raise BatchError("cannot remove execution lock while a task is RUNNING or a coordinator is active")
         try:
+            if _held_open(self.workspace.execution_lock_path()):
+                raise BatchError("cannot remove execution lock while a coordinator is active")
             self.store.recover_unowned()
             self.workspace.execution_lock_path().unlink(missing_ok=True)
         finally:
@@ -672,10 +730,17 @@ class BatchProcessor:
         cache_key = self._cache_key(task)
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            published = db.execute("UPDATE tasks SET status='COMPLETED', output_path=?, output_hash=?, cache_key=?, error=NULL WHERE task_id=? AND status='RUNNING'", (str(output), digest, cache_key, task.task_id)).rowcount
+            # The write lock orders this against a cancellation: it is either seen here or rejected afterwards.
+            cancelled = self.store.pending_action(task.task_id) == "cancel"
+            if cancelled:
+                self.store._settle(db, task.task_id, self.store.row(task.task_id)["status"], "CANCELLED", "explicit cancellation before result confirmation")
+            published = 0 if cancelled else db.execute("UPDATE tasks SET status='COMPLETED', output_path=?, output_hash=?, cache_key=?, error=NULL WHERE task_id=? AND status='RUNNING'", (str(output), digest, cache_key, task.task_id)).rowcount
             if published:
                 db.execute("INSERT OR REPLACE INTO cache_entries(cache_key,output_path,output_hash,provenance_json,valid) VALUES(?,?,?,?,1)", (cache_key, str(output), digest, json.dumps({"task_id": task.task_id, "module": task.module_id}, sort_keys=True)))
                 db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task.task_id, "RUNNING", "COMPLETED", "atomic publication"))
+        if cancelled:
+            output.unlink(missing_ok=True)  # an unconfirmed result is not left behind
+            return "CANCELLED"
         return "COMPLETED" if published else "CHANGED"
 
     def run_ready(self) -> dict[str, str]:
