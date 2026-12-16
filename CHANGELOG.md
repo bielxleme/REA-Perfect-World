@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.42-lot032-r1 — Revisão final dos critérios de encerramento do TK-03
+
+- C1, C4, C5, C6 e C8 ajustados; C1–C9 registrados como `APPROVED`;
+- cabeçalho do `PROJECT_STATUS.md` atualizado e dois caminhos locais omitidos, sem reescrever o histórico Git;
+- sem alteração de código funcional, schemas, fórmulas ou inventário.
+
 ## v0.1.41-lot032 — Metodologia de encerramento do TK-03 e reaproveitamento de ferramentas
 
 - registradas `GOV-004` (metodologia híbrida) e `GOV-005` (pesquisa prévia obrigatória de ferramentas), incluídas em `AGENTS.md`;

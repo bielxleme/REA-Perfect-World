@@ -30,4 +30,4 @@ pendentes.
 
 ## Adendo LOTE-032
 
-TK-03 está `PARTIAL`: E01–E12 têm extração e conversão estrutural; P6 e fontes restantes estão abertos. TK-05 a TK-13 não mudam. Encerramento: [critérios](TK-03-CLOSURE-CRITERIA.md) (`PROPOSED`), preservando `TK-AC-01..15` e `V01..V10`. Planejamento: [próximos lotes](TK-03-NEXT-LOTS.md).
+TK-03 está `PARTIAL`: E01–E12 têm extração e conversão estrutural; P6 e fontes restantes estão abertos. TK-05 a TK-13 não mudam. Encerramento: [critérios](TK-03-CLOSURE-CRITERIA.md) (`APPROVED` no LOTE-032-R1), preservando `TK-AC-01..15` e `V01..V10`. Planejamento: [próximos lotes](TK-03-NEXT-LOTS.md).

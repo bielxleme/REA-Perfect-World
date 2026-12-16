@@ -19,9 +19,9 @@ E02 e E04 têm apenas backlog de referências; E01, E03, E09 e E12 não têm pla
 
 ## 2. Próximos lotes
 
-1. **Pesquisa centralizada de ferramentas** (exige autorização de pesquisa externa): todos os formatos, extraídos e pendentes, com a avaliação da [GOV-005](../GOV-005.md).
+1. **Pesquisa centralizada de ferramentas** (exige autorização de pesquisa externa): todos os formatos, com pesquisa retrospectiva de E01–E12 e dos pendentes, com a avaliação da [GOV-005](../GOV-005.md).
 2. **Preparação da validação independente de schemas:** escolher biblioteca candidata (pela GOV-005), inventariar os schemas e o dialeto usado e definir casos positivos e negativos. Instalação e execução exigem autorização.
-3. **Inventário e priorização das fontes restantes:** a partir do [LAB-005F](../labs/LAB-005F/LAB-005F-relatorio.md): `ExtDataID.dat`, `task_npc.data`, `dyn_tasks.data`, `world_targets.sev`, `rare_item.conf`, `global_api.lua`, `auctionid.txt`, `filters`, `clsconfig`, mapas das instâncias `a*`/`b*`, `airmap`/`map`/`movemap`/`watermap` e listas restantes de `elements.data`. Nenhuma está dispensada nem adiada.
-4. **Integrações P6 agrupadas:** (a) E10 + E06 + E07; (b) E11; (c) E05 com os backlogs E02/E04; (d) E08. Uma inspeção estática por grupo.
+3. **Inventário e priorização das fontes restantes:** a partir do [LAB-005F](../labs/LAB-005F/LAB-005F-relatorio.md): `ExtDataID.dat`, `task_npc.data`, `dyn_tasks.data`, `world_targets.sev`, `rare_item.conf`, `global_api.lua`, `auctionid.txt`, `filters`, `clsconfig`, mapas das instâncias `a*`/`b*`, `airmap`/`map`/`movemap`/`watermap` e listas restantes de `elements.data`. Nenhuma está dispensada nem adiada. Registrar importância, prioridade e dependências de cada fonte.
+4. **Integrações P6 agrupadas:** (a) E10 + E06 + E07; (b) E11; (c) E05 com os backlogs E02/E04; (d) E08. Uma inspeção estática por grupo. Para o C5, avaliar também E01, E02, E03, E04, E09 e E12, sem plano P6.
 
 Ordem recomendada: 1 → 2 → 3 → extrações priorizadas → 4.

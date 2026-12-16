@@ -2,7 +2,7 @@
 
 | Artefato | Fonte recuperada | Estado de rastreabilidade | Observação |
 |---|---|---|---|
-| GOV-004 e GOV-005 | SRC-033 | APPROVED | Decisões explícitas do proprietário no LOTE-032; critérios operacionais do TK-03 `PROPOSED` |
+| GOV-004 e GOV-005 | SRC-033 | APPROVED | Decisões explícitas do proprietário no LOTE-032; critérios operacionais do TK-03 `APPROVED` no LOTE-032-R1 (SRC-034) |
 | DEC-001 a DEC-005 | SRC-005; SRC-001 | PARTIAL | Seleções C/D/B/C/D e respostas de aprovação visíveis na conversa original; texto mecânico preservado em SRC-001; consulte `recovery_batches/LOT-01.md` |
 | DEC-006 a DEC-009 | SRC-005; SRC-001 | PARTIAL | Escolhas D e respostas formais visíveis no Lote 2; texto mecânico preservado em SRC-001; sem transcrição bruta ou anexos |
 | DEC-010 | SRC-005; SRC-001 | PARTIAL | Escolha A visível no Lote 2 e resposta formal “Aprovada — Opção A” visível no Lote 3; transcrição literal e identificadores ainda ausentes |

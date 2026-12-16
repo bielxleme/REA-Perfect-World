@@ -36,6 +36,7 @@
 | SRC-031 | Autorização explícita — TK-03-E11 (`P0..P5`) e LOTE-029 | Extração/conversão privada de `463` registros de `precinct.sev` v6 e `region.sev` v5, suporte oficial `precinct_catalog`/`region_catalog`, inventário (`59.796 → 60.259`) e consolidação `LOTE-029` | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; mantém relações `NOT_DECODED`, unidades e regras territoriais não presumidas e `E11-P6` `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT` |
 | SRC-032 | Autorização explícita — TK-03-E12 (`P0..P5`) e LOTE-031 | Extração/conversão privada de `95` registros de `domain.data` e `domain.sev`, suporte oficial `domain_data_catalog`/`domain_sev_catalog`, inventário (`60.259 → 60.354`) e consolidação `LOTE-031` | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; layout empírico sem carregador comprovado, significados e relações `NOT_DECODED`, `P6` não autorizado |
 | SRC-033 | Instrução explícita — LOTE-032 | `GOV-004`, `GOV-005`, critérios de encerramento e planejamento do TK-03 | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza pesquisa externa, extração ou `P6` |
+| SRC-034 | Instrução explícita — LOTE-032-R1 | Ajustes e aprovação de C1–C9; sanitização do `PROJECT_STATUS.md` | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza pesquisa externa, extração ou `P6` |
 
 ## Regra de uso
 

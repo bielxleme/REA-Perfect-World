@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.41-lot032",
+  "documentationVersion": "0.1.42-lot032-r1",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -259,6 +259,14 @@
       "reviewedOn": "2026-12-16",
       "result": "Owner approved the hybrid TK-03 closure methodology (GOV-004) and mandatory prior tool research (GOV-005); closure criteria wording recorded as PROPOSED; no external research, extraction or P6 authorized.",
       "auditPath": "history/LOT-032-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-034",
+      "kind": "lot-032-r1-explicit-owner-decisions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-16",
+      "result": "Owner approved the adjusted TK-03 closure criteria C1-C9 and the PROJECT_STATUS.md header update and local path sanitization; no external research, extraction or P6 authorized.",
+      "auditPath": "history/LOT-032-R1-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -477,6 +485,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-032-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-032-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-032-R1",
+      "scope": "TK-03 closure criteria review and PROJECT_STATUS header/path sanitization (documentation only)",
+      "source": "SRC-034",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-032-R1-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-032-R1-CONSOLIDATION.md"
     }
   ],
   "decisions": [

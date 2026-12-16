@@ -1,13 +1,20 @@
 # Estado documental — REA Perfect World
 
+**Versão formal:** 0.1.42-lot032-r1 (consolidada localmente; publicação manual pendente)
+**Publicação:** não realizada para esta revisão.
+**Atualizado em:** 16/12/2026
+**Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+### Cabeçalho histórico (LOTE-020)
+
 **Versão formal:** 0.1.28-lot020 (preparada localmente; publicação manual pendente)
 **Publicação:** autorizada; a confirmação do remoto e da tag é registrada após o push normal.
 **Atualizado em:** 14/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
 
-## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.41-lot032`)
+## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.42-lot032-r1`)
 
-Este adendo prevalece sobre o cabeçalho e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
 
 ## LOTE-017 — TK-04 e TK-03-E01
 
@@ -131,7 +138,7 @@ Os relatórios sanitizados de engenharia reversa estática (`LAB-005A` a `LAB-00
 
 ## Checkpoint LOTE-002
 
-GOV-003 e DEC-027–DEC-030 foram registrados como `APPROVED` a partir de instrução explícita do responsável (SRC-007), sempre com registro `PARTIAL`: faltam mensagens literais, critérios de aceite completos, diagramas, protótipos e validação técnica. A cópia oficial está em `D:\Claude\REA-Perfect-World`, branch `main`; nenhuma implementação de jogo, instalação, acesso ao laboratório ou engenharia reversa foi iniciada.
+GOV-003 e DEC-027–DEC-030 foram registrados como `APPROVED` a partir de instrução explícita do responsável (SRC-007), sempre com registro `PARTIAL`: faltam mensagens literais, critérios de aceite completos, diagramas, protótipos e validação técnica. A cópia oficial está em `[caminho local omitido]`, branch `main`; nenhuma implementação de jogo, instalação, acesso ao laboratório ou engenharia reversa foi iniciada.
 
 O próximo trabalho técnico autorizado, quando solicitado, começa por inventário seguro e isolado de materiais autorizados, incluindo procedência, hashes e licenciamento. Não há autorização atual para acessar esses materiais.
 
@@ -207,7 +214,7 @@ O conteúdo textual/markup de gráficos, diagramas, controles e referências foi
 
 - Remoto indicado: `https://github.com/bielxleme/REA-Perfect-World`.
 - Verificação em 02/12/2026: o repositório remoto existe e estava vazio.
-- Diretório local previsto (`D:\Claude\REA-Perfect-World`): inexistente no momento da verificação.
+- Diretório local previsto (`[caminho local omitido]`): inexistente no momento da verificação.
 - Diretório de trabalho atual: uma área documental isolada, sem repositório Git inicializado.
 
 Nenhum commit, push, clone, criação de repositório ou alteração remota foi realizado nesta etapa.
