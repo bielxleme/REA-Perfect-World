@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.43-lot033 — Pesquisa de ferramentas existentes
+
+- matriz com 34 ferramentas e validadores, cobertura de E01–E12 e das fontes pendentes, e preparação do LOTE-034;
+- nenhum download, instalação, execução, extração ou alteração de código funcional.
+
 ## v0.1.42-lot032-r1 — Revisão final dos critérios de encerramento do TK-03
 
 - C1, C4, C5, C6 e C8 ajustados; C1–C9 registrados como `APPROVED`;

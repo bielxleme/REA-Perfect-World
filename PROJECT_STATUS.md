@@ -1,7 +1,7 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.42-lot032-r1 (consolidada localmente; publicação manual pendente)
-**Publicação:** não realizada para esta revisão.
+**Versão formal:** 0.1.43-lot033 (consolidada localmente; publicação manual pendente)
+**Publicação:** não realizada para este lote.
 **Atualizado em:** 16/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
@@ -15,6 +15,10 @@
 ## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.42-lot032-r1`)
 
 Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+
+## LOTE-033 — pesquisa de ferramentas (16/12/2026, documentação `0.1.43-lot033`)
+
+34 ferramentas avaliadas documentalmente, sem download ou execução: [matriz](governance/toolkit/TK-03-TOOL-MATRIX.md). E11 e 10 fontes pendentes sem ferramenta adequada localizada. LOTE-034 preparado, não autorizado.
 
 ## LOTE-017 — TK-04 e TK-03-E01
 

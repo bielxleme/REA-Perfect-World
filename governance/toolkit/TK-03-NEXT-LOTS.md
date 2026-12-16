@@ -24,4 +24,6 @@ E02 e E04 têm apenas backlog de referências; E01, E03, E09 e E12 não têm pla
 3. **Inventário e priorização das fontes restantes:** a partir do [LAB-005F](../labs/LAB-005F/LAB-005F-relatorio.md): `ExtDataID.dat`, `task_npc.data`, `dyn_tasks.data`, `world_targets.sev`, `rare_item.conf`, `global_api.lua`, `auctionid.txt`, `filters`, `clsconfig`, mapas das instâncias `a*`/`b*`, `airmap`/`map`/`movemap`/`watermap` e listas restantes de `elements.data`. Nenhuma está dispensada nem adiada. Registrar importância, prioridade e dependências de cada fonte.
 4. **Integrações P6 agrupadas:** (a) E10 + E06 + E07; (b) E11; (c) E05 com os backlogs E02/E04; (d) E08. Uma inspeção estática por grupo. Para o C5, avaliar também E01, E02, E03, E04, E09 e E12, sem plano P6.
 
+**LOTE-033:** o item 1 foi executado como levantamento ([matriz](TK-03-TOOL-MATRIX.md)); o item 2 é o LOTE-034, ainda não autorizado.
+
 Ordem recomendada: 1 → 2 → 3 → extrações priorizadas → 4.
