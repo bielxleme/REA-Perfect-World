@@ -8,7 +8,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from toolkit.batch.processor import BatchProcessor, BatchTask, StopRequired
+from toolkit.batch.processor import BatchError, BatchProcessor, BatchTask, StopRequired
 from toolkit.core.foundation import CONTRACT_VERSION, SCHEMA_VERSION, TOOLKIT_VERSION, PROFILES, Config, ModuleManifest, canonical, demo, file_hash
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator, default_registry
 from toolkit.conversion.data_converter import SUPPORTED, DataConverter, default_registry as converter_registry
@@ -121,7 +121,7 @@ def main() -> int:
                 elif args.command == "batch-unlock": processor.unlock_stale_execution(); emit({"unlocked": True, "explicit": True})
         else: emit({"path": args.path, "algorithm": "sha256", "hash": file_hash(Path(args.path))})
         return 0
-    except (OSError, json.JSONDecodeError, ValueError) as error:
+    except (BatchError, OSError, json.JSONDecodeError, ValueError) as error:
         emit({"valid": False, "error": str(error), "error_type": type(error).__name__})
         return 2
 

@@ -19,3 +19,16 @@
 | TK-AC-15 regressões | `VALIDATED` | suíte TK-00 reexecutada junto de TK-01 |
 
 Links/reparse points reais continuam `UNVERIFIED` onde a sessão não permite criar a fixture; o código recusa conservadoramente links observados.
+
+## Estabilização (LOTE-030)
+
+As contagens acima são as da entrega original do TK-01. A estabilização acrescentou `test_tk01_control.py`, com processos independentes.
+
+| Objetivo | Estado | Evidência |
+|---|---|---|
+| Status e nova instância não alteram tarefa ativa | `VALIDATED` | status, nova instância, segundo `batch-run` e `batch-unlock` durante execução |
+| PAUSE, CANCEL e STOP entre processos | `VALIDATED` | checkpoint com hash conferido e worker encerrado; escopo cooperativo |
+| Interrupção real distinta de coordenador ativo | `VALIDATED` | coordenador encerrado à força, sem worker órfão, recuperação explícita |
+| Causa de falha persistente e sanitizada | `VALIDATED` | falha de memória real e traceback longo sintético |
+| Recuperação explícita de `FAILED` | `VALIDATED` | sem retentativa automática; resultado não verificado rejeitado |
+| Temporização dos testes TK-01 | `VALIDATED` | sincronização pelo estado persistido; conjunto repetido 5 vezes |

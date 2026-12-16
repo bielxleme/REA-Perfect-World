@@ -9,14 +9,19 @@
 - Arquivos privados nas áreas de workspace para resultados, IRs futuros, controles, temporários e logs; publicação JSON por escrita temporária, `fsync` e `os.replace`.
 - Cache determinístico por hashes de fonte/configuração, módulo, contrato, schema, operação, payload e hashes das dependências diretas.
 - Job Object do Windows compartilhado por onda de workers. CPU, memória e máximo de processos são limites agregados do job; workers só iniciam após configuração e atribuição bem-sucedidas. Falha de enforcement bloqueia a execução afetada.
-- Um lock atômico por workspace impede ondas simultâneas de coordenadores distintos. Lock residual não é removido automaticamente: a remoção exige comando explícito e é recusada enquanto houver tarefa `RUNNING`.
+- Um lock atômico por workspace impede ondas simultâneas de coordenadores distintos. Lock residual não é removido automaticamente: a remoção exige comando explícito e é recusada enquanto um coordenador estiver ativo.
+- Um segundo arquivo de guarda em `checkpoints/` mantém um lock do sistema operacional enquanto o coordenador roda; o sistema o libera se o processo morrer. Ele distingue interrupção real de coordenador ativo.
+- O Job Object encerra os workers quando o coordenador termina, e o worker só começa a trabalhar depois de receber o sinal de partida, já dentro do job.
 
 ## Recuperação e controles
 
-- Reabertura converte tarefas `RUNNING` interrompidas em `PARTIAL`; não ocorre retomada automática.
+- Abrir o processador ou consultar o status não altera tarefas de um coordenador ativo. Só tarefas `RUNNING` sem coordenador vivo passam a `PARTIAL`; não ocorre retomada automática.
 - `resume` é explícito; STOP bloqueia novas ondas e exige continuação explícita.
-- Pausa/cancelamento ativos usam um arquivo de controle privado e são observados em pontos seguros do worker sintético.
-- Saídas incompletas, worker com falha, timeout e cache corrompido não são aceitos como cache válido.
+- Uma tarefa `FAILED` pode ser recuperada por `resume` com o identificador da tarefa (`batch-resume --id`): volta a `PENDING`, sem saída herdada e sem nova tentativa automática. Dependentes que ficaram `BLOCKED` exigem o próprio `resume`.
+- Pausa, cancelamento e STOP funcionam a partir de outro processo por arquivo de controle privado. São cooperativos: só são observados nos pontos seguros dos workers sintéticos `sleep`, `busy_cpu` e `allocate_memory`. As demais operações terminam, e um pedido de pausa ou cancelamento aceito durante a execução pode resultar em `COMPLETED`.
+- A causa de uma falha fica em `tasks.error` e no histórico, com código de saída, mensagem final e quadros mais internos, após remoção por padrões de caminhos, nome de usuário, e-mail e segredos evidentes.
+- Saídas incompletas, ilegíveis ou com hash divergente, worker com falha, timeout e cache corrompido não são aceitos como cache válido.
+- Não misture versões do toolkit no mesmo workspace: um coordenador anterior ao LOTE-030 não mantém a guarda e não é reconhecido como ativo.
 
 ## Semântica de recursos
 

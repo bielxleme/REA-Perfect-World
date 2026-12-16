@@ -184,6 +184,8 @@
 - [Plano preliminar TK-03-E11-P6](history/TK-03-E11-P6-PRELIMINARY-PLAN.md)
 - [Consolidação LOTE-029](history/LOT-029-CONSOLIDATION.md)
 - [Checkpoint LOTE-029](history/LOT-029-CHECKPOINT.md)
+- [Consolidação LOTE-030 — estabilização do TK-01](history/LOT-030-CONSOLIDATION.md)
+- [Checkpoint LOTE-030](history/LOT-030-CHECKPOINT.md)
 - [Backlog de referências de criaturas](governance/toolkit/TK-03-E04-CREATURE-REFERENCE-BACKLOG.md)
 - [Consolidação LOTE-020](history/LOT-020-CONSOLIDATION.md)
 - [Checkpoint LOTE-020](history/LOT-020-CHECKPOINT.md)

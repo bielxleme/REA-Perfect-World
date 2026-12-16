@@ -4,6 +4,7 @@ import argparse
 import ctypes
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -13,7 +14,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from toolkit.core.foundation import Config, PROFILES, TRANSITIONS, canonical, file_hash, sha256, verify_file_hash
@@ -42,6 +43,43 @@ class ClosingConnection(sqlite3.Connection):
             return super().__exit__(*arguments)
         finally:
             self.close()
+
+
+_QUOTED_PATH = re.compile(r"""(['"])(?:(?!\1)[^\r\n])*?[\\/](?:(?!\1)[^\r\n])*\1""")
+# Unquoted paths may contain spaces, so redaction runs to the end of the line.
+_BARE_PATH = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\|(?<![\w.<])/(?=[\w.-]+/))[^\r\n]*")
+_SECRET = re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key)\b(\s*[=:]\s*)\S+")
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+_FRAME = re.compile(r'File "([^"\r\n]+)", line (\d+), in (\S+)')
+_EXCEPTION_LINE = re.compile(r"^(?:[\w.]+\.)?[A-Za-z_]\w*(?:Error|Exception|Interrupt|Exit)(?::|$)")
+
+
+def sanitize_diagnostic(text: str, limit: int = 600) -> str:
+    """Remove host paths, user names and obvious secrets before a diagnostic is persisted."""
+    value = _QUOTED_PATH.sub("<path>", str(text)[-4000:])
+    value = _BARE_PATH.sub("<path>", value)
+    value = _SECRET.sub(r"\1\2<redacted>", value)
+    value = _EMAIL.sub("<email>", value)
+    user = Path.home().name
+    if len(user) >= 3:
+        value = re.sub(re.escape(user), "<user>", value, flags=re.IGNORECASE)
+    return " ".join(value.split())[:limit]
+
+
+def failure_diagnostic(returncode: int, stdout: str, stderr: str) -> str:
+    """Keep the original cause (the end of a traceback, not its start) plus the innermost frames."""
+    cause = ""
+    try:
+        cause = str(json.loads(stdout)["error"])
+    except (ValueError, KeyError, TypeError):
+        pass
+    if not cause:
+        lines = [line.strip() for line in (stderr or stdout or "").splitlines() if line.strip()]
+        start = next((index for index in range(len(lines) - 1, -1, -1) if _EXCEPTION_LINE.match(lines[index])), len(lines) - 1)
+        cause = "\n".join(lines[start:]) if lines else "worker produced no diagnostic output"
+    frames = [sanitize_diagnostic(f"{PureWindowsPath(name).name}:{line} {function}", 120) for name, line, function in _FRAME.findall(stderr or "")]
+    trace = " at " + " > ".join(frames[-4:]) if frames else ""
+    return f"exit={returncode} cause={sanitize_diagnostic(cause)}{trace}"[:1000]
 
 
 @dataclass(frozen=True)
@@ -176,22 +214,73 @@ class SafeWorkspace:
         return self.child("checkpoints", ".batch-processor.execution.lock")
 
 
+class CoordinatorGuard:
+    """Kernel lock held while a coordinator runs and released by the OS if that process dies.
+
+    It tells a live coordinator from an interrupted one; the file itself is never removed.
+    """
+    def __init__(self, workspace: SafeWorkspace) -> None:
+        self.path = workspace.child("checkpoints", ".batch-processor.coordinator.guard")
+        self.handle: int | None = None
+
+    @staticmethod
+    def _lock(handle: int, acquire: bool) -> None:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(handle, msvcrt.LK_NBLCK if acquire else msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB if acquire else fcntl.LOCK_UN)
+
+    def acquire(self, wait_seconds: float = 0.0) -> bool:
+        handle = os.open(self.path, os.O_CREAT | os.O_RDWR)
+        deadline = time.monotonic() + wait_seconds
+        while True:
+            try:
+                self._lock(handle, True)
+            except OSError:
+                if time.monotonic() >= deadline:
+                    os.close(handle)
+                    return False
+                time.sleep(0.02)
+            else:
+                self.handle = handle
+                return True
+
+    def release(self) -> None:
+        if self.handle is None:
+            return
+        try:
+            self._lock(self.handle, False)
+        finally:
+            os.close(self.handle); self.handle = None
+
+
 class WorkspaceExecutionLock:
     """Exclusive per-workspace run lock; stale locks require deliberate operator recovery."""
     def __init__(self, workspace: SafeWorkspace) -> None:
         self.path = workspace.execution_lock_path()
         self.handle: int | None = None
+        self.guard = CoordinatorGuard(workspace)
 
     def __enter__(self) -> "WorkspaceExecutionLock":
         try:
             self.handle = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except FileExistsError as error:
             raise BatchError("another Batch Processor execution holds this workspace lock") from error
+        # A concurrently opening instance may hold the guard for the instant its recovery takes.
+        if not self.guard.acquire(wait_seconds=10.0):
+            self._remove()
+            raise BatchError("another coordinator is active in this workspace")
         payload = canonical({"pid": os.getpid(), "purpose": "batch-execution"})
         os.write(self.handle, payload); os.fsync(self.handle)
         return self
 
     def __exit__(self, *arguments: object) -> None:
+        self._remove()
+        self.guard.release()
+
+    def _remove(self) -> None:
         if self.handle is not None:
             os.close(self.handle); self.handle = None
         try:
@@ -205,6 +294,7 @@ class WindowsJob:
 
     JOB_OBJECT_LIMIT_JOB_MEMORY = 0x00000200
     JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x00000008
+    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
     JOB_OBJECT_CPU_RATE_CONTROL_ENABLE = 0x1
     JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP = 0x4
     JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
@@ -239,7 +329,7 @@ class WindowsJob:
         class CPU(ctypes.Structure):
             _fields_ = [("ControlFlags", ctypes.c_ulong), ("CpuRate", ctypes.c_ulong)]
         extended = EXTENDED()
-        extended.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_JOB_MEMORY | self.JOB_OBJECT_LIMIT_ACTIVE_PROCESS
+        extended.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_JOB_MEMORY | self.JOB_OBJECT_LIMIT_ACTIVE_PROCESS | self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
         extended.BasicLimitInformation.ActiveProcessLimit = max_processes
         extended.JobMemoryLimit = memory_mb * 1024 * 1024
         if not self.kernel32.SetInformationJobObject(self.handle, self.JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, ctypes.byref(extended), ctypes.sizeof(extended)):
@@ -288,7 +378,19 @@ class BatchStore:
             db.execute("INSERT OR IGNORE INTO metadata(key,value) VALUES('stopped','0')")
 
     def recover_interrupted(self) -> None:
+        """Reclaim RUNNING rows only when no live coordinator owns the workspace."""
+        guard = CoordinatorGuard(self.workspace)
+        if not guard.acquire():
+            return
+        try:
+            self.recover_unowned()
+        finally:
+            guard.release()
+
+    def recover_unowned(self) -> None:
+        """The caller must hold the coordinator guard."""
         with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             rows = db.execute("SELECT task_id FROM tasks WHERE status='RUNNING'").fetchall()
             for row in rows:
                 db.execute("UPDATE tasks SET status='PARTIAL', resume_requested=0, error=? WHERE task_id=?", ("coordinator or worker interrupted; explicit resume required", row["task_id"]))
@@ -339,19 +441,69 @@ class BatchStore:
         with self.connect() as db:
             return list(db.execute("SELECT * FROM tasks ORDER BY priority DESC, task_id"))
 
+    @staticmethod
+    def _locked_row(db: sqlite3.Connection, task_id: str) -> sqlite3.Row:
+        """Open a write transaction so a state read and its update cannot be split by another process."""
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT status,resume_requested FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+        if row is None: raise KeyError(task_id)
+        return row
+
+    @staticmethod
+    def _apply(db: sqlite3.Connection, task_id: str, current: str, target: str, detail: str) -> None:
+        if target not in TRANSITIONS[current]: raise ValueError(f"invalid transition: {current}->{target}")
+        db.execute("UPDATE tasks SET status=? WHERE task_id=?", (target, task_id))
+        if target in {"FAILED", "BLOCKED"}: db.execute("UPDATE tasks SET error=? WHERE task_id=?", (detail, task_id))
+        elif target == "RUNNING": db.execute("UPDATE tasks SET error=NULL WHERE task_id=?", (task_id,))
+        db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, current, target, detail))
+
+    @staticmethod
+    def is_ready(row: sqlite3.Row) -> bool:
+        return row["status"] == "PENDING" or (row["status"] in {"PAUSED", "PARTIAL"} and bool(row["resume_requested"]))
+
     def transition(self, task_id: str, target: str, detail: str = "") -> None:
         with self.connect() as db:
-            current = db.execute("SELECT status FROM tasks WHERE task_id=?", (task_id,)).fetchone()
-            if current is None: raise KeyError(task_id)
-            if target not in TRANSITIONS[current["status"]]: raise ValueError(f"invalid transition: {current['status']}->{target}")
-            db.execute("UPDATE tasks SET status=? WHERE task_id=?", (target, task_id))
-            db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, current["status"], target, detail))
+            self._apply(db, task_id, self._locked_row(db, task_id)["status"], target, detail)
+
+    def claim(self, task_id: str, cache_key: str) -> bool:
+        """Mark RUNNING only if no other process changed the row since it was selected."""
+        with self.connect() as db:
+            row = self._locked_row(db, task_id)
+            if not self.is_ready(row): return False
+            self._apply(db, task_id, row["status"], "RUNNING", "scheduled")
+            db.execute("UPDATE tasks SET cache_key=?, attempt=attempt+1, resume_requested=0 WHERE task_id=?", (cache_key, task_id))
+            return True
+
+    def claim_cached(self, task_id: str, cache_key: str, entry: sqlite3.Row) -> bool:
+        with self.connect() as db:
+            if not self.is_ready(self._locked_row(db, task_id)): return False
+            db.execute("UPDATE tasks SET status='CACHED', output_path=?, output_hash=?, cache_key=?, error=NULL, resume_requested=0 WHERE task_id=?", (entry["output_path"], entry["output_hash"], cache_key, task_id))
+            return True
+
+    def change_unless_running(self, task_id: str, target: str, detail: str) -> bool:
+        """Apply an operator request atomically; False means a coordinator owns the row and must be signalled."""
+        with self.connect() as db:
+            current = self._locked_row(db, task_id)["status"]
+            if current == "RUNNING": return False
+            if current == "PENDING" and target == "PAUSED":
+                db.execute("UPDATE tasks SET status='PAUSED' WHERE task_id=?", (task_id,))
+                db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, "PENDING", "PAUSED", "explicit queued pause"))
+            else:
+                self._apply(db, task_id, current, target, detail)
+            return True
+
+    def fail_if_running(self, task_id: str, detail: str) -> None:
+        with self.connect() as db:
+            if self._locked_row(db, task_id)["status"] == "RUNNING": self._apply(db, task_id, "RUNNING", "FAILED", detail)
 
     def request_resume(self, task_id: str) -> None:
         with self.connect() as db:
-            row = db.execute("SELECT status FROM tasks WHERE task_id=?", (task_id,)).fetchone()
-            if row is None: raise KeyError(task_id)
-            if row["status"] == "BLOCKED":
+            row = self._locked_row(db, task_id)
+            if row["status"] == "FAILED":
+                # Explicit recovery of one failed task: history keeps the cause, no result is carried over.
+                self._apply(db, task_id, "FAILED", "PENDING", "explicit recovery of failed task")
+                db.execute("UPDATE tasks SET resume_requested=0, error=NULL, output_path=NULL, output_hash=NULL WHERE task_id=?", (task_id,))
+            elif row["status"] == "BLOCKED":
                 db.execute("UPDATE tasks SET status='PENDING', resume_requested=0, error=NULL WHERE task_id=?", (task_id,))
                 db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, "BLOCKED", "PENDING", "explicit resume"))
             elif row["status"] in {"PAUSED", "PARTIAL"}:
@@ -374,14 +526,13 @@ class BatchStore:
         rows = self.list(); statuses = {row["task_id"]: row["status"] for row in rows}; selected: list[sqlite3.Row] = []
         with self.connect() as db:
             for row in rows:
-                ready = row["status"] == "PENDING" or (row["status"] in {"PAUSED", "PARTIAL"} and row["resume_requested"])
-                if not ready: continue
+                if not self.is_ready(row): continue
                 dependencies = self.dependencies(row["task_id"])
                 missing = [item for item in dependencies if item not in statuses]
                 failed = [item for item in dependencies if statuses.get(item) in {"FAILED", "BLOCKED", "CANCELLED"}]
                 if missing or failed:
                     if row["status"] == "PENDING":
-                        db.execute("UPDATE tasks SET status='BLOCKED', error=? WHERE task_id=?", ("missing or blocked dependency: " + ",".join(missing + failed), row["task_id"]))
+                        db.execute("UPDATE tasks SET status='BLOCKED', error=? WHERE task_id=? AND status='PENDING'", ("missing or blocked dependency: " + ",".join(missing + failed), row["task_id"]))
                     continue
                 if all(statuses[item] in {"COMPLETED", "CACHED"} for item in dependencies): selected.append(row)
         return selected
@@ -428,19 +579,10 @@ class BatchProcessor:
         self.workspace.atomic_json("checkpoints", f"controls/{task_id}.json", {"action": action, "task_id": task_id})
 
     def pause(self, task_id: str) -> None:
-        row = self.store.row(task_id)
-        if row["status"] == "RUNNING": self._set_control(task_id, "pause"); return
-        if row["status"] == "PENDING":
-            with self.store.connect() as db:
-                db.execute("UPDATE tasks SET status='PAUSED' WHERE task_id=?", (task_id,))
-                db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task_id, "PENDING", "PAUSED", "explicit queued pause"))
-            return
-        self.store.transition(task_id, "PAUSED", "explicit pause")
+        if not self.store.change_unless_running(task_id, "PAUSED", "explicit pause"): self._set_control(task_id, "pause")
 
     def cancel(self, task_id: str) -> None:
-        row = self.store.row(task_id)
-        if row["status"] == "RUNNING": self._set_control(task_id, "cancel"); return
-        self.store.transition(task_id, "CANCELLED", "explicit cancellation")
+        if not self.store.change_unless_running(task_id, "CANCELLED", "explicit cancellation"): self._set_control(task_id, "cancel")
 
     def stop(self) -> None:
         self.store.set_stopped(True)
@@ -457,28 +599,38 @@ class BatchProcessor:
             raise PathSafetyError("unable to remove prior worker control") from error
 
     def unlock_stale_execution(self) -> None:
-        """Explicit recovery only; refuses to remove a lock while a task is marked RUNNING."""
-        if any(row["status"] == "RUNNING" for row in self.store.list()):
-            raise BatchError("cannot remove execution lock while a task is RUNNING")
-        self.workspace.execution_lock_path().unlink(missing_ok=True)
+        """Explicit recovery only; refuses to remove a lock while a coordinator is alive."""
+        guard = CoordinatorGuard(self.workspace)
+        if not guard.acquire():
+            raise BatchError("cannot remove execution lock while a task is RUNNING or a coordinator is active")
+        try:
+            self.store.recover_unowned()
+            self.workspace.execution_lock_path().unlink(missing_ok=True)
+        finally:
+            guard.release()
 
     def _start_row(self, row: sqlite3.Row) -> str:
         task = self._task(row); cache_key = self._cache_key(task)
+        # Controls are written only for RUNNING rows, so any file present now belongs to an earlier attempt.
+        self._control_path(task.task_id).unlink(missing_ok=True)
         valid, entry = self._cache_valid(cache_key)
         if valid and entry:
-            with self.store.connect() as db:
-                db.execute("UPDATE tasks SET status='CACHED', output_path=?, output_hash=?, cache_key=?, resume_requested=0 WHERE task_id=?", (entry["output_path"], entry["output_hash"], cache_key, task.task_id))
-            return "CACHED"
-        self.store.transition(task.task_id, "RUNNING", "scheduled")
-        with self.store.connect() as db: db.execute("UPDATE tasks SET cache_key=?, attempt=attempt+1, resume_requested=0 WHERE task_id=?", (cache_key, task.task_id))
-        return "RUNNING"
+            return "CACHED" if self.store.claim_cached(task.task_id, cache_key, entry) else "CHANGED"
+        return "RUNNING" if self.store.claim(task.task_id, cache_key) else "CHANGED"
 
     def _run_worker(self, row: sqlite3.Row, job: WindowsJob) -> str:
+        try:
+            return self._execute_worker(row, job)
+        except Exception as error:
+            self.store.fail_if_running(row["task_id"], "coordinator error: " + sanitize_diagnostic(f"{type(error).__name__}: {error}"))
+            raise
+
+    def _execute_worker(self, row: sqlite3.Row, job: WindowsJob) -> str:
         task = self._task(row); control = self._control_path(task.task_id); output = self.workspace.child("converted", f"results/{task.task_id}.json")
         spec = {"task": asdict(task), "output": str(output), "control": str(control)}
         spec_path = self.workspace.atomic_json("temporary", f"workers/{task.task_id}-{uuid.uuid4().hex}.json", spec)
         profile = self.config.profile
-        process = subprocess.Popen([sys.executable, "-m", "toolkit.batch.processor", "--worker", str(spec_path)], cwd=Path(__file__).parents[2], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        process = subprocess.Popen([sys.executable, "-m", "toolkit.batch.processor", "--worker", str(spec_path)], cwd=Path(__file__).parents[2], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         try:
             try:
                 job.assign(process)
@@ -487,18 +639,24 @@ class BatchProcessor:
                 self.store.transition(task.task_id, "BLOCKED", str(error)); return "BLOCKED"
             try:
                 timeout = self.timeout_seconds_override if self.timeout_seconds_override is not None else profile.timeout_minutes * 60
-                stdout, stderr = process.communicate(timeout=timeout)
+                # The worker waits for this line, so it does no work before it is inside the Job Object.
+                stdout, stderr = process.communicate(input="start\n", timeout=timeout)
             except subprocess.TimeoutExpired:
                 process.terminate(); stdout, stderr = process.communicate(timeout=10)
                 self.store.transition(task.task_id, "FAILED", "timeout; incomplete result rejected")
                 return "FAILED_TIMEOUT"
         finally:
+            if process.poll() is None:
+                process.kill(); process.communicate(timeout=10)
             try: spec_path.unlink(missing_ok=True)
             except OSError: pass
         if process.returncode != 0:
-            self.store.transition(task.task_id, "FAILED", (stderr or stdout or "worker failure").strip()[:1000]); return "FAILED"
-        result = json.loads(stdout)
-        state = result.get("state")
+            self.store.transition(task.task_id, "FAILED", failure_diagnostic(process.returncode, stdout, stderr)); return "FAILED"
+        try:
+            result = json.loads(stdout)
+            state = result.get("state")
+        except (ValueError, AttributeError):
+            self.store.transition(task.task_id, "FAILED", "worker returned unreadable output"); return "FAILED"
         if state == "PAUSED":
             self.store.checkpoint(task.task_id, result["checkpoint"]); self.store.transition(task.task_id, "PAUSED", "safe worker pause"); return "PAUSED"
         if state == "CANCELLED":
@@ -508,21 +666,21 @@ class BatchProcessor:
         if state != "COMPLETED" or not output.exists():
             self.store.transition(task.task_id, "FAILED", "worker returned incomplete result"); return "FAILED"
         digest = file_hash(output)
+        if digest != result.get("result_hash"):
+            self.store.transition(task.task_id, "FAILED", "worker result failed integrity verification"); return "FAILED"
         self.workspace._check_chain(output)
         cache_key = self._cache_key(task)
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            try:
+            published = db.execute("UPDATE tasks SET status='COMPLETED', output_path=?, output_hash=?, cache_key=?, error=NULL WHERE task_id=? AND status='RUNNING'", (str(output), digest, cache_key, task.task_id)).rowcount
+            if published:
                 db.execute("INSERT OR REPLACE INTO cache_entries(cache_key,output_path,output_hash,provenance_json,valid) VALUES(?,?,?,?,1)", (cache_key, str(output), digest, json.dumps({"task_id": task.task_id, "module": task.module_id}, sort_keys=True)))
-                db.execute("UPDATE tasks SET status='COMPLETED', output_path=?, output_hash=?, cache_key=?, error=NULL WHERE task_id=?", (str(output), digest, cache_key, task.task_id))
                 db.execute("INSERT INTO task_history(task_id,old_status,new_status,detail) VALUES(?,?,?,?)", (task.task_id, "RUNNING", "COMPLETED", "atomic publication"))
-                db.execute("COMMIT")
-            except Exception:
-                db.execute("ROLLBACK"); raise
-        return "COMPLETED"
+        return "COMPLETED" if published else "CHANGED"
 
     def run_ready(self) -> dict[str, str]:
         with WorkspaceExecutionLock(self.workspace):
+            self.store.recover_unowned()
             return self._run_ready()
 
     def _run_ready(self) -> dict[str, str]:
@@ -533,6 +691,10 @@ class BatchProcessor:
             state = self._start_row(row)
             if state == "RUNNING": selected.append(self.store.row(row["task_id"])); used_keys.add(row["write_key"])
         if not selected: return {row["task_id"]: row["status"] for row in self.store.list()}
+        # A STOP that arrived before these rows were visible as RUNNING could not signal them.
+        if self.store.stopped():
+            for row in selected: self.store.transition(row["task_id"], "BLOCKED", "STOP requires explicit resume")
+            return {row["task_id"]: row["status"] for row in self.store.list()}
         try:
             job = WindowsJob(self.config.profile.cpu_percent, self.config.profile.worker_memory_mb, self.config.profile.max_tasks)
         except ResourceEnforcementUnavailable as error:
@@ -614,7 +776,8 @@ def _worker(spec_path: Path) -> int:
         if operation == "allocate_memory": allocation = bytearray(int(payload.get("bytes", 0)))
         while time.monotonic() - started < duration:
             if control.exists():
-                action = json.loads(control.read_text(encoding="utf-8")).get("action")
+                try: action = json.loads(control.read_text(encoding="utf-8")).get("action")
+                except (OSError, ValueError): action = None  # being replaced by another process; read it again
                 checkpoint = {"task_id": task["task_id"], "elapsed_seconds": round(time.monotonic() - started, 6), "operation": operation}
                 if action == "pause": print(json.dumps({"state": "PAUSED", "checkpoint": checkpoint})); return 0
                 if action == "cancel": print(json.dumps({"state": "CANCELLED", "checkpoint": checkpoint})); return 0
@@ -630,6 +793,7 @@ def _worker(spec_path: Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(); parser.add_argument("--worker", type=Path, required=True); args = parser.parse_args()
+    if sys.stdin.readline().strip() != "start": return 4  # the coordinator ended before containing this process
     return _worker(args.worker)
 
 

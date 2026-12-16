@@ -7,14 +7,16 @@
   "tests": {"total": 24, "passed": 22, "skipped": 2, "skips": ["symlink fixture unavailable without Windows privilege", "reparse-point fixture unavailable without Windows privilege"]},
   "resource_enforcement": {"mechanism": "Windows Job Object", "scope": "aggregate worker wave and subprocesses", "verified": ["CPU", "memory", "concurrency", "timeout"], "fallback": "BLOCKED", "workspace_exclusivity": "atomic execution lock"},
   "demonstrations": 20,
+  "stabilization": {"lot": "LOT-030", "tests": {"tk01_total": 30, "passed": 29, "skipped": 1, "repeated_runs": 5}, "verified": ["active-task protection", "cross-process pause/cancel/stop", "interrupted-coordinator recovery", "no orphan workers", "persisted sanitized failure cause", "explicit recovery of failed tasks"], "controls": "cooperative at synthetic worker safe points", "hashes": "SHA-256 of LF-normalized content"},
   "artifacts": [
     {"path": "batch/__init__.py", "sha256": "D7123C549CA901C23FE1E06DE0EDFAE27077AEE0B73C1F1DA24C585C03BC6A5D"},
-    {"path": "batch/processor.py", "sha256": "E52DD83D4C2DE5C057A2042BF012851C3385819D36D1C531DD9FB8DDB38904C7"},
-    {"path": "interfaces/cli.py", "sha256": "9A41C0E0CB1AEC74FC6B6A09BA9812E953C604E4EBF472C8E9D6525B358B182E"},
-    {"path": "tests/test_tk01.py", "sha256": "F88215FCF47665FC2EF76F00648CAE394918CB7A75CCC9BE23EED77121DED3BF"},
-    {"path": "TK01-IMPLEMENTATION.md", "sha256": "18F9F26C29B95F2AB4A5F71EB40ECB18129C06E60BDCBA127DDBEF7494B427BC"},
+    {"path": "batch/processor.py", "sha256": "AB6B37F82CA62EA49DBC1B17613E54241562BD3247499ECF89644A0E820DA6B7"},
+    {"path": "interfaces/cli.py", "sha256": "A18730BC46F8EC11EE2947845AC61D7FF220312DACDE4259090AF4FCDC4D4C28"},
+    {"path": "tests/test_tk01.py", "sha256": "73AED465303BD60235268C65C2D138AA2938096543B127F24550C8B130D68933"},
+    {"path": "tests/test_tk01_control.py", "sha256": "BF7A49A0FF6AE73C9F4B21FFCF9E72190013325AAEA03606579E0093D31B8AB8"},
+    {"path": "TK01-IMPLEMENTATION.md", "sha256": "75C6D6880607B814D2168FAB59EF844A8CD7D9781BEAADE8D2EC85CE5D85C074"},
     {"path": "TK01-DEMONSTRATIONS.md", "sha256": "AECF1996FE1D51B053589BCA4BF8AB58B60C6B31EC3885F2B0912354B5FD01F5"},
-    {"path": "TK01-ACCEPTANCE-MATRIX.md", "sha256": "05279B2586C55057FDEFBF1D3EBED0162F2AA6EBD057C670C2F6765F13524D41"}
+    {"path": "TK01-ACCEPTANCE-MATRIX.md", "sha256": "C16E7ECCE87FE61FF41A3422DDC444ABB6550496AA937401CED7FC05B7130676"}
   ],
   "excluded": ["Perfect World sources", "credentials", "personal paths", "private caches", "Docker", "VM", "S2", "S3", "PW Reference", "REA"]
 }

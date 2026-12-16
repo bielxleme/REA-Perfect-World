@@ -34,6 +34,13 @@ class TK01Tests(unittest.TestCase):
         values.update(changes)
         return BatchTask(**values)  # type: ignore[arg-type]
 
+    def wait_until_running(self, processor: BatchProcessor, task_id: str) -> None:
+        """Synchronize on the persisted state instead of assuming how long a claim takes."""
+        deadline = time.monotonic() + ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS
+        while processor.store.row(task_id)["status"] != "RUNNING":
+            self.assertLess(time.monotonic(), deadline, f"{task_id} never became RUNNING")
+            time.sleep(0.01)
+
     def test_persistence_and_atomic_first_run_then_cache_reuse(self) -> None:
         with TemporaryDirectory() as folder:
             first = self.make(Path(folder)); first.submit(self.task("first")); self.assertEqual(first.run_ready()["first"], "COMPLETED")
@@ -66,7 +73,8 @@ class TK01Tests(unittest.TestCase):
 
     def test_worker_failure_timeout_and_atomic_rejection(self) -> None:
         with TemporaryDirectory() as folder:
-            processor = self.make(Path(folder), timeout=0.10); processor.submit(self.task("failure", operation="fail")); processor.submit(self.task("timeout", operation="sleep", payload={"seconds": 2}))
+            first = self.make(Path(folder)); first.submit(self.task("failure", operation="fail")); self.assertEqual(first.run_ready()["failure"], "FAILED"); self.assertIn("synthetic isolated failure", first.store.row("failure")["error"])
+            processor = self.make(Path(folder), timeout=0.10); processor.submit(self.task("timeout", operation="sleep", payload={"seconds": 30}))
             results = processor.run_until_idle(); self.assertEqual(results["failure"], "FAILED"); self.assertEqual(results["timeout"], "FAILED")
             self.assertFalse((processor.workspace.area("converted") / "results" / "failure.json").exists())
             self.assertFalse((processor.workspace.area("converted") / "results" / "timeout.json").exists())
@@ -82,14 +90,14 @@ class TK01Tests(unittest.TestCase):
 
     def test_safe_active_pause_and_recovery_requires_explicit_resume(self) -> None:
         with TemporaryDirectory() as folder:
-            processor = self.make(Path(folder)); processor.submit(self.task("active", operation="sleep", payload={"seconds": 1.5}))
-            runner = threading.Thread(target=processor.run_ready); runner.start(); time.sleep(0.25); processor.pause("active"); runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "active worker did not finish before workspace cleanup")
+            processor = self.make(Path(folder)); processor.submit(self.task("active", operation="sleep", payload={"seconds": 5.0}))
+            runner = threading.Thread(target=processor.run_ready); runner.start(); self.wait_until_running(processor, "active"); processor.pause("active"); runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "active worker did not finish before workspace cleanup")
             self.assertEqual(processor.store.row("active")["status"], "PAUSED")
             processor.resume("active"); self.assertEqual(processor.run_ready()["active"], "COMPLETED")
             processor.submit(self.task("interrupted")); processor.store.transition("interrupted", "RUNNING", "synthetic coordinator interruption")
             reopened = self.make(Path(folder)); self.assertEqual(reopened.store.row("interrupted")["status"], "PARTIAL")
             self.assertEqual(reopened.run_ready()["interrupted"], "PARTIAL")
-            reopened.resume("interrupted"); self.assertEqual(reopened.run_ready()["interrupted"], "COMPLETED")
+            reopened.resume("interrupted"); state = reopened.run_ready()["interrupted"]; self.assertEqual(state, "COMPLETED", reopened.store.row("interrupted")["error"])
 
     def test_concurrency_write_conflict_and_priority(self) -> None:
         with TemporaryDirectory() as folder:
@@ -157,16 +165,16 @@ class TK01Tests(unittest.TestCase):
 
     def test_workspace_execution_lock_blocks_second_coordinator(self) -> None:
         with TemporaryDirectory() as folder:
-            first = self.make(Path(folder)); second = self.make(Path(folder)); first.submit(self.task("long", operation="sleep", payload={"seconds": 1.0}))
-            runner = threading.Thread(target=first.run_ready); runner.start(); time.sleep(0.20)
+            first = self.make(Path(folder)); second = self.make(Path(folder)); first.submit(self.task("long", operation="sleep", payload={"seconds": 3.0}))
+            runner = threading.Thread(target=first.run_ready); runner.start(); self.wait_until_running(first, "long")
             with self.assertRaises(BatchError): second.run_ready()
             runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "worker did not finish before workspace cleanup"); self.assertEqual(first.store.row("long")["status"], "COMPLETED")
             self.assertFalse(first.workspace.execution_lock_path().exists())
 
     def test_stop_persists_and_active_cancel_leaves_checkpoint(self) -> None:
         with TemporaryDirectory() as folder:
-            processor = self.make(Path(folder)); processor.submit(self.task("active-cancel", operation="sleep", payload={"seconds": 1.0}))
-            runner = threading.Thread(target=processor.run_ready); runner.start(); time.sleep(0.20); processor.cancel("active-cancel"); runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "active worker did not finish before workspace cleanup")
+            processor = self.make(Path(folder)); processor.submit(self.task("active-cancel", operation="sleep", payload={"seconds": 30.0}))
+            runner = threading.Thread(target=processor.run_ready); runner.start(); self.wait_until_running(processor, "active-cancel"); processor.cancel("active-cancel"); runner.join(timeout=ACTIVE_WORKER_JOIN_TIMEOUT_SECONDS); self.assertFalse(runner.is_alive(), "active worker did not finish before workspace cleanup")
             self.assertEqual(processor.store.row("active-cancel")["status"], "CANCELLED")
             with processor.store.connect() as db: self.assertEqual(db.execute("SELECT COUNT(*) AS count FROM checkpoints WHERE task_id='active-cancel'").fetchone()["count"], 1)
             processor.stop(); reopened = self.make(Path(folder)); self.assertTrue(reopened.store.stopped())
