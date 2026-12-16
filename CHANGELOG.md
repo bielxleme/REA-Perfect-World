@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.33-lot025 — TK-03-E07: especificação estática, extração e conversão estrutural AI Policy v0
+
+- recuperada estaticamente em `gs` (`policy.cpp`) a especificação `v0` de `aipolicy.data` e implementados `aipolicy.py` (`0.1.0`), `aipolicy-catalog-0.1.json`, suporte `aipolicy_catalog` em `data_converter.py` (`0.6.0`) e `test_tk07.py` (`+5` métodos `unittest`, suíte total em `116` testes);
+- aprovadas sequencialmente `E07-P2` (`3.377` segmentos, cobertura `100,0%`, `EOF` exato, `0` resíduos), `E07-P3`/`E07-P4` (piloto A/B de `10` políticas-raiz / `201` registros com `0` divergências em `9` dimensões) e `E07-P5` (`3.376` registros estruturais convertidos e reconstruções `A` e `B` de `231.898` B com `0` diferenças e SHA-256 `e4a0d4ea...`);
+- classificado `TK-03-E07` como `PARTIAL / PRIVATE_STRUCTURAL_AIPOLICY_EXTRACTION_AND_CONVERSION_VALIDATED` (`V01 PASS`, `V02 PASS`, `V03 EVIDENCE_ONLY`, `V04 PARTIAL`, `V05..V09 NOT_TESTED`, `V10 PASS`; `E07-P6` em `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`);
+- atualizado o inventário privado acumulado de `47.152` para `50.528` (`+3.376`: `293` políticas-raiz + `3.083` registros subordinados, sem duplicar os `1.153` nós de condição embutidos), preservando as `111` fórmulas oficiais (`63` asserções).
+
 ## v0.1.32-lot024 — TK-03-E06: atualização oficial do toolkit e extração/conversão estrutural NPCGen v10
 
 - revisado e aprovado `E06-P1` complementar (`npcgen.py` `0.2.0`, `npcgen-catalog-0.1.json`, `data_converter.py` `0.5.0`, `test_tk06.py`) preservando compatibilidade retroativa da API `0.1`, preservação bit a bit IEEE-754 `float32`, flags `uint8`, `szName[128]` (`encoding = UNKNOWN`), campos descartados por `gs` e reconstrução `B` por IR convertida + store binário associado;

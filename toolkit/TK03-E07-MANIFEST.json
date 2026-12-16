@@ -1,0 +1,171 @@
+{
+  "artifact": "TK-03-E07 AI Policy",
+  "classification": "PARTIAL / PRIVATE_STRUCTURAL_AIPOLICY_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "contract": {
+    "ir_type": "aipolicy_catalog",
+    "schema": "toolkit/schemas/aipolicy-catalog-0.1.json",
+    "contract_version": "0.1",
+    "schema_version": "0.1",
+    "extractor_version": "0.1.0",
+    "converter_version": "0.6.0",
+    "layout_version": 0
+  },
+  "sources_verified_read_only": {
+    "aipolicy_data": {
+      "canonical_server_path": "/PWServer/gamed/config/aipolicy.data",
+      "size_bytes": 231898,
+      "sha256": "e4a0d4eabf6a9b02dfae1567978d37562d62ebc2055a5f36047989d7b487d3d6",
+      "version": 0,
+      "pre_and_post_sha256_verified": true
+    },
+    "gs_static_spec_only": {
+      "canonical_server_path": "/PWServer/gamed/gs",
+      "size_bytes": 135643138,
+      "sha256": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+      "purpose": "P1 selective ELF32/DWARF2 and IA-32 loader recovery (policy.cpp)",
+      "pre_and_post_sha256_verified": true
+    }
+  },
+  "counts_by_type": {
+    "HEADER_V0": 1,
+    "AIPOLICY_POLICY": 293,
+    "AIPOLICY_TRIGGER": 1022,
+    "AIPOLICY_OPERATION": 2061,
+    "total_segments": 3377,
+    "structural_records_excluding_header": 3376,
+    "root_policies_count": 293,
+    "subordinate_records_count": 3083,
+    "embedded_condition_tree_nodes_not_separately_counted": 1153
+  },
+  "distributions": {
+    "zero_trigger_policies": 6,
+    "trigger_versions": {
+      "0": 0,
+      "1": 1022
+    },
+    "condition_types": {
+      "c_died": 127,
+      "c_hp_less": 281,
+      "c_kill_player": 11,
+      "c_not": 113,
+      "c_or": 9,
+      "c_random": 65,
+      "c_start_attack": 118,
+      "c_time_come": 429
+    },
+    "operation_types": {
+      "o_active_controller": 787,
+      "o_active_trigger": 2,
+      "o_attact": 29,
+      "o_create_timer": 432,
+      "o_flee": 1,
+      "o_kill_timer": 72,
+      "o_reset_hate_list": 51,
+      "o_run_trigger": 65,
+      "o_set_hate_to_first": 5,
+      "o_skip_operation": 5,
+      "o_stop_trigger": 5,
+      "o_talk": 337,
+      "o_use_skill": 270
+    },
+    "target_types": {
+      "t_hate_first": 1946,
+      "t_hate_others": 22,
+      "t_hate_second": 4,
+      "t_least_hp": 4,
+      "t_occupation_list": 26,
+      "t_self": 59
+    }
+  },
+  "p2_segmentation": {
+    "coverage_percent": 100.0,
+    "final_cursor": 231898,
+    "residual_bytes": 0,
+    "structural_manifest_sha256": "03ea600d97caceff6f9cfd3a2b407f4ab44e24f9d2fe2d874926f4b0a1d37e04"
+  },
+  "pilot_p3_p4": {
+    "selected_policy_count": 10,
+    "selected_policy_root_indices": [1, 34, 54, 84, 90, 119, 148, 966, 1466, 2491],
+    "selected_total_records": 201,
+    "pilot_counts_by_type": {
+      "AIPOLICY_POLICY": 10,
+      "AIPOLICY_TRIGGER": 67,
+      "AIPOLICY_OPERATION": 124
+    },
+    "pilot_a_manifest_sha256": "712a0f296235e71d057acb710f52b9c9059f66851fa9a3d44f2064bd5b836dac",
+    "pilot_b_manifest_sha256": "712a0f296235e71d057acb710f52b9c9059f66851fa9a3d44f2064bd5b836dac",
+    "reconstructed_selected_bytes": 14433,
+    "reconstructed_selected_a_sha256": "30938758766a9ce61d50ce39067ab37eef15ff101c5a38477f04da789fe7df23",
+    "reconstructed_selected_b_sha256": "30938758766a9ce61d50ce39067ab37eef15ff101c5a38477f04da789fe7df23",
+    "p4_divergences_count": 0
+  },
+  "expansion_p5": {
+    "extraction_result_hash": "c748c5c723b70ee853a967869390be9f9ff3cf97dd04dab07a308d920b19d876",
+    "converted_result_hash": "16c1886fbace55879eaeb6e05a03baaa0d8b33b5dc6d889bec4ba17e3af3afd5",
+    "extraction_json_sha256": "10f27a512185832bfd3b44480c3ecfe4af382ee4358a9991cbd680177ab9c014",
+    "converted_json_sha256": "310abad3f5b14e6d5502029e58fc4172f03e81434c4232f7cfa988dd988adbf8",
+    "reconstruction_a_from_extracted_segments": {
+      "size_bytes": 231898,
+      "byte_differences": 0,
+      "sha256": "e4a0d4eabf6a9b02dfae1567978d37562d62ebc2055a5f36047989d7b487d3d6",
+      "status": "VALIDATED"
+    },
+    "reconstruction_b_from_converted_ir_and_binary_store": {
+      "size_bytes": 231898,
+      "byte_differences": 0,
+      "sha256": "e4a0d4eabf6a9b02dfae1567978d37562d62ebc2055a5f36047989d7b487d3d6",
+      "status": "VALIDATED"
+    },
+    "pilot_records_verified_in_expansion": 201,
+    "pilot_vs_expansion_mismatches": 0
+  },
+  "historical_p0_ram_gate_checkpoint_sha256": "d737807813357f34d77de6f7d4d493d1b4374b16244d67782e0947f496d11c45",
+  "private_checkpoint_sha256": "0c97e65e89f5bd0e748ecdec4a6498ab69a0eae9d95c6544972a154b9e45637c",
+  "inventory_previous_private_records_or_values": 47152,
+  "converted_records": 3376,
+  "converted_records_breakdown": {
+    "root_policies": 293,
+    "subordinate_triggers": 1022,
+    "subordinate_operations": 2061
+  },
+  "inventory_accumulated_private_records_or_values": 50528,
+  "stages": {
+    "P0": "VALIDATED_BASELINE_AND_EXISTING_DOCS",
+    "P1": "VALIDATED_STATIC_SPEC_CONTRACT_AND_SYNTHETIC_TESTS",
+    "P2": "VALIDATED_FULL_SEGMENTATION_EXACT_EOF",
+    "P3": "VALIDATED_PILOT_A_10_ROOT_POLICIES",
+    "P4": "VALIDATED_PILOT_B_INDEPENDENT_REPEATABILITY",
+    "P5": "VALIDATED_FULL_EXPANSION_AND_DUAL_RECONSTRUCTION",
+    "P6": "PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT"
+  },
+  "acceptance_matrix_v01_v10": {
+    "V01": "PASS",
+    "V02": "PASS",
+    "V03": "EVIDENCE_ONLY",
+    "V04": "PARTIAL",
+    "V05": "NOT_TESTED",
+    "V06": "NOT_TESTED",
+    "V07": "NOT_TESTED",
+    "V08": "NOT_TESTED",
+    "V09": "NOT_TESTED",
+    "V10": "PASS"
+  },
+  "resources_economic_profile": {
+    "cpu_limit_percent": 25,
+    "memory_limit_mib": 512,
+    "timeout_limit_s": 900,
+    "p1_gs_peak_memory_mib": 72.38,
+    "p2_peak_memory_mib": 23.09,
+    "p3_peak_memory_mib": 23.37,
+    "p4_peak_memory_mib": 22.99,
+    "p5_peak_memory_mib": 37.3,
+    "p5_elapsed_s": 1.3809
+  },
+  "raw_source_in_git": false,
+  "limitations": [
+    "external references (policy uID <-> MONSTER_ESSENCE, uSkill, O_ACTIVE_CONTROLLER.uID <-> npcgen controllers) remain NOT_DECODED",
+    "trigger szName[128] and O_TALK_TEXT buffers retain encoding = UNKNOWN",
+    "timer periods, counters, probabilities, HP thresholds, and occupation bitmasks remain raw stored values without runtime AI fidelity claim",
+    "functional runtime AI policy execution is NOT_TESTED and not implemented"
+  ]
+}

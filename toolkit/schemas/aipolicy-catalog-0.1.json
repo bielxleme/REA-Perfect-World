@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.invalid/toolkit/aipolicy-catalog-0.1.json",
+  "title": "AI Policy investigative extraction and converted IR catalog (0.1)",
+  "description": "Structural 0.1 contract for PW 1.2.6 aipolicy.data extraction and DataConverter IR envelopes. Preserves policies, triggers, condition trees, operations, targets, raw binary bit patterns, UNKNOWN string encodings, and NOT_DECODED external references.",
+  "type": "object",
+  "oneOf": [
+    {
+      "title": "Extraction investigative IR envelope",
+      "required": ["source_scope", "format", "category", "classification", "records"],
+      "properties": {
+        "source_scope": {"enum": ["synthetic", "investigative_ir"]},
+        "format": {"const": "json-ir"},
+        "category": {"const": "aipolicy_catalog"},
+        "classification": {"type": "string", "minLength": 1},
+        "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+      },
+      "additionalProperties": true
+    },
+    {
+      "title": "Converted toolkit IR envelope",
+      "required": [
+        "contract_version",
+        "schema_version",
+        "ir_type",
+        "records",
+        "provenance",
+        "classification",
+        "limitations",
+        "result_hash"
+      ],
+      "properties": {
+        "contract_version": {"const": "0.1"},
+        "schema_version": {"const": "0.1"},
+        "ir_type": {"const": "aipolicy_catalog"},
+        "records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/converted_record"}},
+        "provenance": {"type": "object"},
+        "classification": {"enum": ["PARTIAL", "UNVERIFIED", "BLOCKED"]},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": true
+    }
+  ],
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": ["original_id", "index", "known", "unknown"],
+      "properties": {
+        "original_id": {"type": "string", "pattern": "^aipolicy:(AIPOLICY_POLICY|AIPOLICY_TRIGGER|AIPOLICY_OPERATION):[0-9]{6}$"},
+        "index": {"type": "integer", "minimum": 1},
+        "known": {
+          "type": "object",
+          "required": [
+            "layout_version",
+            "structural_type",
+            "segment_index",
+            "source_index",
+            "source_offset",
+            "source_size",
+            "end_offset",
+            "segment_sha256",
+            "hierarchy",
+            "fields",
+            "references"
+          ],
+          "properties": {
+            "layout_version": {"const": 0},
+            "structural_type": {"enum": ["AIPOLICY_POLICY", "AIPOLICY_TRIGGER", "AIPOLICY_OPERATION"]},
+            "segment_index": {"type": "integer", "minimum": 1},
+            "source_index": {"type": "integer", "minimum": 1},
+            "source_offset": {"type": "integer", "minimum": 8},
+            "source_size": {"type": "integer", "minimum": 8},
+            "end_offset": {"type": "integer", "minimum": 16},
+            "segment_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "hierarchy": {"type": "object"},
+            "fields": {"type": "object"},
+            "references": {
+              "type": "object",
+              "required": ["state"],
+              "properties": {
+                "state": {"const": "NOT_DECODED"}
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "unknown": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "converted_record": {
+      "allOf": [
+        {"$ref": "#/$defs/record"},
+        {
+          "type": "object",
+          "required": ["unknown_available"],
+          "properties": {
+            "unknown_available": {"const": true}
+          }
+        }
+      ]
+    }
+  }
+}
