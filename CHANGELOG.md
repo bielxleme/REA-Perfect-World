@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.41-lot032 — Metodologia de encerramento do TK-03 e reaproveitamento de ferramentas
+
+- registradas `GOV-004` (metodologia híbrida) e `GOV-005` (pesquisa prévia obrigatória de ferramentas), incluídas em `AGENTS.md`;
+- critérios de encerramento do TK-03 (`PROPOSED`), dependências P6 e próximos lotes (`PLANNED`); estado, roadmap e implementação atualizados por adendo;
+- sem alteração de código do toolkit, schemas, fórmulas (`111`) ou inventário (`60.354`).
+
 ## v0.1.40-lot031 — TK-03-E12: extração e conversão estrutural dos arquivos de domínio (`domain.data`, `domain.sev`)
 
 - layouts inferidos empiricamente dos bytes autorizados (`gs` não tem carregador) e implementados `domains.py` (`0.1.0`), `domain-data-catalog-0.1.json`, `domain-sev-catalog-0.1.json`, suporte `domain_data_catalog`/`domain_sev_catalog` em `data_converter.py` (`0.11.0`) e `test_tk12.py` (suíte total em `166` testes: `162 PASS, 0 FAIL, 4 SKIP`);

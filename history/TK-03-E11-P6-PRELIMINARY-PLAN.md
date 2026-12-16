@@ -22,3 +22,7 @@
 ## 4. Fora deste plano
 
 Testes de ponto em polígono, regras de santuário, PK ou transporte e qualquer implementação.
+
+## Adendo LOTE-032
+
+`domain.data` e `domain.sev` foram decodificados estruturalmente no [TK-03-E12](TK-03-E12-REPORT.md) (layout empírico, sem carregador em `gs`). O passo 2 está atendido apenas estruturalmente; nenhuma relação foi verificada e o plano segue não autorizado.

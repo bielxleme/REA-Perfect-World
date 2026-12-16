@@ -90,3 +90,19 @@ de oferta por registro. Preços brutos e sua representação decimal exata são
 preservados sem inferir regra econômica; referências de produto e campos
 auxiliares continuam `NOT_DECODED`. Consulte
 `history/TK-03-E05-REPORT.md` e `toolkit/TK03-E05-MANIFEST.json`.
+
+## Adendo LOTE-032 — E06 a E12
+
+As seções acima descrevem o escopo na data de cada adendo. Posteriormente foram entregues, todas `PARTIAL` e sem referências externas resolvidas:
+
+| Etapa | Fonte | Registros | Relatório |
+|---|---|---:|---|
+| E06 | `npcgen.data` v10 (`world/`) | `37.596` | [E06](../history/TK-03-E06-REPORT.md) |
+| E07 | `aipolicy.data` v0 | `3.376` | [E07](../history/TK-03-E07-REPORT.md) |
+| E08 | `tasks.data` v55 | `7.992` | [E08](../history/TK-03-E08-REPORT.md) |
+| E09 | `extra_drops.sev` v1 | `1.049` | [E09](../history/TK-03-E09-REPORT.md) |
+| E10 | `path.sev` v1 (`world/`) | `227` | [E10](../history/TK-03-E10-REPORT.md) |
+| E11 | `precinct.sev` v6, `region.sev` v5 (`world/`) | `463` | [E11](../history/TK-03-E11-REPORT.md) |
+| E12 | `domain.data`, `domain.sev` (layout empírico) | `95` | [E12](../history/TK-03-E12-REPORT.md) |
+
+Inventário privado: `60.354`. Planejamento atual: [próximos lotes](../governance/toolkit/TK-03-NEXT-LOTS.md).

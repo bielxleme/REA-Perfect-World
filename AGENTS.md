@@ -31,6 +31,11 @@
 3. Classifique discussões como essencial, técnica ou experimental; aprovação conceitual não substitui validação técnica.
 4. Crie artefatos somente quando informativos para decisão e declare reconstruções, limitações e proveniência.
 
+## GOV-004 e GOV-005 — TK-03 e reaproveitamento
+
+1. Antes de desenvolver extrator, editor, conversor ou ferramenta própria, pesquise ferramentas existentes e registre a avaliação de compatibilidade, segurança, procedência e reaproveitamento (`governance/GOV-005.md`). A regra não autoriza pesquisa externa, instalação ou execução.
+2. O TK-03 segue a metodologia híbrida de `governance/GOV-004.md`: nenhuma fonte é adiada ou dispensada sem avaliação e aprovação do proprietário.
+
 ## Limite atual
 
 Esta área contém um corpus parcial. A exportação oficial sanitizada foi consultada para DEC-017–DEC-026; a consolidação integral segue bloqueada por anexos, assets, protótipos, licenças e evidências técnicas ausentes.

@@ -5,6 +5,10 @@
 **Atualizado em:** 14/12/2026
 **Estado:** PARTIAL_CORPUS — fonte primária consultada interativamente; consolidação integral ainda BLOCKED até haver exportação ou equivalente auditável.
 
+## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.41-lot032`)
+
+Este adendo prevalece sobre o cabeçalho e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+
 ## LOTE-017 — TK-04 e TK-03-E01
 
 ## LOTE-019 — receitas e fabricação estrutural
