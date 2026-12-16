@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.37-lot029 — TK-03-E11: extração e conversão estrutural de Regiões e Territórios (`precinct.sev` v6, `region.sev` v5)
+
+- recuperados estaticamente em `gs` os dois layouts e implementados `territories.py` (`0.1.0`), `precinct-catalog-0.1.json`, `region-catalog-0.1.json`, suporte `precinct_catalog`/`region_catalog` em `data_converter.py` (`0.10.0`) e `test_tk11.py` (suíte total em `136` testes: `132 PASS, 0 FAIL, 4 SKIP`);
+- aprovadas `P0..P5` nas duas fontes: `365` recintos, `67` regiões e `31` caixas de transporte, `EOF` exato e reconstruções `A`/`B` sem diferenças; `P6` apenas planejado;
+- atualizado o inventário privado acumulado de `59.796` para `60.259` (`+463`), preservando as `111` fórmulas oficiais (`63` asserções).
+
 ## v0.1.36-lot028 — TK-03-E10: extração e conversão estrutural de Trajetórias (`path.sev` v1)
 
 - recuperado estaticamente em `gs` o layout `v1` e implementados `paths.py` (`0.1.0`), `path-catalog-0.1.json`, suporte `path_catalog` em `data_converter.py` (`0.9.0`) e `test_tk10.py` (suíte total em `131` testes: `127 PASS, 0 FAIL, 4 SKIP`);

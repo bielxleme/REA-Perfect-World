@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.invalid/toolkit/region-catalog-0.1.json",
+  "title": "Regions and transport boxes (region.sev v5) investigative extraction and converted IR catalog (0.1)",
+  "description": "Vertices and vectors are raw float32 bits; identifiers stay raw and references NOT_DECODED.",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": [
+        "source_scope",
+        "format",
+        "category",
+        "classification",
+        "records"
+      ],
+      "properties": {
+        "source_scope": {
+          "enum": [
+            "synthetic",
+            "investigative_ir"
+          ]
+        },
+        "format": {
+          "const": "json-ir"
+        },
+        "category": {
+          "const": "region_catalog"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "contract_version",
+        "schema_version",
+        "ir_type",
+        "records",
+        "provenance",
+        "classification",
+        "limitations",
+        "result_hash"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.1"
+        },
+        "schema_version": {
+          "const": "0.1"
+        },
+        "ir_type": {
+          "const": "region_catalog"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "minItems": 1
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "classification": {
+          "enum": [
+            "PARTIAL",
+            "UNVERIFIED",
+            "BLOCKED"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "result_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "float32": {
+      "type": "object",
+      "required": [
+        "raw_hex",
+        "value"
+      ],
+      "properties": {
+        "raw_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/float32"
+      }
+    },
+    "region_fields": {
+      "type": "object",
+      "required": [
+        "vertex_count",
+        "vertices"
+      ],
+      "properties": {
+        "vertex_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "vertices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "vertex_index",
+              "position"
+            ],
+            "properties": {
+              "vertex_index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "position": {
+                "$ref": "#/$defs/vector"
+              }
+            }
+          }
+        }
+      }
+    },
+    "box_fields": {
+      "type": "object",
+      "required": [
+        "instance_id_raw_i32",
+        "src_instance_id_raw_i32",
+        "level_limit_raw_i32",
+        "position",
+        "extents",
+        "target"
+      ],
+      "properties": {
+        "instance_id_raw_i32": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "src_instance_id_raw_i32": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "level_limit_raw_i32": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "position": {
+          "$ref": "#/$defs/vector"
+        },
+        "extents": {
+          "$ref": "#/$defs/vector"
+        },
+        "target": {
+          "$ref": "#/$defs/vector"
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "original_id",
+        "index",
+        "known",
+        "unknown"
+      ],
+      "properties": {
+        "original_id": {
+          "type": "string",
+          "pattern": "^regions:(REGION|TRANSBOX):[0-9]{4}$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "known": {
+          "type": "object",
+          "required": [
+            "layout_version",
+            "structural_type",
+            "record_ordinal",
+            "source_offset",
+            "source_size",
+            "end_offset",
+            "segment_sha256",
+            "references",
+            "fields"
+          ],
+          "properties": {
+            "layout_version": {
+              "const": 5
+            },
+            "structural_type": {
+              "enum": [
+                "REGION",
+                "TRANSBOX"
+              ]
+            },
+            "record_ordinal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_offset": {
+              "type": "integer",
+              "minimum": 12
+            },
+            "source_size": {
+              "type": "integer",
+              "minimum": 8
+            },
+            "end_offset": {
+              "type": "integer",
+              "minimum": 20
+            },
+            "segment_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "references": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "NOT_DECODED"
+                }
+              }
+            },
+            "fields": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/region_fields"
+                },
+                {
+                  "$ref": "#/$defs/box_fields"
+                }
+              ]
+            }
+          }
+        },
+        "unknown": {
+          "type": "object",
+          "required": [
+            "record_bytes_preserved",
+            "opaque_record"
+          ]
+        }
+      }
+    }
+  }
+}

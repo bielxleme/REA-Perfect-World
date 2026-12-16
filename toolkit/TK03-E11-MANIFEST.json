@@ -1,0 +1,46 @@
+{
+  "artifact": "TK-03-E11 Regions and Precincts (precinct.sev v6, region.sev v5)",
+  "classification": "PARTIAL / PRIVATE_STRUCTURAL_PRECINCTS_V6_AND_REGIONS_V5_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "contract": {
+    "ir_types": ["precinct_catalog", "region_catalog"],
+    "schemas": ["toolkit/schemas/precinct-catalog-0.1.json", "toolkit/schemas/region-catalog-0.1.json"],
+    "extractor_version": "0.1.0",
+    "converter_version": "0.10.0"
+  },
+  "sources_verified_read_only": {
+    "precinct_sev": {
+      "canonical_server_path": "/PWServer/gamed/config/world/precinct.sev",
+      "size_bytes": 82120,
+      "sha256": "1c79b1e3cd2d67d6dc6bdf7c0240188b142b6f772afb585ffd44801a95ee7590"
+    },
+    "region_sev": {
+      "canonical_server_path": "/PWServer/gamed/config/world/region.sev",
+      "size_bytes": 12676,
+      "sha256": "08929c036929ae48875963bd51dcdf77351fed4fa5b75af0f01992f1500b55e5"
+    },
+    "gs_static_only": {
+      "canonical_server_path": "/PWServer/gamed/gs",
+      "sha256": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+      "executed": false
+    }
+  },
+  "precinct": {
+    "eligible_records": 365,
+    "nested_vertices": 5869,
+    "segments": 366,
+    "reconstruction_bytes": 82120,
+    "byte_differences": 0
+  },
+  "region": {
+    "eligible_records": 98,
+    "regions": 67,
+    "transport_boxes": 31,
+    "nested_vertices": 876,
+    "segments": 99,
+    "reconstruction_bytes": 12676,
+    "byte_differences": 0
+  },
+  "pilot": { "records_per_source": 10, "comparison_dimensions": 9, "divergences": 0 },
+  "inventory": { "previous": 59796, "added": 463, "total": 60259 },
+  "tests": { "total": 136, "passed": 132, "failed": 0, "skipped": 4 }
+}

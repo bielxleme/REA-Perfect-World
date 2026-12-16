@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.36-lot028",
+  "documentationVersion": "0.1.37-lot029",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -235,6 +235,14 @@
       "reviewedOn": "2026-12-16",
       "result": "Explicit authorization for TK-03-E10 Paths (P0..P5; 227 trajectories; dual reconstruction 200.384 B, SHA-256 64f4c519...; inventory 59.569 -> 59.796) and LOTE-028 local consolidation; E10-P6 remains PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT.",
       "auditPath": "history/LOT-028-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-031",
+      "kind": "tk-03-e11-p0-p5-and-lot-029-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-16",
+      "result": "Explicit authorization for TK-03-E11 Regions and Precincts (P0..P5; 365 precincts, 67 regions, 31 transport boxes; dual reconstruction of both sources without differences; inventory 59.796 -> 60.259) and LOTE-029 local consolidation; E11-P6 remains PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT.",
+      "auditPath": "history/LOT-029-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -413,6 +421,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-028-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-028-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-029",
+      "scope": "Regions and Precincts (region.sev v5, precinct.sev v6) private structural extraction/conversion consolidation",
+      "source": "SRC-031",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-029-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-029-CHECKPOINT.md"
     }
   ],
   "decisions": [

@@ -21,8 +21,10 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.9.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir", "extra_drops_catalog": "json-ir", "path_catalog": "json-ir"}
+CONVERTER_VERSION = "0.10.0"
+TERRITORY_LAYOUTS = {"precinct_catalog": (6, {"PRECINCT"}), "region_catalog": (5, {"REGION", "TRANSBOX"})}
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir", "extra_drops_catalog": "json-ir", "path_catalog": "json-ir",
+                 "precinct_catalog": "json-ir", "region_catalog": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
@@ -390,6 +392,19 @@ class DataConverter:
                 raise ConversionError("path record requires preserved opaque_record metadata")
             if opaque.get("record_sha256") != known.get("segment_sha256") or opaque.get("record_size") != known.get("source_size"):
                 raise ConversionError("path preserved metadata disagrees with opaque_record")
+        if category in TERRITORY_LAYOUTS:
+            version, types = TERRITORY_LAYOUTS[category]
+            known, unknown = result["known"], result["unknown"]
+            if not isinstance(known, dict) or known.get("layout_version") != version or known.get("structural_type") not in types:
+                raise ConversionError(f"{category} requires layout_version {version} and a known structural_type")
+            references = known.get("references")
+            if not isinstance(references, dict) or references.get("state") != "NOT_DECODED":
+                raise ConversionError("territory references must remain NOT_DECODED")
+            opaque = unknown.get("opaque_record") if isinstance(unknown, dict) else None
+            if not isinstance(opaque, dict) or unknown.get("record_bytes_preserved") is not True:
+                raise ConversionError("territory record requires preserved opaque_record metadata")
+            if opaque.get("record_sha256") != known.get("segment_sha256") or opaque.get("record_size") != known.get("source_size"):
+                raise ConversionError("territory preserved metadata disagrees with opaque_record")
         return result
 
     @staticmethod
@@ -481,6 +496,8 @@ class DataConverter:
             self._validate_extradrops_hierarchy(ordered)
         if category == "path_catalog":
             self._validate_path_hierarchy(ordered)
+        if category in TERRITORY_LAYOUTS:
+            self._validate_territory_hierarchy(category, ordered)
         transformations = ("canonical-record-order", "known-unknown-separation", "original-id-preserved")
         output = {"contract_version": "0.1", "schema_version": "0.1", "ir_type": category, "records": ordered, "provenance": {"source_hash": source_hash, "source_scope": raw["source_scope"], "historical_classification": raw["classification"], "limitations": raw.get("limitations", []), "converter_id": manifest.converter_id, "converter_version": manifest.version, "configuration_hash": sha256(configuration or {}), "transformations": transformations}, "classification": raw["classification"], "limitations": raw.get("limitations", [])}
         output["result_hash"] = sha256(output)
@@ -501,12 +518,12 @@ class DataConverter:
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
         recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence", "premium_shop_catalog"}
         monster_categories = {"monster_type", "monster_essence"}
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] in {"aipolicy_catalog", "extra_drops_catalog", "path_catalog"} else ("missions" if output["ir_type"] == "tasks_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))))
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] in {"aipolicy_catalog", "extra_drops_catalog", "path_catalog", "precinct_catalog", "region_catalog"} else ("missions" if output["ir_type"] == "tasks_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         # A record count is not a crafting formula. Recipe V05 intentionally
         # stays NOT_TESTED until an independently evidenced rule is supplied.
-        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog", "tasks_catalog", "extra_drops_catalog", "path_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
+        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog", "tasks_catalog", "extra_drops_catalog", "path_catalog", "precinct_catalog", "region_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
         return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics=mathematics)
 
     @staticmethod
@@ -1154,6 +1171,72 @@ class DataConverter:
                 raise ConversionError(f"trajectory reconstruction failed: {error}") from error
             if _digest(rebuilt) != record["known"]["segment_sha256"]:
                 raise ConversionError("reconstructed trajectory disagrees with its recorded hash")
+            chunks.append(rebuilt)
+        result = b"".join(chunks)
+        if full_source_size is not None and len(result) != full_source_size:
+            raise ConversionError("full Reconstruction B size mismatch")
+        if full_source_sha256 is not None and _digest(result) != full_source_sha256:
+            raise ConversionError("full Reconstruction B SHA-256 mismatch")
+        return result
+
+    @staticmethod
+    def _validate_territory_hierarchy(category: str, ordered: list[dict[str, Any]]) -> None:
+        prefix = "precincts" if category == "precinct_catalog" else "regions"
+        seen: set[int] = set()
+        previous_end = 0
+        for record in sorted(ordered, key=lambda r: r["known"].get("record_ordinal", -1)):
+            known = record["known"]
+            ordinal, fields, kind = known.get("record_ordinal"), known.get("fields"), known["structural_type"]
+            if isinstance(ordinal, bool) or not isinstance(ordinal, int) or ordinal < 0 or ordinal in seen \
+                    or record["original_id"] != f"{prefix}:{kind}:{ordinal:04d}":
+                raise ConversionError("duplicate or misnamed territory record")
+            seen.add(ordinal)
+            if known["source_offset"] < previous_end or known["end_offset"] != known["source_offset"] + known["source_size"]:
+                raise ConversionError("overlapping or inconsistent record span")
+            previous_end = known["end_offset"]
+            if kind == "TRANSBOX":
+                expected = 52
+            else:
+                vertices = fields.get("vertices") if isinstance(fields, dict) else None
+                if not isinstance(vertices, list) or len(vertices) != fields.get("vertex_count") \
+                        or [v.get("vertex_index") for v in vertices] != list(range(len(vertices))):
+                    raise ConversionError("incomplete or reordered vertices")
+                expected = (32 if kind == "PRECINCT" else 8) + 12 * len(vertices)
+            if known["source_size"] != expected:
+                raise ConversionError("record size disagrees with its counts")
+
+    @classmethod
+    def reconstruct_territory(cls, converted: dict[str, Any], *, timestamp: int | None = None,
+                              full_source_size: int | None = None, full_source_sha256: str | None = None) -> bytes:
+        """Mechanism B: synthesize bytes from converted IR; only the header timestamp comes from outside."""
+        from toolkit.extraction.territories import (TerritoryFormatError, encode_header, encode_record,
+                                                    validate_territory_schema)
+        category = converted.get("ir_type")
+        if category not in TERRITORY_LAYOUTS:
+            raise ConversionError("converted IR is not a territory catalog")
+        kind = category.removesuffix("_catalog")
+        try:
+            validate_territory_schema(kind, converted)
+        except TerritoryFormatError as error:
+            raise ConversionError(f"converted IR failed schema check: {error}") from error
+        if sha256({k: v for k, v in converted.items() if k != "result_hash"}) != converted.get("result_hash"):
+            raise ConversionError("converted IR result_hash mismatch (corrupted IR document)")
+        cls._validate_territory_hierarchy(category, converted["records"])
+        ordered = sorted(converted["records"], key=lambda r: r["known"]["record_ordinal"])
+        full = full_source_size is not None or full_source_sha256 is not None
+        chunks = []
+        if full:
+            if timestamp is None:
+                raise ConversionError("full reconstruction requires the preserved header timestamp")
+            types = [r["known"]["structural_type"] for r in ordered]
+            chunks.append(encode_header(kind, {t: types.count(t) for t in set(types)}, timestamp))
+        for record in ordered:
+            try:
+                rebuilt = encode_record(record["known"]["structural_type"], record["known"]["fields"])
+            except TerritoryFormatError as error:
+                raise ConversionError(f"record reconstruction failed: {error}") from error
+            if _digest(rebuilt) != record["known"]["segment_sha256"]:
+                raise ConversionError("reconstructed record disagrees with its recorded hash")
             chunks.append(rebuilt)
         result = b"".join(chunks)
         if full_source_size is not None and len(result) != full_source_size:
