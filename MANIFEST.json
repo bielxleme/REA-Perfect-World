@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.35-lot027",
+  "documentationVersion": "0.1.36-lot028",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -227,6 +227,14 @@
       "reviewedOn": "2026-12-16",
       "result": "Explicit authorizations for selective recovery of pending private sources, TK-03-E09 Extra Drops (P0..P5; 1.049 records = 15 tables + 1.034 populated entries; dual reconstruction 39.352 B, SHA-256 d1035f27...; inventory 58.520 -> 59.569) and LOTE-027 local consolidation; P6 not authorized.",
       "auditPath": "history/LOT-027-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-030",
+      "kind": "tk-03-e10-p0-p5-and-lot-028-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-16",
+      "result": "Explicit authorization for TK-03-E10 Paths (P0..P5; 227 trajectories; dual reconstruction 200.384 B, SHA-256 64f4c519...; inventory 59.569 -> 59.796) and LOTE-028 local consolidation; E10-P6 remains PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT.",
+      "auditPath": "history/LOT-028-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -397,6 +405,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-027-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-027-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-028",
+      "scope": "Paths (path.sev v1) private structural extraction/conversion consolidation",
+      "source": "SRC-030",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-028-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-028-CHECKPOINT.md"
     }
   ],
   "decisions": [

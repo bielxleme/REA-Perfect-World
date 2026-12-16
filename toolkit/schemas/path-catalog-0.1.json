@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.invalid/toolkit/path-catalog-0.1.json",
+  "title": "Trajectories (path.sev Bezier set v1) investigative extraction and converted IR catalog (0.1)",
+  "description": "One PATH record per serialized Bezier, with control points and segments nested. Vectors and lengths are raw float32 bits; identifiers stay raw and references NOT_DECODED.",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": [
+        "source_scope",
+        "format",
+        "category",
+        "classification",
+        "records"
+      ],
+      "properties": {
+        "source_scope": {
+          "enum": [
+            "synthetic",
+            "investigative_ir"
+          ]
+        },
+        "format": {
+          "const": "json-ir"
+        },
+        "category": {
+          "const": "path_catalog"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "contract_version",
+        "schema_version",
+        "ir_type",
+        "records",
+        "provenance",
+        "classification",
+        "limitations",
+        "result_hash"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.1"
+        },
+        "schema_version": {
+          "const": "0.1"
+        },
+        "ir_type": {
+          "const": "path_catalog"
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "classification": {
+          "enum": [
+            "PARTIAL",
+            "UNVERIFIED",
+            "BLOCKED"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "result_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "float32": {
+      "type": "object",
+      "required": [
+        "raw_hex",
+        "value"
+      ],
+      "properties": {
+        "raw_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/float32"
+      }
+    },
+    "i32": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "optional_i32": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "u32": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "path_fields": {
+      "type": "object",
+      "required": [
+        "bezier_version_raw_u32",
+        "object_id_raw_i32",
+        "global_id_raw_i32",
+        "next_global_id_raw_i32",
+        "point_count",
+        "segment_count",
+        "points",
+        "segments"
+      ],
+      "properties": {
+        "bezier_version_raw_u32": {
+          "$ref": "#/$defs/u32"
+        },
+        "object_id_raw_i32": {
+          "$ref": "#/$defs/i32"
+        },
+        "global_id_raw_i32": {
+          "$ref": "#/$defs/optional_i32"
+        },
+        "next_global_id_raw_i32": {
+          "$ref": "#/$defs/optional_i32"
+        },
+        "point_count": {
+          "$ref": "#/$defs/u32"
+        },
+        "segment_count": {
+          "$ref": "#/$defs/u32"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point_fields"
+          }
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/segment_fields"
+          }
+        }
+      }
+    },
+    "point_fields": {
+      "type": "object",
+      "required": [
+        "point_index",
+        "position",
+        "direction"
+      ],
+      "properties": {
+        "point_index": {
+          "$ref": "#/$defs/u32"
+        },
+        "position": {
+          "$ref": "#/$defs/vector"
+        },
+        "direction": {
+          "$ref": "#/$defs/vector"
+        }
+      }
+    },
+    "segment_fields": {
+      "type": "object",
+      "required": [
+        "segment_index",
+        "anchor_head",
+        "anchor_tail",
+        "head_point_raw_i32",
+        "tail_point_raw_i32",
+        "length"
+      ],
+      "properties": {
+        "segment_index": {
+          "$ref": "#/$defs/u32"
+        },
+        "anchor_head": {
+          "$ref": "#/$defs/vector"
+        },
+        "anchor_tail": {
+          "$ref": "#/$defs/vector"
+        },
+        "head_point_raw_i32": {
+          "$ref": "#/$defs/i32"
+        },
+        "tail_point_raw_i32": {
+          "$ref": "#/$defs/i32"
+        },
+        "length": {
+          "$ref": "#/$defs/float32"
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "original_id",
+        "index",
+        "known",
+        "unknown"
+      ],
+      "properties": {
+        "original_id": {
+          "type": "string",
+          "pattern": "^paths:PATH:[0-9]{4}$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "known": {
+          "type": "object",
+          "required": [
+            "layout_version",
+            "structural_type",
+            "path_ordinal",
+            "source_offset",
+            "source_size",
+            "end_offset",
+            "segment_sha256",
+            "references",
+            "fields"
+          ],
+          "properties": {
+            "layout_version": {
+              "const": 1
+            },
+            "structural_type": {
+              "const": "PATH"
+            },
+            "path_ordinal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_offset": {
+              "type": "integer",
+              "minimum": 8
+            },
+            "source_size": {
+              "type": "integer",
+              "minimum": 16
+            },
+            "end_offset": {
+              "type": "integer",
+              "minimum": 24
+            },
+            "segment_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "references": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "NOT_DECODED"
+                }
+              }
+            },
+            "fields": {
+              "$ref": "#/$defs/path_fields"
+            }
+          }
+        },
+        "unknown": {
+          "type": "object",
+          "required": [
+            "record_bytes_preserved",
+            "opaque_record"
+          ]
+        }
+      }
+    }
+  }
+}

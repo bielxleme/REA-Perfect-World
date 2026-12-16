@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.36-lot028 — TK-03-E10: extração e conversão estrutural de Trajetórias (`path.sev` v1)
+
+- recuperado estaticamente em `gs` o layout `v1` e implementados `paths.py` (`0.1.0`), `path-catalog-0.1.json`, suporte `path_catalog` em `data_converter.py` (`0.9.0`) e `test_tk10.py` (suíte total em `131` testes: `127 PASS, 0 FAIL, 4 SKIP`);
+- aprovadas `P0..P5`: `227` trajetórias, `EOF` exato, piloto A/B sem divergências e reconstruções `A`/`B` de `200.384` B sem diferenças; `P6` apenas planejado;
+- atualizado o inventário privado acumulado de `59.569` para `59.796` (`+227`), preservando as `111` fórmulas oficiais (`63` asserções).
+
 ## v0.1.35-lot027 — TK-03-E09: extração e conversão estrutural de Extra Drops (`extra_drops.sev` v1)
 
 - recuperado estaticamente em `gs` o layout `v1` e implementados `extradrops.py` (`0.1.0`), `extra-drops-catalog-0.1.json`, suporte `extra_drops_catalog` em `data_converter.py` (`0.8.0`) e `test_tk09.py` (suíte total em `126` testes: `122 PASS, 0 FAIL, 4 SKIP`);

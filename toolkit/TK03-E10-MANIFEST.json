@@ -1,0 +1,35 @@
+{
+  "artifact": "TK-03-E10 Paths (path.sev v1)",
+  "classification": "PARTIAL / PRIVATE_STRUCTURAL_PATHS_V1_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "contract": {
+    "ir_type": "path_catalog",
+    "schema": "toolkit/schemas/path-catalog-0.1.json",
+    "extractor_version": "0.1.0",
+    "converter_version": "0.9.0",
+    "layout_version": 1
+  },
+  "sources_verified_read_only": {
+    "path_sev": {
+      "canonical_server_path": "/PWServer/gamed/config/world/path.sev",
+      "size_bytes": 200384,
+      "sha256": "64f4c519a3e78978db0c6d222c3ce85c5fec624e7203cd14e2c29e91a89e77a4"
+    },
+    "gs_static_only": {
+      "canonical_server_path": "/PWServer/gamed/gs",
+      "sha256": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+      "executed": false
+    }
+  },
+  "counts": {
+    "eligible_records": 227,
+    "nested_control_points": 3385,
+    "nested_curve_segments": 3158,
+    "float32_values": 42416,
+    "non_finite_values": 0
+  },
+  "segmentation": { "segments": 228, "covered_bytes": 200384, "residual_bytes": 0 },
+  "pilot": { "trajectories": 10, "records": 10, "comparison_dimensions": 9, "divergences": 0 },
+  "reconstruction": { "mechanisms": ["A", "B"], "size_bytes": 200384, "byte_differences": 0 },
+  "inventory": { "previous": 59569, "added": 227, "total": 59796 },
+  "tests": { "total": 131, "passed": 127, "failed": 0, "skipped": 4 }
+}

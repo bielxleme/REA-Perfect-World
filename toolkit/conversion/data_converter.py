@@ -21,8 +21,8 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.8.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir", "extra_drops_catalog": "json-ir"}
+CONVERTER_VERSION = "0.9.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir", "extra_drops_catalog": "json-ir", "path_catalog": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
@@ -378,6 +378,18 @@ class DataConverter:
                 raise ConversionError("extra_drops record requires preserved opaque_record metadata")
             if opaque.get("record_sha256") != known.get("segment_sha256") or opaque.get("record_size") != known.get("source_size"):
                 raise ConversionError("extra_drops preserved metadata disagrees with opaque_record")
+        if category == "path_catalog":
+            known, unknown = result["known"], result["unknown"]
+            if not isinstance(known, dict) or known.get("layout_version") != 1 or known.get("structural_type") != "PATH":
+                raise ConversionError("path_catalog requires layout_version 1 and a known structural_type")
+            references = known.get("references")
+            if not isinstance(references, dict) or references.get("state") != "NOT_DECODED":
+                raise ConversionError("path references must remain NOT_DECODED")
+            opaque = unknown.get("opaque_record") if isinstance(unknown, dict) else None
+            if not isinstance(opaque, dict) or unknown.get("record_bytes_preserved") is not True:
+                raise ConversionError("path record requires preserved opaque_record metadata")
+            if opaque.get("record_sha256") != known.get("segment_sha256") or opaque.get("record_size") != known.get("source_size"):
+                raise ConversionError("path preserved metadata disagrees with opaque_record")
         return result
 
     @staticmethod
@@ -467,6 +479,8 @@ class DataConverter:
             self._validate_tasks_hierarchy(ordered)
         if category == "extra_drops_catalog":
             self._validate_extradrops_hierarchy(ordered)
+        if category == "path_catalog":
+            self._validate_path_hierarchy(ordered)
         transformations = ("canonical-record-order", "known-unknown-separation", "original-id-preserved")
         output = {"contract_version": "0.1", "schema_version": "0.1", "ir_type": category, "records": ordered, "provenance": {"source_hash": source_hash, "source_scope": raw["source_scope"], "historical_classification": raw["classification"], "limitations": raw.get("limitations", []), "converter_id": manifest.converter_id, "converter_version": manifest.version, "configuration_hash": sha256(configuration or {}), "transformations": transformations}, "classification": raw["classification"], "limitations": raw.get("limitations", [])}
         output["result_hash"] = sha256(output)
@@ -487,12 +501,12 @@ class DataConverter:
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
         recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence", "premium_shop_catalog"}
         monster_categories = {"monster_type", "monster_essence"}
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] in {"aipolicy_catalog", "extra_drops_catalog"} else ("missions" if output["ir_type"] == "tasks_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))))
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] in {"aipolicy_catalog", "extra_drops_catalog", "path_catalog"} else ("missions" if output["ir_type"] == "tasks_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         # A record count is not a crafting formula. Recipe V05 intentionally
         # stays NOT_TESTED until an independently evidenced rule is supplied.
-        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog", "tasks_catalog", "extra_drops_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
+        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog", "tasks_catalog", "extra_drops_catalog", "path_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
         return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics=mathematics)
 
     @staticmethod
@@ -1082,6 +1096,64 @@ class DataConverter:
                 raise ConversionError(f"extra_drops reconstruction failed: {error}") from error
             if _digest(rebuilt) != opaque["record_sha256"] or rebuilt != stored:
                 raise ConversionError("reconstructed table disagrees with the preserved segment")
+            chunks.append(rebuilt)
+        result = b"".join(chunks)
+        if full_source_size is not None and len(result) != full_source_size:
+            raise ConversionError("full Reconstruction B size mismatch")
+        if full_source_sha256 is not None and _digest(result) != full_source_sha256:
+            raise ConversionError("full Reconstruction B SHA-256 mismatch")
+        return result
+
+    @staticmethod
+    def _validate_path_hierarchy(ordered: list[dict[str, Any]]) -> None:
+        seen: set[int] = set()
+        previous_end = 0
+        for record in sorted(ordered, key=lambda r: r["known"].get("path_ordinal", -1)):
+            known = record["known"]
+            ordinal, fields = known.get("path_ordinal"), known.get("fields")
+            if isinstance(ordinal, bool) or not isinstance(ordinal, int) or ordinal < 0 or ordinal in seen \
+                    or record["original_id"] != f"paths:PATH:{ordinal:04d}":
+                raise ConversionError("duplicate or misnamed trajectory")
+            seen.add(ordinal)
+            if known["source_offset"] < previous_end or known["end_offset"] != known["source_offset"] + known["source_size"]:
+                raise ConversionError("overlapping or inconsistent trajectory span")
+            previous_end = known["end_offset"]
+            for name, key in (("points", "point_index"), ("segments", "segment_index")):
+                children = fields.get(name) if isinstance(fields, dict) else None
+                count = fields.get(name[:-1] + "_count") if isinstance(fields, dict) else None
+                if not isinstance(children, list) or len(children) != count \
+                        or [c.get(key) for c in children] != list(range(len(children))):
+                    raise ConversionError("incomplete or reordered trajectory children")
+            expected = (16 if fields["bezier_version_raw_u32"] > 1 else 8) + 8 \
+                + 24 * fields["point_count"] + 36 * fields["segment_count"]
+            if known["source_size"] != expected:
+                raise ConversionError("trajectory size disagrees with its counts")
+
+    @classmethod
+    def reconstruct_paths(cls, converted: dict[str, Any], *, full_source_size: int | None = None,
+                          full_source_sha256: str | None = None) -> bytes:
+        """Mechanism B: synthesize path.sev bytes exclusively from converted IR fields."""
+        import struct
+        from toolkit.extraction.paths import PathFormatError, encode_path, validate_path_schema
+        try:
+            validate_path_schema(converted)
+        except PathFormatError as error:
+            raise ConversionError(f"converted IR failed path schema check: {error}") from error
+        if converted.get("ir_type") != "path_catalog":
+            raise ConversionError("converted IR is not path_catalog")
+        if sha256({k: v for k, v in converted.items() if k != "result_hash"}) != converted.get("result_hash"):
+            raise ConversionError("converted IR result_hash mismatch (corrupted IR document)")
+        cls._validate_path_hierarchy(converted["records"])
+        ordered = sorted(converted["records"], key=lambda r: r["known"]["path_ordinal"])
+        full = full_source_size is not None or full_source_sha256 is not None
+        chunks = [struct.pack("<iI", 1, len(ordered))] if full else []
+        for record in ordered:
+            try:
+                rebuilt = encode_path(record["known"]["fields"])
+            except PathFormatError as error:
+                raise ConversionError(f"trajectory reconstruction failed: {error}") from error
+            if _digest(rebuilt) != record["known"]["segment_sha256"]:
+                raise ConversionError("reconstructed trajectory disagrees with its recorded hash")
             chunks.append(rebuilt)
         result = b"".join(chunks)
         if full_source_size is not None and len(result) != full_source_size:
