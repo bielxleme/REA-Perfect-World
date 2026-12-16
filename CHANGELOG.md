@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.35-lot027 — TK-03-E09: extração e conversão estrutural de Extra Drops (`extra_drops.sev` v1)
+
+- recuperado estaticamente em `gs` o layout `v1` e implementados `extradrops.py` (`0.1.0`), `extra-drops-catalog-0.1.json`, suporte `extra_drops_catalog` em `data_converter.py` (`0.8.0`) e `test_tk09.py` (suíte total em `126` testes: `122 PASS, 0 FAIL, 4 SKIP`);
+- aprovadas `P0..P5`: `15` tabelas, `1.034` entradas preenchidas, `EOF` exato, piloto A/B sem divergências e reconstruções `A`/`B` de `39.352` B sem diferenças;
+- atualizado o inventário privado acumulado de `58.520` para `59.569` (`+1.049`), preservando as `111` fórmulas oficiais (`63` asserções).
+
 ## v0.1.34-lot026 — TK-03-E08: extração e conversão estrutural de Missions (`tasks.data` v55)
 
 - implementados `tasks.py` (`0.1.0`), `tasks-catalog-0.1.json`, suporte `tasks_catalog` em `data_converter.py` (`0.7.0`) e `test_tk08.py` (`+5` métodos `unittest`, suíte total em `121` testes: `117 PASS, 0 FAIL, 4 SKIP`);

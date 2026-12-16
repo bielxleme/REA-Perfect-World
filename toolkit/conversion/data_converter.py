@@ -21,8 +21,8 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.7.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir"}
+CONVERTER_VERSION = "0.8.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir", "extra_drops_catalog": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
@@ -366,6 +366,18 @@ class DataConverter:
                 raise ConversionError("tasks record requires preserved opaque_record metadata")
             if opaque.get("record_sha256") != seg_hash or opaque.get("record_size") != known.get("source_size"):
                 raise ConversionError("tasks preserved metadata disagrees with opaque_record hash or size")
+        if category == "extra_drops_catalog":
+            known, unknown = result["known"], result["unknown"]
+            if not isinstance(known, dict) or known.get("layout_version") != 1 or known.get("structural_type") not in {"DROP_TABLE", "DROP_ENTRY"}:
+                raise ConversionError("extra_drops requires layout_version 1 and a known structural_type")
+            references = known.get("references")
+            if not isinstance(references, dict) or references.get("state") != "NOT_DECODED":
+                raise ConversionError("extra_drops external references must remain NOT_DECODED")
+            opaque = unknown.get("opaque_record") if isinstance(unknown, dict) else None
+            if not isinstance(opaque, dict) or unknown.get("record_bytes_preserved") is not True:
+                raise ConversionError("extra_drops record requires preserved opaque_record metadata")
+            if opaque.get("record_sha256") != known.get("segment_sha256") or opaque.get("record_size") != known.get("source_size"):
+                raise ConversionError("extra_drops preserved metadata disagrees with opaque_record")
         return result
 
     @staticmethod
@@ -453,6 +465,8 @@ class DataConverter:
             self._validate_aipolicy_hierarchy(ordered)
         if category == "tasks_catalog":
             self._validate_tasks_hierarchy(ordered)
+        if category == "extra_drops_catalog":
+            self._validate_extradrops_hierarchy(ordered)
         transformations = ("canonical-record-order", "known-unknown-separation", "original-id-preserved")
         output = {"contract_version": "0.1", "schema_version": "0.1", "ir_type": category, "records": ordered, "provenance": {"source_hash": source_hash, "source_scope": raw["source_scope"], "historical_classification": raw["classification"], "limitations": raw.get("limitations", []), "converter_id": manifest.converter_id, "converter_version": manifest.version, "configuration_hash": sha256(configuration or {}), "transformations": transformations}, "classification": raw["classification"], "limitations": raw.get("limitations", [])}
         output["result_hash"] = sha256(output)
@@ -473,12 +487,12 @@ class DataConverter:
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
         recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence", "premium_shop_catalog"}
         monster_categories = {"monster_type", "monster_essence"}
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] == "aipolicy_catalog" else ("missions" if output["ir_type"] == "tasks_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))))
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] in {"aipolicy_catalog", "extra_drops_catalog"} else ("missions" if output["ir_type"] == "tasks_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         # A record count is not a crafting formula. Recipe V05 intentionally
         # stays NOT_TESTED until an independently evidenced rule is supplied.
-        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog", "tasks_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
+        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog", "tasks_catalog", "extra_drops_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
         return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics=mathematics)
 
     @staticmethod
@@ -995,6 +1009,86 @@ class DataConverter:
         if full_source_sha256 is not None and _digest(rebuilt).casefold() != full_source_sha256.casefold():
             raise ConversionError("full Reconstruction B SHA-256 mismatch")
         return rebuilt
+
+    @staticmethod
+    def _extradrops_groups(records: list[dict[str, Any]]) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
+        """Group entries under their table, independently of the canonical record order."""
+        tables: dict[int, dict[str, Any]] = {}
+        entries: dict[int, list[dict[str, Any]]] = {}
+        for record in records:
+            known = record["known"]
+            ordinal = known.get("table_ordinal")
+            if isinstance(ordinal, bool) or not isinstance(ordinal, int) or ordinal < 0:
+                raise ConversionError("invalid extra_drops table_ordinal")
+            if known["structural_type"] == "DROP_TABLE":
+                if ordinal in tables or record["original_id"] != f"extradrops:DROP_TABLE:{ordinal:04d}":
+                    raise ConversionError("duplicate or misnamed extra_drops table")
+                tables[ordinal] = record
+            else:
+                slot = known["fields"].get("slot")
+                if record["original_id"] != f"extradrops:DROP_ENTRY:{ordinal:04d}:{slot:03d}":
+                    raise ConversionError("misnamed extra_drops entry")
+                entries.setdefault(ordinal, []).append(record)
+        if set(entries) - set(tables):
+            raise ConversionError("orphan extra_drops entry")
+        return [(tables[o], sorted(entries.get(o, []), key=lambda r: r["known"]["fields"]["slot"])) for o in sorted(tables)]
+
+    @classmethod
+    def _validate_extradrops_hierarchy(cls, ordered: list[dict[str, Any]]) -> None:
+        previous_end = 0
+        for table, entries in cls._extradrops_groups(ordered):
+            known = table["known"]
+            if known["source_offset"] < previous_end or known["end_offset"] != known["source_offset"] + known["source_size"]:
+                raise ConversionError("overlapping or inconsistent extra_drops table span")
+            previous_end = known["end_offset"]
+            if len(entries) != known["fields"]["populated_drop_slots"]:
+                raise ConversionError("incomplete extra_drops entry set")
+            first = known["source_offset"] + 4 + 4 * known["fields"]["monster_count"]
+            for entry in entries:
+                if entry["known"]["source_offset"] != first + 8 * entry["known"]["fields"]["slot"]:
+                    raise ConversionError("extra_drops entry offset disagrees with its slot")
+
+    @classmethod
+    def reconstruct_extradrops(cls, converted: dict[str, Any], store: Any, *, full_source_size: int | None = None,
+                               full_source_sha256: str | None = None) -> bytes:
+        """Mechanism B: rebuild from converted IR fields plus the preserved opaque names."""
+        import struct
+        from toolkit.extraction.extradrops import NAME_BYTES, ExtraDropsFormatError, encode_table, validate_extradrops_schema
+        try:
+            validate_extradrops_schema(converted)
+        except ExtraDropsFormatError as error:
+            raise ConversionError(f"converted IR failed extra_drops schema check: {error}") from error
+        if converted.get("ir_type") != "extra_drops_catalog":
+            raise ConversionError("converted IR is not extra_drops_catalog")
+        if sha256({k: v for k, v in converted.items() if k != "result_hash"}) != converted.get("result_hash"):
+            raise ConversionError("converted IR result_hash mismatch (corrupted IR document)")
+        cls._validate_extradrops_hierarchy(converted["records"])
+        pack = (Path(store.root) / "tables.pack").read_bytes()
+        chunks: list[bytes] = []
+        full = full_source_size is not None or full_source_sha256 is not None
+        groups = cls._extradrops_groups(converted["records"])
+        if full:
+            header = (Path(store.root) / "header.bin").read_bytes()
+            if header != struct.pack("<II", 1, len(groups)):
+                raise ConversionError("header artifact disagrees with the converted table set")
+            chunks.append(header)
+        for table, entries in groups:
+            opaque, fields = table["unknown"]["opaque_record"], table["known"]["fields"]
+            stored = pack[opaque["pack_offset"]:opaque["pack_offset"] + opaque["record_size"]]
+            name_at = 4 + 4 * fields["monster_count"] + 2048
+            try:
+                rebuilt = encode_table(fields, [e["known"]["fields"] for e in entries], stored[name_at:name_at + NAME_BYTES])
+            except ExtraDropsFormatError as error:
+                raise ConversionError(f"extra_drops reconstruction failed: {error}") from error
+            if _digest(rebuilt) != opaque["record_sha256"] or rebuilt != stored:
+                raise ConversionError("reconstructed table disagrees with the preserved segment")
+            chunks.append(rebuilt)
+        result = b"".join(chunks)
+        if full_source_size is not None and len(result) != full_source_size:
+            raise ConversionError("full Reconstruction B size mismatch")
+        if full_source_sha256 is not None and _digest(result) != full_source_sha256:
+            raise ConversionError("full Reconstruction B SHA-256 mismatch")
+        return result
 
 
 def convert_payload(payload: dict[str, Any]) -> dict[str, Any]:

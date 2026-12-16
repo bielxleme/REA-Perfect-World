@@ -1,0 +1,35 @@
+{
+  "artifact": "TK-03-E09 Extra Drops (extra_drops.sev v1)",
+  "classification": "PARTIAL / PRIVATE_STRUCTURAL_EXTRA_DROPS_V1_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "contract": {
+    "ir_type": "extra_drops_catalog",
+    "schema": "toolkit/schemas/extra-drops-catalog-0.1.json",
+    "extractor_version": "0.1.0",
+    "converter_version": "0.8.0",
+    "layout_version": 1
+  },
+  "sources_verified_read_only": {
+    "extra_drops_sev": {
+      "canonical_server_path": "/PWServer/gamed/config/extra_drops.sev",
+      "size_bytes": 39352,
+      "sha256": "d1035f273e6f1998d96a1fb131ee12c7ed63f3c9cda57c055d0cbff5a063a768"
+    },
+    "gs_static_only": {
+      "canonical_server_path": "/PWServer/gamed/gs",
+      "sha256": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+      "executed": false
+    }
+  },
+  "counts_by_type": {
+    "DROP_TABLE": 15,
+    "DROP_ENTRY": 1034,
+    "eligible_records": 1049,
+    "excluded_monster_id_values": 1526,
+    "excluded_empty_slots": 2806
+  },
+  "segmentation": { "segments": 16, "covered_bytes": 39352, "residual_bytes": 0 },
+  "pilot": { "tables": 10, "records": 649, "comparison_dimensions": 9, "divergences": 0 },
+  "reconstruction": { "mechanisms": ["A", "B"], "size_bytes": 39352, "byte_differences": 0 },
+  "inventory": { "previous": 58520, "added": 1049, "total": 59569 },
+  "tests": { "total": 126, "passed": 122, "failed": 0, "skipped": 4 }
+}
