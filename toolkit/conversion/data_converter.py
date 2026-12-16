@@ -21,8 +21,8 @@ from typing import Any
 from toolkit.core.foundation import canonical, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.6.0"
-SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir"}
+CONVERTER_VERSION = "0.7.0"
+SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
@@ -334,6 +334,38 @@ class DataConverter:
                 raise ConversionError("aipolicy record requires preserved opaque_record metadata")
             if known.get("segment_sha256") != repacked_hash or opaque.get("record_sha256") != repacked_hash or opaque.get("record_size") != exp_sz:
                 raise ConversionError("aipolicy preserved fields disagree with opaque_record hash or size")
+        if category == "tasks_catalog":
+            from toolkit.extraction.tasks import (
+                TASKS_VERSION,
+                TasksFormatError,
+                verify_task_node_fields_consistency,
+            )
+            known = result["known"]
+            if not isinstance(known, dict) or known.get("layout_version") != TASKS_VERSION:
+                raise ConversionError("tasks_catalog requires layout_version == 55")
+            st_type = known.get("structural_type")
+            if st_type not in {"TASK_ROOT", "TASK_SUBNODE"}:
+                raise ConversionError("invalid tasks structural_type")
+            seg_idx = known.get("segment_index")
+            if isinstance(seg_idx, bool) or not isinstance(seg_idx, int) or seg_idx < 1 or seg_idx != known.get("source_index") or result["index"] != seg_idx:
+                raise ConversionError("tasks segment_index must match positive source_index and record index")
+            if result["original_id"] != f"tasks:{st_type}:{seg_idx:06d}":
+                raise ConversionError("tasks original_id must follow deterministic namespace")
+            references = known.get("references")
+            if not isinstance(references, dict) or references.get("state") != "NOT_DECODED":
+                raise ConversionError("tasks external references must remain NOT_DECODED")
+            try:
+                verify_task_node_fields_consistency(st_type, known)
+            except TasksFormatError as error:
+                raise ConversionError(f"tasks binary field preservation invalid: {error}") from error
+            seg_hash = known.get("segment_sha256")
+            if not isinstance(seg_hash, str) or len(seg_hash) != 64 or any(c not in "0123456789abcdef" for c in seg_hash):
+                raise ConversionError("tasks segment_sha256 must be lowercase hex SHA-256")
+            opaque = result["unknown"].get("opaque_record") if isinstance(result["unknown"], dict) else None
+            if not isinstance(opaque, dict) or result["unknown"].get("record_bytes_preserved") is not True:
+                raise ConversionError("tasks record requires preserved opaque_record metadata")
+            if opaque.get("record_sha256") != seg_hash or opaque.get("record_size") != known.get("source_size"):
+                raise ConversionError("tasks preserved metadata disagrees with opaque_record hash or size")
         return result
 
     @staticmethod
@@ -419,6 +451,8 @@ class DataConverter:
             self._validate_npcgen_v10_hierarchy(ordered)
         if category == "aipolicy_catalog":
             self._validate_aipolicy_hierarchy(ordered)
+        if category == "tasks_catalog":
+            self._validate_tasks_hierarchy(ordered)
         transformations = ("canonical-record-order", "known-unknown-separation", "original-id-preserved")
         output = {"contract_version": "0.1", "schema_version": "0.1", "ir_type": category, "records": ordered, "provenance": {"source_hash": source_hash, "source_scope": raw["source_scope"], "historical_classification": raw["classification"], "limitations": raw.get("limitations", []), "converter_id": manifest.converter_id, "converter_version": manifest.version, "configuration_hash": sha256(configuration or {}), "transformations": transformations}, "classification": raw["classification"], "limitations": raw.get("limitations", [])}
         output["result_hash"] = sha256(output)
@@ -439,12 +473,12 @@ class DataConverter:
     def validation_report(output: dict[str, Any]) -> dict[str, Any]:
         recipe_categories = {"recipe_major_type", "recipe_sub_type", "recipe_essence", "premium_shop_catalog"}
         monster_categories = {"monster_type", "monster_essence"}
-        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] == "aipolicy_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes"))))
+        category = "formulas" if output["ir_type"] == "experience_progression" else ("equipment" if output["ir_type"] in {"item_common", "weapon", "armor", "accessory", "equipment_addon"} else ("economy" if output["ir_type"] in recipe_categories else ("creatures_ai" if output["ir_type"] == "aipolicy_catalog" else ("missions" if output["ir_type"] == "tasks_catalog" else ("characters_attributes" if output["ir_type"] in monster_categories or output["ir_type"] == "npcgen_catalog" else "characters_attributes")))))
         content = {"id": output["ir_type"], "amount": len(output["records"])}
         resource = {"source_scope": "synthetic", "content": content, "sha256": sha256(canonical(content)), "size": len(canonical(content)), "evidence_class": output["classification"]}
         # A record count is not a crafting formula. Recipe V05 intentionally
         # stays NOT_TESTED until an independently evidenced rule is supplied.
-        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
+        mathematics = None if (output["ir_type"] in recipe_categories or output["ir_type"] in {"npcgen_catalog", "aipolicy_catalog", "tasks_catalog"}) else {"actual": len(output["records"]), "expected": len(output["records"]), "tolerance": 0}
         return ResourceValidator().validate(resource, CATEGORY_POLICIES[category], required_fields=("id", "amount"), mathematics=mathematics)
 
     @staticmethod
@@ -754,6 +788,201 @@ class DataConverter:
             assoc_bytes = pbuf[poff : poff + psz]
             if assoc_bytes != from_ir_bytes or _digest(assoc_bytes) != opaque.get("record_sha256"):
                 raise ConversionError("mismatch between converted IR binary fields and associated binary artifact")
+            if is_full:
+                if kn["source_offset"] != expected_cursor:
+                    raise ConversionError("gap or missing segment detected during full Reconstruction B")
+                expected_cursor += psz
+            chunks.append(from_ir_bytes)
+
+        rebuilt = b"".join(chunks)
+        if full_source_size is not None and len(rebuilt) != full_source_size:
+            raise ConversionError("full Reconstruction B size mismatch")
+        if full_source_sha256 is not None and _digest(rebuilt).casefold() != full_source_sha256.casefold():
+            raise ConversionError("full Reconstruction B SHA-256 mismatch")
+        return rebuilt
+
+    @staticmethod
+    def _validate_tasks_hierarchy(ordered: list[dict[str, Any]]) -> None:
+        from toolkit.extraction.tasks import MAX_TASK_DEPTH
+
+        by_seg: dict[int, dict[str, Any]] = {}
+        children_of: dict[int, list[dict[str, Any]]] = {}
+        roots: list[dict[str, Any]] = []
+        prev_end = -1
+        prev_seg = -1
+
+        for rec in ordered:
+            kn = rec["known"]
+            seg_idx = kn["segment_index"]
+            if seg_idx in by_seg:
+                raise ConversionError("duplicate tasks segment_index")
+            if prev_seg != -1 and seg_idx <= prev_seg:
+                raise ConversionError("out-of-order tasks segment_index")
+            if prev_end != -1 and kn["source_offset"] < prev_end:
+                raise ConversionError("overlapping or out-of-order source_offset in tasks records")
+            by_seg[seg_idx] = rec
+            prev_seg = seg_idx
+            prev_end = kn["end_offset"]
+
+        prev_root_ord = -1
+        for seg_idx, rec in by_seg.items():
+            kn = rec["known"]
+            st_type = kn["structural_type"]
+            hier = kn.get("hierarchy")
+            if not isinstance(hier, dict):
+                raise ConversionError("tasks record requires hierarchy object")
+            p_idx = hier.get("parent_segment_index")
+            r_idx = hier.get("root_mission_segment_index")
+            r_ord = hier.get("root_ordinal")
+            c_loc = hier.get("child_local_index")
+            depth = hier.get("depth")
+            exp_ch = hier.get("expected_child_count")
+            if any(isinstance(v, bool) or not isinstance(v, int) for v in (r_idx, r_ord, c_loc, depth, exp_ch)):
+                raise ConversionError(f"invalid tasks hierarchy integers on segment {seg_idx}")
+            if depth < 0 or depth > MAX_TASK_DEPTH or exp_ch != kn["fields"]["counts"]["sub_count"]:
+                raise ConversionError(f"invalid tasks depth or expected_child_count on segment {seg_idx}")
+
+            if st_type == "TASK_ROOT":
+                if hier.get("role") != "task_root" or p_idx is not None or r_idx != seg_idx or depth != 0 or c_loc != r_ord or r_ord < 0:
+                    raise ConversionError(f"invalid task_root hierarchy metadata on segment {seg_idx}")
+                if prev_root_ord != -1 and r_ord <= prev_root_ord:
+                    raise ConversionError(f"out-of-order task_root root_ordinal on segment {seg_idx}")
+                prev_root_ord = r_ord
+                roots.append(rec)
+            else:
+                if hier.get("role") != "task_subnode" or isinstance(p_idx, bool) or not isinstance(p_idx, int) or p_idx not in by_seg:
+                    raise ConversionError(f"orphan or invalid task_subnode parent on segment {seg_idx}")
+                parent_kn = by_seg[p_idx]["known"]
+                parent_hier = parent_kn["hierarchy"]
+                if r_idx != parent_hier["root_mission_segment_index"] or r_ord != parent_hier["root_ordinal"] or depth != parent_hier["depth"] + 1:
+                    raise ConversionError(f"inconsistent task_subnode lineage on segment {seg_idx}")
+                children_of.setdefault(p_idx, []).append(rec)
+
+        visited: set[int] = set()
+
+        def _verify_subtree(node_rec: dict[str, Any], expected_seg: int, expected_off: int) -> tuple[int, int]:
+            nkn = node_rec["known"]
+            n_seg = nkn["segment_index"]
+            if n_seg != expected_seg or nkn["source_offset"] != expected_off:
+                raise ConversionError(f"non-contiguous pre-order task node at segment {n_seg}")
+            visited.add(n_seg)
+            exp_n = nkn["hierarchy"]["expected_child_count"]
+            actual = children_of.get(n_seg, [])
+            if len(actual) != exp_n:
+                raise ConversionError(f"incomplete child set under task node {n_seg}: {len(actual)} != {exp_n}")
+            cur_seg = n_seg + 1
+            cur_off = nkn["end_offset"]
+            for idx_local, ch_rec in enumerate(actual):
+                if ch_rec["known"]["hierarchy"]["child_local_index"] != idx_local:
+                    raise ConversionError(f"non-contiguous child_local_index under task node {n_seg}")
+                cur_seg, cur_off = _verify_subtree(ch_rec, cur_seg, cur_off)
+            return cur_seg, cur_off
+
+        for root_rec in roots:
+            rkn = root_rec["known"]
+            _verify_subtree(root_rec, rkn["segment_index"], rkn["source_offset"])
+
+        if len(visited) != len(ordered):
+            raise ConversionError("unreachable or disconnected task_subnode records detected")
+
+    @classmethod
+    def reconstruct_tasks(
+        cls,
+        converted: dict[str, Any],
+        store: Any,
+        *,
+        header_segment: dict[str, Any] | None = None,
+        full_source_size: int | None = None,
+        full_source_sha256: str | None = None,
+    ) -> bytes:
+        """Mechanism B: reconstruct tasks.data v55 bytes from converted IR + associated private binary store without reading original source."""
+        import struct
+        from toolkit.extraction.tasks import (
+            TASKS_MAGIC,
+            TASKS_VERSION,
+            TasksExtractor,
+            TasksFormatError,
+            _ensure_safe_store_dir,
+            synthesize_node_bytes_from_ir_and_store,
+            validate_tasks_schema,
+        )
+        try:
+            validate_tasks_schema(converted)
+        except TasksFormatError as error:
+            raise ConversionError(f"converted IR failed tasks schema check: {error}") from error
+        if converted.get("ir_type") != "tasks_catalog":
+            raise ConversionError("converted IR is not tasks_catalog")
+        check_copy = {k: v for k, v in converted.items() if k != "result_hash"}
+        if sha256(check_copy) != converted.get("result_hash"):
+            raise ConversionError("converted IR result_hash mismatch (corrupted IR document)")
+
+        records = converted["records"]
+        cls._validate_tasks_hierarchy(records)
+        store_root = _ensure_safe_store_dir(Path(store.root))
+
+        chunks: list[bytes] = []
+        is_full = header_segment is not None or full_source_size is not None or full_source_sha256 is not None
+        if is_full:
+            if not isinstance(header_segment, dict):
+                raise ConversionError("full Reconstruction B requires header_segment metadata")
+            hp = store_root / header_segment.get("private_reference", "")
+            if not hp.is_file():
+                raise ConversionError("missing associated private header artifact")
+            hbar = hp.read_bytes()
+            if len(hbar) != header_segment.get("record_size") or _digest(hbar) != header_segment.get("record_sha256"):
+                raise ConversionError("corrupted associated private header artifact")
+            try:
+                _, _, hdr_roots, hdr_offsets, hdr_total = TasksExtractor.parse_header_and_offsets(hbar, header_only=True)
+            except TasksFormatError as error:
+                raise ConversionError(f"invalid header_v55.bin structure: {error}") from error
+
+            root_records = [r for r in records if r["known"]["structural_type"] == "TASK_ROOT"]
+            if len(root_records) != hdr_roots:
+                raise ConversionError(f"converted IR root mission count {len(root_records)} disagrees with header root_count {hdr_roots}")
+            ir_root_offsets: list[int] = []
+            for expected_ord, rrec in enumerate(root_records):
+                rkn = rrec["known"]
+                if rkn["hierarchy"]["root_ordinal"] != expected_ord:
+                    raise ConversionError(f"missing root mission ordinal {expected_ord} in full Reconstruction B")
+                if rkn["source_offset"] != hdr_offsets[expected_ord]:
+                    raise ConversionError(f"converted IR root {expected_ord} source_offset disagrees with offset table")
+                ir_root_offsets.append(rkn["source_offset"])
+
+            rebuilt_header = struct.pack("<III", TASKS_MAGIC, TASKS_VERSION, len(ir_root_offsets)) + (
+                struct.pack(f"<{len(ir_root_offsets)}I", *ir_root_offsets) if ir_root_offsets else b""
+            )
+            if rebuilt_header != hbar or len(rebuilt_header) != hdr_total:
+                raise ConversionError("synthesized header + offset table from IR disagrees with header artifact")
+            chunks.append(rebuilt_header)
+            expected_cursor = hdr_total
+        else:
+            expected_cursor = -1
+
+        pack_cache: dict[str, memoryview] = {}
+        for rec in records:
+            norm = cls._normalize_record(rec, "tasks_catalog")
+            kn = norm["known"]
+            opaque = norm["unknown"]["opaque_record"]
+            pack_rel = opaque.get("pack_reference")
+            if not isinstance(pack_rel, str) or not pack_rel:
+                raise ConversionError("missing associated binary pack_reference")
+            if pack_rel not in pack_cache:
+                pp = store_root / pack_rel
+                if not pp.is_file():
+                    raise ConversionError(f"missing associated binary artifact {pack_rel}")
+                pack_cache[pack_rel] = memoryview(pp.read_bytes())
+            pbuf = pack_cache[pack_rel]
+            poff = opaque.get("pack_offset")
+            psz = opaque.get("record_size")
+            if not isinstance(poff, int) or not isinstance(psz, int) or poff < 0 or psz <= 0 or poff + psz > len(pbuf):
+                raise ConversionError("invalid associated binary pack offset/size")
+            assoc_bytes = bytes(pbuf[poff : poff + psz])
+            try:
+                from_ir_bytes = synthesize_node_bytes_from_ir_and_store(kn, assoc_bytes)
+            except TasksFormatError as error:
+                raise ConversionError(f"mismatch between converted IR fields and associated binary artifact: {error}") from error
+            if _digest(from_ir_bytes) != opaque.get("record_sha256"):
+                raise ConversionError("reconstructed node SHA-256 disagrees with opaque_record")
             if is_full:
                 if kn["source_offset"] != expected_cursor:
                     raise ConversionError("gap or missing segment detected during full Reconstruction B")

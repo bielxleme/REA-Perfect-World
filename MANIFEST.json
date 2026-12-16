@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.33-lot025",
+  "documentationVersion": "0.1.34-lot026",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -211,6 +211,14 @@
       "reviewedOn": "2026-12-16",
       "result": "Explicit authorizations for TK-03-E07 AI Policy (P1 static recovery in gs policy.cpp, P2..P5 private structural extraction/conversion of 3.376 records = 293 root policies + 3.083 subordinates, dual binary reconstruction 231.898 B, SHA-256 e4a0d4ea..., inventory 47.152 -> 50.528) and LOTE-025 local consolidation; E07-P6 remains PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT.",
       "auditPath": "history/LOT-025-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-028",
+      "kind": "tk-03-e08-p0-p5-and-lot-026-explicit-owner-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-16",
+      "result": "Explicit authorizations for TK-03-E08 Missions (P0..P5 private structural extraction/conversion of 7.992 tasks.data v55 nodes = 2.817 roots + 5.175 subnodes, dual binary reconstruction 20.784.995 B, SHA-256 2c37bd5a..., inventory 50.528 -> 58.520) and LOTE-026 local consolidation; E08-P6 remains PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT.",
+      "auditPath": "history/LOT-026-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -365,6 +373,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-025-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-025-CHECKPOINT.md"
+    },
+    {
+      "id": "LOT-026",
+      "scope": "Missions (tasks.data v55) private structural extraction/conversion consolidation",
+      "source": "SRC-028",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-026-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-026-CHECKPOINT.md"
     }
   ],
   "decisions": [

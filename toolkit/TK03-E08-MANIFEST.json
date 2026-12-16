@@ -1,0 +1,157 @@
+{
+  "artifact": "TK-03-E08 Missions (tasks.data v55)",
+  "classification": "PARTIAL / PRIVATE_STRUCTURAL_TASKS_V55_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "contract": {
+    "ir_type": "tasks_catalog",
+    "schema": "toolkit/schemas/tasks-catalog-0.1.json",
+    "contract_version": "0.1",
+    "schema_version": "0.1",
+    "extractor_version": "0.1.0",
+    "converter_version": "0.7.0",
+    "layout_version": 55,
+    "magic_hex": "0x93858361"
+  },
+  "sources_verified_read_only": {
+    "tasks_data": {
+      "canonical_server_path": "/PWServer/gamed/config/tasks.data",
+      "size_bytes": 20784995,
+      "sha256": "2c37bd5a069747efc8924c7139a9b1dc692622000e2a62cc163ea8312ffffaf2",
+      "version": 55,
+      "magic_hex": "0x93858361",
+      "pre_and_post_sha256_verified": true
+    },
+    "reused_specification_only": {
+      "canonical_report": "governance/labs/LAB-005C/LAB-005C-relatorio.md",
+      "gs_or_libtask_reopened": false
+    }
+  },
+  "counts_by_type": {
+    "HEADER_AND_OFFSETS_V55": 1,
+    "TASK_ROOT": 2817,
+    "TASK_SUBNODE": 5175,
+    "total_segments": 7993,
+    "structural_records_excluding_header": 7992,
+    "root_missions_count": 2817,
+    "subordinate_records_count": 5175
+  },
+  "hierarchy_metrics": {
+    "max_depth_zero_based": 3,
+    "max_tree_level_one_based": 4,
+    "nodes_by_depth_zero_based": {
+      "0": 2817,
+      "1": 2622,
+      "2": 2197,
+      "3": 356
+    },
+    "leaf_roots": 2155,
+    "branching_roots": 662
+  },
+  "embedded_substructures_not_separately_counted": {
+    "nodes_with_sign": 52,
+    "nodes_with_teamwork": 1624,
+    "timetable_entries": 284,
+    "prem_items": 389,
+    "given_items": 154,
+    "team_mems_serialized": 164,
+    "monsters_wanted": 1347,
+    "items_wanted": 2105,
+    "award_candidates": 2480,
+    "award_candidate_items": 6701,
+    "talk_windows": 12496,
+    "talk_options": 16326,
+    "masked_string_slots": 31968,
+    "talk_proc_slots": 39960
+  },
+  "p2_segmentation": {
+    "header_and_offset_table_bytes": 11280,
+    "offset_mismatches": 0,
+    "coverage_percent": 100.0,
+    "final_cursor": 20784995,
+    "residual_bytes": 0,
+    "structural_manifest_sha256": "c280ed4cc41523f53dd2962da698894636d31ac3e31c05626ce1f41637a81fe8"
+  },
+  "pilot_p3_p4": {
+    "selected_root_count": 10,
+    "selected_root_segment_indices": [1, 2, 3, 4, 5, 6, 11, 169, 1444, 2463],
+    "selected_root_ordinals": [0, 1, 2, 3, 4, 5, 10, 116, 782, 1320],
+    "selected_total_records": 40,
+    "pilot_counts_by_type": {
+      "TASK_ROOT": 10,
+      "TASK_SUBNODE": 30
+    },
+    "pilot_a_manifest_sha256": "dfc67f900e2b6659202ef1cefc4ad45d78398e0d877beb2d57c3e7db9d4c1ed3",
+    "pilot_b_manifest_sha256": "dfc67f900e2b6659202ef1cefc4ad45d78398e0d877beb2d57c3e7db9d4c1ed3",
+    "reconstructed_selected_bytes": 84962,
+    "reconstructed_selected_a_sha256": "effda5e5214f0345ec73446f8fdc3f8018026c8ccc6470deca8f8cd6771deec6",
+    "reconstructed_selected_b_sha256": "effda5e5214f0345ec73446f8fdc3f8018026c8ccc6470deca8f8cd6771deec6",
+    "p4_divergences_count": 0
+  },
+  "expansion_p5": {
+    "extraction_result_hash": "facfb1fa8dcf4095ea5847894e508d1803ea45ce604c1e82c6da91944b991b2d",
+    "converted_result_hash": "d36670edb79d1c9355b21ceeb4d464e725a31612e1ff83e733e617d9c9b237b4",
+    "extraction_json_sha256": "24f683dffff24807890b528e74909b9f87926631b6e4447f0636a2cf49f92c87",
+    "converted_json_sha256": "2ffc3a49d3ac1a70234d088db41c482be9fba8205a8feebe48712378586c4f7c",
+    "reconstruction_a_from_extracted_segments": {
+      "size_bytes": 20784995,
+      "byte_differences": 0,
+      "sha256": "2c37bd5a069747efc8924c7139a9b1dc692622000e2a62cc163ea8312ffffaf2",
+      "status": "VALIDATED"
+    },
+    "reconstruction_b_from_converted_ir_and_binary_store": {
+      "size_bytes": 20784995,
+      "byte_differences": 0,
+      "sha256": "2c37bd5a069747efc8924c7139a9b1dc692622000e2a62cc163ea8312ffffaf2",
+      "status": "VALIDATED"
+    },
+    "pilot_records_verified_in_expansion": 40,
+    "pilot_vs_expansion_mismatches": 0
+  },
+  "historical_p1_ram_gate_checkpoint_sha256": "e067c36bea76d7bf37ac46a7b7e8b14374ae9d3646ae1238c2dfd915a5334706",
+  "private_checkpoint_sha256": "8a7c0a62e75ef3d4c012f37e6941513ddec51a5d981893c8e631f6c33a0d5405",
+  "inventory_previous_private_records_or_values": 50528,
+  "converted_records": 7992,
+  "converted_records_breakdown": {
+    "root_missions": 2817,
+    "subordinate_task_nodes": 5175
+  },
+  "inventory_accumulated_private_records_or_values": 58520,
+  "stages": {
+    "P0": "VALIDATED_BASELINE_AND_SOURCE_IDENTITY",
+    "P1": "VALIDATED_LAB005C_REUSE_CONTRACT_AND_SYNTHETIC_TESTS",
+    "P2": "VALIDATED_FULL_SEGMENTATION_HIERARCHY_AND_EXACT_EOF",
+    "P3": "VALIDATED_PILOT_A_10_ROOT_MISSIONS_40_RECORDS",
+    "P4": "VALIDATED_PILOT_B_INDEPENDENT_REPEATABILITY",
+    "P5": "VALIDATED_FULL_EXPANSION_AND_DUAL_RECONSTRUCTION",
+    "P6": "PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT"
+  },
+  "acceptance_matrix_v01_v10": {
+    "V01": "PASS",
+    "V02": "PASS",
+    "V03": "EVIDENCE_ONLY",
+    "V04": "PARTIAL",
+    "V05": "NOT_TESTED",
+    "V06": "NOT_TESTED",
+    "V07": "NOT_TESTED",
+    "V08": "NOT_TESTED",
+    "V09": "NOT_TESTED",
+    "V10": "PASS"
+  },
+  "resources_economic_profile": {
+    "cpu_limit_percent": 25,
+    "memory_limit_mib": 512,
+    "timeout_limit_s": 900,
+    "p1_tests_peak_memory_mib": 137.77,
+    "p2_peak_memory_mib": 58.44,
+    "p3_peak_memory_mib": 84.75,
+    "p4_peak_memory_mib": 84.76,
+    "p5_peak_memory_mib": 230.17,
+    "p5_elapsed_s": 10.4814
+  },
+  "raw_source_in_git": false,
+  "limitations": [
+    "internal field-by-field semantics inside fixed blocks (534 B ATaskTemplFixedData, 75 B AWARD_DATA, 22 B MONSTER_WANTED, 13 B ITEM_WANTED) remain PARTIAL/PENDING",
+    "external references (item IDs, monster IDs, NPC IDs, skill IDs, map/zone IDs, task prerequisite/mutex links) remain NOT_DECODED",
+    "XOR-masked UTF-16LE mission strings and talk_proc dialogue buffers retain raw masked bytes without proprietary text extraction (encoding = UNKNOWN_XOR_MASKED_UTF16LE / UNKNOWN)",
+    "server-side runtime task execution and SRV-13 (libtask.so) behavioral rules remain PARTIAL and unverified by structural deserialization"
+  ]
+}

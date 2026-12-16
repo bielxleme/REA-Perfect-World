@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.invalid/toolkit/tasks-catalog-0.1.json",
+  "title": "Missions (tasks.data v55) investigative extraction and converted IR catalog (0.1)",
+  "description": "Structural 0.1 contract for PW 1.2.6 tasks.data version 55 extraction and DataConverter IR envelopes. Preserves root and subordinate ATaskTempl hierarchies, 14-block serialized node sub-spans, conditional blocks, awards, masked UTF-16LE string envelopes (encoding = UNKNOWN_XOR_MASKED_UTF16LE), talk_proc structures, associated raw binary segments, and NOT_DECODED external references without semantic invention.",
+  "type": "object",
+  "oneOf": [
+    {
+      "title": "Extraction investigative IR envelope",
+      "required": ["source_scope", "format", "category", "classification", "records"],
+      "properties": {
+        "source_scope": {"enum": ["synthetic", "investigative_ir"]},
+        "format": {"const": "json-ir"},
+        "category": {"const": "tasks_catalog"},
+        "classification": {"type": "string", "minLength": 1},
+        "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+      },
+      "additionalProperties": true
+    },
+    {
+      "title": "Converted toolkit IR envelope",
+      "required": [
+        "contract_version",
+        "schema_version",
+        "ir_type",
+        "records",
+        "provenance",
+        "classification",
+        "limitations",
+        "result_hash"
+      ],
+      "properties": {
+        "contract_version": {"const": "0.1"},
+        "schema_version": {"const": "0.1"},
+        "ir_type": {"const": "tasks_catalog"},
+        "records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/converted_record"}},
+        "provenance": {"type": "object"},
+        "classification": {"enum": ["PARTIAL", "UNVERIFIED", "BLOCKED"]},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": true
+    }
+  ],
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": ["original_id", "index", "known", "unknown"],
+      "properties": {
+        "original_id": {"type": "string", "pattern": "^tasks:(TASK_ROOT|TASK_SUBNODE):[0-9]{6}$"},
+        "index": {"type": "integer", "minimum": 1},
+        "known": {
+          "type": "object",
+          "required": [
+            "layout_version",
+            "structural_type",
+            "segment_index",
+            "source_index",
+            "source_offset",
+            "source_size",
+            "end_offset",
+            "segment_sha256",
+            "hierarchy",
+            "fields",
+            "references"
+          ],
+          "properties": {
+            "layout_version": {"const": 55},
+            "structural_type": {"enum": ["TASK_ROOT", "TASK_SUBNODE"]},
+            "segment_index": {"type": "integer", "minimum": 1},
+            "source_index": {"type": "integer", "minimum": 1},
+            "source_offset": {"type": "integer", "minimum": 12},
+            "source_size": {"type": "integer", "minimum": 1396},
+            "end_offset": {"type": "integer", "minimum": 1408},
+            "segment_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "hierarchy": {"type": "object"},
+            "fields": {"type": "object"},
+            "references": {
+              "type": "object",
+              "required": ["state"],
+              "properties": {
+                "state": {"const": "NOT_DECODED"}
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "unknown": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "converted_record": {
+      "allOf": [
+        {"$ref": "#/$defs/record"},
+        {
+          "type": "object",
+          "required": ["unknown_available"],
+          "properties": {
+            "unknown_available": {"const": true}
+          }
+        }
+      ]
+    }
+  }
+}

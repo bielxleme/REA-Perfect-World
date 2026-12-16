@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.34-lot026 — TK-03-E08: extração e conversão estrutural de Missions (`tasks.data` v55)
+
+- implementados `tasks.py` (`0.1.0`), `tasks-catalog-0.1.json`, suporte `tasks_catalog` em `data_converter.py` (`0.7.0`) e `test_tk08.py` (`+5` métodos `unittest`, suíte total em `121` testes: `117 PASS, 0 FAIL, 4 SKIP`);
+- aprovadas sequencialmente `E08-P2` (`7.993` segmentos, cobertura `100,0%`, `EOF` exato, `0` resíduos), `E08-P3`/`E08-P4` (piloto A/B de `10` raízes / `40` registros com `0` divergências em `9` dimensões) e `E08-P5` (`7.992` registros estruturais convertidos e reconstruções `A` e `B` de `20.784.995` B com `0` diferenças e SHA-256 `2c37bd5a...`);
+- classificado `TK-03-E08` como `PARTIAL / PRIVATE_STRUCTURAL_TASKS_V55_EXTRACTION_AND_CONVERSION_VALIDATED` (`V01 PASS`, `V02 PASS`, `V03 EVIDENCE_ONLY`, `V04 PARTIAL`, `V05..V09 NOT_TESTED`, `V10 PASS`; `E08-P6` em `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`);
+- atualizado o inventário privado acumulado de `50.528` para `58.520` (`+7.992`: `2.817` raízes + `5.175` subnós), preservando as `111` fórmulas oficiais (`63` asserções).
+
 ## v0.1.33-lot025 — TK-03-E07: especificação estática, extração e conversão estrutural AI Policy v0
 
 - recuperada estaticamente em `gs` (`policy.cpp`) a especificação `v0` de `aipolicy.data` e implementados `aipolicy.py` (`0.1.0`), `aipolicy-catalog-0.1.json`, suporte `aipolicy_catalog` em `data_converter.py` (`0.6.0`) e `test_tk07.py` (`+5` métodos `unittest`, suíte total em `116` testes);
