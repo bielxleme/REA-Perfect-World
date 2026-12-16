@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.40-lot031 — TK-03-E12: extração e conversão estrutural dos arquivos de domínio (`domain.data`, `domain.sev`)
+
+- layouts inferidos empiricamente dos bytes autorizados (`gs` não tem carregador) e implementados `domains.py` (`0.1.0`), `domain-data-catalog-0.1.json`, `domain-sev-catalog-0.1.json`, suporte `domain_data_catalog`/`domain_sev_catalog` em `data_converter.py` (`0.11.0`) e `test_tk12.py` (suíte total em `166` testes: `162 PASS, 0 FAIL, 4 SKIP`);
+- aprovadas `P0..P5` nas duas fontes: `44` e `51` registros, `EOF` exato e reconstruções `A`/`B` sem diferenças; significados e relações `NOT_DECODED`, `P6` não autorizado;
+- atualizado o inventário privado acumulado de `60.259` para `60.354` (`+95` registros serializados), preservando as `111` fórmulas oficiais (`63` asserções).
+
 ## v0.1.39-lot030-r1 — Revisão definitiva da estabilização do TK-01
 
 - cancelamento aceito antes da confirmação passa a prevalecer (`CANCELLED`, sem cache nem saída), inclusive em operações sem ponto seguro, falha do worker ou queda do coordenador;

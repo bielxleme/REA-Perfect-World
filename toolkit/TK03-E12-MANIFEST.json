@@ -1,0 +1,50 @@
+{
+  "artifact": "TK-03-E12 Domain files (domain.data, domain.sev)",
+  "classification": "PARTIAL / PRIVATE_EMPIRICAL_DOMAIN_STRUCTURAL_EXTRACTION_AND_CONVERSION_VALIDATED",
+  "layout_basis": "EMPIRICAL_BYTE_ANALYSIS",
+  "contract": {
+    "ir_types": ["domain_data_catalog", "domain_sev_catalog"],
+    "schemas": ["toolkit/schemas/domain-data-catalog-0.1.json", "toolkit/schemas/domain-sev-catalog-0.1.json"],
+    "extractor_version": "0.1.0",
+    "converter_version": "0.11.0"
+  },
+  "sources_verified_read_only": {
+    "domain_data": {
+      "canonical_server_path": "/PWServer/gamed/config/domain.data",
+      "size_bytes": 30760,
+      "sha256": "b58885a60dbda91e87d0c4fcb57b2a8a61b0516c6af262a43b5ec35b102a67df"
+    },
+    "domain_sev": {
+      "canonical_server_path": "/PWServer/gdeliveryd/domain.sev",
+      "size_bytes": 1904,
+      "sha256": "139532f38e50c4d54b6318aabf68aab06847cc362a8a57f45ecc0d1d0cf77c25"
+    },
+    "gs_static_only": {
+      "canonical_server_path": "/PWServer/gamed/gs",
+      "sha256": "812ced58a8be6f3578979421dddb6a7d8a95049a3ae0ee8ce1b79fca830e7c8e",
+      "executed": false,
+      "loader_found": false
+    }
+  },
+  "domain_data": {
+    "eligible_records": 44,
+    "nested_points": 1398,
+    "nested_index_triples": 1310,
+    "nested_list_items": 214,
+    "block_triples": 14,
+    "segments": 46,
+    "reconstruction_bytes": 30760,
+    "byte_differences": 0
+  },
+  "domain_sev": {
+    "eligible_records": 51,
+    "nested_list_items": 248,
+    "block_triples": 7,
+    "segments": 53,
+    "reconstruction_bytes": 1904,
+    "byte_differences": 0
+  },
+  "pilot": { "records_per_source": 10, "comparison_dimensions": 9, "divergences": 0 },
+  "inventory": { "previous": 60259, "added": 95, "total": 60354, "unit": "serialized records per source file, not distinct entities" },
+  "tests": { "total": 166, "passed": 162, "failed": 0, "skipped": 4 }
+}

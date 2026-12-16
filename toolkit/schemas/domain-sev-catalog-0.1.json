@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rea-perfect-world.invalid/toolkit/domain-sev-catalog-0.1.json",
+  "title": "domain.sev investigative extraction and converted IR catalog (0.1)",
+  "description": "Empirically inferred layout; values are raw and references NOT_DECODED.",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": [
+        "source_scope",
+        "format",
+        "category",
+        "classification",
+        "records"
+      ],
+      "properties": {
+        "source_scope": {
+          "enum": [
+            "synthetic",
+            "investigative_ir"
+          ]
+        },
+        "format": {
+          "const": "json-ir"
+        },
+        "category": {
+          "const": "domain_sev_catalog"
+        },
+        "file_block": {
+          "type": "object",
+          "required": [
+            "source_offset",
+            "source_size",
+            "segment_sha256",
+            "fields"
+          ],
+          "properties": {
+            "source_offset": {
+              "type": "integer",
+              "minimum": 4
+            },
+            "source_size": {
+              "type": "integer",
+              "minimum": 8
+            },
+            "segment_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "fields": {
+              "type": "object",
+              "required": [
+                "triple_count",
+                "triples",
+                "footer_raw_i32"
+              ],
+              "properties": {
+                "triple_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                },
+                "triples": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "integer",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647
+                    }
+                  }
+                },
+                "footer_raw_i32": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                }
+              }
+            }
+          }
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "contract_version",
+        "schema_version",
+        "ir_type",
+        "records",
+        "provenance",
+        "classification",
+        "limitations",
+        "result_hash"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.1"
+        },
+        "schema_version": {
+          "const": "0.1"
+        },
+        "ir_type": {
+          "const": "domain_sev_catalog"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "minItems": 1
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "classification": {
+          "enum": [
+            "PARTIAL",
+            "UNVERIFIED",
+            "BLOCKED"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "result_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": [
+        "original_id",
+        "index",
+        "known",
+        "unknown"
+      ],
+      "properties": {
+        "original_id": {
+          "type": "string",
+          "pattern": "^domain_sev:DOMAIN_SEV_ENTRY:[0-9]{4}$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "known": {
+          "type": "object",
+          "required": [
+            "layout_basis",
+            "structural_type",
+            "record_ordinal",
+            "source_offset",
+            "source_size",
+            "end_offset",
+            "segment_sha256",
+            "references",
+            "fields"
+          ],
+          "properties": {
+            "layout_basis": {
+              "const": "EMPIRICAL_BYTE_ANALYSIS"
+            },
+            "structural_type": {
+              "const": "DOMAIN_SEV_ENTRY"
+            },
+            "record_ordinal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source_offset": {
+              "type": "integer",
+              "minimum": 4
+            },
+            "source_size": {
+              "type": "integer",
+              "minimum": 16
+            },
+            "end_offset": {
+              "type": "integer",
+              "minimum": 20
+            },
+            "segment_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "references": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "NOT_DECODED"
+                }
+              }
+            },
+            "fields": {
+              "type": "object",
+              "required": [
+                "word_1_raw_i32",
+                "word_2_raw_i32",
+                "word_3_raw_i32",
+                "list_count",
+                "list_raw_i32"
+              ],
+              "properties": {
+                "word_1_raw_i32": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                },
+                "word_2_raw_i32": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                },
+                "word_3_raw_i32": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                },
+                "list_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                },
+                "list_raw_i32": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unknown": {
+          "type": "object",
+          "required": [
+            "record_bytes_preserved",
+            "opaque_record"
+          ]
+        }
+      }
+    }
+  }
+}
