@@ -37,6 +37,18 @@ Regra de elegibilidade preservada (LOTE-009): autorizado AND dependências AND (
 | Habilidade | Uma habilidade de ataque (`GetType = 1`) que o Guerreiro aprende no início | LAB-005D: `ElementSkill.dll` define parâmetros, o dano real é do servidor (`gs`) | **maior lacuna**: habilidades não extraídas (E07-P6 depende delas); identidade e parâmetros `PENDING` |
 | Equipamento | Uma arma corpo a corpo de nível inicial usável pelo Guerreiro | E01/TK-04-R1: `1.489` armas convertidas de forma privada | registro `PENDING`; requisitos e addons com limitações semânticas preservadas |
 
+### 3.1 Situação após o A1 (LOTE-036)
+
+Região e classe: `APPROVED` (proprietário). Criatura e arma: selecionadas como `HYPOTHESIS`, não confirmadas. Habilidade: sem candidato. Detalhes e evidências no [registro do LOTE-036](../../history/LOT-036-CONSOLIDATION.md).
+
+| Elemento | Resultado do A1 | Estado | Falta para confirmar |
+|---|---|---|---|
+| Região | Cidade das Espadas / Estalagem Pengcheng | `APPROVED` | delimitação do setor (ver T1–T3) |
+| Classe | Guerreiro: registro `list 71`, `record_id 2`, `class_id 0` | `APPROVED`; campos `PARTIAL` | semântica dos atributos (C1–C3) |
+| Criatura | Provisória `original_id 16`; lista curta `16`, `1000`, `1001` (nível 1, HP 29) | `HYPOTHESIS` | spawn na região: E06 convertido não está disponível no host; nenhuma equivalência de ID presumida |
+| Arma | Provisória `original_id 19` | `HYPOTHESIS` | nível exigido, tipo e restrição de classe não decodificados no TK-04-R1 |
+| Habilidade | nenhuma | `PENDING` | A2 (extração autorizada) |
+
 ## 4. Etapas da `0.0.1` que podem ser antecipadas (Frente B)
 
 | Etapa | Antecipação | Condição |
@@ -58,6 +70,7 @@ Cada lote termina em commit e tag locais, com validadores aprovados e registro e
 | Lote | Escopo | Depende de | Aceitação |
 |---|---|---|---|
 | A1 | Selecionar os registros concretos (setor, Guerreiro, arma, criatura) a partir das IRs privadas **já existentes**, somente leitura; confirmar as divergências `PENDING` da D35-04/06 | LOTE-035 | cada elemento com `original_id`, fonte, hash e estado de evidência; nenhuma nova extração; hashes das fontes inalterados |
+| A1-R | Complemento do A1 (LOTE-036 concluído com lacunas): localizar a IR E06 já convertida e confirmar o spawn da criatura (T4); propor a decodificação mínima dos campos da arma (F3), sem executá-la | A1; localização autorizada da IR E06 | criatura confirmada ou substituída com evidência; plano F3 registrado |
 | A2 | Investigação estática de **uma** habilidade (`ElementSkill.dll`/`gs`) | A1; autorização de extração | parâmetros com estado `OBSERVED/HYPOTHESIS`; fonte inalterada |
 | A3 | Converter os cinco elementos para JSON-IR pela rota direta controlada (conversores TK-03 existentes) | A1, A2 | AC essenciais aplicáveis (03, 04, 05, 11, 12) verificados nesses registros |
 | A4 | Especificação comportamental do recorte (mover, alvo, dano, habilidade, equipar, XP) com estado por dimensão de fidelidade | A3 | cada requisito com evidência e estado (`EXACT`…`NOT_TESTED`); lacunas registradas |
@@ -75,6 +88,27 @@ Cada lote termina em commit e tag locais, com validadores aprovados e registro e
 | B6 | `0.0.1-F` parcial: editor mínimo de dados sintéticos | B2; GOV-005 | exporta JSON validado pelo contrato |
 | B5 | `0.0.1-E` parcial: cliente Godot com marcadores executando os seis comportamentos | B2, B3 | demonstração local jogável com dados sintéticos, Core independente do cliente |
 
+### Dependências técnicas explícitas (LOTE-036)
+
+Cada item indica o que bloqueia, a evidência existente e o lote que o resolve. Nenhum item autoriza extração.
+
+| ID | Dependência | Evidência atual | Estado | Resolve | Bloqueia |
+|---|---|---|---|---|---|
+| T1 | Delimitação do setor da região no mapa `world` (blocos `.t2bk/.t2mk/.t2lm`) | LAB-006/LAB-007 L07-04 `STATIC_CATALOGED` | `PARTIAL` | A1-R (documental) ou A4 | A4 (movimento), A5 |
+| T2 | Altura e colisão do terreno (`.trn2`, `.cld`) | catalogadas; colisão `BLOCKED` em TK-07 | `PARTIAL / BLOCKED` | TK-07 mínimo, se o A4 exigir | fidelidade espacial e de movimento; a `0.0.1` usa marcadores |
+| T3 | Zona segura e regiões (`precinct.sev`/`region.sev`) | E11 extraído estruturalmente; relações `NOT_DECODED` | `PARTIAL` | E11-P6 (autorização própria) | regra de zona segura no A4 |
+| T4 | Spawn das criaturas na região | E06 extraído estruturalmente (não disponível no host); `npcgen` do L07-02 `BLOCKED` | `PENDING` | A1-R com a IR E06 convertida | confirmação da criatura |
+| C1 | Atributos-base e crescimento por nível do Guerreiro | `list 71` `PARTIAL` (campos brutos sem semântica comprovada) | `PARTIAL` | A4 | HP/EP, ataque e defesa do personagem |
+| C2 | Tabela de XP por nível | `list 77` `VALIDATED` (níveis 1–150) | `VALIDATED` | — | — |
+| C3 | Derivação de atributos (pontos → status) | LAB-005D F4 (prévia no cliente); cálculo autoritativo no servidor | `PARTIAL` | A4 | comparação no A5 |
+| H1 | Identidade e parâmetros de uma habilidade de ataque | LAB-005D: parâmetros em `ElementSkill.dll`, dano em `gs` | `PENDING` | A2 | A3–A6 |
+| H2 | Vínculo criatura ↔ política de IA (`strategy_id` ↔ E07) | E07 extraído; vínculo não inferido | `NOT_DECODED` | E07-P6 (autorização própria) | comportamento da criatura no A4 |
+| F1 | Fórmulas do cliente: crítico, velocidade de ataque, redução por defesa, prévia de pontos | [LAB-005D](../labs/LAB-005D/LAB-005D-relatorio.md) e [catálogo PW126](../labs/LAB-005D/PW126-CATALOGO-FORMULAS.md) | `VALIDATED` no escopo estático | — | — |
+| F2 | Dano e mitigação autoritativos (servidor) | `SRV-03` `GetDamageReduce`; forma `D/(D+K(L))` observada | `PARTIAL` | A4 (especificação) e A5 (oráculo) | `GATE-001` |
+| F3 | Nível exigido, tipo e restrição de classe da arma | não decodificados no TK-04-R1 | `PENDING` | decodificação autorizada da `list 3` | confirmação da arma |
+
+Ordem mínima: T4 e F3 (confirmar criatura e arma) → H1 (A2) → A3 → C1, C3, F2, T1–T3 no A4 → A5. A Frente B não depende de nenhum item.
+
 ## 6. Pontos seguros de alternância entre IAs
 
 Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravity → alternativas locais.
@@ -84,3 +118,13 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 3. **Frente A:** não alternar durante operação sobre fonte privada; só depois de conferir o hash da fonte e registrar a evidência sanitizada.
 4. **Entre frentes:** A e B podem ter executores diferentes. Arquivos compartilhados (`MANIFEST.json`, `CHANGELOG.md`, índices, validador) são consolidados em série, um lote por vez.
 5. **Entrega:** o executor seguinte relê o registro do último lote e não reconstrói identificadores sem definição no repositório.
+
+## 7. Condições para iniciar o B1 (LOTE-037) — `PROPOSED`, não implementado
+
+1. Autorização explícita do proprietário para o B1, com escopo limitado a `0.0.1-A` e dados sintéticos.
+2. Instalação do .NET SDK autorizada. No host existe apenas o runtime `10.0.16`; nenhum SDK foi encontrado. Godot `4.7.2` está presente, mas não é necessário no B1.
+3. Local do código decidido pelo proprietário: diretório do jogo neste repositório ou repositório separado.
+4. Pesquisa GOV-005 registrada antes de escolher bibliotecas (testes, serialização, validação de schema). Avaliação isolada, sem código GPL (D35-05).
+5. Auditoria do alerta `NU1903` concluída antes de adotar qualquer dependência .NET.
+6. Critérios de aceite do B1 conforme a seção 5, com os TK-AC essenciais aplicáveis: AC01 (contratos versionados e validação independente), AC02/15 (SKIP só justificado), AC03, AC12 e AC14.
+7. Nenhuma dependência do A1/A2: o B1 não lê dados do PW. Pode correr em paralelo ao A1-R.

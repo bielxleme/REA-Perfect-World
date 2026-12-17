@@ -211,6 +211,7 @@
 - [Decisões D35-01–D35-07 (LOTE-035)](decisions/LOT-035-DECISIONS.md)
 - [Roadmap do jogo, gates e frentes paralelas](governance/roadmap/ROADMAP-AND-GATES.md)
 - [Consolidação LOTE-035](history/LOT-035-CONSOLIDATION.md)
+- [Consolidação LOTE-036 (Frente A1)](history/LOT-036-CONSOLIDATION.md)
 - [Backlog de referências de criaturas](governance/toolkit/TK-03-E04-CREATURE-REFERENCE-BACKLOG.md)
 - [Consolidação LOTE-020](history/LOT-020-CONSOLIDATION.md)
 - [Checkpoint LOTE-020](history/LOT-020-CHECKPOINT.md)

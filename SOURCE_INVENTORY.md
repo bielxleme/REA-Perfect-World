@@ -42,6 +42,7 @@
 | SRC-037 | Autorização do proprietário e execução privada — LOTE-034-R1 | Decisões D01=C e D03=C; correção e revalidação com dados sintéticos; hashes das evidências no registro | `PRIVATE_EVIDENCE_SANITIZED_SUMMARY` | Evidências não publicadas; não é fonte do PW original |
 | SRC-039 | Autorização do proprietário e execução privada — LOTE-034-R3 | Bloqueadores P01–P04 do TK-01, verificados com dados sintéticos | `PRIVATE_EVIDENCE_SANITIZED_SUMMARY` | Evidências não publicadas; não é fonte do PW original |
 | SRC-040 | Decisões do proprietário — LOTE-035 | D35-01–D35-07, critérios TK-AC essenciais (D35-04) e adiamentos (D35-06), informados na conversa de 17/12/2026 a partir de revisão feita fora do repositório | `AVAILABLE_IN_CONVERSATION` | Aprovação de escopo e planejamento; não autoriza implementação, extração, P6 nem processamento real |
+| SRC-041 | Autorização, decisões do proprietário e execução privada somente leitura — LOTE-036 | Resolução AC01/AC05/AC11/SKIP/AC10, voo/natação e cenário; seleção A1 sobre 11 arquivos já convertidos, hashes inalterados | `PRIVATE_EVIDENCE_SANITIZED_SUMMARY` | Criatura e arma `HYPOTHESIS`; habilidade `PENDING`; não é fonte do PW original |
 | SRC-038 | Autorização do proprietário e execução privada — LOTE-034-R2 | Sete pendências: contenção do TK-01, versões, verificação do R1 e perfil Econômico; hashes das evidências no registro | `PRIVATE_EVIDENCE_SANITIZED_SUMMARY` | Evidências não publicadas; não é fonte do PW original |
 
 ## Regra de uso

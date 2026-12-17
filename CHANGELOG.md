@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.49-lot036 — Frente A1: seleção do recorte inicial
+
+- resolvidas pelo proprietário as pendências do LOTE-035: AC01, AC05, AC11, SKIP, AC10; voo/natação adiados na `0.0.1` e preservados na `0.1.0`; cenário Cidade das Espadas / Estalagem Pengcheng com Guerreiro humano `APPROVED`;
+- A1 executado somente leitura, sob job Econômico medido (pico `20,27 MiB`); 11/11 hashes privados inalterados;
+- criatura `original_id 16` e arma `original_id 19` selecionadas como `HYPOTHESIS`; habilidade `PENDING`; lacunas T4, F3 e H1 registradas;
+- AC10: a rota direta controlada atende em parte; não substitui o contrato do TK-01;
+- roadmap: dependências de terreno, atributos de classe, habilidades e fórmulas de combate; lote A1-R; condições do B1;
+- sem nova extração, P6, ferramenta externa ou processamento real pelo TK-01.
+
 ## v0.1.48-lot035 — Decisões D35, roadmap do jogo e gates
 
 - formalizadas as decisões [D35-01–D35-07](decisions/LOT-035-DECISIONS.md) (`APPROVED`): `0.0.1` demonstração jogável, `0.1.0` primeira versão jogável oficial, frentes paralelas, recorte inicial do PW Reference, TK-AC essenciais, ferramentas externas isoladas sem GPL, adiamentos e rota direta controlada;

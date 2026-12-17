@@ -49,6 +49,20 @@ O significado oficial de cada critério **não foi alterado**. A redação do pr
 
 **Divergência a confirmar (`PENDING`):** o vertical slice da DEC-027 (quantidades `PROPOSED`) inclui "movimentação terrestre/voo/natação". O adiamento vale para o `PW Reference` inicial e para a `0.0.1`. Se também vale para a `0.1.0`, o proprietário precisa confirmar.
 
+## Resolução das pendências (LOTE-036, 17/12/2026, `SRC-041`)
+
+Aprovada pelo proprietário. As linhas `PENDING` acima ficam como histórico; prevalece esta tabela.
+
+| Item | Decisão aprovada | Efeito |
+|---|---|---|
+| AC01 | Preserva o contrato oficial e exige adicionalmente validação independente dos schemas usados no primeiro marco. | O C8 continua adiável para formatos fora do primeiro marco. |
+| AC05 | Exige posição na fonte quando aplicável e rastreabilidade dos registros derivados. | A verificação por envelope continua válida; a posição é exigida onde existir. |
+| AC11 | Preserva campos desconhecidos conforme o contrato oficial; a reconstrução é requisito complementar. | O significado oficial prevalece; o C3 continua separado. |
+| SKIP (AC02/15) | Permitido quando justificado e sem comprometer requisito essencial. | Cada SKIP exige justificativa registrada. |
+| AC10 | Essencial, mediante execução real autorizada e medida. Verificar se a rota direta controlada satisfaz o contrato oficial. | Verificação no [LOTE-036](../history/LOT-036-CONSOLIDATION.md#4-ac10-e-a-rota-direta-controlada). |
+| Voo e natação | Adiados na `0.0.1`, preservados na `0.1.0`. | Resolve a divergência da D35-06. |
+| Cenário inicial | Cidade das Espadas / Estalagem Pengcheng, Guerreiro humano: `APPROVED`. | Criatura, arma e habilidade seguem conforme o A1. |
+
 ## Preservado
 
 DEC-026/027 originais e adendos anteriores; sequência LOTE-009 com `GATE-001/002/003`; TK-03 `PARTIAL`; TK-01 sem processamento real; GOV-004/GOV-005; inventário `60.354`; `111` fórmulas.
