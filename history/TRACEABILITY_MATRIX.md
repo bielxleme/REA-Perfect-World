@@ -7,6 +7,7 @@
 | Validação independente dos schemas (C8) | SRC-036 | PARTIAL | Executada com ressalvas; D01–D08 abertos; plano R1 `PLANNED` |
 | Correção D01–D08 (LOTE-034-R1; D01=C, D03=C) | SRC-037 | PARTIAL | Implementada e verificada com dados sintéticos, com ressalvas; substitui a situação "abertos" da linha anterior |
 | Contenção do TK-01, versões, verificação do R1 e perfil Econômico (LOTE-034-R2) | SRC-038 | PARTIAL | Implementada e verificada com dados sintéticos, com ressalvas; resolve a ressalva de venv do R1 |
+| Fundação experimental `0.0.1-A`: contratos, Core mínimo, testes e CI (LOTE-037) | SRC-042 | VERIFIED_WITH_CAVEATS | D37-01–D37-06; DEC-025, DEC-027 (D35-02); somente dados sintéticos; artefatos em `game/` |
 | Seleção A1 e dependências técnicas do PW Reference inicial (LOTE-036) | SRC-041 | PARTIAL | Região e classe `APPROVED`; criatura `16` e arma `19` `HYPOTHESIS`; habilidade `PENDING`; resolve as pendências `PENDING` da linha abaixo |
 | Decisões D35-01–D35-07, emendas DEC-026/027 e roadmap com gates (LOTE-035) | SRC-040 | APPROVED | Recorte inicial, antecipação e lotes `PROPOSED`; divergências da D35-04 e voo/água na `0.1.0` `PENDING` |
 | Bloqueadores P01–P04 do TK-01 (LOTE-034-R3) | SRC-039 | PARTIAL | Implementados e verificados com dados sintéticos, com ressalvas; substituem a criação suspensa e o job-âncora do R2 |

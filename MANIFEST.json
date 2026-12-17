@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.49-lot036",
+  "documentationVersion": "0.1.50-lot037",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -323,6 +323,14 @@
       "reviewedOn": "2026-12-17",
       "result": "EXECUTED / PARTIAL_SELECTION: region and class APPROVED; creature 16 and weapon 19 HYPOTHESIS; skill PENDING; 11/11 private hashes unchanged; Economic job peak 20.27 MiB.",
       "auditPath": "history/LOT-036-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-042",
+      "kind": "lot-037-owner-decisions-and-local-synthetic-implementation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-17",
+      "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: experimental 0.0.1-A foundation in game/ with synthetic data only; .NET SDK 10.0.405 verified; 36 tests and 34 independent contract checks passed; reproducible build; no PW data, no B2, no P6.",
+      "auditPath": "history/LOT-037-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -605,6 +613,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-036-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-036-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-037",
+      "scope": "Front B1: experimental 0.0.1-A foundation (versioned contracts, minimal Game Core, tests, local CI) with synthetic data only",
+      "source": "SRC-042",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-037-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-037-CONSOLIDATION.md"
     }
   ],
   "decisions": [

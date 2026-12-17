@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.50-lot037 — B1: fundação experimental 0.0.1-A
+
+- novo diretório [`game/`](game/README.md): Game Core mínimo em C#/.NET 10, contratos `rea.scenario`/`rea.result` `0.1.0`, executável headless, `36` testes, fixtures sintéticas e CI local;
+- validação independente dos contratos com `jsonschema` (`34/34`); determinismo entre processos e build reproduzível;
+- .NET SDK `10.0.405` oficial, verificado por SHA-512 e assinatura, em pasta isolada;
+- pesquisa GOV-005 registrada; nenhuma dependência de produção; GameLattice reservado para reavaliação no B2;
+- `NU1903` reproduzido e resolvido para o futuro B3 (`Microsoft.Data.Sqlite >= 10.0.16`), sem supressão de alertas;
+- sem dados do PW, B2, P6, alteração do toolkit ou push. [Registro](history/LOT-037-CONSOLIDATION.md).
+
 ## v0.1.49-lot036 — Frente A1: seleção do recorte inicial
 
 - resolvidas pelo proprietário as pendências do LOTE-035: AC01, AC05, AC11, SKIP, AC10; voo/natação adiados na `0.0.1` e preservados na `0.1.0`; cenário Cidade das Espadas / Estalagem Pengcheng com Guerreiro humano `APPROVED`;

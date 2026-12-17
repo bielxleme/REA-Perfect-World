@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Rea.Core/Rea.Core.csproj" />
+  <Project Path="src/Rea.Contracts/Rea.Contracts.csproj" />
+  <Project Path="src/Rea.Headless/Rea.Headless.csproj" />
+  <Project Path="tests/Rea.Core.Tests/Rea.Core.Tests.csproj" />
+</Solution>

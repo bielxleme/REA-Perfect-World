@@ -1,0 +1,48 @@
+{
+  "contract": "rea.scenario",
+  "version": "0.1.0",
+  "synthetic": true,
+  "seed": 20261217,
+  "world": {
+    "width": "5",
+    "height": 5
+  },
+  "entities": [
+    {
+      "id": "hero",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "dummy",
+      "x": 4,
+      "y": 4
+    }
+  ],
+  "commands": [
+    {
+      "type": "move",
+      "entity": "hero",
+      "dx": 1,
+      "dy": 1
+    },
+    {
+      "type": "wander",
+      "entity": "dummy"
+    },
+    {
+      "type": "move",
+      "entity": "hero",
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "type": "wander",
+      "entity": "dummy"
+    },
+    {
+      "type": "wander",
+      "entity": "hero"
+    }
+  ]
+}

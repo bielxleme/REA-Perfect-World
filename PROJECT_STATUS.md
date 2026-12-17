@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.49-lot036 (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.50-lot037 (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 17/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -15,6 +15,10 @@
 ## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.42-lot032-r1`)
 
 Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+
+## LOTE-037 — B1, fundação experimental `0.0.1-A` (17/12/2026, documentação `0.1.50-lot037`)
+
+`IMPLEMENTED / VERIFIED_WITH_CAVEATS`, somente com dados sintéticos: [`game/`](game/README.md) com Core mínimo, contratos `0.1.0`, testes e CI local; SDK `10.0.405`. O código do jogo passa a existir como componente experimental da Frente B; não é a `0.0.1` e não atravessa o `GATE-001`. B2 não autorizado. [Registro](history/LOT-037-CONSOLIDATION.md).
 
 ## LOTE-036 — Frente A1 (17/12/2026, documentação `0.1.49-lot036`)
 

@@ -121,6 +121,8 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 ## 7. Condições para iniciar o B1 (LOTE-037) — `PROPOSED`, não implementado
 
+**Atualização (LOTE-037, 17/12/2026, `SRC-042`):** o B1 foi autorizado e executado somente com dados sintéticos; as condições abaixo ficam como histórico. B2 e demais lotes seguem `PROPOSED`. [Registro](../../history/LOT-037-CONSOLIDATION.md).
+
 1. Autorização explícita do proprietário para o B1, com escopo limitado a `0.0.1-A` e dados sintéticos.
 2. Instalação do .NET SDK autorizada. No host existe apenas o runtime `10.0.16`; nenhum SDK foi encontrado. Godot `4.7.2` está presente, mas não é necessário no B1.
 3. Local do código decidido pelo proprietário: diretório do jogo neste repositório ou repositório separado.

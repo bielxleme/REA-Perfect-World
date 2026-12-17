@@ -1,0 +1,123 @@
+{
+  "fixtures": [
+    {
+      "file": "valid/walk.json"
+    },
+    {
+      "file": "valid/no-commands.json"
+    },
+    {
+      "file": "valid/integral-float.json"
+    },
+    {
+      "file": "invalid/not-synthetic.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/wrong-version.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/unknown-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/missing-seed.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/negative-seed.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/seed-above-int64.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/fractional-x.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/string-width.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/bad-id.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/id-trailing-newline.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/no-entities.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/step-too-long.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/unknown-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/wander-with-step.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/duplicate-entity.json",
+      "code": "DUPLICATE_ENTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/entity-outside-world.json",
+      "code": "ENTITY_OUT_OF_BOUNDS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/unknown-entity.json",
+      "code": "UNKNOWN_ENTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/leaves-world.json",
+      "code": "MOVE_OUT_OF_BOUNDS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/duplicate-key.json",
+      "code": "MALFORMED_JSON",
+      "layer": "syntax"
+    },
+    {
+      "file": "invalid/cut-short.json",
+      "code": "MALFORMED_JSON",
+      "layer": "syntax"
+    },
+    {
+      "file": "invalid/nan.json",
+      "code": "MALFORMED_JSON",
+      "layer": "syntax"
+    },
+    {
+      "file": "invalid/trailing-comma.json",
+      "code": "MALFORMED_JSON",
+      "layer": "syntax"
+    }
+  ]
+}

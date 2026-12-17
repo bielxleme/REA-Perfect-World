@@ -1,0 +1,106 @@
+"""Integração contínua local. Uso: python -B game/tools/ci.py [--reproducible]
+
+Variáveis: REA_DOTNET (dotnet.exe do SDK de global.json), REA_PYDEPS (pasta com
+tools/requirements.lock instalado por `pip install --target`) e, opcional, REA_PYTHON.
+Cada etapa roda sozinha, no perfil Econômico.
+"""
+import hashlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import contained  # noqa: E402
+
+GAME = Path(__file__).resolve().parent.parent
+BUILD_FLAGS = ["-c", "Release", "--nologo", "-m:1", "-nodeReuse:false", "-p:UseSharedCompilation=false"]
+ASSEMBLIES = ("Rea.Core", "Rea.Contracts", "Rea.Headless")
+steps = []
+
+
+def step(name, args, cwd=GAME, expected=0, show=True):
+    code, out, err, measures = contained.run(args, cwd)
+    steps.append({"step": name, "exit": code, **measures})
+    print(f"== {name}: exit {code} {measures}")
+    if show or code != expected:
+        print((out + err).strip()[-4000:])
+    if code != expected:
+        raise SystemExit(f"CI failed at {name}")
+    return out
+
+
+def dll(root, project, folder="src"):
+    return root / folder / project / "bin" / "Release" / "net10.0" / f"{project}.dll"
+
+
+def digests(root):
+    return {name: hashlib.sha256(dll(root, name).read_bytes()).hexdigest() for name in ASSEMBLIES}
+
+
+def main():
+    dotnet = os.environ.get("REA_DOTNET") or shutil.which("dotnet")
+    python = os.environ.get("REA_PYTHON") or getattr(sys, "_base_executable", None) or sys.executable
+    os.environ.update({
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "TESTINGPLATFORM_TELEMETRY_OPTOUT": "1",
+        "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1", "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+        "DOTNET_CLI_USE_MSBUILD_SERVER": "0", "MSBUILDDISABLENODEREUSE": "1", "DOTNET_gcServer": "0",
+        "DOTNET_ROOT": str(Path(dotnet).parent),
+    })
+
+    version = step("sdk", [dotnet, "--version"]).strip()
+    step("restore", [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel"])
+    listing = step("vulnerabilities", [dotnet, "list", "Rea.slnx", "package", "--vulnerable", "--include-transitive",
+                                       "--format", "json"], show=False)
+    report = json.loads(listing)
+    # Auditoria que não alcançou a fonte ou não listou os quatro projetos não vale como "sem alertas".
+    if report.get("problems") or len(report.get("projects", [])) != 4:
+        raise SystemExit(f"CI failed: vulnerability audit incomplete: {report.get('problems')}")
+    vulnerable = [package["id"] for project in report["projects"]
+                  for framework in project.get("frameworks", [])
+                  for kind in ("topLevelPackages", "transitivePackages")
+                  for package in framework.get(kind, []) if package.get("vulnerabilities")]
+    if vulnerable:
+        raise SystemExit(f"CI failed: vulnerable packages {sorted(set(vulnerable))}")
+    print("vulnerable packages: none")
+    step("build", [dotnet, "build", "Rea.slnx", "--no-restore", "--no-incremental", *BUILD_FLAGS])
+    step("tests", [dotnet, dll(GAME, "Rea.Core.Tests", "tests")])
+
+    with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
+        temp = Path(temp)
+        results = []
+        for number in (1, 2):
+            out = step(f"headless-{number}", [dotnet, dll(GAME, "Rea.Headless"), "fixtures/valid/walk.json"], show=False)
+            path = temp / f"run{number}.json"
+            path.write_text(out, encoding="utf-8", newline="")
+            results.append(path)
+        if results[0].read_bytes() != results[1].read_bytes():
+            raise SystemExit("CI failed: two processes gave different results")
+        out = step("headless-rejects", [dotnet, dll(GAME, "Rea.Headless"), "fixtures/invalid/leaves-world.json"], expected=2)
+        rejected = temp / "rejected.json"
+        rejected.write_text(out, encoding="utf-8", newline="")
+        step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results, rejected])
+
+        if "--reproducible" in sys.argv:
+            copy = temp / "other-path" / "game"
+            shutil.copytree(GAME, copy, ignore=shutil.ignore_patterns("bin", "obj", ".venv", "artifacts", "__pycache__"))
+            step("clean-restore", [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel"], cwd=copy)
+            step("clean-build", [dotnet, "build", "Rea.slnx", "--no-restore", *BUILD_FLAGS], cwd=copy, show=False)
+            first, second = digests(GAME), digests(copy)
+            print("assemblies:", json.dumps(first, indent=1))
+            if first != second:
+                raise SystemExit(f"CI failed: build is not reproducible: {second}")
+            print("reproducible: identical assemblies from two different directories")
+
+    print(json.dumps({"sdk": version, "result": "PASS", "steps": steps}))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except contained.Blocked as blocked:
+        print(blocked)
+        sys.exit(75)

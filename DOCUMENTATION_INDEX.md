@@ -212,6 +212,8 @@
 - [Roadmap do jogo, gates e frentes paralelas](governance/roadmap/ROADMAP-AND-GATES.md)
 - [Consolidação LOTE-035](history/LOT-035-CONSOLIDATION.md)
 - [Consolidação LOTE-036 (Frente A1)](history/LOT-036-CONSOLIDATION.md)
+- [Consolidação LOTE-037 (B1, fundação `0.0.1-A`)](history/LOT-037-CONSOLIDATION.md)
+- [Jogo experimental: estrutura e reprodução](game/README.md)
 - [Backlog de referências de criaturas](governance/toolkit/TK-03-E04-CREATURE-REFERENCE-BACKLOG.md)
 - [Consolidação LOTE-020](history/LOT-020-CONSOLIDATION.md)
 - [Checkpoint LOTE-020](history/LOT-020-CHECKPOINT.md)
