@@ -1,0 +1,438 @@
+using System.Numerics;
+using System.Text.Json;
+using Rea.Contracts;
+using Rea.Core.Rpg;
+
+// Uso: Rea.ClientHost <cenario-0.2.json>. Protocolo rea.client 0.1.0 (EXPERIMENTAL): uma requisição
+// JSON por linha na entrada, uma resposta JSON por linha na saída. Só o Core aplica regras; aqui há
+// apenas transporte, a apresentação do estado e a política sintética das criaturas.
+if (args.Length != 1)
+{
+    Console.Error.WriteLine("usage: Rea.ClientHost <scenario.json>");
+    return 64;
+}
+
+using var output = Console.OpenStandardOutput();
+using var input = Console.OpenStandardInput();
+Session session;
+try
+{
+    using var file = File.OpenRead(args[0]);
+    var buffer = new byte[ScenarioCodec.MaxBytes + 1];
+    var length = file.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
+    session = new Session(ScenarioCodecV2.Parse(buffer.AsMemory(0, length)));
+}
+catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"cannot read input: {error.GetType().Name}");
+    return 66;
+}
+catch (ContractViolation violation)
+{
+    Send(Session.Failure(0, violation.Code, violation.Path));
+    return 2;
+}
+catch (RpgViolation violation)
+{
+    Send(Session.Failure(0, ResultCodecV2.Code(violation.Error), violation.Path));
+    return 2;
+}
+
+var reader = new LineReader(input, 4096);
+for (long seq = 1; reader.Next(out var line, out var tooLong); seq++)
+{
+    var (response, quit) = tooLong ? (Session.Failure(seq, ContractViolation.TooLarge, ""), false) : session.Handle(seq, line);
+    Send(response);
+    if (quit)
+    {
+        break;
+    }
+}
+
+return 0;
+
+void Send(byte[] response)
+{
+    output.Write(response);
+    output.WriteByte((byte)'\n');
+    output.Flush();
+}
+
+/// <summary>Linhas com teto: o excesso é descartado sem entrar na memória.</summary>
+internal sealed class LineReader(Stream stream, int limit)
+{
+    private readonly BufferedStream _stream = new(stream);
+
+    public bool Next(out byte[] line, out bool tooLong)
+    {
+        var bytes = new List<byte>(256);
+        tooLong = false;
+        int next;
+        while ((next = _stream.ReadByte()) >= 0 && next != '\n')
+        {
+            if (bytes.Count < limit)
+            {
+                bytes.Add((byte)next);
+            }
+            else
+            {
+                tooLong = true;
+            }
+        }
+
+        line = [.. bytes];
+        return next >= 0 || bytes.Count > 0;
+    }
+}
+
+internal sealed class Session
+{
+    private const string Protocol = "rea.client";
+    private const string Version = "0.1.0";
+
+    private readonly RpgScenario _scenario;
+    private readonly List<RpgCommand> _log = [];
+    private readonly List<RpgEvent> _history = [];
+    private Rules _rules = null!;
+    private BattleState _state = null!;
+
+    public Session(RpgScenario scenario)
+    {
+        if (scenario.Commands.Count != 0)
+        {
+            throw new ContractViolation("SCENARIO_HAS_COMMANDS", "/commands");
+        }
+
+        _scenario = scenario;
+        Restart();
+    }
+
+    public static byte[] Failure(long seq, string code, string path) => Response(seq, false, writer => Error(writer, code, path));
+
+    public (byte[] Response, bool Quit) Handle(long seq, byte[] line)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(line, new JsonDocumentOptions { MaxDepth = 4, AllowDuplicateProperties = false });
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("op", out var op) || op.ValueKind != JsonValueKind.String)
+            {
+                return (Failure(seq, "INVALID_REQUEST", "/op"), false);
+            }
+
+            var name = op.GetString();
+            var fields = root.EnumerateObject().Count();
+            if (name == "command" && fields == 2 && root.TryGetProperty("command", out var command))
+            {
+                return (Play(seq, ScenarioCodecV2.ParseCommand(command)), false);
+            }
+
+            if (fields != 1)
+            {
+                return (Failure(seq, "INVALID_REQUEST", ""), false);
+            }
+
+            switch (name)
+            {
+                case "state":
+                    return (Snapshot(seq, []), false);
+                case "restart":
+                    Restart();
+                    return (Snapshot(seq, []), false);
+                case "result":
+                    return (Result(seq), false);
+                case "quit":
+                    return (Snapshot(seq, []), true);
+                default:
+                    return (Failure(seq, "INVALID_REQUEST", "/op"), false);
+            }
+        }
+        catch (ContractViolation violation)
+        {
+            return (Failure(seq, violation.Code, violation.Path), false);
+        }
+        catch (Exception error) when (error is JsonException or InvalidOperationException)
+        {
+            return (Failure(seq, ContractViolation.MalformedJson, ""), false);
+        }
+    }
+
+    private void Restart()
+    {
+        (_rules, _state) = Battle.Start(_scenario);
+        _log.Clear();
+        _history.Clear();
+    }
+
+    private Combatant? Find(string id) => _state.Combatants.FirstOrDefault(c => c.Id == id);
+
+    private byte[] Play(long seq, RpgCommand command)
+    {
+        var actor = Find(command.EntityId);
+        if (actor is { Kind: not Kind.Character })
+        {
+            return Failure(seq, "NOT_CONTROLLABLE", "/command/entity");
+        }
+
+        // A sessão cabe sempre num cenário 0.2.0, para poder ser reproduzida: até duas jogadas por criatura.
+        var creatures = _state.Combatants.Count(c => c.Kind == Kind.Creature);
+        if (_log.Count + 1 + (2 * creatures) > Battle.MaxCommands)
+        {
+            return Failure(seq, "TOO_MANY_COMMANDS", "/command");
+        }
+
+        var events = new List<RpgEvent>();
+        try
+        {
+            Apply(command, events);
+        }
+        catch (RpgViolation violation)
+        {
+            return Failure(seq, ResultCodecV2.Code(violation.Error), violation.Path);
+        }
+
+        // Escolher alvo não passa a vez.
+        if (actor is not null && command is not (SelectTarget or SelectNearest))
+        {
+            CreatureTurns(actor.Id, events);
+        }
+
+        return Snapshot(seq, events);
+    }
+
+    private void Apply(RpgCommand command, List<RpgEvent> events)
+    {
+        var (state, produced) = Battle.Step(_rules, _state, command, _log.Count);
+        _state = state;
+        _log.Add(command);
+        _history.AddRange(produced);
+        events.AddRange(produced);
+    }
+
+    /// <summary>
+    /// Política sintética da demonstração (não é regra do jogo): cada criatura viva mira o personagem
+    /// que agiu e ataca; se o Core recusar por distância, vagueia.
+    /// </summary>
+    private void CreatureTurns(string hero, List<RpgEvent> events)
+    {
+        foreach (var id in _state.Combatants.Where(c => c.Kind == Kind.Creature).Select(c => c.Id).ToList())
+        {
+            var creature = Find(id)!;
+            if (!creature.Alive || !Find(hero)!.Alive)
+            {
+                continue;
+            }
+
+            if (creature.Target != hero)
+            {
+                Apply(new SelectTarget(id, hero), events);
+            }
+
+            try
+            {
+                Apply(new Attack(id), events);
+            }
+            catch (RpgViolation violation) when (violation.Error == RpgError.OutOfRange)
+            {
+                Apply(new Roam(id), events);
+            }
+        }
+    }
+
+    private byte[] Snapshot(long seq, IReadOnlyList<RpgEvent> events) => Response(seq, true, writer =>
+    {
+        writer.WriteStartObject("state");
+        writer.WriteString("tick", Text(_state.Tick));
+        writer.WriteStartObject("world");
+        writer.WriteNumber("width", _rules.World.Width);
+        writer.WriteNumber("height", _rules.World.Height);
+        writer.WriteEndObject();
+        writer.WriteStartArray("entities");
+        foreach (var c in _state.Combatants)
+        {
+            Entity(writer, c);
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+        writer.WriteStartArray("events");
+        foreach (var e in events)
+        {
+            Event(writer, e);
+        }
+
+        writer.WriteEndArray();
+    });
+
+    private void Entity(Utf8JsonWriter writer, Combatant c)
+    {
+        var derived = Battle.Derive(_rules, c, "/state");
+        var floor = _rules.Formulas.ExperienceForLevel(c.Level);
+        var next = _rules.Formulas.ExperienceForLevel(c.Level + 1);
+        writer.WriteStartObject();
+        writer.WriteString("id", c.Id);
+        writer.WriteString("kind", c.Kind == Kind.Character ? "character" : "creature");
+        writer.WriteNumber("x", c.X);
+        writer.WriteNumber("y", c.Y);
+        writer.WriteBoolean("alive", c.Alive);
+        writer.WriteString("target", c.Target);
+        writer.WriteString("health", Text(c.Health));
+        writer.WriteString("maxHealth", Text(derived.MaxHealth));
+        writer.WriteNumber("healthPermille", Permille(c.Health, derived.MaxHealth));
+        writer.WriteString("energy", Text(c.Energy));
+        writer.WriteString("maxEnergy", Text(derived.MaxEnergy));
+        writer.WriteNumber("energyPermille", Permille(c.Energy, derived.MaxEnergy));
+        writer.WriteString("level", Text(c.Level));
+        writer.WriteString("experience", Text(c.Experience));
+        writer.WriteString("levelFloor", Text(floor));
+        writer.WriteString("levelNext", Text(next));
+        writer.WriteNumber("experiencePermille", Permille(c.Experience - floor, next - floor));
+        writer.WriteStartArray("skills");
+        foreach (var skill in c.Skills)
+        {
+            writer.WriteStringValue(skill);
+        }
+
+        writer.WriteEndArray();
+        writer.WriteStartArray("inventory");
+        foreach (var item in c.Inventory)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", item);
+            writer.WriteString("slot", Name(_rules.Items[item].Slot));
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteString("weapon", c.Equipment.Weapon);
+        writer.WriteString("armor", c.Equipment.Armor);
+        writer.WriteString("accessory", c.Equipment.Accessory);
+        writer.WriteEndObject();
+    }
+
+    private static void Event(Utf8JsonWriter writer, RpgEvent e)
+    {
+        writer.WriteStartObject();
+        writer.WriteString("type", e.GetType().Name.ToLowerInvariant());
+        writer.WriteString("tick", Text(e.Tick));
+        writer.WriteString("entity", e.EntityId);
+        switch (e)
+        {
+            case Walked w:
+                writer.WriteNumber("x", w.X);
+                writer.WriteNumber("y", w.Y);
+                break;
+            case Targeted t:
+                writer.WriteString("target", t.TargetId);
+                break;
+            case Damaged d:
+                writer.WriteString("target", d.TargetId);
+                writer.WriteString("skill", d.SkillId);
+                writer.WriteString("amount", Text(d.Amount));
+                break;
+            case Healed h:
+                writer.WriteString("skill", h.SkillId);
+                writer.WriteString("amount", Text(h.Amount));
+                break;
+            case Spent s:
+                writer.WriteString("skill", s.SkillId);
+                writer.WriteString("amount", Text(s.Cost));
+                break;
+            case Gained g:
+                writer.WriteString("amount", Text(g.Amount));
+                break;
+            case LeveledUp l:
+                writer.WriteString("level", Text(l.Level));
+                break;
+            case Equipped q:
+                writer.WriteString("item", q.ItemId);
+                break;
+            case Unequipped u:
+                writer.WriteString("item", u.ItemId);
+                break;
+            case Used i:
+                writer.WriteString("item", i.ItemId);
+                break;
+        }
+
+        writer.WriteEndObject();
+    }
+
+    /// <summary>Comandos aceitos (no formato do cenário) e o rea.result 0.2.0 do estado atual.</summary>
+    private byte[] Result(long seq) => Response(seq, true, writer =>
+    {
+        writer.WriteStartArray("commands");
+        foreach (var command in _log)
+        {
+            Command(writer, command);
+        }
+
+        writer.WriteEndArray();
+        writer.WritePropertyName("result");
+        writer.WriteRawValue(ResultCodecV2.Ok(_rules, _state, _history));
+    });
+
+    private static void Command(Utf8JsonWriter writer, RpgCommand command)
+    {
+        var (type, key, value) = command switch
+        {
+            Walk => ("move", (string?)null, (string?)null),
+            Roam => ("wander", null, null),
+            SelectTarget s => ("target", "target", s.TargetId),
+            SelectNearest => ("target-nearest", null, null),
+            Attack => ("attack", null, null),
+            Cast c => ("cast", "skill", c.SkillId),
+            Equip q => ("equip", "item", q.ItemId),
+            Unequip u => ("unequip", "slot", Name(u.Slot)),
+            UseItem i => ("use", "item", i.ItemId),
+            _ => throw new ArgumentOutOfRangeException(nameof(command)),
+        };
+        writer.WriteStartObject();
+        writer.WriteString("type", type);
+        writer.WriteString("entity", command.EntityId);
+        if (command is Walk walk)
+        {
+            writer.WriteNumber("dx", walk.Dx);
+            writer.WriteNumber("dy", walk.Dy);
+        }
+
+        if (key is not null)
+        {
+            writer.WriteString(key, value);
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static byte[] Response(long seq, bool ok, Action<Utf8JsonWriter> body)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("protocol", Protocol);
+            writer.WriteString("version", Version);
+            writer.WriteNumber("seq", seq);
+            writer.WriteBoolean("ok", ok);
+            body(writer);
+            writer.WriteEndObject();
+        }
+
+        return stream.ToArray();
+    }
+
+    private static void Error(Utf8JsonWriter writer, string code, string path)
+    {
+        writer.WriteStartObject("error");
+        writer.WriteString("code", code);
+        writer.WriteString("path", path);
+        writer.WriteEndObject();
+    }
+
+    private static string Name(Slot slot) => slot.ToString().ToLowerInvariant();
+
+    private static string Text(BigInteger value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static int Permille(BigInteger value, BigInteger max) =>
+        max.Sign <= 0 ? 0 : (int)BigInteger.Clamp(value * 1000 / max, 0, 1000);
+}

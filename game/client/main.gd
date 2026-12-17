@@ -1,0 +1,372 @@
+extends Node3D
+# Cliente experimental 0.0.1-E. Envia comandos ao Core (via bridge.gd) e desenha o estado devolvido.
+# Nenhuma fórmula aqui: vida, energia, XP, nível e proporções chegam prontos.
+# A aparência (appearance.json) é só visual e nunca é enviada ao Core.
+
+const Bridge := preload("res://bridge.gd")
+const Autoplay := preload("res://autoplay.gd")
+const MOVES := {
+	KEY_W: Vector2i(0, -1), KEY_UP: Vector2i(0, -1), KEY_S: Vector2i(0, 1), KEY_DOWN: Vector2i(0, 1),
+	KEY_A: Vector2i(-1, 0), KEY_LEFT: Vector2i(-1, 0), KEY_D: Vector2i(1, 0), KEY_RIGHT: Vector2i(1, 0),
+}
+const WALK_SPEED := 6.0
+
+var options := {}
+var state := {}
+var views := {}
+var hero_id := ""
+var last_error := ""
+var rejections: Array[String] = []
+var broken := false
+var bridge := Bridge.new()
+var camera: Camera3D
+var ring: MeshInstance3D
+var bars := {}
+var title: Label
+var info: Label
+var log_label: Label
+var messages: Array[String] = []
+var appearance := {}
+var zoom := 9.0
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	for i in range(0, args.size() - 1, 2):
+		options[args[i].trim_prefix("--")] = args[i + 1]
+	_build_hud()
+	appearance = _read_json(options.get("appearance", "res://appearance.json"))
+	var dotnet: String = options.get("dotnet", OS.get_environment("REA_DOTNET"))
+	var host: String = options.get("host", ProjectSettings.globalize_path("res://").path_join("../src/Rea.ClientHost/bin/Release/net10.0/Rea.ClientHost.dll"))
+	var scenario: String = options.get("scenario", ProjectSettings.globalize_path("res://demo-scenario.json"))
+	if dotnet.is_empty() or not FileAccess.file_exists(host) or not bridge.start(dotnet, host, scenario):
+		_fail("Core indisponível: defina REA_DOTNET e compile a solução (game/README.md).")
+		return
+	if not send({"op": "state"}):
+		_fail("Core recusou o cenário: %s" % last_error)
+		return
+	_build_world(int(state["world"]["width"]), int(state["world"]["height"]))
+	_apply([])
+	_snap()
+	if options.has("report"):
+		add_child(Autoplay.new())
+
+func _exit_tree() -> void:
+	bridge.stop()
+
+func _fail(text: String) -> void:
+	broken = true
+	info.text = text
+	printerr(text)
+	if options.has("report"):
+		get_tree().quit(1)
+
+func _read_json(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+# Envia uma requisição; devolve false se o Core recusou (o estado mostrado não muda).
+func send(message: Dictionary) -> bool:
+	var reply: Dictionary = bridge.request(message)
+	if reply.is_empty():
+		_fail("Core parou de responder.")
+		return false
+	if not reply["ok"]:
+		last_error = reply["error"]["code"]
+		rejections.append(last_error)
+		_note("recusado: " + last_error)
+		return false
+	last_error = ""
+	state = reply["state"]
+	if not views.is_empty():
+		_apply(reply["events"])
+	return true
+
+func command(type: String, extra := {}) -> bool:
+	if broken or hero_id.is_empty():
+		return false
+	var body := {"type": type, "entity": hero_id}
+	body.merge(extra)
+	return send({"op": "command", "command": body})
+
+func entity(id: Variant) -> Dictionary:
+	for e in state.get("entities", []):
+		if e["id"] == id:
+			return e
+	return {}
+
+func _unhandled_input(event: InputEvent) -> void:
+	if broken or views.is_empty():
+		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_pick(event.position)
+		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			zoom = clampf(zoom + (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0), 5.0, 16.0)
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key: Key = event.keycode
+	var hero := entity(hero_id)
+	if MOVES.has(key):
+		command("move", {"dx": MOVES[key].x, "dy": MOVES[key].y})
+	elif key == KEY_TAB:
+		command("target-nearest")
+	elif key == KEY_SPACE:
+		command("attack")
+	elif key >= KEY_1 and key <= KEY_9:
+		var index: int = key - KEY_1
+		if index < hero["skills"].size():
+			command("cast", {"skill": hero["skills"][index]})
+	elif key == KEY_F or key == KEY_C:
+		for item in hero["inventory"]:
+			if (item["slot"] == "consumable") == (key == KEY_C):
+				command("use" if key == KEY_C else "equip", {"item": item["id"]})
+				break
+	elif key == KEY_G:
+		command("unequip", {"slot": "weapon"})
+	elif key == KEY_R:
+		messages.clear()
+		send({"op": "restart"})
+		_snap()
+	elif key == KEY_ESCAPE:
+		get_tree().quit()
+
+func _pick(screen: Vector2) -> void:
+	var hit: Variant = Plane(Vector3.UP, 0.5).intersects_ray(camera.project_ray_origin(screen), camera.project_ray_normal(screen))
+	if hit == null:
+		return
+	for e in state["entities"]:
+		if e["id"] != hero_id and e["alive"] and int(e["x"]) == floori(hit.x) and int(e["y"]) == floori(hit.z):
+			command("target", {"target": e["id"]})
+			return
+
+func cell_position(e: Dictionary) -> Vector3:
+	return Vector3(int(e["x"]) + 0.5, 0.0, int(e["y"]) + 0.5)
+
+func _look(e: Dictionary) -> Dictionary:
+	var fallback := {"shape": "box", "color": [1.0, 0.0, 1.0], "scale": 1.0}
+	return appearance.get("by_id", {}).get(e["id"], appearance.get("by_kind", {}).get(e["kind"], fallback))
+
+func _material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	return material
+
+func _mesh(shape: String) -> Mesh:
+	match shape:
+		"capsule":
+			var capsule := CapsuleMesh.new()
+			capsule.radius = 0.28
+			capsule.height = 1.1
+			return capsule
+		"sphere":
+			var sphere := SphereMesh.new()
+			sphere.radius = 0.38
+			sphere.height = 0.6
+			return sphere
+		"cylinder":
+			var cylinder := CylinderMesh.new()
+			cylinder.top_radius = 0.15
+			cylinder.bottom_radius = 0.38
+			cylinder.height = 0.8
+			return cylinder
+	var box := BoxMesh.new()
+	box.size = Vector3(0.6, 0.6, 0.6)
+	return box
+
+func _make_view(e: Dictionary) -> Dictionary:
+	var look := _look(e)
+	var node := Node3D.new()
+	var body := MeshInstance3D.new()
+	body.mesh = _mesh(look["shape"])
+	var size := float(look["scale"])
+	body.scale = Vector3.ONE * size
+	body.position.y = body.mesh.get_aabb().size.y * size / 2.0
+	var color := Color(look["color"][0], look["color"][1], look["color"][2])
+	body.material_override = _material(color)
+	node.add_child(body)
+	var tag := Label3D.new()
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.position.y = 1.55
+	tag.font_size = 40
+	tag.pixel_size = 0.006
+	node.add_child(tag)
+	add_child(node)
+	return {"node": node, "body": body, "tag": tag, "color": color, "rest": body.position, "goal": cell_position(e)}
+
+func _apply(events: Array) -> void:
+	for e in state["entities"]:
+		if not views.has(e["id"]):
+			views[e["id"]] = _make_view(e)
+		if e["kind"] == "character" and hero_id.is_empty():
+			hero_id = e["id"]
+		var view: Dictionary = views[e["id"]]
+		view["goal"] = cell_position(e)
+		view["node"].visible = e["alive"]
+		view["tag"].text = "%s  %s/%s" % [e["id"], e["health"], e["maxHealth"]]
+	for event in events:
+		match event["type"]:
+			"damaged":
+				_flash(event["target"], "-" + event["amount"], Color.ORANGE_RED)
+				_lunge(event["entity"], event["target"])
+				_note("%s atinge %s: %s" % [event["entity"], event["target"], event["amount"]])
+			"healed":
+				_flash(event["entity"], "+" + event["amount"], Color.LIME_GREEN)
+				_note("%s cura %s" % [event["entity"], event["amount"]])
+			"defeated":
+				_note("%s foi derrotado" % event["entity"])
+			"gained":
+				_note("%s ganha %s XP" % [event["entity"], event["amount"]])
+			"leveledup":
+				_flash(event["entity"], "NÍVEL " + event["level"], Color.GOLD)
+				_note("%s chega ao nível %s" % [event["entity"], event["level"]])
+	_update_hud()
+
+func _flash(id: String, text: String, color: Color) -> void:
+	var view: Dictionary = views[id]
+	var number := Label3D.new()
+	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	number.text = text
+	number.modulate = color
+	number.font_size = 64
+	number.pixel_size = 0.006
+	number.position = view["goal"] + Vector3(0, 1.9, 0)
+	add_child(number)
+	var tween := number.create_tween()
+	tween.tween_property(number, "position:y", number.position.y + 0.8, 0.6)
+	tween.tween_callback(number.queue_free)
+	var material: StandardMaterial3D = view["body"].material_override
+	material.albedo_color = color
+	create_tween().tween_property(material, "albedo_color", view["color"], 0.35)
+
+func _lunge(from: String, to: String) -> void:
+	var body: MeshInstance3D = views[from]["body"]
+	var direction: Vector3 = (views[to]["goal"] - views[from]["goal"]).limit_length(0.35)
+	var rest: Vector3 = views[from]["rest"]
+	var tween := body.create_tween()
+	tween.tween_property(body, "position", rest + direction, 0.08)
+	tween.tween_property(body, "position", rest, 0.12)
+
+func _note(text: String) -> void:
+	messages.append(text)
+	messages = messages.slice(-6)
+	log_label.text = "\n".join(messages)
+
+func _snap() -> void:
+	for view in views.values():
+		view["node"].position = view["goal"]
+
+func settled() -> bool:
+	for view in views.values():
+		if not view["node"].position.is_equal_approx(view["goal"]):
+			return false
+	return true
+
+func _process(delta: float) -> void:
+	if views.is_empty():
+		return
+	for view in views.values():
+		view["node"].position = view["node"].position.move_toward(view["goal"], WALK_SPEED * delta)
+	var offset := Vector3(0, zoom * 0.85, zoom * 0.7)
+	var focus: Vector3 = views[hero_id]["node"].position
+	camera.position = camera.position.lerp(focus + offset, minf(1.0, 8.0 * delta))
+	camera.look_at(camera.position - offset)
+	var target: Variant = entity(hero_id).get("target")
+	var marked := entity(target)
+	ring.visible = not marked.is_empty() and marked["alive"]
+	if ring.visible:
+		ring.position = views[target]["node"].position + Vector3(0, 0.05, 0)
+
+func _build_world(width: int, height: int) -> void:
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-55, 35, 0)
+	add_child(light)
+	var sky := WorldEnvironment.new()
+	sky.environment = Environment.new()
+	sky.environment.background_mode = Environment.BG_COLOR
+	sky.environment.background_color = Color(0.09, 0.11, 0.16)
+	sky.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	sky.environment.ambient_light_color = Color(0.55, 0.57, 0.65)
+	add_child(sky)
+	var tile := BoxMesh.new()
+	tile.size = Vector3(0.96, 0.1, 0.96)
+	var shades := [_material(Color(0.24, 0.34, 0.26)), _material(Color(0.28, 0.39, 0.3))]
+	for x in width:
+		for y in height:
+			var cell := MeshInstance3D.new()
+			cell.mesh = tile
+			cell.material_override = shades[(x + y) % 2]
+			cell.position = Vector3(x + 0.5, -0.05, y + 0.5)
+			add_child(cell)
+	ring = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.42
+	torus.outer_radius = 0.5
+	ring.mesh = torus
+	ring.material_override = _material(Color.YELLOW)
+	ring.visible = false
+	add_child(ring)
+	camera = Camera3D.new()
+	camera.fov = 50.0
+	add_child(camera)
+	camera.current = true
+	camera.position = Vector3(1.5, zoom * 0.85, 1.5 + zoom * 0.7)
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var box := VBoxContainer.new()
+	box.position = Vector2(12, 12)
+	box.custom_minimum_size = Vector2(280, 0)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(box)
+	title = Label.new()
+	box.add_child(title)
+	for row in [["health", Color(0.8, 0.2, 0.2)], ["energy", Color(0.2, 0.45, 0.85)], ["experience", Color(0.65, 0.5, 0.1)]]:
+		var bar := ProgressBar.new()
+		bar.max_value = 1000
+		bar.show_percentage = false
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.custom_minimum_size = Vector2(280, 22)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = row[1]
+		bar.add_theme_stylebox_override("fill", fill)
+		var text := Label.new()
+		text.set_anchors_preset(Control.PRESET_FULL_RECT)
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		bar.add_child(text)
+		box.add_child(bar)
+		bars[row[0]] = {"bar": bar, "text": text}
+	info = Label.new()
+	box.add_child(info)
+	log_label = Label.new()
+	log_label.modulate = Color(0.85, 0.85, 0.85)
+	box.add_child(log_label)
+	var help := Label.new()
+	help.text = "WASD/setas mover · Tab/clique alvo · Espaço atacar · 1-3 habilidades\nF equipar · G tirar arma · C consumir · R reiniciar · Esc sair   [dados sintéticos]"
+	layer.add_child(help)
+	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 10)
+
+# Textos das barras para uma entidade; o Autoplay compara com o que está na tela.
+func hud_texts(hero: Dictionary) -> Dictionary:
+	return {
+		"health": "Vida %s / %s" % [hero["health"], hero["maxHealth"]],
+		"energy": "Energia %s / %s" % [hero["energy"], hero["maxEnergy"]],
+		"experience": "XP %s / %s" % [hero["experience"], hero["levelNext"]],
+	}
+
+func _update_hud() -> void:
+	var hero := entity(hero_id)
+	if hero.is_empty():
+		return
+	title.text = "%s — Nível %s%s" % [hero_id, hero["level"], "" if hero["alive"] else "  (derrotado: R)"]
+	var texts := hud_texts(hero)
+	for key in bars:
+		bars[key]["bar"].value = hero[key + "Permille"]
+		bars[key]["text"].text = texts[key]
+	var gear: Array[String] = []
+	for slot in ["weapon", "armor", "accessory"]:
+		if hero[slot] != null:
+			gear.append(hero[slot])
+	info.text = "Equipado: %s\nAlvo: %s" % [", ".join(gear) if gear else "-", hero["target"] if hero["target"] != null else "-"]

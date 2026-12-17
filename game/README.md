@@ -1,4 +1,4 @@
-# REA — jogo (`0.0.1-D`, Simulation Lab experimental)
+# REA — jogo (`0.0.1-E`, cliente gráfico experimental)
 
 **Estado:** `EXPERIMENTAL`, somente dados sintéticos (LOTE-037 a LOTE-040). Nada aqui é dado, regra ou constante do Perfect World.
 Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLIDATION.md) (fundação) e [LOTE-038](../history/LOT-038-CONSOLIDATION.md) (B2), [LOTE-039](../history/LOT-039-CONSOLIDATION.md) (B3, com uso do `Rea.SaveTool`), [LOTE-040](../history/LOT-040-CONSOLIDATION.md) (B4, com uso do `Rea.SimTool`). Fórmulas: [`rea.synthetic.basic 1.0.0`](../mathematics/LOTE-038-SYNTHETIC-FORMULAS.md) e [Simulation Lab](../mathematics/LOTE-040-SIMLAB-FORMULAS-AND-METRICS.md).
@@ -17,11 +17,13 @@ Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLID
 | `src/Rea.SimTool` | Executar, verificar, reproduzir e exportar experimentos pela linha de comando | SimLab |
 | `tests/Rea.Core.Tests`, `tests/Rea.Persistence.Tests`, `tests/Rea.SimLab.Tests` | xunit.v3 | Contracts, Persistence, SimLab |
 | `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result` (`0.1.0`, `0.2.0`), `rea.save 0.1.0`, `rea.simlab.experiment` e `rea.simlab.report` `0.1.0` | — |
+| `src/Rea.ClientHost` | B5: processo que liga o cliente ao Core (`rea.client 0.1.0`) | Contracts |
+| `client/` | B5: cliente Godot `4.7.2` (GDScript), formas primitivas e `appearance.json` | host, por stdin/stdout |
 | `simlab/` | Experimento sintético de referência (`duel-basic.json`) | — |
 | `fixtures/` | Entradas sintéticas válidas e inválidas, com o código de erro esperado | — |
 | `tools/` | CI local, execução contida, validador independente e seus testes | toolkit (só importação) |
 
-O Core não conhece arquivo, relógio, rede, renderização, persistência nem IA. O SQLite fica em `Rea.Persistence`, por fora; Godot entra depois, pelos contratos.
+O Core não conhece arquivo, relógio, rede, renderização, persistência nem IA. O SQLite fica em `Rea.Persistence`, por fora; O Godot (LOTE-041) fica em outro processo e só recebe o estado pronto.
 
 ## Reproduzir
 
@@ -59,3 +61,18 @@ python -B tools/validate_simlab.py simlab/duel-basic.json report.json
 ```
 
 `run` devolve `3` enquanto faltar rodada (checkpoint salvo; repita o comando para continuar) e `0` ao gravar o relatório. Ctrl+C descarta a rodada em curso, salva o checkpoint e sai com `3`. Um segundo processo no mesmo checkpoint é recusado (`BUSY`).
+
+## Cliente gráfico (B5)
+
+Requer o Godot `4.7.2` padrão e a solução compilada. Da raiz do repositório:
+
+```powershell
+$env:REA_DOTNET = '<sdk>\dotnet.exe'
+python -B game/tools/contained.py <godot.exe> --path game/client
+```
+
+`contained.py` aplica o perfil Econômico e encerra o jogo após 900 s. Teclas: WASD/setas mover, Tab ou clique escolher alvo, Espaço atacar, 1–3 habilidades, F equipar, G tirar arma, C consumir, R reiniciar, Esc sair; roda do mouse aproxima. A aparência muda em `client/appearance.json` sem afetar regras (ou `-- --appearance <arquivo>`).
+
+Verificação automática: `-- --report <relatorio.json> [--screenshot <imagem.png>]`. Na CI, defina `REA_GODOT`; sem ele o Godot fica como `SKIP` declarado. O Godot é lançado direto pelo supervisor: iniciado por um script do Python da Store, ele sairia do Job Object.
+
+Relatórios do Simulation Lab retomados de checkpoint só valem após `verify`.

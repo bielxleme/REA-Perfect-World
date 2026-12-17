@@ -467,6 +467,6 @@ public sealed class SimLabTests : IDisposable
         Assert.Contains("Rea.Contracts", References(typeof(Lab)));
         Assert.Null(Type.GetType("Rea.SimLab.Lab, Rea.Core"));
         Assert.DoesNotContain(typeof(Battle).Assembly.GetTypes(), t => t.Namespace?.StartsWith("Rea.SimLab", StringComparison.Ordinal) == true);
-        Assert.Equal("0.0.1-d.1", typeof(Lab).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
+        Assert.Equal("0.0.1-e.1", typeof(Lab).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
     }
 }

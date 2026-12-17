@@ -148,6 +148,9 @@ public static class ScenarioCodecV2
             kind == Kind.Creature ? Natural(item.GetProperty("reward"), $"{path}/reward") : BigInteger.Zero);
     }
 
+    /// <summary>Um comando avulso no formato de <c>commands[]</c> (cliente interativo, LOTE-041).</summary>
+    public static RpgCommand ParseCommand(JsonElement command) => ReadCommand(command, "/command");
+
     private static RpgCommand ReadCommand(JsonElement item, string path)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)

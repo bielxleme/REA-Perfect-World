@@ -136,3 +136,5 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 5. Auditoria do alerta `NU1903` concluída antes de adotar qualquer dependência .NET.
 6. Critérios de aceite do B1 conforme a seção 5, com os TK-AC essenciais aplicáveis: AC01 (contratos versionados e validação independente), AC02/15 (SKIP só justificado), AC03, AC12 e AC14.
 7. Nenhuma dependência do A1/A2: o B1 não lê dados do PW. Pode correr em paralelo ao A1-R.
+
+**Atualização (LOTE-041, 17/12/2026, `SRC-046`):** o B5 foi autorizado e executado somente com dados sintéticos (cliente Godot `0.0.1-E`); aceite jogável `PENDING`. O B6 segue `PROPOSED`. [Registro](../../history/LOT-041-CONSOLIDATION.md).

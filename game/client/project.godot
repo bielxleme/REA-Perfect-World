@@ -1,0 +1,24 @@
+; REA - cliente gráfico experimental 0.0.1-E (LOTE-041). Somente dados e formas sintéticos.
+config_version=5
+
+[application]
+
+config/name="REA synthetic client"
+config/version="0.0.1-e.1"
+run/main_scene="res://main.tscn"
+run/max_fps=60
+
+[debug]
+
+file_logging/enable_file_logging=false
+file_logging/enable_file_logging.pc=false
+
+[display]
+
+window/size/viewport_width=1152
+window/size/viewport_height=648
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

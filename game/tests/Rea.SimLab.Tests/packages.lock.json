@@ -126,7 +126,7 @@
       "rea.contracts": {
         "type": "Project",
         "dependencies": {
-          "Rea.Core": "[0.0.1-d.1, )"
+          "Rea.Core": "[0.0.1-e.1, )"
         }
       },
       "rea.core": {
@@ -135,7 +135,7 @@
       "rea.simlab": {
         "type": "Project",
         "dependencies": {
-          "Rea.Contracts": "[0.0.1-d.1, )"
+          "Rea.Contracts": "[0.0.1-e.1, )"
         }
       }
     }

@@ -1,0 +1,32 @@
+{
+ "actions": 34,
+ "checks": 670,
+ "creatures_left": 0,
+ "frame_ms_average": 16.7296728395061,
+ "frame_ms_max": 27.38,
+ "frame_ms_p95": 16.6666666666667,
+ "frames": 270,
+ "godot": "4.7.2-stable (official)",
+ "hero_alive": true,
+ "hero_level": "3",
+ "mismatches": [],
+ "rejections": [
+  "NO_TARGET",
+  "SLOT_EMPTY",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE",
+  "OUT_OF_RANGE"
+ ],
+ "video_adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+ "peak_job_mib": 269.9,
+ "peak_supervisor_mib": 17.9,
+ "free_mib_lowest": 2314,
+ "seconds": 7.8
+}

@@ -1,0 +1,414 @@
+{
+ "sdk": "10.0.405",
+ "result": "PASS",
+ "steps": [
+  {
+   "step": "sdk",
+   "exit": 0,
+   "seconds": 0.3,
+   "peak_job_mib": 12.0,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2445,
+   "free_mib_lowest": 2418,
+   "leftover_processes": 0
+  },
+  {
+   "step": "restore",
+   "exit": 0,
+   "seconds": 2.5,
+   "peak_job_mib": 60.5,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2443,
+   "free_mib_lowest": 2305,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.Core",
+   "exit": 0,
+   "seconds": 2.0,
+   "peak_job_mib": 68.1,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2411,
+   "free_mib_lowest": 2298,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.Contracts",
+   "exit": 0,
+   "seconds": 2.3,
+   "peak_job_mib": 72.6,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2428,
+   "free_mib_lowest": 2284,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.Headless",
+   "exit": 0,
+   "seconds": 2.3,
+   "peak_job_mib": 72.9,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2408,
+   "free_mib_lowest": 2249,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.Persistence",
+   "exit": 0,
+   "seconds": 2.4,
+   "peak_job_mib": 81.2,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2428,
+   "free_mib_lowest": 2301,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.SaveTool",
+   "exit": 0,
+   "seconds": 2.4,
+   "peak_job_mib": 84.3,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2434,
+   "free_mib_lowest": 2297,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.SimLab",
+   "exit": 0,
+   "seconds": 2.2,
+   "peak_job_mib": 73.3,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2448,
+   "free_mib_lowest": 2199,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.SimTool",
+   "exit": 0,
+   "seconds": 2.2,
+   "peak_job_mib": 73.4,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2470,
+   "free_mib_lowest": 2291,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.ClientHost",
+   "exit": 0,
+   "seconds": 2.1,
+   "peak_job_mib": 73.2,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2416,
+   "free_mib_lowest": 2312,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.Core.Tests",
+   "exit": 0,
+   "seconds": 2.6,
+   "peak_job_mib": 87.4,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2445,
+   "free_mib_lowest": 2123,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.Persistence.Tests",
+   "exit": 0,
+   "seconds": 2.8,
+   "peak_job_mib": 89.4,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2265,
+   "free_mib_lowest": 2069,
+   "leftover_processes": 0
+  },
+  {
+   "step": "vulnerabilities Rea.SimLab.Tests",
+   "exit": 0,
+   "seconds": 2.7,
+   "peak_job_mib": 88.6,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2265,
+   "free_mib_lowest": 2094,
+   "leftover_processes": 0
+  },
+  {
+   "step": "build",
+   "exit": 0,
+   "seconds": 27.1,
+   "peak_job_mib": 135.6,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2238,
+   "free_mib_lowest": 1957,
+   "leftover_processes": 0
+  },
+  {
+   "step": "tests",
+   "exit": 0,
+   "seconds": 0.7,
+   "peak_job_mib": 22.1,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2309,
+   "free_mib_lowest": 2271,
+   "leftover_processes": 0
+  },
+  {
+   "step": "persistence-tests",
+   "exit": 0,
+   "seconds": 2.7,
+   "peak_job_mib": 22.7,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2315,
+   "free_mib_lowest": 2202,
+   "leftover_processes": 0
+  },
+  {
+   "step": "simlab-tests",
+   "exit": 0,
+   "seconds": 5.3,
+   "peak_job_mib": 29.1,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2284,
+   "free_mib_lowest": 2210,
+   "leftover_processes": 0
+  },
+  {
+   "step": "contained-tests",
+   "exit": 0,
+   "seconds": 4.6,
+   "peak_job_mib": 226.9,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2289,
+   "free_mib_lowest": 2178,
+   "leftover_processes": 0
+  },
+  {
+   "step": "validator-tests",
+   "exit": 0,
+   "seconds": 0.6,
+   "peak_job_mib": 20.1,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2202,
+   "free_mib_lowest": 2174,
+   "leftover_processes": 0
+  },
+  {
+   "step": "headless-walk-1",
+   "exit": 0,
+   "seconds": 0.2,
+   "peak_job_mib": 8.7,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2192,
+   "free_mib_lowest": 2176,
+   "leftover_processes": 0
+  },
+  {
+   "step": "headless-walk-2",
+   "exit": 0,
+   "seconds": 0.2,
+   "peak_job_mib": 8.7,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2186,
+   "free_mib_lowest": 2179,
+   "leftover_processes": 0
+  },
+  {
+   "step": "headless-battle-1",
+   "exit": 0,
+   "seconds": 0.2,
+   "peak_job_mib": 8.8,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2195,
+   "free_mib_lowest": 2182,
+   "leftover_processes": 0
+  },
+  {
+   "step": "headless-battle-2",
+   "exit": 0,
+   "seconds": 0.2,
+   "peak_job_mib": 8.8,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2202,
+   "free_mib_lowest": 2183,
+   "leftover_processes": 0
+  },
+  {
+   "step": "headless-rejects-leaves-world",
+   "exit": 2,
+   "seconds": 0.2,
+   "peak_job_mib": 8.6,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2198,
+   "free_mib_lowest": 2188,
+   "leftover_processes": 0
+  },
+  {
+   "step": "headless-rejects-v2-not-enough-energy",
+   "exit": 2,
+   "seconds": 0.2,
+   "peak_job_mib": 8.6,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2201,
+   "free_mib_lowest": 2198,
+   "leftover_processes": 0
+  },
+  {
+   "step": "interruption",
+   "exit": 0,
+   "seconds": 9.4,
+   "peak_job_mib": 11.3,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2203,
+   "free_mib_lowest": 2087,
+   "leftover_processes": 0
+  },
+  {
+   "step": "client-end-to-end",
+   "exit": 0,
+   "seconds": 4.3,
+   "peak_job_mib": 26.4,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2158,
+   "free_mib_lowest": 2053,
+   "leftover_processes": 0
+  },
+  {
+   "step": "godot-first",
+   "exit": 0,
+   "seconds": 5.2,
+   "peak_job_mib": 71.1,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2132,
+   "free_mib_lowest": 2022,
+   "leftover_processes": 0
+  },
+  {
+   "step": "godot-second",
+   "exit": 0,
+   "seconds": 5.4,
+   "peak_job_mib": 70.9,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2269,
+   "free_mib_lowest": 2113,
+   "leftover_processes": 0
+  },
+  {
+   "step": "client-godot-check",
+   "exit": 0,
+   "seconds": 0.8,
+   "peak_job_mib": 18.1,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2351,
+   "free_mib_lowest": 2322,
+   "leftover_processes": 0
+  },
+  {
+   "step": "independent-validation",
+   "exit": 0,
+   "seconds": 1.0,
+   "peak_job_mib": 18.8,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2354,
+   "free_mib_lowest": 2349,
+   "leftover_processes": 0
+  },
+  {
+   "step": "simlab-end-to-end",
+   "exit": 0,
+   "seconds": 20.3,
+   "peak_job_mib": 19.8,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2355,
+   "free_mib_lowest": 2089,
+   "leftover_processes": 0
+  },
+  {
+   "step": "independent-simlab-validation",
+   "exit": 0,
+   "seconds": 1.0,
+   "peak_job_mib": 20.8,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2238,
+   "free_mib_lowest": 2169,
+   "leftover_processes": 0
+  },
+  {
+   "step": "clean-restore",
+   "exit": 0,
+   "seconds": 2.3,
+   "peak_job_mib": 60.0,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2272,
+   "free_mib_lowest": 2200,
+   "leftover_processes": 0
+  },
+  {
+   "step": "clean-build",
+   "exit": 0,
+   "seconds": 29.3,
+   "peak_job_mib": 134.4,
+   "peak_supervisor_mib": 18.2,
+   "free_mib_start": 2320,
+   "free_mib_lowest": 2099,
+   "leftover_processes": 0
+  }
+ ],
+ "godot_headless": [
+  {
+   "actions": 34,
+   "checks": 670,
+   "creatures_left": 0,
+   "frame_ms_average": 16.6957650063857,
+   "frame_ms_max": 22.17867003367,
+   "frame_ms_p95": 16.6666666666667,
+   "frames": 261,
+   "godot": "4.7.2-stable (official)",
+   "hero_alive": true,
+   "hero_level": "3",
+   "mismatches": [],
+   "rejections": [
+    "NO_TARGET",
+    "SLOT_EMPTY",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE"
+   ],
+   "video_adapter": ""
+  },
+  {
+   "actions": 34,
+   "checks": 670,
+   "creatures_left": 0,
+   "frame_ms_average": 16.6619081761006,
+   "frame_ms_max": 16.6666666666667,
+   "frame_ms_p95": 16.6666666666667,
+   "frames": 265,
+   "godot": "4.7.2-stable (official)",
+   "hero_alive": true,
+   "hero_level": "3",
+   "mismatches": [],
+   "rejections": [
+    "NO_TARGET",
+    "SLOT_EMPTY",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE",
+    "OUT_OF_RANGE"
+   ],
+   "video_adapter": ""
+  }
+ ]
+}

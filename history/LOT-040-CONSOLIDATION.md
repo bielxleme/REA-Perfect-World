@@ -118,3 +118,10 @@ Uso da ferramenta: [`game/README.md`](../game/README.md#simulation-lab-b4).
 - Interrupção testada só por morte de processo; Ctrl+C testado só dentro do processo (token de cancelamento). Um experimento de referência; um host Windows x64.
 
 Preservados: contratos `0.1.0`/`0.2.0` e `rea.save 0.1.0`, Toolkit, perfil Econômico, `GATE-001/002/003`, Frente A, inventário `60.354`, `111` fórmulas. Nenhum dado real do PW, nenhum B5, B6 ou P6, sem push. B5 e B6 continuam `PROPOSED`.
+
+## Adendo do LOTE-041
+
+Registrado em 17/12/2026 por autorização do proprietário (SRC-046); o texto acima é preservado.
+
+- **Falha inicial do Toolkit:** na regressão que precede o adendo da seção 5, a primeira tentativa após a liberação de memória terminou com código `1` **sem gravar nada no log**. A repetição, sem ajuste algum, passou (`218` testes, `4` SKIP). Causa `UNKNOWN`: não há log para analisar; fonte é o relato da sessão de execução.
+- **Relatórios retomados do Simulation Lab:** um relatório produzido com retomada por checkpoint só é confiável depois de `Rea.SimTool verify`, que reexecuta todas as rodadas. A integridade do checkpoint não detecta um registro intermediário forjado de forma coerente.

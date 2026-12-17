@@ -3,3 +3,4 @@ obj/
 .venv/
 artifacts/
 __pycache__/
+.godot/

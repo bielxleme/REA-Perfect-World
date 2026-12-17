@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.54-lot041 — B5: cliente gráfico experimental 0.0.1-E
+
+- `Rea.ClientHost` (`rea.client 0.1.0`) e cliente Godot `4.7.2` em GDScript: cenário 3D sintético, movimento, alvo, combate e HUD com o estado do Core; aparência separada das mecânicas; nenhuma dependência nova;
+- replay byte a byte no `Rea.Headless`, tela conferida contra o Core, janela a 60 FPS (teto) no perfil Econômico;
+- achado: processos não Python iniciados pelo Python da Store saem do Job Object (afeta evidências do LOTE-039/040);
+- complemento operacional da DEC-029 e adendo do LOTE-040; sem dados do PW, B6, P6 ou push. [Registro](history/LOT-041-CONSOLIDATION.md).
+
 ## v0.1.53-lot040 — B4: Simulation Lab experimental 0.0.1-D
 
 - `Rea.SimLab` e `Rea.SimTool` fora do Game Core (só `Rea.Contracts`); contratos `rea.simlab.experiment` e `rea.simlab.report` `0.1.0`; anteriores inalterados;

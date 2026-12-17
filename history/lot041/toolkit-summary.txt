@@ -1,0 +1,5 @@
+python -B game/tools/contained.py python -B -m unittest discover -s toolkit/tests
+
+attempts blocked before starting (exit 75): free RAM below 2048 MiB
+attempt 3: Ran 218 tests; FAILED (failures=26, errors=2, skipped=4); lowest free RAM 1537 MiB (tests refused to start below the 2048 MiB floor)
+attempt 4: Ran 218 tests in 118.258s; OK (skipped=4); peak job 233.1 MiB; supervisor 18.0 MiB; free 2764 -> 2526 MiB

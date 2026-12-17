@@ -6,6 +6,7 @@
   <Project Path="src/Rea.SaveTool/Rea.SaveTool.csproj" />
   <Project Path="src/Rea.SimLab/Rea.SimLab.csproj" />
   <Project Path="src/Rea.SimTool/Rea.SimTool.csproj" />
+  <Project Path="src/Rea.ClientHost/Rea.ClientHost.csproj" />
   <Project Path="tests/Rea.Core.Tests/Rea.Core.Tests.csproj" />
   <Project Path="tests/Rea.Persistence.Tests/Rea.Persistence.Tests.csproj" />
   <Project Path="tests/Rea.SimLab.Tests/Rea.SimLab.Tests.csproj" />

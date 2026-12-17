@@ -1,7 +1,8 @@
 """Integração contínua local. Uso: python -B game/tools/ci.py [--reproducible]
 
 Variáveis: REA_DOTNET (dotnet.exe do SDK de global.json), REA_PYDEPS (pasta com
-tools/requirements.lock instalado por `pip install --target`) e, opcional, REA_PYTHON.
+tools/requirements.lock instalado por `pip install --target`) e, opcionais, REA_PYTHON e REA_GODOT
+(godot.exe 4.7.2; sem ele o cliente gráfico fica como SKIP declarado).
 Cada etapa roda sozinha, no perfil Econômico.
 """
 import hashlib
@@ -21,8 +22,8 @@ GAME = Path(__file__).resolve().parent.parent
 # Um único nó do MSBuild: mais nós passam da cota de processos do perfil Econômico (LOTE-040).
 RESTORE_FLAGS = ["-m:1", "-nodeReuse:false"]
 BUILD_FLAGS = ["-c", "Release", "--nologo", "-m:1", "-nodeReuse:false", "-p:UseSharedCompilation=false"]
-ASSEMBLIES = ("Rea.Core", "Rea.Contracts", "Rea.Headless", "Rea.Persistence", "Rea.SaveTool", "Rea.SimLab", "Rea.SimTool")
-PROJECTS = 10
+ASSEMBLIES = ("Rea.Core", "Rea.Contracts", "Rea.Headless", "Rea.Persistence", "Rea.SaveTool", "Rea.SimLab", "Rea.SimTool", "Rea.ClientHost")
+PROJECTS = 11
 steps = []
 
 
@@ -107,6 +108,18 @@ def main():
         saves = temp / "saves"
         step("interruption", [python, "-I", "-B", "tools/test_interruption.py", dotnet, saves])
         results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db"]
+        # B5: protocolo do cliente, replay no Headless e, com REA_GODOT, o cliente Godot headless.
+        client = temp / "client"
+        step("client-end-to-end", [python, "-I", "-B", "tools/test_client.py", dotnet, client])
+        results.append(client / "client-result.json")
+        engine = os.environ.get("REA_GODOT")
+        if engine:
+            for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"])):
+                step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
+                                       "--report", client / f"godot-{name}.json", *extra])
+            step("client-godot-check", [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"])
+        else:
+            print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])
         # B4: determinismo entre processos, execução incremental, morte do processo, replay no Headless.
         lab = temp / "simlab"
