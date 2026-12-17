@@ -17,12 +17,13 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
-from toolkit.core.foundation import Config, PROFILES, TRANSITIONS, canonical, file_hash, sha256, verify_file_hash
+from toolkit.batch.contained_process import ContainedProcess
+from toolkit.core.foundation import Config, PROFILES, ResourceProfile, TRANSITIONS, canonical, file_hash, sha256, verify_file_hash
 
 
-PROCESSOR_VERSION = "0.2.0"
-CREATE_SUSPENDED = 0x00000004
+PROCESSOR_VERSION = "0.3.0"
 WORKER_STARTUP_SECONDS = 60.0
+TERMINATION_SECONDS = 5.0
 
 
 class BatchError(RuntimeError):
@@ -35,6 +36,10 @@ class PathSafetyError(BatchError):
 
 class ResourceEnforcementUnavailable(BatchError):
     pass
+
+
+class ContainmentFailure(ResourceEnforcementUnavailable):
+    """The end of the processes in a job could not be proven."""
 
 
 class StopRequired(BatchError):
@@ -304,14 +309,15 @@ class WindowsJob:
     JOB_OBJECT_LIMIT_JOB_MEMORY = 0x00000200
     JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x00000008
     JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+    JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK = 0x00001000
     JOB_OBJECT_CPU_RATE_CONTROL_ENABLE = 0x1
     JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP = 0x4
     JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
     JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION = 15
     JOB_OBJECT_BASIC_PROCESS_ID_LIST = 3
 
-    def __init__(self, cpu_percent: int | None = None, memory_mb: int | None = None, max_processes: int | None = None) -> None:
-        """A job with the three limits, or, with none of them, one that only ends its processes on close."""
+    def __init__(self, cpu_percent: int | None, memory_mb: int, max_processes: int | None = None, *, kill_on_close: bool = True, silent_breakaway: bool = False) -> None:
+        """``cpu_percent`` None means no rate of its own: a nested job's rate would be a share of its parent's."""
         if os.name != "nt":
             raise ResourceEnforcementUnavailable("Windows Job Objects are unavailable on this platform")
         self.kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -323,17 +329,55 @@ class WindowsJob:
         self.kernel32.AssignProcessToJobObject.restype = ctypes.c_bool
         self.kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
         self.kernel32.CloseHandle.restype = ctypes.c_bool
+        self.kernel32.TerminateJobObject.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+        self.kernel32.TerminateJobObject.restype = ctypes.c_bool
+        self.kernel32.OpenProcess.argtypes = (ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong)
+        self.kernel32.OpenProcess.restype = ctypes.c_void_p
+        self.kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+        self.kernel32.TerminateProcess.restype = ctypes.c_bool
+        self.kernel32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_ulong)
+        self.kernel32.WaitForSingleObject.restype = ctypes.c_ulong
+        self.kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+        self.kernel32.IsProcessInJob.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_int))
+        self.kernel32.IsProcessInJob.restype = ctypes.c_bool
         self.handle = self.kernel32.CreateJobObjectW(None, None)
         if not self.handle:
             raise ResourceEnforcementUnavailable(f"CreateJobObjectW failed: {ctypes.get_last_error()}")
-        self._configure(cpu_percent, memory_mb, max_processes)
+        self._extra_flags = 0
+        if kill_on_close: self._extra_flags |= self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if silent_breakaway: self._extra_flags |= self.JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK
+        try:
+            self.set_limits(cpu_percent, memory_mb, max_processes)
+        except ResourceEnforcementUnavailable:
+            self.close()
+            raise
+
+    def set_limits(self, cpu_percent: int | None, memory_mb: int, max_processes: int | None) -> None:
+        flags = self.JOB_OBJECT_LIMIT_JOB_MEMORY | self._extra_flags
+        if max_processes is not None: flags |= self.JOB_OBJECT_LIMIT_ACTIVE_PROCESS
+        cpu_flags = 0 if cpu_percent is None else self.JOB_OBJECT_CPU_RATE_CONTROL_ENABLE | self.JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP
+        # What the kernel must report back: flags, process limit, job memory, CPU flags and rate.
+        self._requested = (flags, max_processes or 0, memory_mb * 1024 * 1024, cpu_flags, (cpu_percent or 0) * 100)
+        self._configure()
 
     def assign_current(self) -> None:
-        self.kernel32.GetCurrentProcess.restype = ctypes.c_void_p
-        if not self.kernel32.AssignProcessToJobObject(self.handle, self.kernel32.GetCurrentProcess()):
+        if not self.kernel32.AssignProcessToJobObject(self._open_handle(), self.kernel32.GetCurrentProcess()):
             raise ResourceEnforcementUnavailable(f"AssignProcessToJobObject(coordinator) failed: {ctypes.get_last_error()}")
 
-    def _configure(self, cpu_percent: int | None, memory_mb: int | None, max_processes: int | None) -> None:
+    def verify_current(self) -> None:
+        """Prove that this process is inside the job and that the job still has the requested limits."""
+        if not self._contains(self.kernel32.GetCurrentProcess()) or os.getpid() not in self.process_ids():
+            raise ResourceEnforcementUnavailable("coordinator is not inside its Job Object")
+        if self._applied_limits() != self._requested:
+            raise ResourceEnforcementUnavailable("coordinator Job Object limits differ from the requested ones")
+
+    def _open_handle(self) -> int:
+        # A null job handle means "the caller's own job" to several of these calls, so never pass one.
+        if not getattr(self, "handle", None):
+            raise ResourceEnforcementUnavailable("Job Object is already closed")
+        return self.handle
+
+    def _configure(self) -> None:
         class LARGE_INTEGER(ctypes.Structure):
             _fields_ = [("QuadPart", ctypes.c_longlong)]
         class IO_COUNTERS(ctypes.Structure):
@@ -344,33 +388,32 @@ class WindowsJob:
             _fields_ = [("BasicLimitInformation", BASIC), ("IoInfo", IO_COUNTERS), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
         class CPU(ctypes.Structure):
             _fields_ = [("ControlFlags", ctypes.c_ulong), ("CpuRate", ctypes.c_ulong)]
+        self._extended_type, self._cpu_type = EXTENDED, CPU
+        flags, processes, memory, cpu_flags, cpu_rate = self._requested
         extended = EXTENDED()
-        if cpu_percent is None and memory_mb is None and max_processes is None:
-            extended.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-            if not self.kernel32.SetInformationJobObject(self.handle, self.JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, ctypes.byref(extended), ctypes.sizeof(extended)):
-                raise ResourceEnforcementUnavailable(f"SetInformationJobObject(anchor) failed: {ctypes.get_last_error()}")
-            return
-        extended.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_JOB_MEMORY | self.JOB_OBJECT_LIMIT_ACTIVE_PROCESS | self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        extended.BasicLimitInformation.ActiveProcessLimit = max_processes
-        extended.JobMemoryLimit = memory_mb * 1024 * 1024
+        extended.BasicLimitInformation.LimitFlags = flags
+        extended.BasicLimitInformation.ActiveProcessLimit = processes
+        extended.JobMemoryLimit = memory
         if not self.kernel32.SetInformationJobObject(self.handle, self.JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, ctypes.byref(extended), ctypes.sizeof(extended)):
             raise ResourceEnforcementUnavailable(f"SetInformationJobObject(memory) failed: {ctypes.get_last_error()}")
-        cpu = CPU(self.JOB_OBJECT_CPU_RATE_CONTROL_ENABLE | self.JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP, cpu_percent * 100)
-        if not self.kernel32.SetInformationJobObject(self.handle, self.JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION, ctypes.byref(cpu), ctypes.sizeof(cpu)):
+        cpu = CPU(cpu_flags, cpu_rate)
+        if cpu_flags and not self.kernel32.SetInformationJobObject(self.handle, self.JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION, ctypes.byref(cpu), ctypes.sizeof(cpu)):
             raise ResourceEnforcementUnavailable(f"SetInformationJobObject(cpu) failed: {ctypes.get_last_error()}")
         # Read the limits back: a job is used only when the kernel reports exactly what was asked.
-        applied, applied_cpu = EXTENDED(), CPU()
+        if self._applied_limits() != self._requested:
+            raise ResourceEnforcementUnavailable("Job Object limits differ from the requested ones")
+
+    def _applied_limits(self) -> tuple[int, int, int, int, int]:
+        applied, applied_cpu = self._extended_type(), self._cpu_type()
         self._query(self.JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, applied)
         self._query(self.JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION, applied_cpu)
         basic = applied.BasicLimitInformation
-        if (basic.LimitFlags, basic.ActiveProcessLimit, applied.JobMemoryLimit, applied_cpu.ControlFlags, applied_cpu.CpuRate) != (
-                extended.BasicLimitInformation.LimitFlags, max_processes, extended.JobMemoryLimit, cpu.ControlFlags, cpu.CpuRate):
-            raise ResourceEnforcementUnavailable("Job Object limits differ from the requested ones")
+        return (basic.LimitFlags, basic.ActiveProcessLimit, applied.JobMemoryLimit, applied_cpu.ControlFlags, applied_cpu.CpuRate)
 
     def _query(self, kind: int, structure: ctypes.Structure) -> None:
         self.kernel32.QueryInformationJobObject.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p)
         self.kernel32.QueryInformationJobObject.restype = ctypes.c_bool
-        if not self.kernel32.QueryInformationJobObject(self.handle, kind, ctypes.byref(structure), ctypes.sizeof(structure), None):
+        if not self.kernel32.QueryInformationJobObject(self._open_handle(), kind, ctypes.byref(structure), ctypes.sizeof(structure), None):
             raise ResourceEnforcementUnavailable(f"QueryInformationJobObject({kind}) failed: {ctypes.get_last_error()}")
 
     def process_ids(self) -> set[int]:
@@ -381,21 +424,74 @@ class WindowsJob:
         self._query(self.JOB_OBJECT_BASIC_PROCESS_ID_LIST, listed)
         return set(listed.Ids[:listed.Listed])
 
-    def holds(self, process: subprocess.Popen[str]) -> bool:
+    def _contains(self, process_handle: int) -> bool:
         inside = ctypes.c_int()
-        self.kernel32.IsProcessInJob.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_int))
-        self.kernel32.IsProcessInJob.restype = ctypes.c_bool
-        handle = ctypes.c_void_p(getattr(process, "_handle", None))
-        return bool(self.kernel32.IsProcessInJob(handle, self.handle, ctypes.byref(inside))) and bool(inside.value)
+        return bool(self.kernel32.IsProcessInJob(process_handle, self._open_handle(), ctypes.byref(inside))) and bool(inside.value)
 
-    def terminate(self) -> None:
-        if getattr(self, "handle", None):
-            self.kernel32.TerminateJobObject.argtypes = (ctypes.c_void_p, ctypes.c_uint)
-            self.kernel32.TerminateJobObject(self.handle, 1)
+    def holds(self, process: subprocess.Popen[str]) -> bool:
+        handle = getattr(process, "_handle", None)
+        return bool(handle) and self._contains(int(handle))
+
+    def _terminate_job(self) -> bool:
+        return bool(self.kernel32.TerminateJobObject(self._open_handle(), 1))
+
+    def _terminate_member(self, process_handle: int) -> None:
+        self.kernel32.TerminateProcess(process_handle, 1)  # the wait that follows is what proves the end
+
+    def _open_members(self) -> list[int]:
+        """Handles of the processes now in the job; holding them keeps their ids from being reused."""
+        handles = []
+        for process_id in self.process_ids():
+            handle = self.kernel32.OpenProcess(0x00100000 | 0x0001 | 0x1000, False, process_id)
+            if not handle:
+                continue
+            if self._contains(handle):
+                handles.append(handle)
+            else:
+                self.kernel32.CloseHandle(handle)
+        return handles
+
+    def _ended_within(self, handles: list[int], seconds: float) -> bool:
+        deadline = time.monotonic() + seconds
+        while True:
+            if all(self.kernel32.WaitForSingleObject(handle, 0) == 0 for handle in handles) and not self.process_ids():
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(0.02)
+
+    def terminate_and_confirm(self, timeout: float = TERMINATION_SECONDS) -> str | None:
+        """End every process of this job and prove it.
+
+        Returns None, or what went wrong when they ended only through the per-process fallback.
+        Raises ContainmentFailure when their end cannot be proven.
+        """
+        handles: list[int] = []
+        try:
+            if os.getpid() in self.process_ids():
+                raise ContainmentFailure("refusing to terminate the job that holds the coordinator")
+            handles = self._open_members()
+            problem = None if self._terminate_job() else f"TerminateJobObject failed: {ctypes.get_last_error()}"
+            if problem is None and self._ended_within(handles, timeout):
+                return None
+            problem = problem or "processes survived TerminateJobObject"
+            handles += self._open_members()
+            for handle in handles:
+                self._terminate_member(handle)
+            if not self._ended_within(handles, timeout):
+                raise ContainmentFailure(f"{problem}; processes still running")
+            return problem
+        except ContainmentFailure:
+            raise
+        except (ResourceEnforcementUnavailable, OSError) as error:
+            raise ContainmentFailure(f"termination could not be verified: {error}") from error
+        finally:
+            for handle in handles:
+                self.kernel32.CloseHandle(handle)
 
     def assign(self, process: subprocess.Popen[str]) -> None:
         process_handle = getattr(process, "_handle", None)
-        if not process_handle or not self.kernel32.AssignProcessToJobObject(self.handle, ctypes.c_void_p(process_handle)):
+        if not process_handle or not self.kernel32.AssignProcessToJobObject(self._open_handle(), ctypes.c_void_p(int(process_handle))):
             raise ResourceEnforcementUnavailable(f"AssignProcessToJobObject failed: {ctypes.get_last_error()}")
 
     def close(self) -> None:
@@ -413,33 +509,47 @@ def worker_executable() -> str:
     return getattr(sys, "_base_executable", None) or sys.executable
 
 
-_ANCHOR: WindowsJob | None = None
+_COORDINATOR_JOB: WindowsJob | None = None
+_COORDINATOR_LOCK = threading.Lock()
 
 
-def _anchor_coordinator() -> None:
-    """Put this process in a limitless job that dies with it, so every worker is born inside one.
+def contain_coordinator(profile: ResourceProfile = PROFILES["economic"]) -> WindowsJob:
+    """Prove this process runs inside its own job holding the whole execution's ceiling.
 
-    Without it, a coordinator ending between creating and assigning a worker would leave that
-    suspended process behind.  Processes this program starts afterwards also end with it.
+    Every wave job is nested inside this one, so CPU and memory of coordinator and workers
+    together stay within the profile (never set below the Economic one, which would starve the
+    coordinator itself).  The limits stay on this process for as long as it lives, whatever
+    started it, venv launcher included.  Its subprocesses break away silently, so unrelated
+    ones are neither limited nor ended with it.
     """
-    global _ANCHOR
-    if _ANCHOR is None:
-        anchor = WindowsJob()
-        try:
-            anchor.assign_current()
-        except ResourceEnforcementUnavailable:
-            anchor.close()
-            raise
-        _ANCHOR = anchor
+    global _COORDINATOR_JOB
+    floor = PROFILES["economic"]
+    cpu = max(profile.cpu_percent, floor.cpu_percent)
+    memory = max(profile.worker_memory_mb, floor.worker_memory_mb)
+    with _COORDINATOR_LOCK:
+        if _COORDINATOR_JOB is None:
+            job = WindowsJob(cpu, memory, kill_on_close=False, silent_breakaway=True)
+            try:
+                job.assign_current()
+            except ResourceEnforcementUnavailable:
+                job.close()
+                raise
+            _COORDINATOR_JOB = job
+        _COORDINATOR_JOB.set_limits(cpu, memory, None)
+        _COORDINATOR_JOB.verify_current()
+        return _COORDINATOR_JOB
 
 
 def available_memory_mb() -> float:
     """Physical memory the host still has free; only Windows is supported, like the job limits."""
     class STATUS(ctypes.Structure):
         _fields_ = [("Length", ctypes.c_ulong), ("Load", ctypes.c_ulong)] + [(name, ctypes.c_ulonglong) for name in ("Total", "Available", "TotalPage", "AvailablePage", "TotalVirtual", "AvailableVirtual", "AvailableExtended")]
-    status = STATUS(); status.Length = ctypes.sizeof(status)
-    if not ctypes.WinDLL("kernel32", use_last_error=True).GlobalMemoryStatusEx(ctypes.byref(status)):
-        raise ResourceEnforcementUnavailable(f"GlobalMemoryStatusEx failed: {ctypes.get_last_error()}")
+    try:
+        status = STATUS(); status.Length = ctypes.sizeof(status)
+        if not ctypes.WinDLL("kernel32", use_last_error=True).GlobalMemoryStatusEx(ctypes.byref(status)):
+            raise OSError(f"GlobalMemoryStatusEx failed: {ctypes.get_last_error()}")
+    except (OSError, AttributeError, ctypes.ArgumentError) as error:
+        raise ResourceEnforcementUnavailable(f"free memory could not be read: {error}") from error
     return status.Available / (1024 * 1024)
 
 
@@ -453,39 +563,6 @@ def implementation_identity(operation: str) -> dict[str, str]:
         from toolkit.conversion.data_converter import CONVERTER_VERSION
         identity["data_converter"] = CONVERTER_VERSION
     return identity
-
-
-def _resume_suspended(process_id: int) -> None:
-    """Start the threads of a process created suspended (``subprocess`` does not keep the thread handle)."""
-    class THREAD(ctypes.Structure):
-        _fields_ = [("dwSize", ctypes.c_ulong), ("cntUsage", ctypes.c_ulong), ("th32ThreadID", ctypes.c_ulong), ("th32OwnerProcessID", ctypes.c_ulong), ("tpBasePri", ctypes.c_long), ("tpDeltaPri", ctypes.c_long), ("dwFlags", ctypes.c_ulong)]
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
-    kernel32.Thread32First.argtypes = kernel32.Thread32Next.argtypes = (ctypes.c_void_p, ctypes.POINTER(THREAD))
-    kernel32.OpenThread.restype = ctypes.c_void_p
-    kernel32.ResumeThread.argtypes = kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
-    kernel32.ResumeThread.restype = ctypes.c_ulong
-    snapshot = kernel32.CreateToolhelp32Snapshot(0x00000004, 0)
-    if snapshot == ctypes.c_void_p(-1).value:
-        raise ResourceEnforcementUnavailable(f"thread snapshot failed: {ctypes.get_last_error()}")
-    resumed = 0
-    try:
-        entry = THREAD(); entry.dwSize = ctypes.sizeof(entry)
-        found = kernel32.Thread32First(snapshot, ctypes.byref(entry))
-        while found:
-            if entry.th32OwnerProcessID == process_id:
-                thread = kernel32.OpenThread(0x0002, False, entry.th32ThreadID)
-                if thread:
-                    try:
-                        previous = kernel32.ResumeThread(thread)
-                        if previous not in (0, 0xFFFFFFFF): resumed += 1
-                    finally:
-                        kernel32.CloseHandle(thread)
-            found = kernel32.Thread32Next(snapshot, ctypes.byref(entry))
-    finally:
-        kernel32.CloseHandle(snapshot)
-    if not resumed:
-        raise ResourceEnforcementUnavailable("suspended worker could not be resumed")
 
 
 def _ready_process_id(process: subprocess.Popen[str]) -> int | None:
@@ -757,7 +834,9 @@ class BatchProcessor:
         self.workspace = SafeWorkspace(config)
         self.store = BatchStore(self.workspace)
         self._controls: dict[str, Path] = {}
-        self._memory_breach = threading.Event()
+        self._interrupted = threading.Event()
+        self._interruption: str | None = None
+        self._containment_lost: str | None = None
         self.timeout_seconds_override = timeout_seconds_override
 
     def submit(self, task: BatchTask) -> None:
@@ -851,16 +930,17 @@ class BatchProcessor:
                 # The worker waits for this line, so it does no work before its containment was proven.
                 stdout, stderr = process.communicate(input="start\n", timeout=max(timeout - (time.monotonic() - started), 0))
             except subprocess.TimeoutExpired:
-                process.terminate(); stdout, stderr = process.communicate(timeout=10)
-                self.store.transition(task.task_id, "FAILED", "timeout; incomplete result rejected")
+                problem = self._end_worker(process, job)
+                self.store.transition(task.task_id, "FAILED", "timeout; incomplete result rejected" + (f"; {problem}" if problem else ""))
                 return "FAILED_TIMEOUT"
         finally:
             if process is not None and process.poll() is None:
-                process.kill(); process.communicate(timeout=10)
+                self._end_worker(process, job)
             try: spec_path.unlink(missing_ok=True)
             except OSError: pass
-        if process.returncode != 0 and self._memory_breach.is_set():
-            self.store.transition(task.task_id, "FAILED", "host free memory below the run floor; incomplete result rejected"); return "FAILED"
+        if self._interrupted.is_set():
+            # Also after a clean exit: a result produced while the wave was being stopped is not accepted.
+            self.store.transition(task.task_id, "FAILED", f"{self._interruption}; result rejected"); return "FAILED"
         if process.returncode != 0:
             self.store.transition(task.task_id, "FAILED", failure_diagnostic(process.returncode, stdout, stderr)); return "FAILED"
         try:
@@ -896,31 +976,74 @@ class BatchProcessor:
             return "CANCELLED"
         return "COMPLETED" if published else "CHANGED"
 
-    def _launch_contained(self, spec_path: Path, job: WindowsJob) -> subprocess.Popen[str]:
-        """Create the worker suspended, put it in the job, and prove where its interpreter ended up."""
-        process = subprocess.Popen([worker_executable(), "-m", "toolkit.batch.processor", "--worker", str(spec_path)], cwd=Path(__file__).parents[2], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=CREATE_SUSPENDED)
+    def _launch_contained(self, spec_path: Path, job: WindowsJob) -> ContainedProcess:
+        """Create the worker inside both jobs and prove it is there before it is told to start."""
+        if _COORDINATOR_JOB is None:
+            raise ResourceEnforcementUnavailable("the coordinator is not contained")
+        jobs = (_COORDINATOR_JOB._open_handle(), job._open_handle())  # outermost first
         try:
-            job.assign(process)
+            process = ContainedProcess([worker_executable(), "-m", "toolkit.batch.processor", "--worker", str(spec_path)], cwd=Path(__file__).parents[2], job_handles=jobs)
+        except OSError as error:
+            raise ResourceEnforcementUnavailable(f"worker could not be created inside the Job Object: {sanitize_diagnostic(str(error))}") from error
+        try:
             if not job.holds(process):
                 raise ResourceEnforcementUnavailable("worker process is not inside the Job Object")
-            _resume_suspended(process.pid)
             interpreter = _ready_process_id(process)
             if interpreter is None:
                 raise ResourceEnforcementUnavailable("worker did not report readiness inside the Job Object limits")
             if interpreter not in job.process_ids():
                 raise ResourceEnforcementUnavailable("worker interpreter is not inside the Job Object")
-            if self._memory_breach.is_set():
-                raise ResourceEnforcementUnavailable("host free memory below the run floor")
+            if self._interrupted.is_set():
+                raise ResourceEnforcementUnavailable(self._interruption)
         except BaseException:
-            process.kill(); process.communicate(timeout=10)
+            self._end_worker(process, job)
             raise
         return process
 
+    def _terminate_wave(self, job: WindowsJob) -> str | None:
+        """End the wave's processes; returns what went wrong, if anything."""
+        try:
+            return job.terminate_and_confirm()
+        except Exception as error:
+            # Nothing was proven: closing the job is the last resort, and no further wave may start.
+            self._containment_lost = sanitize_diagnostic(f"{type(error).__name__}: {error}")
+            job.close()
+            return self._containment_lost
+
+    def _end_worker(self, process: ContainedProcess, job: WindowsJob) -> str | None:
+        try:
+            process.kill(); process.communicate(timeout=10)
+            return None
+        except (OSError, subprocess.TimeoutExpired) as error:
+            problem = f"worker could not be ended directly: {type(error).__name__}"
+            outcome = self._terminate_wave(job)
+            return f"{problem}; {outcome}" if outcome else problem
+
+    def _interrupt(self, reason: str, job: WindowsJob) -> None:
+        self._interruption = reason
+        self._interrupted.set()  # before terminating, so a worker launched meanwhile is refused
+        problem = self._terminate_wave(job)
+        if problem:
+            self._interruption = f"{reason}; {problem}"
+
     def _watch_memory(self, floor_mb: int, job: WindowsJob, finished: threading.Event) -> None:
-        while not finished.wait(0.5):
-            if available_memory_mb() < floor_mb:
-                self._memory_breach.set(); job.terminate()
-                return
+        try:
+            while not finished.wait(0.5):
+                if available_memory_mb() < floor_mb:
+                    self._interrupt("host free memory below the run floor", job)
+                    return
+        except BaseException as error:  # a blind monitor must stop the wave, never leave it running
+            self._interrupt(sanitize_diagnostic(f"free-memory monitoring failed: {type(error).__name__}: {error}"), job)
+
+    def _end_wave(self, job: WindowsJob) -> None:
+        """Leave no process of the wave behind; kill-on-close covers what cannot be checked."""
+        try:
+            if job.handle and job.process_ids():
+                self._terminate_wave(job)
+        except ResourceEnforcementUnavailable as error:
+            self._containment_lost = sanitize_diagnostic(str(error))
+        finally:
+            job.close()
 
     def run_ready(self) -> dict[str, str]:
         with WorkspaceExecutionLock(self.workspace):
@@ -941,16 +1064,24 @@ class BatchProcessor:
             return {row["task_id"]: row["status"] for row in self.store.list()}
         profile = self.config.profile
         try:
-            if profile.min_free_start_mb and available_memory_mb() < profile.min_free_start_mb:
-                raise ResourceEnforcementUnavailable(f"host free memory below the {profile.min_free_start_mb} MiB start floor")
+            if self._containment_lost:
+                raise ResourceEnforcementUnavailable(f"an earlier wave was not proven ended: {self._containment_lost}")
+            if profile.min_free_start_mb or profile.min_free_run_mb:
+                # Read once here too: a floor that cannot be checked blocks the wave before it starts.
+                free = available_memory_mb()
+                if free < profile.min_free_start_mb:
+                    raise ResourceEnforcementUnavailable(f"host free memory below the {profile.min_free_start_mb} MiB start floor")
+                if free < profile.min_free_run_mb:
+                    raise ResourceEnforcementUnavailable(f"host free memory below the {profile.min_free_run_mb} MiB run floor")
             if profile.max_tasks > profile.max_processes:  # one process per worker
                 raise ResourceEnforcementUnavailable(f"wave needs {profile.max_tasks} processes; profile allows {profile.max_processes}")
-            _anchor_coordinator()
-            job = WindowsJob(profile.cpu_percent, profile.worker_memory_mb, profile.max_tasks)
+            contain_coordinator(profile)
+            job = WindowsJob(None, profile.worker_memory_mb, profile.max_tasks)
         except ResourceEnforcementUnavailable as error:
             for row in selected: self.store.transition(row["task_id"], "BLOCKED", str(error))
             return {row["task_id"]: row["status"] for row in self.store.list()}
-        self._memory_breach.clear()
+        self._interrupted.clear()
+        self._interruption = None
         finished = threading.Event()
         watcher = threading.Thread(target=self._watch_memory, args=(profile.min_free_run_mb, job, finished), daemon=True) if profile.min_free_run_mb else None
         try:
@@ -960,8 +1091,8 @@ class BatchProcessor:
                 for future in futures: future.result()
         finally:
             finished.set()
-            if watcher: watcher.join(5)
-            job.close()
+            if watcher: watcher.join(3 * TERMINATION_SECONDS)
+            self._end_wave(job)
         return {row["task_id"]: row["status"] for row in self.store.list()}
 
     def run_until_idle(self) -> dict[str, str]:

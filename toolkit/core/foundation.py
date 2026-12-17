@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-TOOLKIT_VERSION = "0.1.0"
+TOOLKIT_VERSION = "0.2.0"
 CONTRACT_VERSION = "0.1"
 SCHEMA_VERSION = "0.1"
 OPERATING = frozenset({"PENDING", "RUNNING", "PAUSED", "COMPLETED", "PARTIAL", "FAILED", "BLOCKED", "CANCELLED", "SKIPPED", "CACHED"})

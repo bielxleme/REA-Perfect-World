@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.47-lot034-r3 — Bloqueadores críticos do TK-01
+
+- falha na consulta de RAM interrompe a execução; encerramento de processos verificado e comprovado;
+- job-âncora removido: o worker nasce dentro do job da onda e o coordenador tem job próprio, sem arrastar subprocessos alheios;
+- coordenador e workers contidos sob interpretador base ou venv, ou execução bloqueada;
+- coordenador e workers somados dentro do perfil (onda aninhada no job do coordenador);
+- P05–P07 registrados no [backlog](governance/toolkit/TK-01-BACKLOG.md), sem implementação;
+- Batch Processor `0.3.0`, toolkit `0.2.0`; suíte com `218` testes, `0 FAIL`, `4 SKIP`; sem autorização para processamento real.
+
 ## v0.1.46-lot034-r2 — Contenção do TK-01, versões e verificação do R1
 
 - workers do TK-01 contidos antes do trabalho, sob interpretador base ou venv; contenção não comprovada bloqueia a execução;

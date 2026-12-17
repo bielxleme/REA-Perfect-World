@@ -1,4 +1,4 @@
-"""LOTE-034-R2: worker containment, profile, versions, cache identity and preserved restrictions.
+"""LOTE-034-R2/R3: containment, termination, monitoring, profile, versions, cache and restrictions.
 
 Synthetic data only.  The venv scenarios create an empty environment (no pip, nothing installed).
 """
@@ -16,7 +16,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from toolkit.batch import processor as processor_module
-from toolkit.batch.processor import BatchProcessor, BatchTask, ResourceEnforcementUnavailable, WindowsJob
+from toolkit.batch.contained_process import ContainedProcess
+from toolkit.batch.processor import (BatchProcessor, BatchTask, ContainmentFailure, ResourceEnforcementUnavailable,
+                                     WindowsJob, contain_coordinator)
 from toolkit.conversion import data_converter
 from toolkit.core.foundation import CONTRACT_VERSION, PROFILES, SCHEMA_VERSION, TOOLKIT_VERSION, Config
 from toolkit.extraction import aipolicy, domains, elements, extradrops, gshop, npcgen, paths, tasks, territories
@@ -26,9 +28,9 @@ from toolkit.validation.resource_validator import ResourceValidator
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 
-# Runs inside the interpreter under test.  argv: scenario, workspace root.
+# Runs inside the coordinator under test.  argv: scenario, workspace root.
 DRIVER = r"""
-import json, os, sys, time
+import json, os, subprocess, sys, time
 sys.path.insert(0, os.getcwd())
 from toolkit.batch import processor as module
 from toolkit.core.foundation import Config
@@ -37,35 +39,42 @@ scenario, root = sys.argv[1], sys.argv[2]
 report = {"coordinator_pid": os.getpid()}
 config = Config.from_mapping({"workspace_root": root + "/workspace", "original_source_roots": [root + "/sources"],
                               "private_record_roots": [root + "/records"], "allow_workspace_creation": True})
-assign, ready, ids, launched = module.WindowsJob.assign, module._ready_process_id, module.WindowsJob.process_ids, []
+holds, ready, launch = module.WindowsJob.holds, module._ready_process_id, module.BatchProcessor._launch_contained
 
-def slow_assign(job, process):
-    if scenario == "window":  # stay between creation and assignment until the test ends this process
-        print(json.dumps({**report, "suspended_pid": process.pid}), flush=True)
+def paused_holds(job, process):
+    if scenario == "window":  # the first thing after creation; stay there until the test ends this process
+        print(json.dumps({**report, "created_pid": process.pid}), flush=True)
         time.sleep(60.0)
-    time.sleep(1.0)  # ample time for an unsuspended worker to run outside the job
-    launched.append(process.pid)
-    assign(job, process)
+    return holds(job, process)
 
 def recorded_ready(process):
     report["interpreter_pid"] = ready(process)
     return report["interpreter_pid"]
 
-def recorded_ids(job):
-    found = ids(job)
-    report["job_pids"] = sorted(found)
-    return found
+def recorded_launch(processor, spec_path, job):
+    process = launch(processor, spec_path, job)
+    coordinator = module.contain_coordinator()
+    report["launched_pid"] = process.pid
+    report["wave_pids"] = sorted(job.process_ids())
+    report["coordinator_pids"] = sorted(coordinator.process_ids())
+    report["coordinator_limits"] = list(coordinator._applied_limits())
+    return process
 
-module.WindowsJob.assign, module._ready_process_id = slow_assign, recorded_ready
-module.WindowsJob.process_ids = recorded_ids
+module.WindowsJob.holds, module._ready_process_id = paused_holds, recorded_ready
+module.BatchProcessor._launch_contained = recorded_launch
 
 batch = module.BatchProcessor(config, timeout_seconds_override=4.0 if scenario == "timeout" else None)
-batch.submit(module.BatchTask("one", operation="sleep", payload={"seconds": 0.0 if scenario == "run" else 30.0}))
+quick = scenario in ("run", "unrelated")
+batch.submit(module.BatchTask("one", operation="sleep", payload={"seconds": 0.0 if quick else 30.0}))
 if scenario == "hold":
     print(json.dumps(report), flush=True)
 report["state"] = batch.run_ready()["one"]
 report["error"] = batch.store.row("one")["error"]
-report["launched_pid"] = launched[0] if launched else None
+if scenario == "unrelated":  # a subprocess that has nothing to do with the toolkit, left running on exit
+    quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    other = subprocess.Popen([sys._base_executable, "-B", "-c", "import time; time.sleep(30)"], **quiet)
+    report["unrelated_pid"] = other.pid
+    report["unrelated_in_coordinator_job"] = other.pid in module.contain_coordinator().process_ids()
 print(json.dumps(report), flush=True)
 """
 
@@ -83,9 +92,10 @@ except OSError as error:
 sys.stdin.readline()
 """
 
+ECONOMIC_LIMITS = (512 * 1024 * 1024, 5, 2500)  # job memory, CPU control flags, CPU rate
 
-@unittest.skipUnless(os.name == "nt", "TK-01 enforcement requires Windows Job Objects")
-class Containment(unittest.TestCase):
+
+class WorkspaceCase(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
@@ -104,45 +114,130 @@ class Containment(unittest.TestCase):
         self.assertIn(message, processor.store.row("blocked")["error"])
         self.assertFalse((self.root / name / "workspace" / "converted" / "results" / "blocked.json").exists())
 
-    def test_worker_is_assigned_while_suspended_and_resumed_only_afterwards(self) -> None:
-        order: list[str] = []
-        assign, resume = WindowsJob.assign, processor_module._resume_suspended
+    def recording_workers(self) -> list[ProcessHandle]:
+        """Keep a handle of every worker launched while the patch is active."""
+        workers: list[ProcessHandle] = []
+        launch = BatchProcessor._launch_contained
 
-        def recorded_assign(job, process):
-            order.append("assign"); assign(job, process)
+        def recorded(*arguments):
+            process = launch(*arguments)
+            workers.append(ProcessHandle(process.pid))
+            self.addCleanup(workers[-1].close)
+            return process
 
-        def recorded_resume(pid):
-            order.append("resume"); resume(pid)
+        patcher = patch.object(BatchProcessor, "_launch_contained", recorded)
+        patcher.start(); self.addCleanup(patcher.stop)
+        return workers
 
-        processor = self.processor(); processor.submit(BatchTask("ordered", payload={"value": 1}))
-        with patch.object(WindowsJob, "assign", recorded_assign), \
-                patch.object(processor_module, "_resume_suspended", recorded_resume):
-            self.assertEqual(processor.run_ready()["ordered"], "COMPLETED")
-        self.assertEqual(order, ["assign", "resume"])
+    def spawn_inside_job(self, limit: int) -> tuple[WindowsJob, ContainedProcess, dict]:
+        job = WindowsJob(25, 512, limit)
+        process = ContainedProcess([sys._base_executable, "-B", "-c", SPAWNER], cwd=REPOSITORY, job_handles=(job.handle,))
+        self.addCleanup(process.communicate, None, 30)
+        self.addCleanup(job.close)
+        process.stdin.write("go\n"); process.stdin.flush()
+        return job, process, json.loads(process.stdout.readline())
+
+
+@unittest.skipUnless(os.name == "nt", "TK-01 enforcement requires Windows Job Objects")
+class Containment(WorkspaceCase):
+    def test_worker_is_born_inside_both_jobs(self) -> None:
+        seen: list[tuple[bool, bool]] = []
+        holds = WindowsJob.holds
+
+        def checked(job, process):  # called right after creation, before anything is exchanged
+            seen.append((process.pid in job.process_ids(), process.pid in contain_coordinator().process_ids()))
+            return holds(job, process)
+
+        processor = self.processor(); processor.submit(BatchTask("born", payload={"value": 1}))
+        with patch.object(WindowsJob, "holds", checked):
+            self.assertEqual(processor.run_ready()["born"], "COMPLETED")
+        self.assertEqual(seen, [(True, True)])
+
+    def test_the_wave_adds_no_cpu_rate_of_its_own_and_stays_under_the_coordinator(self) -> None:
+        waves: list[tuple] = []
+        launch = BatchProcessor._launch_contained
+
+        def inspected(processor_, spec_path, job):
+            process = launch(processor_, spec_path, job)
+            waves.append((job._applied_limits()[2:], contain_coordinator()._applied_limits()[2:]))
+            return process
+
+        processor = self.processor(); processor.submit(BatchTask("ceiling", payload={"value": 1}))
+        with patch.object(BatchProcessor, "_launch_contained", inspected):
+            self.assertEqual(processor.run_ready()["ceiling"], "COMPLETED")
+        self.assertEqual(waves, [((512 * 1024 * 1024, 0, 0), ECONOMIC_LIMITS)])
+
+    def test_nested_jobs_share_the_outer_memory_limit(self) -> None:
+        outer, inner = WindowsJob(None, 128), WindowsJob(None, 512, 1)
+        self.addCleanup(outer.close); self.addCleanup(inner.close)
+        code = "bytearray(200 * 1024 * 1024); print('allocated')"
+        process = ContainedProcess([sys._base_executable, "-B", "-c", code], cwd=REPOSITORY,
+                                   job_handles=(outer.handle, inner.handle))
+        output, errors = process.communicate(timeout=30)
+        self.assertNotIn("allocated", output)
+        self.assertIn("MemoryError", errors)
 
     def test_unproven_containment_blocks_before_any_work(self) -> None:
-        def refuse(*_):
+        def refuse(*_, **__):
             raise ResourceEnforcementUnavailable("synthetic refusal")
 
-        cases = (("assignment", patch.object(WindowsJob, "assign", refuse), "synthetic refusal"),
+        def cannot_create(*_, **__):
+            raise OSError("synthetic creation failure")
+
+        process_ids = WindowsJob.process_ids
+
+        def empty_wave(job):
+            breakaway = job._requested[0] & WindowsJob.JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK
+            return process_ids(job) if breakaway else set()
+
+        cases = (("creation", patch.object(processor_module, "ContainedProcess", cannot_create), "could not be created"),
                  ("membership", patch.object(WindowsJob, "holds", lambda *_: False), "not inside"),
-                 ("resume", patch.object(processor_module, "_resume_suspended", refuse), "synthetic refusal"),
                  ("readiness", patch.object(processor_module, "_ready_process_id", lambda *_: None), "did not report"),
-                 ("interpreter", patch.object(WindowsJob, "process_ids", lambda *_: set()), "interpreter is not inside"))
+                 ("interpreter", patch.object(WindowsJob, "process_ids", empty_wave), "interpreter is not inside"),
+                 ("coordinator", patch.object(WindowsJob, "verify_current", refuse), "synthetic refusal"))
         for name, broken, message in cases:
             with self.subTest(name), broken:
                 self.assert_blocked(message, name)
 
+    def test_coordinator_that_cannot_join_its_job_blocks(self) -> None:
+        def refuse(*_):
+            raise ResourceEnforcementUnavailable("synthetic refusal")
+
+        with patch.object(processor_module, "_COORDINATOR_JOB", None), \
+                patch.object(WindowsJob, "assign_current", refuse):
+            self.assert_blocked("synthetic refusal")
+
+    def test_coordinator_is_contained_with_the_economic_ceiling(self) -> None:
+        job = contain_coordinator()
+        self.assertIs(job, contain_coordinator())
+        self.assertIn(os.getpid(), job.process_ids())
+        flags, processes, *limits = job._applied_limits()
+        self.assertEqual(tuple(limits), ECONOMIC_LIMITS)
+        self.assertEqual(processes, 0)
+        self.assertTrue(flags & WindowsJob.JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK)
+        self.assertFalse(flags & WindowsJob.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE)
+
     def test_limits_that_differ_from_the_request_are_refused(self) -> None:
         original = WindowsJob._query
+        coordinator = contain_coordinator()
 
         def tampered(job, kind, structure):
             original(job, kind, structure)
             if kind == WindowsJob.JOB_OBJECT_EXTENDED_LIMIT_INFORMATION:
                 structure.JobMemoryLimit += 4096
 
-        with patch.object(WindowsJob, "_query", tampered), self.assertRaises(ResourceEnforcementUnavailable):
-            WindowsJob(25, 512, 1)
+        with patch.object(WindowsJob, "_query", tampered):
+            with self.assertRaises(ResourceEnforcementUnavailable):
+                WindowsJob(25, 512, 1)
+            with self.assertRaises(ResourceEnforcementUnavailable):
+                coordinator.verify_current()
+
+    def test_a_closed_job_is_never_queried_as_the_callers_own(self) -> None:
+        job = WindowsJob(25, 512, 1)
+        job.close()
+        for operation in (job.process_ids, lambda: job._contains(0), job._terminate_job):
+            with self.assertRaises(ResourceEnforcementUnavailable):
+                operation()
 
     def test_process_ceiling_is_enforced(self) -> None:
         processor = self.processor()
@@ -151,57 +246,155 @@ class Containment(unittest.TestCase):
         self.assertEqual(processor.run_ready()["blocked"], "BLOCKED")
         self.assertIn("profile allows 8", processor.store.row("blocked")["error"])
 
-    def test_a_coordinator_ending_before_assignment_leaves_no_suspended_worker(self) -> None:
+    def test_a_coordinator_ending_right_after_creation_leaves_no_worker(self) -> None:
         coordinator = subprocess.Popen([sys.executable, "-B", "-c", DRIVER, "window", str(self.root)], cwd=REPOSITORY,
                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         self.addCleanup(coordinator.communicate, None, 30)
         self.addCleanup(coordinator.kill)
         report = json.loads(coordinator.stdout.readline())
-        worker = ProcessHandle(report["suspended_pid"]); self.addCleanup(worker.close)
+        worker = ProcessHandle(report["created_pid"]); self.addCleanup(worker.close)
         self.assertFalse(worker.exited_within(0.5))
-        coordinator.kill()
-        self.assertTrue(worker.exited_within(5), "suspended worker was orphaned")
+        inner = ProcessHandle(report["coordinator_pid"]); self.addCleanup(inner.close)
+        inner.close()  # ends the coordinating interpreter itself, not only a launcher above it
+        self.assertTrue(worker.exited_within(5), "worker was orphaned")
+
+    def test_a_subprocess_beyond_the_wave_allowance_is_refused(self) -> None:
+        _, _, answer = self.spawn_inside_job(1)
+        self.assertIn("refused", answer)
+
+    def test_a_permitted_subprocess_stays_in_the_job_and_ends_with_it(self) -> None:
+        job, _, answer = self.spawn_inside_job(2)
+        self.assertIn(answer["grandchild"], job.process_ids())
+        grandchild = ProcessHandle(answer["grandchild"]); self.addCleanup(grandchild.close)
+        job.close()
+        self.assertTrue(grandchild.exited_within(5), "subprocess outlived the job")
+
+
+@unittest.skipUnless(os.name == "nt", "TK-01 enforcement requires Windows Job Objects")
+class MemoryMonitoring(WorkspaceCase):
+    """P01: a floor that cannot be checked stops the work; monitoring is never lost silently."""
 
     def test_memory_floor_blocks_the_start(self) -> None:
         with patch.object(processor_module, "available_memory_mb", lambda: 2047.0):
             self.assert_blocked("start floor")
 
-    def test_memory_floor_ends_a_running_worker(self) -> None:
-        processor = self.processor(); processor.submit(BatchTask("low", operation="sleep", payload={"seconds": 30.0}))
-        running = []
-        launch = BatchProcessor._launch_contained
+    def test_unreadable_memory_blocks_the_start(self) -> None:
+        with patch.object(processor_module.ctypes, "WinDLL", side_effect=OSError("synthetic")):
+            with self.assertRaises(ResourceEnforcementUnavailable):
+                processor_module.available_memory_mb()
 
-        def recorded_launch(*arguments):
-            process = launch(*arguments)
-            running.append(process)
-            return process
+        def unreadable():
+            raise ResourceEnforcementUnavailable("free memory could not be read: synthetic")
 
-        with patch.object(BatchProcessor, "_launch_contained", recorded_launch), \
-                patch.object(processor_module, "available_memory_mb", lambda: 100.0 if running else 4096.0):
+        with patch.object(processor_module, "available_memory_mb", unreadable):
+            self.assert_blocked("could not be read")
+
+    def stop_while_running(self, reading, name: str = "main") -> tuple[BatchProcessor, list[ProcessHandle]]:
+        processor = self.processor(name)
+        processor.submit(BatchTask("low", operation="sleep", payload={"seconds": 30.0}))
+        workers = self.recording_workers()
+        launched = len(workers)
+        with patch.object(processor_module, "available_memory_mb",
+                          lambda: reading() if len(workers) > launched else 4096.0):
             self.assertEqual(processor.run_ready()["low"], "FAILED")
+        self.assertTrue(workers[-1].exited_within(5), "worker survived the interruption")
+        self.assertIsNone(processor.store.row("low")["output_path"])
+        return processor, workers
+
+    def test_memory_floor_ends_a_running_worker(self) -> None:
+        processor, _ = self.stop_while_running(lambda: 100.0)
         self.assertIn("run floor", processor.store.row("low")["error"])
 
-    def spawn_inside_job(self, limit: int) -> tuple[WindowsJob, dict]:
-        job = WindowsJob(25, 512, limit)
-        process = subprocess.Popen([sys._base_executable, "-B", "-c", SPAWNER], stdin=subprocess.PIPE,
-                                   stdout=subprocess.PIPE, text=True, creationflags=processor_module.CREATE_SUSPENDED)
-        self.addCleanup(process.communicate, None, 30)
-        self.addCleanup(job.close)
-        job.assign(process)
-        processor_module._resume_suspended(process.pid)
-        process.stdin.write("go\n"); process.stdin.flush()
-        return job, json.loads(process.stdout.readline())
+    def test_a_failing_query_while_running_ends_the_worker(self) -> None:
+        for error in (ResourceEnforcementUnavailable("synthetic"), RuntimeError("synthetic")):
+            with self.subTest(type(error).__name__):
+                def fail(error=error):
+                    raise error
 
-    def test_a_subprocess_beyond_the_wave_allowance_is_refused(self) -> None:
-        _, answer = self.spawn_inside_job(1)
-        self.assertIn("refused", answer)
+                processor, _ = self.stop_while_running(fail, type(error).__name__)
+                self.assertIn("monitoring failed", processor.store.row("low")["error"])
 
-    def test_a_permitted_subprocess_stays_in_the_job_and_ends_with_it(self) -> None:
-        job, answer = self.spawn_inside_job(2)
-        self.assertIn(answer["grandchild"], job.process_ids())
-        grandchild = ProcessHandle(answer["grandchild"]); self.addCleanup(grandchild.close)
+    def test_a_result_that_completes_during_an_interruption_is_rejected(self) -> None:
+        processor = self.processor(); processor.submit(BatchTask("late", payload={"value": 1}))
+        launch = BatchProcessor._launch_contained
+
+        def interrupted_afterwards(self_, *arguments):
+            process = launch(self_, *arguments)
+            self_._interruption = "synthetic interruption"; self_._interrupted.set()
+            return process
+
+        with patch.object(BatchProcessor, "_launch_contained", interrupted_afterwards):
+            self.assertEqual(processor.run_ready()["late"], "FAILED")
+        self.assertIn("synthetic interruption", processor.store.row("late")["error"])
+        self.assertIsNone(processor.store.row("late")["output_path"])
+
+
+@unittest.skipUnless(os.name == "nt", "TK-01 enforcement requires Windows Job Objects")
+class Termination(WorkspaceCase):
+    """P02: termination is checked, proven, and safe when it fails."""
+
+    def members(self, answer: dict, process: ContainedProcess) -> list[ProcessHandle]:
+        handles = [ProcessHandle(process.pid), ProcessHandle(answer["grandchild"])]
+        for handle in handles:
+            self.addCleanup(handle.close)
+        return handles
+
+    def test_termination_is_proven(self) -> None:
+        job, process, answer = self.spawn_inside_job(2)
+        handles = self.members(answer, process)
+        self.assertIsNone(job.terminate_and_confirm())
+        self.assertEqual(job.process_ids(), set())
+        self.assertTrue(all(handle.exited_within(0) for handle in handles))
+
+    def test_a_refused_terminate_job_object_falls_back_and_is_reported(self) -> None:
+        job, process, answer = self.spawn_inside_job(2)
+        handles = self.members(answer, process)
+        with patch.object(WindowsJob, "_terminate_job", lambda *_: False):
+            self.assertIn("TerminateJobObject failed", job.terminate_and_confirm())
+        self.assertTrue(all(handle.exited_within(0) for handle in handles))
+
+    def test_processes_that_cannot_be_ended_raise_and_closing_the_job_ends_them(self) -> None:
+        job, process, answer = self.spawn_inside_job(2)
+        handles = self.members(answer, process)
+        with patch.object(WindowsJob, "_terminate_job", lambda *_: False), \
+                patch.object(WindowsJob, "_terminate_member", lambda *_: None):
+            with self.assertRaisesRegex(ContainmentFailure, "still running"):
+                job.terminate_and_confirm(0.3)
+        self.assertFalse(handles[0].exited_within(0))
         job.close()
-        self.assertTrue(grandchild.exited_within(5), "subprocess outlived the job")
+        self.assertTrue(all(handle.exited_within(5) for handle in handles))
+
+    def test_the_coordinator_job_is_never_terminated(self) -> None:
+        with patch.object(WindowsJob, "_terminate_job") as terminate, \
+                self.assertRaisesRegex(ContainmentFailure, "coordinator"):
+            contain_coordinator().terminate_and_confirm()
+        terminate.assert_not_called()
+
+    def test_an_unproven_end_fails_the_task_and_blocks_further_waves(self) -> None:
+        processor = self.processor(); processor.submit(BatchTask("low", operation="sleep", payload={"seconds": 30.0}))
+        workers = self.recording_workers()
+        with patch.object(processor_module, "available_memory_mb", lambda: 100.0 if workers else 4096.0), \
+                patch.object(WindowsJob, "_terminate_job", lambda *_: False), \
+                patch.object(WindowsJob, "_terminate_member", lambda *_: None):
+            self.assertEqual(processor.run_ready()["low"], "FAILED")
+        self.assertIn("still running", processor.store.row("low")["error"])
+        self.assertTrue(workers[0].exited_within(5), "closing the job did not end the worker")
+        processor.submit(BatchTask("next", payload={"value": 1}))
+        self.assertEqual(processor.run_ready()["next"], "BLOCKED")
+        self.assertIn("not proven ended", processor.store.row("next")["error"])
+
+    def test_a_worker_that_cannot_be_killed_is_ended_through_the_job(self) -> None:
+        processor = self.processor(); processor.submit(BatchTask("slow", operation="sleep", payload={"seconds": 30.0}))
+        processor.timeout_seconds_override = 2.0
+        workers = self.recording_workers()
+
+        def refuse(_):
+            raise OSError("synthetic refusal")
+
+        with patch.object(ContainedProcess, "kill", refuse):
+            self.assertEqual(processor.run_ready()["slow"], "FAILED")
+        self.assertIn("could not be ended directly", processor.store.row("slow")["error"])
+        self.assertTrue(workers[0].exited_within(5), "worker survived")
 
 
 @unittest.skipUnless(os.name == "nt", "venv launcher behaviour is specific to Windows")
@@ -226,11 +419,20 @@ class VenvCoordinator(unittest.TestCase):
         self.assertEqual(completed.returncode, 0, completed.stderr[-600:])
         return json.loads(completed.stdout.splitlines()[-1])
 
-    def test_interpreter_is_contained_before_work(self) -> None:
+    def test_coordinator_and_worker_are_contained_before_work(self) -> None:
         report = self.report("run")
         self.assertEqual(report["state"], "COMPLETED", report["error"])
         self.assertEqual(report["interpreter_pid"], report["launched_pid"], "the worker must not go through a launcher")
-        self.assertEqual(report["job_pids"], [report["interpreter_pid"]])
+        self.assertEqual(report["wave_pids"], [report["interpreter_pid"]])
+        self.assertEqual(report["coordinator_pids"], sorted([report["coordinator_pid"], report["interpreter_pid"]]))
+        self.assertEqual(tuple(report["coordinator_limits"][2:]), ECONOMIC_LIMITS)
+
+    def test_an_unrelated_subprocess_outlives_the_coordinator(self) -> None:
+        report = self.report("unrelated")
+        self.assertEqual(report["state"], "COMPLETED", report["error"])
+        self.assertFalse(report["unrelated_in_coordinator_job"])
+        other = ProcessHandle(report["unrelated_pid"]); self.addCleanup(other.close)
+        self.assertFalse(other.exited_within(1), "the toolkit's job ended an unrelated subprocess")
 
     def test_timeout_leaves_no_interpreter_behind(self) -> None:
         report = self.report("timeout")
@@ -268,7 +470,7 @@ class ProfileVersionsAndCache(unittest.TestCase):
 
     def test_component_versions_and_unchanged_contracts(self) -> None:
         self.assertEqual((TOOLKIT_VERSION, processor_module.PROCESSOR_VERSION, data_converter.CONVERTER_VERSION,
-                          ResourceValidator.implementation_version), ("0.1.0", "0.2.0", "0.12.0", "0.2.0"))
+                          ResourceValidator.implementation_version), ("0.2.0", "0.3.0", "0.12.0", "0.2.0"))
         extractors = (elements, gshop, npcgen, aipolicy, tasks, extradrops, paths, territories, domains)
         self.assertEqual([module.EXTRACTOR_VERSION for module in extractors],
                          ["0.5.0", "0.1.0", "0.3.0", "0.2.0", "0.2.0", "0.2.0", "0.2.0", "0.2.0", "0.2.0"])

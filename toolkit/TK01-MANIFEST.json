@@ -7,6 +7,20 @@
   "tests": {"total": 24, "passed": 22, "skipped": 2, "skips": ["symlink fixture unavailable without Windows privilege", "reparse-point fixture unavailable without Windows privilege"]},
   "resource_enforcement": {"mechanism": "Windows Job Object", "scope": "aggregate worker wave and subprocesses", "verified": ["CPU", "memory", "concurrency", "timeout"], "fallback": "BLOCKED", "workspace_exclusivity": "atomic execution lock"},
   "demonstrations": 20,
+  "containment_r3": {
+    "lot": "LOT-034-R3",
+    "revision": "v0.1.47-lot034-r3",
+    "processor_version": "0.3.0",
+    "tests": {"suite_total": 218, "passed": 214, "skipped": 4},
+    "verified": ["worker born inside the wave job", "coordinator contained under base and venv", "coordinator and workers share one ceiling", "verified termination", "safe stop on unreadable memory", "unrelated subprocesses unaffected"],
+    "real_processing_authorized": false,
+    "artifacts": [
+      {"path": "batch/processor.py", "sha256": "13B26B2D3D6B89470360314C588CCF6C5AF9E369D8A439B2057430EEE7B8682E"},
+      {"path": "batch/contained_process.py", "sha256": "99B04EFB998F0CC59B1A018807F4D21E7E8D481D9FD1681C6BE13E89D1601CAD"},
+      {"path": "tests/test_tk14.py", "sha256": "768EE385A936E76AF16DDBF101E73BE5EB2916F560286F1C96EC4F8257D865A5"},
+      {"path": "TK01-IMPLEMENTATION.md", "sha256": "67C254D3122BAA271192C1C9D0E802397270F3F16AC33816FF8C0B7264D79BBB"}
+    ]
+  },
   "containment": {
     "lot": "LOT-034-R2",
     "revision": "v0.1.46-lot034-r2",

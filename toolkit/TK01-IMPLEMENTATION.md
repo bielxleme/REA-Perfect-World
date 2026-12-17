@@ -12,9 +12,12 @@
 - Um lock atômico por workspace impede ondas simultâneas de coordenadores distintos. Lock residual não é removido automaticamente: a remoção exige comando explícito e é recusada enquanto um coordenador estiver ativo.
 - Um segundo arquivo de guarda em `checkpoints/` mantém um lock do sistema operacional enquanto o coordenador roda; o sistema o libera se o processo morrer. Ele distingue interrupção real de coordenador ativo.
 - O Job Object encerra os workers quando o coordenador termina, e o worker só começa a trabalhar depois de receber o sinal de partida, já dentro do job.
-- Contenção antes do trabalho (LOTE-034-R2): os limites do job são relidos e conferidos; o worker nasce suspenso, é atribuído, tem a pertinência verificada, é retomado e só recebe a partida depois de informar um PID que também esteja no job. Qualquer falha nessa sequência deixa a tarefa `BLOCKED` e encerra o processo.
+- Contenção antes do trabalho (LOTE-034-R3): os limites do job são relidos e conferidos; o worker nasce dentro do job da onda (`PROC_THREAD_ATTRIBUTE_JOB_LIST`), tem a pertinência verificada e só recebe a partida depois de informar um PID que também esteja no job. Qualquer falha nessa sequência deixa a tarefa `BLOCKED` e encerra o processo.
 - O worker usa sempre o interpretador base, nunca o redirecionador de venv: com o Python da Microsoft Store, o interpretador filho do redirecionador ficava fora do job. O toolkit não tem dependências de terceiros.
-- Antes da primeira onda, o coordenador entra em um job próprio, sem limites, que encerra os processos quando ele termina. Assim, um worker ainda suspenso não sobrevive à queda do coordenador. Efeito colateral: outros processos criados depois pelo mesmo programa também terminam com ele.
+- Antes de cada onda, o coordenador comprova que está em um job próprio com o teto do perfil; sem comprovação, a onda é `BLOCKED`. O job da onda é filho dele e não tem taxa de CPU própria: no perfil Econômico, coordenador e worker somados ficam em 25% de CPU e 512 MiB. O limite permanece no processo coordenador enquanto ele viver. Os subprocessos dele saem desse job (*breakaway* silencioso): os alheios ao toolkit não são limitados nem encerrados. O job-âncora do R2 foi removido.
+- Encerramento: o retorno de `TerminateJobObject` é verificado e o fim dos processos é comprovado, com alternativa processo a processo. Sem comprovação, o job é fechado, a tarefa falha e a instância do coordenador não abre novas ondas.
+- Monitoramento de RAM: se a consulta falhar, a onda não começa; se falhar durante a onda, os workers são encerrados e os resultados rejeitados.
+- **Não há autorização para processamento real com o TK-01.**
 - A identidade do cache inclui as versões do processador e, nas operações de conversão e validação, dos componentes envolvidos. Entradas antigas são preservadas, mas não reaproveitadas.
 
 ## Recuperação e controles

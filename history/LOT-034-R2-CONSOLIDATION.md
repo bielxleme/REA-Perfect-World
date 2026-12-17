@@ -121,3 +121,7 @@ ffcae85618a89022970626e5bf3326bda5b732dce2d149401a4d788630a4f00b validators.json
 ## 11. O que não muda
 
 Schemas, inventário (`60.354`), fórmulas (`111`) e `V01..V10`. Nenhuma etapa é promovida; o TK-03 segue `PARTIAL`.
+
+## Nota anexada pelo LOTE-034-R3 (17/12/2026)
+
+O texto acima é preservado. A criação suspensa e o job-âncora da seção 2 foram substituídos no [LOTE-034-R3](LOT-034-R3-CONSOLIDATION.md), que também corrige o monitoramento de RAM e a verificação do encerramento, e contém o coordenador.
