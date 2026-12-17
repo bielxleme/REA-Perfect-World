@@ -72,7 +72,7 @@ CI `--reproducible`, SDK `10.0.405`, cada etapa no perfil Econômico. Quatro ten
 | Validação independente (`validate_simlab.py`) | `644/644`: schemas, SHA-256, sementes, variantes, métricas, distribuições, divergências, indicadores e análises recalculados em Python; 10 adulterações coerentes do relatório detectadas |
 | Regressão B1–B3 | supervisor `14`, validador `8`, contratos `147/147`, interrupção do B3 `58` |
 | Build reproduzível | assemblies idênticos em outra pasta |
-| Toolkit (sem alteração de código; `git diff` vazio em `toolkit/`) | `BLOCKED`: 10 tentativas recusadas pelo piso de RAM (1.379–1.702 MiB livres); não executado neste lote, sem exceção ao piso |
+| Toolkit (sem alteração de código; `git diff` vazio em `toolkit/`) | `BLOCKED` no commit do lote: 10 tentativas recusadas pelo piso de RAM (1.379–1.702 MiB livres), sem exceção ao piso. **Adendo (17/12/2026), após o proprietário liberar memória:** `218` testes, `4` SKIP, `0` falhas, perfil Econômico (pico 233 MiB) |
 
 | Assembly | SHA-256 |
 |---|---|
