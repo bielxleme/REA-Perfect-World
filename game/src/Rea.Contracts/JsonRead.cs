@@ -77,10 +77,10 @@ internal static class JsonRead
             : throw Invalid(path);
 
     /// <summary>Natural de precisão arbitrária, escrito como texto decimal canônico ("0" ou sem zero à esquerda).</summary>
-    public static BigInteger Natural(JsonElement value, string path)
+    public static BigInteger Natural(JsonElement value, string path, int maxDigits = MaxBigDigits)
     {
         var text = value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
-        var valid = text.Length is >= 1 and <= MaxBigDigits
+        var valid = text.Length >= 1 && text.Length <= maxDigits
             && text.All(char.IsAsciiDigit)
             && (text.Length == 1 || text[0] != '0');
         return valid ? BigInteger.Parse(text, CultureInfo.InvariantCulture) : throw Invalid(path);

@@ -137,7 +137,7 @@ public static class ResultCodecV2
         writer.WriteEndArray();
     }
 
-    private static void Entity(Utf8JsonWriter writer, Combatant c, Derived d)
+    internal static void Entity(Utf8JsonWriter writer, Combatant c, Derived d)
     {
         writer.WriteStartObject();
         writer.WriteString("id", c.Id);
@@ -167,7 +167,7 @@ public static class ResultCodecV2
         writer.WriteEndObject();
     }
 
-    private static void Event(Utf8JsonWriter writer, RpgEvent item)
+    internal static void Event(Utf8JsonWriter writer, RpgEvent item)
     {
         writer.WriteStartObject();
         writer.WriteNumber("tick", item.Tick);

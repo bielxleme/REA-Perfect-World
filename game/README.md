@@ -1,7 +1,7 @@
-# REA — jogo (`0.0.1-B`, regras sintéticas)
+# REA — jogo (`0.0.1-C`, persistência experimental)
 
-**Estado:** `EXPERIMENTAL`, somente dados sintéticos (LOTE-037 e LOTE-038). Nada aqui é dado, regra ou constante do Perfect World.
-Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLIDATION.md) (fundação) e [LOTE-038](../history/LOT-038-CONSOLIDATION.md) (B2). Fórmulas: [`rea.synthetic.basic 1.0.0`](../mathematics/LOTE-038-SYNTHETIC-FORMULAS.md).
+**Estado:** `EXPERIMENTAL`, somente dados sintéticos (LOTE-037 a LOTE-039). Nada aqui é dado, regra ou constante do Perfect World.
+Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLIDATION.md) (fundação) e [LOTE-038](../history/LOT-038-CONSOLIDATION.md) (B2), [LOTE-039](../history/LOT-039-CONSOLIDATION.md) (B3, com uso do `Rea.SaveTool`). Fórmulas: [`rea.synthetic.basic 1.0.0`](../mathematics/LOTE-038-SYNTHETIC-FORMULAS.md).
 
 ## Estrutura
 
@@ -11,12 +11,14 @@ Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLID
 | `src/Rea.Core/Rpg` | B2: personagem, criatura, combate, itens, XP e nível; fórmulas plugáveis (`IFormulaSet`); `BattleState` retomável | só a biblioteca base (inclui `BigInteger`) |
 | `src/Rea.Contracts` | Leitura estrita do cenário e escrita canônica do resultado | Core |
 | `src/Rea.Headless` | `Rea.Headless <cenario.json>`: `0` aceito, `2` recusado | Contracts |
-| `tests/Rea.Core.Tests` | xunit.v3 | Contracts |
+| `src/Rea.Persistence` | Saves SQLite WAL (`rea.save 0.1.0`): transações, integridade, migração e recuperação | Contracts, Microsoft.Data.Sqlite |
+| `src/Rea.SaveTool` | Salvar, avançar, retomar e recuperar pela linha de comando | Persistence |
+| `tests/Rea.Core.Tests`, `tests/Rea.Persistence.Tests` | xunit.v3 | Contracts, Persistence |
 | `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result`, versões `0.1.0` (grade) e `0.2.0` (B2) | — |
 | `fixtures/` | Entradas sintéticas válidas e inválidas, com o código de erro esperado | — |
 | `tools/` | CI local, execução contida, validador independente e seus testes | toolkit (só importação) |
 
-O Core não conhece arquivo, relógio, rede, renderização, persistência nem IA. Godot e SQLite entram depois, por fora, através dos contratos.
+O Core não conhece arquivo, relógio, rede, renderização, persistência nem IA. O SQLite fica em `Rea.Persistence`, por fora; Godot entra depois, pelos contratos.
 
 ## Reproduzir
 

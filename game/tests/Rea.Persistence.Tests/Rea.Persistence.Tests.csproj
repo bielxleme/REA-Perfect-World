@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Rea.Persistence/Rea.Persistence.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../fixtures/valid/battle*.json" Link="fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fixtures/invalid/v2-defeated-actor.json" Link="fixtures/v2-defeated-actor.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

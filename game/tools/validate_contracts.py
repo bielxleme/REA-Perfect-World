@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -21,7 +22,7 @@ if os.environ.get("REA_PYDEPS"):
     sys.path.insert(0, os.environ["REA_PYDEPS"])
 
 from jsonschema import Draft202012Validator  # noqa: E402
-from referencing import Registry  # noqa: E402
+from referencing import Registry, Resource  # noqa: E402
 from referencing.exceptions import NoSuchResource  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,10 +89,60 @@ def load(path):
     return loads(path.read_text(encoding="utf-8"))
 
 
-def validator(name):
+def validator(name, references=()):
+    """Valida um contrato; ``references`` são outros schemas locais citados por $ref (nada é baixado)."""
     schema = load(ROOT / "contracts" / name)
     Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema, registry=Registry(retrieve=no_remote))
+    registry = Registry(retrieve=no_remote)
+    for other in references:
+        document = load(ROOT / "contracts" / other)
+        registry = registry.with_resource(document["$id"], Resource.from_contents(document))
+    return Draft202012Validator(schema, registry=registry)
+
+
+def save_validator():
+    return validator("save-0.1.schema.json", ("scenario-0.2.schema.json", "result-0.2.schema.json"))
+
+
+# --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
+
+APPLICATION_ID = 0x52454153
+
+
+def check_save_file(path, schema):
+    """Identidade, esquema, integridade, SHA-256, contrato e fórmulas de cada revisão gravada."""
+    failures, checks = [], 1
+    connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        identity = tuple(connection.execute(f"PRAGMA {name}").fetchone()[0]
+                         for name in ("application_id", "user_version", "integrity_check"))
+        if identity != (APPLICATION_ID, 2, "ok"):
+            return [f"{path.name}: unexpected identity or integrity {identity}"], checks
+        rows = connection.execute("SELECT slot, revision, payload, sha256 FROM saves ORDER BY slot, revision").fetchall()
+    finally:
+        connection.close()
+    checks += 1
+    if not rows:
+        failures.append(f"{path.name}: no revisions")
+    for slot, revision, payload, digest in rows:
+        label = f"{path.name}[{slot}@{revision}]"
+        checks += 3
+        if hashlib.sha256(payload).hexdigest() != digest:
+            failures.append(f"{label}: sha256 differs")
+            continue
+        document = loads(payload.decode("utf-8"))
+        if not schema.is_valid(document):
+            failures.append(f"{label}: does not match rea.save 0.1.0")
+            continue
+        state = document["state"]
+        ticks = [event["tick"] for event in document["events"]]
+        if ticks != sorted(ticks) or (ticks and ticks[-1] > state["tick"]) or state["tick"] > len(document["scenario"]["commands"]):
+            failures.append(f"{label}: tick or event order")
+        if document["formulas"]["formulas"] == "rea.synthetic.basic":
+            for entity in state["entities"]:
+                checks += 1
+                failures += [f"{label}: {problem}" for problem in check_basic(entity)]
+    return failures, checks
 
 
 # --- Fórmulas rea.synthetic.basic 1.0.0, reescritas aqui a partir da especificação (não do C#). ---
@@ -167,6 +218,8 @@ def check_result(path, document, results):
 
 
 def main(arguments):
+    saves = [Path(a) for a in arguments if a.endswith(".db")]
+    arguments = [a for a in arguments if not a.endswith(".db")]
     scenarios = {version: validator(names[0]) for version, names in SCHEMAS.items()}
     results = {version: validator(names[1]) for version, names in SCHEMAS.items()}
     failures, checks = [], 4
@@ -187,6 +240,13 @@ def main(arguments):
     goldens = sorted((ROOT / "fixtures" / "valid").glob("*.result.json"))
     for path in [*goldens, *map(Path, arguments)]:
         found, counted = check_result(path, load(path), results)
+        failures += found
+        checks += counted
+
+    schema = save_validator()
+    checks += 1
+    for path in saves:
+        found, counted = check_save_file(path, schema)
         failures += found
         checks += counted
 

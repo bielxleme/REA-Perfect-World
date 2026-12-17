@@ -2,5 +2,8 @@
   <Project Path="src/Rea.Core/Rea.Core.csproj" />
   <Project Path="src/Rea.Contracts/Rea.Contracts.csproj" />
   <Project Path="src/Rea.Headless/Rea.Headless.csproj" />
+  <Project Path="src/Rea.Persistence/Rea.Persistence.csproj" />
+  <Project Path="src/Rea.SaveTool/Rea.SaveTool.csproj" />
   <Project Path="tests/Rea.Core.Tests/Rea.Core.Tests.csproj" />
+  <Project Path="tests/Rea.Persistence.Tests/Rea.Persistence.Tests.csproj" />
 </Solution>

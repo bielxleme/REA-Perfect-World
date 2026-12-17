@@ -18,7 +18,8 @@ import contained  # noqa: E402
 
 GAME = Path(__file__).resolve().parent.parent
 BUILD_FLAGS = ["-c", "Release", "--nologo", "-m:1", "-nodeReuse:false", "-p:UseSharedCompilation=false"]
-ASSEMBLIES = ("Rea.Core", "Rea.Contracts", "Rea.Headless")
+ASSEMBLIES = ("Rea.Core", "Rea.Contracts", "Rea.Headless", "Rea.Persistence", "Rea.SaveTool")
+PROJECTS = 7
 steps = []
 
 
@@ -42,6 +43,8 @@ def digests(root):
 
 
 def main():
+    # Saída redirecionada no Windows usa cp1252: caractere fora dela não pode derrubar a CI.
+    sys.stdout.reconfigure(errors="backslashreplace")
     dotnet = os.environ.get("REA_DOTNET") or shutil.which("dotnet")
     python = os.environ.get("REA_PYTHON") or getattr(sys, "_base_executable", None) or sys.executable
     os.environ.update({
@@ -56,8 +59,8 @@ def main():
     listing = step("vulnerabilities", [dotnet, "list", "Rea.slnx", "package", "--vulnerable", "--include-transitive",
                                        "--format", "json"], show=False)
     report = json.loads(listing)
-    # Auditoria que não alcançou a fonte ou não listou os quatro projetos não vale como "sem alertas".
-    if report.get("problems") or len(report.get("projects", [])) != 4:
+    # Auditoria que não alcançou a fonte ou não listou todos os projetos não vale como "sem alertas".
+    if report.get("problems") or len(report.get("projects", [])) != PROJECTS:
         raise SystemExit(f"CI failed: vulnerability audit incomplete: {report.get('problems')}")
     vulnerable = [package["id"] for project in report["projects"]
                   for framework in project.get("frameworks", [])
@@ -68,6 +71,7 @@ def main():
     print("vulnerable packages: none")
     step("build", [dotnet, "build", "Rea.slnx", "--no-restore", "--no-incremental", *BUILD_FLAGS])
     step("tests", [dotnet, dll(GAME, "Rea.Core.Tests", "tests")])
+    step("persistence-tests", [dotnet, dll(GAME, "Rea.Persistence.Tests", "tests")])
     step("contained-tests", [python, "-I", "-B", "tools/test_contained.py"])
     step("validator-tests", [python, "-I", "-B", "tools/test_validate_contracts.py"])
 
@@ -89,6 +93,9 @@ def main():
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
             results.append(rejected)
+        saves = temp / "saves"
+        step("interruption", [python, "-I", "-B", "tools/test_interruption.py", dotnet, saves])
+        results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db"]
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])
 
         if "--reproducible" in sys.argv:

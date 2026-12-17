@@ -2,7 +2,10 @@
 
 Uso: python -I -B game/tools/test_validate_contracts.py (com REA_PYDEPS apontando as dependências).
 """
+import hashlib
+import sqlite3
 import sys
+import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -60,6 +63,29 @@ class ExactNumberTests(unittest.TestCase):
 
     def test_basic_level_thresholds(self):
         self.assertEqual([v.basic_level(x) for x in (0, 99, 100, 799, 800, 2699, 2700)], [1, 1, 2, 2, 3, 3, 4])
+
+
+
+class SaveFileTests(unittest.TestCase):
+    def database(self, payload, digest):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "s.db"
+        connection = sqlite3.connect(path)
+        connection.executescript("CREATE TABLE saves(slot TEXT, revision INTEGER, payload BLOB, sha256 TEXT);"
+                                 f"PRAGMA application_id = {v.APPLICATION_ID}; PRAGMA user_version = 2;")
+        connection.execute("INSERT INTO saves VALUES('a', 1, ?, ?)", (payload, digest))
+        connection.commit()
+        connection.close()
+        return path
+
+    def failures(self, payload, digest):
+        return v.check_save_file(self.database(payload, digest), v.save_validator())[0]
+
+    def test_damaged_and_foreign_saves_are_reported(self):
+        payload = b'{"contract":"rea.save"}'
+        self.assertIn("sha256 differs", self.failures(payload, "0" * 64)[0])
+        self.assertIn("does not match", self.failures(payload, hashlib.sha256(payload).hexdigest())[0])
 
 
 if __name__ == "__main__":

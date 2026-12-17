@@ -19,6 +19,6 @@
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <EnableSourceLink>false</EnableSourceLink>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Version>0.0.1-a.1</Version>
+    <Version>0.0.1-c.1</Version>
   </PropertyGroup>
 </Project>

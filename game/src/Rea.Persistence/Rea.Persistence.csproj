@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- LOTE-039 / GOV-005: resolve SQLitePCLRaw 2.1.14 (SQLite 3.54.0). NuGetAudit segue sem supressões. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rea.Contracts/Rea.Contracts.csproj" />
+  </ItemGroup>
+</Project>

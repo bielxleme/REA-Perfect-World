@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.52-lot039 — B3: persistência experimental 0.0.1-C
+
+- `rea.save 0.1.0` e `Rea.Persistence` (SQLite WAL, transações, SHA-256 por revisão, migração `1→2` com backup, recuperação explícita), fora do Game Core;
+- Microsoft.Data.Sqlite `10.0.16` (SQLite `3.54.0`), sem alertas e sem supressões; `11.0.1` não adotada (SQLite `3.53.4`);
+- continuidade byte a byte em todos os cortes; XP e nível `BigInteger` exatos; interrupções com morte real do processo (`58` verificações);
+- testes C# `147` + `38`, `147/147` verificações independentes, build reproduzível, toolkit `218`;
+- corrigidos: byte perdido ao regravar um save e falha de codificação da `ci.py`. Sem dados do PW, B4, P6 ou push. [Registro](history/LOT-039-CONSOLIDATION.md).
+
 ## v0.1.51-lot038 — B2: regras sintéticas 0.0.1-B e subcheckpoint corretivo
 
 - corrigido: inteiros lidos do texto JSON no C# (`ExactInteger`) e no validador Python (`exact_number`), sem arredondamento; 13 fixtures `0.1.0` novas, as 25 anteriores inalteradas;
