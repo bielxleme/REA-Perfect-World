@@ -26,4 +26,6 @@ E02 e E04 têm apenas backlog de referências; E01, E03, E09 e E12 não têm pla
 
 **LOTE-033:** o item 1 foi executado como levantamento ([matriz](TK-03-TOOL-MATRIX.md)); o item 2 é o LOTE-034, ainda não autorizado.
 
+**LOTE-034:** o item 2 foi executado com ressalvas ([registro](../../history/LOT-034-CONSOLIDATION.md)); a correção proposta é o [LOTE-034-R1](TK-03-LOT-034-R1-PLAN.md), não autorizado.
+
 Ordem recomendada: 1 → 2 → 3 → extrações priorizadas → 4.

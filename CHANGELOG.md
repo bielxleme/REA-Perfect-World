@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.44-lot034 — Validação independente dos schemas
+
+- registro do LOTE-034 (`EXECUTED / DEFECTS_IDENTIFIED / VERIFIED_WITH_CAVEATS`) e plano corretivo LOTE-034-R1 (`PLANNED`);
+- C8 executado com ressalvas; nenhuma alteração de schemas, código funcional, inventário ou fórmulas.
+
 ## v0.1.43-lot033 — Pesquisa de ferramentas existentes
 
 - matriz com 34 ferramentas e validadores, cobertura de E01–E12 e das fontes pendentes, e preparação do LOTE-034;

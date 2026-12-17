@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.43-lot033",
+  "documentationVersion": "0.1.44-lot034",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -275,6 +275,14 @@
       "reviewedOn": "2026-12-16",
       "result": "Documentary survey of 34 existing tools and validators; nothing downloaded or executed; no compatibility proven.",
       "auditPath": "history/LOT-033-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-036",
+      "kind": "lot-034-private-schema-validation",
+      "accessibility": "PRIVATE_EVIDENCE_SANITIZED_SUMMARY",
+      "reviewedOn": "2026-12-16",
+      "result": "EXECUTED / DEFECTS_IDENTIFIED / VERIFIED_WITH_CAVEATS: 19 schemas, 1809 main and 3 supplementary synthetic cases; findings D01-D08 open.",
+      "auditPath": "history/LOT-034-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -509,6 +517,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-033-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-033-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-034",
+      "scope": "Independent JSON Schema validation record and LOT-034-R1 corrective plan (documentation only)",
+      "source": "SRC-036",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-034-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-034-CONSOLIDATION.md"
     }
   ],
   "decisions": [

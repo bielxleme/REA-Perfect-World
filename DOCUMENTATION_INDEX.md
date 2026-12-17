@@ -202,6 +202,8 @@
 - [Revisão LOTE-032-R1](history/LOT-032-R1-CONSOLIDATION.md)
 - [Matriz de ferramentas do TK-03](governance/toolkit/TK-03-TOOL-MATRIX.md)
 - [Consolidação LOTE-033](history/LOT-033-CONSOLIDATION.md)
+- [Consolidação LOTE-034](history/LOT-034-CONSOLIDATION.md)
+- [Plano corretivo LOTE-034-R1](governance/toolkit/TK-03-LOT-034-R1-PLAN.md)
 - [Backlog de referências de criaturas](governance/toolkit/TK-03-E04-CREATURE-REFERENCE-BACKLOG.md)
 - [Consolidação LOTE-020](history/LOT-020-CONSOLIDATION.md)
 - [Checkpoint LOTE-020](history/LOT-020-CHECKPOINT.md)

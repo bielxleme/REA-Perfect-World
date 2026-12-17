@@ -16,4 +16,6 @@
 
 A lista de requisitos essenciais do C6 ainda não está definida; depende de decisão do proprietário antes da avaliação do encerramento.
 
+**Situação de C8 (LOTE-034):** validação independente **executada com ressalvas**, com [achados](TK-03-LOT-034-R1-PLAN.md) abertos; não promove conformidade dos schemas nem `V01..V10`.
+
 Cumprir os critérios não comprova fidelidade ao PW original. O encerramento exige declaração explícita do proprietário.
