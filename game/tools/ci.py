@@ -10,8 +10,10 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -84,7 +86,18 @@ def main():
     step("tests", [dotnet, dll(GAME, "Rea.Core.Tests", "tests")])
     step("persistence-tests", [dotnet, dll(GAME, "Rea.Persistence.Tests", "tests")])
     step("simlab-tests", [dotnet, dll(GAME, "Rea.SimLab.Tests", "tests")])
-    step("contained-tests", [python, "-I", "-B", "tools/test_contained.py"])
+    step("contained-tests", [python, "-I", "-B", "tools/test_contained.py", "--no-escape"])
+    # LOTE-041-R1: os casos de fuga proposital rodam pelo supervisor, fora de um job externo (cada
+    # caso tem o próprio job e observador); dentro da etapa contida, a fuga seria acusada também ali.
+    started = time.monotonic()
+    escape = subprocess.run([python, "-I", "-B", "tools/test_contained.py", "EscapeTests"], cwd=GAME, capture_output=True, timeout=300)
+    steps.append({"step": "escape-tests", "exit": escape.returncode, "contained": False,
+                  "reason": "deliberate escape; each case has its own job and watcher",
+                  "seconds": round(time.monotonic() - started, 1)})
+    print(f"== escape-tests (supervisor, sem job da etapa): exit {escape.returncode}")
+    print(contained.text(escape.stderr).strip()[-1500:])
+    if escape.returncode != 0:
+        raise SystemExit("CI failed at escape-tests")
     step("validator-tests", [python, "-I", "-B", "tools/test_validate_contracts.py"])
 
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:

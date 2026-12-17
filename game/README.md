@@ -41,7 +41,7 @@ $env:REA_PYDEPS = '<pydeps>'
 python -B game/tools/ci.py --reproducible
 ```
 
-A CI faz restore em modo travado, auditoria de vulnerabilidades, build, testes, dois processos comparados byte a byte, rejeição, validação independente e um segundo build em outra pasta. Cada etapa roda sozinha no perfil Econômico (CPU 25%, 512 MiB, 8 processos, 900 s) e **bloqueia** com menos de 2.048 MiB de RAM livre.
+A CI faz restore em modo travado, auditoria de vulnerabilidades, build, testes, dois processos comparados byte a byte, rejeição, validação independente e um segundo build em outra pasta. Cada etapa roda sozinha no perfil Econômico (CPU 25%, 512 MiB, 8 processos, 900 s) e **bloqueia** com menos de 2.048 MiB de RAM livre. Desde o LOTE-041-R1 toda a árvore de processos fica no job (inclusive filhos não Python do Python da Store); um descendente fora dele encerra a etapa como `BLOCKED`. Use o interpretador base, não um venv, dentro de uma etapa.
 
 Se o restore falhar com acesso a soquete proibido, o firewall do host está bloqueando o `dotnet.exe` do SDK extraído.
 

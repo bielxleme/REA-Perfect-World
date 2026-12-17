@@ -129,3 +129,7 @@ Fixtures: 82 (`0.1.0`: 38; `0.2.0`: 44, das quais 4 válidas, 15 de schema, 1 de
 ## 8. Preservado
 
 Inventário `60.354`, `111` fórmulas, toolkit sem alteração de código, perfil Econômico, TK-01 sem processamento real, TK-03 `PARTIAL`, `GATE-001/002/003`, Frente A intocada. Nenhum dado real do PW, nenhum B3/B4, nenhum P6, sem push. B3 e seguintes continuam `PROPOSED`.
+
+## Adendo do LOTE-041-R1
+
+As evidências do supervisor deste lote (netos Python do mesmo pacote) ficaram no job. Só os cenários com venv da regressão do Toolkit rodaram parcialmente fora do Job Object; revalidados no R1 (`218`, `4` SKIP). [Registro](LOT-041-R1-CONSOLIDATION.md#5-evidências-afetadas-p02).

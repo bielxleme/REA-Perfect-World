@@ -125,3 +125,7 @@ Registrado em 17/12/2026 por autorização do proprietário (SRC-046); o texto a
 
 - **Falha inicial do Toolkit:** na regressão que precede o adendo da seção 5, a primeira tentativa após a liberação de memória terminou com código `1` **sem gravar nada no log**. A repetição, sem ajuste algum, passou (`218` testes, `4` SKIP). Causa `UNKNOWN`: não há log para analisar; fonte é o relato da sessão de execução.
 - **Relatórios retomados do Simulation Lab:** um relatório produzido com retomada por checkpoint só é confiável depois de `Rea.SimTool verify`, que reexecuta todas as rodadas. A integridade do checkpoint não detecta um registro intermediário forjado de forma coerente.
+
+## Adendo do LOTE-041-R1
+
+Os `dotnet` iniciados pelo `test_simlab.py` (e os cenários com venv da regressão do Toolkit) rodaram fora do Job Object: tempo e pisos de RAM valiam, os tetos de CPU, memória e processos não. Revalidados no R1 com a árvore contida: `72/72`, `644/644`, Toolkit `218`. [Registro](LOT-041-R1-CONSOLIDATION.md#5-evidências-afetadas-p02).

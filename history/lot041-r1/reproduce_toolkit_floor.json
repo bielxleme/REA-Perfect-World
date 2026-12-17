@@ -1,0 +1,173 @@
+{
+ "tests": 24,
+ "results": [
+  {
+   "test": "test_tk01.TK01Tests.test_cli_batch_controls_and_profile_change",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk01.TK01Tests.test_corrupt_cache_is_not_reused",
+   "free_1500": "error",
+   "detail_1500": "TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk01_control.TK01ControlTests.test_recovery_is_refused_for_finished_tasks",
+   "free_1500": "fail",
+   "detail_1500": "AssertionError: ValueError not raised",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk01_control.TK01ControlTests.test_stale_control_does_not_affect_a_later_attempt",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk01_control.TK01ControlTests.test_status_and_new_instances_do_not_alter_an_active_task",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk01_control.TK01ControlTests.test_stop_from_another_process_blocks_until_explicit_resume",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk01_control.TK01ControlTests.test_two_coordinators_started_together_run_the_task_once",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk01_control.TK01ControlTests.test_unreadable_or_unverifiable_worker_results_are_rejected",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk02.TK02Tests.test_20_batch_processor_integration_and_cache",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk03.TK03Tests.test_15_16_batch_cache_and_selective_invalidation",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk03.TK03Tests.test_19_20_recoverable_batch_controls_and_source_scope",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.Containment.test_a_coordinator_ending_right_after_creation_leaves_no_worker",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.Containment.test_coordinator_that_cannot_join_its_job_blocks",
+   "free_1500": "fail",
+   "detail_1500": "AssertionError: 'synthetic refusal' not found in 'host free memory below the 2048 MiB start floor'",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.Containment.test_process_ceiling_is_enforced",
+   "free_1500": "fail",
+   "detail_1500": "AssertionError: 'profile allows 8' not found in 'host free memory below the 2048 MiB start floor'",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.Containment.test_the_wave_adds_no_cpu_rate_of_its_own_and_stays_under_the_coordinator",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.Containment.test_unproven_containment_blocks_before_any_work",
+   "free_1500": "fail",
+   "detail_1500": "AssertionError: 'synthetic refusal' not found in 'host free memory below the 2048 MiB start floor'",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.Containment.test_worker_is_born_inside_both_jobs",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.MemoryMonitoring.test_a_result_that_completes_during_an_interruption_is_rejected",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.ProfileVersionsAndCache.test_cached_result_of_another_converter_version_is_not_reused",
+   "free_1500": "fail",
+   "detail_1500": "- ('BLOCKED', 'BLOCKED')",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.Termination.test_a_worker_that_cannot_be_killed_is_ended_through_the_job",
+   "free_1500": "fail",
+   "detail_1500": "- BLOCKED",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.VenvCoordinator.test_an_unrelated_subprocess_outlives_the_coordinator",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.VenvCoordinator.test_coordinator_and_worker_are_contained_before_work",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.VenvCoordinator.test_killed_coordinator_interpreter_leaves_no_worker",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  },
+  {
+   "test": "test_tk14.VenvCoordinator.test_timeout_leaves_no_interpreter_behind",
+   "free_1500": "pass",
+   "detail_1500": "",
+   "free_6000": "pass",
+   "detail_6000": ""
+  }
+ ]
+}

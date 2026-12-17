@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.54-lot041",
+  "documentationVersion": "0.1.55-lot041-r1",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -363,6 +363,14 @@
       "reviewedOn": "2026-12-17",
       "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: experimental graphical client 0.0.1-E (Godot 4.7.2, GDScript) over a separate .NET host (rea.client 0.1.0), Core as sole rule authority, cosmetic appearance separated, no new package, no PW data; DEC-029 operational complement; open finding: non-Python grandchildren of Store Python leave the Job Object.",
       "auditPath": "history/LOT-041-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-047",
+      "kind": "lot-041-r1-owner-authorization-and-local-containment-fix",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-17",
+      "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: Job Object escape explained (Store Python desktop-app breakaway) and fixed with DISABLE_PROCESS_TREE policy, venv base-interpreter resolution and a tree watcher that blocks escapes; affected evidence of lots 039-041 revalidated; lot 041 Toolkit failures attributed to the RAM floor; DEC-029 complement precedence confirmed.",
+      "auditPath": "history/LOT-041-R1-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -685,6 +693,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-041-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-041-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-041-R1",
+      "scope": "P01-P03: process-tree containment under the Economic profile, revalidation of affected evidence, investigation of lot 041 Toolkit failures",
+      "source": "SRC-047",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-041-R1-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-041-R1-CONSOLIDATION.md"
     }
   ],
   "decisions": [

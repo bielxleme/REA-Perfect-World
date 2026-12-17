@@ -108,3 +108,7 @@ dotnet src/Rea.SaveTool/bin/Release/net10.0/Rea.SaveTool.dll resume <db> slot-a 
 - Sem compactação nem criptografia; CI local, um host Windows x64.
 
 Preservados: contratos `0.1.0`/`0.2.0`, Toolkit, perfil Econômico, `GATE-001/002/003`, inventário `60.354`, `111` fórmulas. Nenhum dado real do PW, nenhum B4, nenhum P6, sem push. B4 e seguintes continuam `PROPOSED`.
+
+## Adendo do LOTE-041-R1
+
+Os `dotnet` iniciados pelo `test_interruption.py` (e os cenários com venv da regressão do Toolkit) rodaram fora do Job Object: tempo e pisos de RAM valiam, os tetos de CPU, memória e processos não. Revalidados no R1 com a árvore contida: `58` verificações, Toolkit `218`. [Registro](LOT-041-R1-CONSOLIDATION.md#5-evidências-afetadas-p02).

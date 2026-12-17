@@ -105,3 +105,7 @@ Ver [`game/README.md`](../game/README.md#cliente-gráfico-b5).
 - Sem exportação de binário do Godot (não há modelos de exportação instalados nem autorização).
 
 Preservados: contratos `0.1.0`/`0.2.0`, `rea.save 0.1.0`, `rea.simlab` `0.1.0`, código do Toolkit (`git diff` vazio em `toolkit/`), perfil Econômico, `GATE-001/002/003`, Frente A, inventário `60.354`, `111` fórmulas. Nenhum dado do PW, B6, P6, monetização ou push. B6 continua `PROPOSED`.
+
+## Adendo do LOTE-041-R1
+
+Registrado em 17/12/2026 (SRC-047); o texto acima é preservado. A causa do achado da seção 4 foi identificada (política de app desktop do Python da Store) e corrigida; o `client-end-to-end` e a regressão do Toolkit foram revalidados com a árvore contida. As 26 falhas e 2 erros do Toolkit foram classificados como bloqueio pelo piso de RAM. [Registro](LOT-041-R1-CONSOLIDATION.md).

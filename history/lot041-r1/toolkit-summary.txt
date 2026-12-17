@@ -1,0 +1,4 @@
+python -B game/tools/contained.py python -B -m unittest discover -s toolkit/tests  (LOTE-041-R1, contenção da árvore ativa)
+Ran 218 tests in 98.381s
+OK (skipped=4)
+{'seconds': 99.0, 'peak_job_mib': 240.6, 'peak_supervisor_mib': 19.2, 'free_mib_start': 5648, 'free_mib_lowest': 5291, 'leftover_processes': 0, 'cpu_seconds': 43.11, 'job_processes': 126, 'descendants_seen': 124, 'unverified_exits': 0}

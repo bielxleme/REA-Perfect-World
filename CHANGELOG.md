@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.55-lot041-r1 — Contenção da árvore de processos e falhas do Toolkit
+
+- causa: filhos de programas fora do pacote, criados pelo Python da Store (app empacotado), saíam de todo Job Object; `contained.py` cria a raiz com `DESKTOP_APP_POLICY = DISABLE_PROCESS_TREE`, troca lançador de venv pelo interpretador base e observa a árvore: fuga é encerrada e vira `BLOCKED`;
+- testes: CPU, memória, processos e tempo comprovados em descendentes não Python; venv, `dotnet`, Godot e fugas propositais; supervisor `26` + `3`;
+- evidências afetadas: LOTE-039/040/041 (`dotnet` filhos de scripts) e cenários com venv do Toolkit (038–041), revalidados; anteriores não afetados;
+- Toolkit do LOTE-041: 24 testes, bloqueio pelo piso de RAM (16 reproduzidos, 2 inferidos); nenhum defeito. DEC-029: precedência do complemento confirmada. [Registro](history/LOT-041-R1-CONSOLIDATION.md).
+
 ## v0.1.54-lot041 — B5: cliente gráfico experimental 0.0.1-E
 
 - `Rea.ClientHost` (`rea.client 0.1.0`) e cliente Godot `4.7.2` em GDScript: cenário 3D sintético, movimento, alvo, combate e HUD com o estado do Core; aparência separada das mecânicas; nenhuma dependência nova;
