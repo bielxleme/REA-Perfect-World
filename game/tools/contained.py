@@ -17,6 +17,13 @@ roda depois de conferida. O observador continua como proteção complementar: pi
 pai lido do próprio processo, toda falha de enumeração, abertura ou verificação vira BLOCKED, e o
 encerramento dos descendentes fora do job é repetido até nada novo aparecer.
 
+LOTE-041-R3: a garantia vale só para rotas conhecidas, autorizadas e validadas; o supervisor não é
+uma sandbox universal. A raiz precisa ser uma ferramenta conhecida (interpretador convencional,
+REA_DOTNET, REA_GODOT). A limpeza executa todas as etapas mesmo quando uma falha, fecha todos os
+handles e não substitui o erro original (as falhas de limpeza viram notas nele). Rotas não garantidas
+(app empacotado chamado por caminho absoluto, processos criados por serviços) só são detectadas, e
+o PATH filtrado reduz o alcance dos aliases, mas não é garantia.
+
 Revisão do LOTE-038: nenhuma falha é silenciosa. O encerramento do job é sempre comprovado, uma
 falha ao ler stdout/stderr bloqueia a etapa, a saída capturada tem teto (a memória do supervisor
 conta para o perfil) e a saída é devolvida em bytes, sem substituição de caracteres.
@@ -140,7 +147,20 @@ def resolve_root(args, environment):
         raise Blocked(f"BLOCKED: executable not found: {name}")
     if packaged_path(path):
         raise Blocked(f"BLOCKED: packaged app as root, containment cannot be guaranteed: {path}; use a conventional interpreter (REA_PYTHON)")
+    if same_file(path) not in known_roots():
+        raise Blocked(f"BLOCKED: root is not a known, validated tool: {path} (allowed: conventional python, REA_DOTNET, REA_GODOT)")
     return [os.path.abspath(path), *args[1:]]
+
+
+def same_file(path):
+    return os.path.normcase(os.path.realpath(str(path)))
+
+
+def known_roots():
+    """Raízes validadas: o interpretador convencional, o dotnet e o Godot configurados."""
+    candidates = [os.environ.get("REA_PYTHON"), getattr(sys, "_base_executable", None), sys.executable,
+                  os.environ.get("REA_DOTNET"), os.environ.get("REA_GODOT")]
+    return {same_file(c) for c in candidates if c and not packaged_path(c) and os.path.isfile(c)}
 
 
 class TreeProcess(ContainedProcess):
@@ -270,8 +290,8 @@ class Tree:
     processo que nasce e termina entre duas varreduras não é visto: por isso a prevenção vem antes.
     """
 
-    def __init__(self, job, *, deliberate=False):
-        self.job, self.k, self.deliberate = job, _api(), deliberate
+    def __init__(self, job):
+        self.job, self.k = job, _api()
         self.known = {}  # pid -> Member
         self.problems = []
         self.ended = 0  # fora do job ou empacotados, encerrados e comprovados
@@ -348,7 +368,12 @@ class Tree:
                     continue
                 raise Blocked(f"BLOCKED: job member {pid} could not be opened ({error})")
             handle, created = opened
-            if not self._inside(handle):  # pid reaproveitado entre a lista e a abertura
+            try:
+                inside = self._inside(handle)
+            except BaseException:
+                self._close(handle)
+                raise
+            if not inside:  # pid reaproveitado entre a lista e a abertura
                 self._close(handle)
                 continue
             self._add(pid, handle, created, "?", True)
@@ -364,15 +389,21 @@ class Tree:
                     reason = "ended before it could be verified" if error == ERROR_INVALID_PARAMETER else f"could not be opened ({error})"
                     raise Blocked(f"BLOCKED: descendant {exe} ({pid}) {reason}")
                 handle, created = opened
-                if self._parent(handle) != parent or created < self.known[parent].created:
+                try:
+                    ours = self._parent(handle) == parent and created >= self.known[parent].created
+                    inside = self._inside(handle) if ours else None
+                except BaseException:
+                    self._close(handle)
+                    raise
+                if not ours:
                     self._close(handle)  # o pid do instantâneo já é de outro processo
                     continue
-                self._add(pid, handle, created, exe, self._inside(handle))
+                self._add(pid, handle, created, exe, inside)
                 grew = True
 
     def _add(self, pid, handle, created, exe, inside):
         member = Member(handle, created, exe, inside, False)
-        self.known[pid] = member
+        self.known[pid] = member  # a partir daqui o handle é fechado por close()
         member.packaged = self._packaged(handle)
         if not inside:
             self.problems.append(f"process escaped the Job Object: {exe} ({pid})")
@@ -383,12 +414,17 @@ class Tree:
 
     def _end_unsafe(self):
         """Encerra os vivos fora do job ou empacotados; devolve quantos."""
-        count = 0
+        count, failures = 0, []
         for pid, member in list(self.known.items()):
-            if (not member.inside or (member.packaged and pid != self.root)) and self._alive(member.handle):
-                self._end(member, pid)
-                count += 1
+            try:  # uma falha não interrompe o encerramento dos demais
+                if (not member.inside or (member.packaged and pid != self.root)) and self._alive(member.handle):
+                    self._end(member, pid)
+                    count += 1
+            except Blocked as failure:
+                failures.append(str(failure))
         self.ended += count
+        if failures:
+            raise Blocked("; ".join(failures))
         return count
 
     def scan(self):
@@ -403,14 +439,18 @@ class Tree:
         for _ in range(END_ROUNDS):
             before = len(self.known)
             ended = self._end_unsafe()
-            self._discover()
+            try:
+                self._discover()
+            except Blocked:
+                self._end_unsafe()  # a descoberta falhou: encerra o que já se conhece antes de propagar
+                raise
             if not ended and len(self.known) == before:
                 return
         raise Blocked("BLOCKED: processes outside the job kept appearing")
 
     def _report(self):
         problems, self.problems = self.problems, []
-        if problems and not self.deliberate:
+        if problems:
             raise Blocked("BLOCKED: " + "; ".join(problems))
 
     def finish(self):
@@ -498,12 +538,25 @@ def confirm_end(job, reason):
     return problem
 
 
-def run(args, cwd, profile=ECONOMIC, *, deliberate_escapes=False):
-    """Devolve (código, stdout, stderr, medidas), saídas em bytes. Bloqueia abaixo dos pisos e limites.
+def cleanup(original, actions):
+    """Executa todas as ações; falhas viram notas do erro original ou, sem ele, um BLOCKED."""
+    failures = []
+    for action in actions:
+        try:
+            action()
+        except Exception as failure:  # noqa: BLE001 — registrado, nunca ignorado
+            failures.append(failure)
+    if not failures:
+        return
+    if original is not None:
+        for failure in failures:
+            original.add_note(f"cleanup also failed: {failure}")
+        return
+    raise Blocked("BLOCKED: cleanup failed: " + "; ".join(map(str, failures))) from failures[0]
 
-    `deliberate_escapes` só serve à etapa dos testes de fuga proposital: o que sair do job ou for
-    empacotado é encerrado e contado em `unsafe_ended`, sem bloquear; os demais controles valem.
-    """
+
+def run(args, cwd, profile=ECONOMIC):
+    """Devolve (código, stdout, stderr, medidas), saídas em bytes. Bloqueia abaixo dos pisos e limites."""
     free = free_mb()
     if free < profile.start_free_mb:
         raise Blocked(f"BLOCKED: {free:.0f} MiB free, the Economic profile needs {profile.start_free_mb} MiB to start")
@@ -523,8 +576,9 @@ def run(args, cwd, profile=ECONOMIC, *, deliberate_escapes=False):
     started = time.monotonic()
     lowest = free
     process = None
-    tree = Tree(job, deliberate=deliberate_escapes)
+    tree = Tree(job)
     finished = False
+    original = None
     try:
         command, extra = resolve_venv([str(a) for a in args])
         environment = tree_environment(extra)
@@ -573,24 +627,27 @@ def run(args, cwd, profile=ECONOMIC, *, deliberate_escapes=False):
                     "free_mib_lowest": round(lowest), "leftover_processes": leftovers,
                     "cpu_seconds": round(cpu_seconds, 2), "job_processes": job_processes,
                     "descendants_seen": len(tree.known)}
-        if deliberate_escapes:
-            measures["unsafe_ended"] = tree.ended
         if termination:
             measures["termination"] = termination
         finished = True
         return process.returncode, captures[0].data(), captures[1].data(), measures
+    except BaseException as error:
+        original = error
+        raise
     finally:
-        try:
-            if process is not None:
-                process.release_thread()
-            if not finished and process is not None:
-                confirm_end(job, "aborted")  # comprova o fim antes de propagar o motivo original
-        finally:
-            try:
-                tree.finish()  # descendentes fora do job: encerrados e comprovados também nos abortos
-            finally:
-                tree.close()
-                job.close()
+        actions = []
+        if process is not None:
+            actions.append(process.release_thread)
+            if not finished:
+                actions.append(lambda: confirm_end(job, "aborted"))  # comprova o fim do job
+        # descendentes fora do job: encerrados e comprovados também nos abortos; depois os handles
+        actions += [tree.finish, tree.close, job.close]
+        cleanup(original, actions)
+
+
+def describe(error):
+    """O erro original seguido das falhas de limpeza anotadas nele."""
+    return "\n".join([str(error), *getattr(error, "__notes__", [])])
 
 
 def text(data):
@@ -602,7 +659,7 @@ if __name__ == "__main__":
     try:
         code, out, err, measures = run(sys.argv[1:], os.getcwd())
     except Blocked as blocked:
-        print(blocked)
+        print(describe(blocked))
         sys.exit(75)
     sys.stdout.buffer.write(out)
     sys.stderr.buffer.write(err)

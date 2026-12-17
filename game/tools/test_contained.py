@@ -5,9 +5,8 @@ mais apertado que o Econômico, e confere que o fim de cada processo foi comprov
 
 LOTE-041-R1 (`TreeTests`): descendentes que não são Python (cmd, PowerShell, dotnet, Godot), venv e
 fuga deliberada. `REA_DOTNET` e `REA_GODOT` habilitam os casos de dotnet e Godot; sem eles, SKIP.
-`EscapeTests` criam de propósito um processo fora de qualquer job: dentro de uma etapa contida, o
-observador da etapa o acusaria. Com `--no-escape` eles ficam como SKIP e a CI os roda numa etapa
-própria, contida, em que o observador encerra e conta as fugas em vez de bloquear (LOTE-041-R2).
+LOTE-041-R3: nenhuma fuga proposital real é executada (o processo fugido ficaria sem controle de
+recursos independente); fugas, falhas e encerramentos são exercitados com um sistema simulado.
 
 LOTE-041-R2: rode com um interpretador convencional (python.org); o da Store é recusado como raiz.
 `PidTests`, `FailClosedTests` e `EndingTests` exercitam o observador com um sistema simulado.
@@ -98,8 +97,10 @@ class ContainedTests(unittest.TestCase):
         def refuse(self, timeout=None):
             raise contained.ContainmentFailure("synthetic")
         with mock.patch.object(contained.WindowsJob, "terminate_and_confirm", refuse):
-            with self.assertRaisesRegex(contained.Blocked, "termination not confirmed"):
+            # LOTE-041-R3: o motivo original (tempo) é preservado; a falha de encerramento vem como nota.
+            with self.assertRaisesRegex(contained.Blocked, "exceeded 1 s") as blocked:
                 run("import time; time.sleep(30)", changed(seconds=1))
+        self.assertIn("termination not confirmed", contained.describe(blocked.exception))
         # O job é fechado com KILL_ON_JOB_CLOSE: o filho não sobrevive ao supervisor.
 
     def test_free_memory_floor_blocks_before_start(self):
@@ -134,9 +135,6 @@ class ContainedTests(unittest.TestCase):
 
 
 GAME = Path(__file__).resolve().parent.parent
-NO_ESCAPE = "--no-escape" in sys.argv
-if NO_ESCAPE:
-    sys.argv.remove("--no-escape")
 if contained.packaged_path(PYTHON):
     raise SystemExit(f"BLOCKED: {PYTHON} is a packaged (Store) interpreter; use a conventional one (REA_PYTHON)")
 STORE = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WindowsApps" / "python.exe"
@@ -224,21 +222,6 @@ class TreeTests(unittest.TestCase):
         self.assertFalse(alive(int(pid_file.read_text())))
 
 
-@unittest.skipIf(NO_ESCAPE, "fuga proposital: a CI roda estes casos numa etapa própria")
-@unittest.skipUnless(STORE.exists(), "no Store python alias on this host")
-class EscapeTests(unittest.TestCase):
-    """Um app empacotado iniciado dentro da árvore sai do job: é encerrado, com os descendentes, e vira BLOCKED."""
-
-    def test_a_store_python_started_inside_the_tree_is_blocked_and_ended_with_its_children(self):
-        inner = "import subprocess; subprocess.run(['cmd.exe', '/d', '/c', 'ping -n 30 127.0.0.1 >nul'])"
-        with self.assertRaisesRegex(contained.Blocked, r"escaped the Job Object|packaged app in the tree|ended before") as blocked:
-            run(f"import subprocess\nsubprocess.run([{str(STORE)!r}, '-I', '-c', {inner!r}])", TREE)
-        pid = blocked_pid(blocked)
-        self.assertFalse(alive(pid))
-        time.sleep(0.5)
-        self.assertEqual([p for p, (parent, _) in contained.processes().items() if parent == pid and alive(p)], [])
-
-
 class TreeLimitTests(unittest.TestCase):
     """Os tetos do job valem para descendentes que não são Python."""
 
@@ -308,8 +291,8 @@ class TreeLimitTests(unittest.TestCase):
 class World(contained.Tree):
     """Observador sobre um sistema simulado: pid -> dados do processo; o handle é o próprio pid."""
 
-    def __init__(self, members, procs, deliberate=False):
-        self.job, self.k, self.deliberate = None, None, deliberate
+    def __init__(self, members, procs):
+        self.job, self.k = None, None
         self.known, self.problems, self.ended, self.root = {}, [], 0, min(members)
         self.members, self.procs, self.closed, self.on_end = set(members), procs, [], {}
 
@@ -338,6 +321,8 @@ class World(contained.Tree):
         return self.procs[handle].get("alive", True)
 
     def _end(self, member, pid):
+        if self.procs[pid].get("unkillable"):
+            raise contained.Blocked(f"BLOCKED: process {member.exe} ({pid}) did not end")
         self.procs[pid]["alive"] = False
         self.procs.update(self.on_end.pop(pid, {}))  # filho criado enquanto era encerrado
 
@@ -456,12 +441,73 @@ class EndingTests(unittest.TestCase):
         with self.assertRaisesRegex(contained.Blocked, "did not end"):
             contained.Tree._end(tree, contained.Member(7, 20, "cmd.exe", False, False), 7)
 
-    def test_deliberate_mode_ends_and_counts_without_blocking(self):
-        tree = World({1}, {**ROOT, 7: proc(1, 20, inside=False)}, deliberate=True)
-        tree.scan()
-        tree.finish()
-        self.assertEqual(tree.ended, 1)
+    def test_one_end_that_fails_does_not_stop_the_others(self):
+        tree = World({1}, {**ROOT, 7: proc(1, 20, inside=False, unkillable=True), 8: proc(1, 21, inside=False)})
+        with self.assertRaisesRegex(contained.Blocked, r"\(7\) did not end"):
+            tree.scan()
+        self.assertFalse(tree.procs[8]["alive"])
+
+    def test_a_failed_discovery_still_ends_what_is_known(self):
+        tree = World({1}, {**ROOT, 7: proc(1, 20, inside=False)})
+        real = World._discover
+        calls = []
+        def discover(self):
+            calls.append(1)
+            if len(calls) > 1:
+                raise contained.Blocked("BLOCKED: snapshot failed (5)")
+            real(self)
+        with mock.patch.object(World, "_discover", discover), self.assertRaisesRegex(contained.Blocked, "snapshot failed"):
+            tree.scan()
         self.assertFalse(tree.procs[7]["alive"])
+
+    def test_handles_are_closed_when_a_verification_fails(self):
+        with mock.patch.object(World, "_parent", side_effect=contained.Blocked("BLOCKED: parent")):
+            tree = World({1}, {**ROOT, 7: proc(1, 20)})
+            with self.assertRaises(contained.Blocked):
+                tree.scan()
+        self.assertIn(7, tree.closed)
+        with mock.patch.object(World, "_inside", side_effect=contained.Blocked("BLOCKED: inside")):
+            tree = World({1}, dict(ROOT))
+            with self.assertRaises(contained.Blocked):
+                tree.scan()
+        self.assertIn(1, tree.closed)
+
+
+class CleanupTests(unittest.TestCase):
+    """P08/P09: a limpeza roda inteira e não troca o erro original."""
+
+    def test_every_action_runs_and_the_original_error_is_kept(self):
+        done = []
+        original = contained.Blocked("BLOCKED: exceeded 2 s")
+        def broken():
+            raise contained.Blocked("BLOCKED: job could not be closed")
+        contained.cleanup(original, [broken, lambda: done.append(1)])
+        self.assertEqual(done, [1])
+        self.assertEqual(str(original), "BLOCKED: exceeded 2 s")
+        self.assertIn("job could not be closed", original.__notes__[0])
+
+    def test_without_an_original_error_a_cleanup_failure_blocks(self):
+        done = []
+        with self.assertRaisesRegex(contained.Blocked, "cleanup failed: BLOCKED: x"):
+            contained.cleanup(None, [lambda: (_ for _ in ()).throw(contained.Blocked("BLOCKED: x")), lambda: done.append(1)])
+        self.assertEqual(done, [1])
+
+
+class RouteTests(unittest.TestCase):
+    """P10/item 1: só ferramentas conhecidas e validadas viram raiz; nada é criado antes da recusa."""
+
+    def test_an_unknown_tool_is_refused_as_root(self):
+        cmd = os.path.join(os.environ["SystemRoot"], "System32", "cmd.exe")
+        with self.assertRaisesRegex(contained.Blocked, "not a known, validated tool"):
+            contained.resolve_root([cmd, "/c", "echo"], contained.tree_environment({}))
+
+    def test_the_conventional_interpreter_is_a_known_root(self):
+        self.assertEqual(contained.resolve_root([PYTHON, "-c", "1"], contained.tree_environment({}))[0], os.path.abspath(PYTHON))
+
+    def test_a_packaged_path_is_refused_as_root(self):
+        with mock.patch("os.path.isfile", return_value=True):
+            with self.assertRaisesRegex(contained.Blocked, "packaged app as root"):
+                contained.resolve_root([r"C:\Program Files\WindowsApps\Some.App_1.0_x64__abc\app.exe"], {})
 
 
 if __name__ == "__main__":

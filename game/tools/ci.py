@@ -27,8 +27,8 @@ PROJECTS = 11
 steps = []
 
 
-def step(name, args, cwd=GAME, expected=0, show=True, deliberate_escapes=False):
-    code, out, err, measures = contained.run(args, cwd, deliberate_escapes=deliberate_escapes)
+def step(name, args, cwd=GAME, expected=0, show=True):
+    code, out, err, measures = contained.run(args, cwd)
     steps.append({"step": name, "exit": code, **measures})
     print(f"== {name}: exit {code} {measures}")
     if show or code != expected:
@@ -87,10 +87,9 @@ def main():
     step("tests", [dotnet, dll(GAME, "Rea.Core.Tests", "tests")])
     step("persistence-tests", [dotnet, dll(GAME, "Rea.Persistence.Tests", "tests")])
     step("simlab-tests", [dotnet, dll(GAME, "Rea.SimLab.Tests", "tests")])
-    step("contained-tests", [python, "-I", "-B", "tools/test_contained.py", "--no-escape"])
-    # LOTE-041-R2: os casos de fuga proposital rodam numa etapa contida (perfil Econômico, pisos,
-    # tempo, saída e prioridade valem); o observador da etapa encerra e conta as fugas, sem bloquear.
-    step("escape-tests", [python, "-I", "-B", "tools/test_contained.py", "EscapeTests"], deliberate_escapes=True)
+    # LOTE-041-R3: sem fuga proposital real (o processo fugido não teria controle de recursos
+    # independente); as fugas são cobertas pelos testes com sistema simulado.
+    step("contained-tests", [python, "-I", "-B", "tools/test_contained.py"])
     step("validator-tests", [python, "-I", "-B", "tools/test_validate_contracts.py"])
 
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
@@ -152,5 +151,5 @@ if __name__ == "__main__":
     try:
         main()
     except contained.Blocked as blocked:
-        print(blocked)
+        print(contained.describe(blocked))
         sys.exit(75)

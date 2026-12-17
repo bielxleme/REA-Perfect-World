@@ -112,3 +112,12 @@ Antes de uma publicação, o proprietário decide se os caminhos do repositório
 Preservados: perfil Econômico, contratos, dados, fórmulas, Frente A, `GATE-001/002/003`, Toolkit (inalterado), tags `v0.1.54-lot041` e `v0.1.55-lot041-r1`. Sem push.
 
 Limitações: um processo comum que nasce e termina entre duas varreduras não é visto, mas não pode sair do job; um app empacotado que nasce, foge e termina dentro de 50 ms também não é visto. A prevenção reduz isso a quem chamar um alias da Store pelo caminho completo. Processos criados por serviços (Agendador, WMI, COM fora do processo) não são descendentes e ficam fora do escopo. Revalidação contida pendente (seção 6). Um host Windows.
+
+## Adendo do LOTE-041-R3
+
+Registrado em 17/12/2026 (SRC-049); o texto acima é preservado. Correções do R3:
+- a filtragem do PATH reduz o alcance dos aliases, mas não é garantia; app empacotado chamado por caminho absoluto é rota não garantida, só detectada;
+- a etapa contida de fuga proposital foi removida: o processo fugido não tem controle independente de recursos, e a validação real fica `BLOCKED`;
+- a revalidação bloqueada da seção 6 foi executada no R3 com RAM suficiente: CI `PASS`, Toolkit `218`.
+
+[Registro](LOT-041-R3-CONSOLIDATION.md).

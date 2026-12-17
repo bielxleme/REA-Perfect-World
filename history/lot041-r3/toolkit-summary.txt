@@ -1,0 +1,4 @@
+<python.org>/python.exe -B game/tools/contained.py <python.org>/python.exe -B -m unittest discover -s toolkit/tests  (LOTE-041-R3)
+Ran 218 tests in 91.526s
+OK (skipped=4)
+{'seconds': 92.2, 'peak_job_mib': 244.1, 'peak_supervisor_mib': 20.4, 'free_mib_start': 4891, 'free_mib_lowest': 4540, 'leftover_processes': 0, 'cpu_seconds': 40.81, 'job_processes': 126, 'descendants_seen': 123}

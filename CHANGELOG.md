@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.57-lot041-r3 — Checkpoint consolidado do LOTE-041
+
+- garantia de contenção restrita a raízes validadas (CPython convencional, `REA_DOTNET`, `REA_GODOT`); rotas não garantidas documentadas; o PATH filtrado não é garantia;
+- limpeza robusta: handles fechados em toda exceção, encerramento dos demais continua, erro original preservado com notas;
+- fuga proposital real removida (validação real `BLOCKED`); 22 testes simulados;
+- caminhos locais generalizados no histórico não publicado (originais preservados em `lot041-original` e nas tags);
+- revalidação com o CPython convencional: CI `PASS`, Toolkit `218`/`4` SKIP. [Registro](history/LOT-041-R3-CONSOLIDATION.md).
+
 ## v0.1.56-lot041-r2 — Eliminação estrutural da fuga e observador fail-closed
 
 - GOV-005: CPython 3.13.17 do python.org, já instalado e assinado, adotado; Python da Store recusado como raiz e na árvore; a raiz nasce suspensa; PATH da árvore sem `WindowsApps`;
