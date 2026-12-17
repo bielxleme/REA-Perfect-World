@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.52-lot039",
+  "documentationVersion": "0.1.53-lot040",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -347,6 +347,14 @@
       "reviewedOn": "2026-12-17",
       "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: experimental SQLite WAL persistence (rea.save 0.1.0) with migration and recovery; 185 C# tests, 58 interruption checks and 147 independent checks passed; reproducible build; Microsoft.Data.Sqlite 10.0.16 without alerts; no PW data, no B4, no P6.",
       "auditPath": "history/LOT-039-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-045",
+      "kind": "lot-040-owner-authorization-and-local-synthetic-implementation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-17",
+      "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: experimental headless Simulation Lab 0.0.1-D (rea.simlab experiment/report 0.1.0) outside the Game Core, versioned and parametric synthetic formula sets, deterministic seeded batches, exact BigInteger metrics, replay, incremental checkpoints with a single writer; no new package; no PW data, no balance claim, no B5/B6/P6.",
+      "auditPath": "history/LOT-040-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -653,6 +661,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-039-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-039-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-040",
+      "scope": "Front B4: experimental headless Simulation Lab 0.0.1-D (batches with deterministic seeds, formula comparison and parameter sweeps, exact metrics and configurable imbalance indicators, replay, incremental checkpoints), synthetic data only",
+      "source": "SRC-045",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-040-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-040-CONSOLIDATION.md"
     }
   ],
   "decisions": [

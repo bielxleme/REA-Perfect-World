@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea:contract:simlab-report:0.1.0",
+  "title": "rea.simlab.report 0.1.0 (EXPERIMENTAL, somente dados sintéticos; B4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "version", "status", "synthetic", "notice", "lab", "experiment", "variants", "analysis", "metrics", "divergences", "indicators", "verification", "runs", "sha256"],
+  "properties": {
+    "contract": { "const": "rea.simlab.report" },
+    "version": { "const": "0.1.0" },
+    "status": { "const": "complete" },
+    "synthetic": { "const": true },
+    "notice": { "type": "string" },
+    "lab": { "type": "string", "pattern": "^0\\.0\\.1-d\\.[0-9]+$" },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sha256", "seed", "runs", "maxTicks", "policy"],
+      "properties": {
+        "id": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "seed": { "type": "integer", "minimum": 0 },
+        "runs": { "type": "integer", "minimum": 1 },
+        "maxTicks": { "type": "integer", "minimum": 1 },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": { "id": { "type": "string" }, "version": { "type": "string" } }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "label", "formulas", "version", "status", "parameters", "parametersSha256"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "label": { "type": "string" },
+          "formulas": { "type": "string" },
+          "version": { "type": "string" },
+          "status": { "const": "EXPERIMENTAL" },
+          "parameters": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "parametersSha256": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/sha256" }] }
+        }
+      }
+    },
+    "analysis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variant", "attacker", "defender", "levels", "progression", "limits", "expectedDamage"],
+        "properties": {
+          "variant": { "type": "integer" },
+          "attacker": { "type": "string" },
+          "defender": { "type": "string" },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["level", "experience", "bare", "equipped"],
+              "properties": {
+                "level": { "$ref": "#/$defs/big" },
+                "experience": { "$ref": "#/$defs/big" },
+                "bare": { "$ref": "#/$defs/stats" },
+                "equipped": { "$ref": "#/$defs/stats" }
+              }
+            }
+          },
+          "progression": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["level", "experience", "next", "reward", "kills"],
+              "properties": {
+                "level": { "$ref": "#/$defs/big" },
+                "experience": { "$ref": "#/$defs/big" },
+                "next": { "$ref": "#/$defs/big" },
+                "reward": { "$ref": "#/$defs/big" },
+                "kills": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/big" }] }
+              }
+            }
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["maxLevelInt64", "maxLevelContractExperience", "searchBits", "roundTripChecked", "roundTripFailures"],
+            "properties": {
+              "maxLevelInt64": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/big" }] },
+              "maxLevelContractExperience": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/big" }] },
+              "searchBits": { "const": 4096 },
+              "roundTripChecked": { "type": "integer", "minimum": 1 },
+              "roundTripFailures": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "expectedDamage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to", "skill", "power", "min", "max", "mean", "targetHealth", "hitsMin", "hitsMax"],
+              "properties": {
+                "from": { "type": "string" },
+                "to": { "type": "string" },
+                "skill": { "type": ["string", "null"] },
+                "power": { "type": "integer", "minimum": 1 },
+                "min": { "$ref": "#/$defs/big" },
+                "max": { "$ref": "#/$defs/big" },
+                "mean": { "$ref": "#/$defs/rational" },
+                "targetHealth": { "$ref": "#/$defs/big" },
+                "hitsMin": { "$ref": "#/$defs/big" },
+                "hitsMax": { "$ref": "#/$defs/big" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variant", "runs", "outcomes", "characterWinPermille", "timeoutPermille", "ticks", "tickHistogram", "damage", "hits", "hitMean",
+          "minHit", "maxHit", "hitSpread", "hitBuckets", "defeats", "oneShots", "oneShotPermille", "casts", "healed", "experience", "levels",
+          "firstLevelTick", "maxValue", "headroomBits"],
+        "properties": {
+          "variant": { "type": "integer" },
+          "runs": { "type": "integer" },
+          "outcomes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["character", "creature", "timeout", "rejected"],
+            "properties": {
+              "character": { "type": "integer" }, "creature": { "type": "integer" },
+              "timeout": { "type": "integer" }, "rejected": { "type": "integer" }
+            }
+          },
+          "characterWinPermille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+          "timeoutPermille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+          "ticks": { "$ref": "#/$defs/summary" },
+          "tickHistogram": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["width", "counts"],
+            "properties": {
+              "width": { "type": "integer", "minimum": 1 },
+              "counts": { "type": "array", "minItems": 10, "maxItems": 10, "items": { "type": "integer", "minimum": 0 } }
+            }
+          },
+          "damage": { "$ref": "#/$defs/summary" },
+          "hits": { "type": "integer", "minimum": 0 },
+          "hitMean": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/rational" }] },
+          "minHit": { "type": "integer", "minimum": 0 },
+          "maxHit": { "type": "integer", "minimum": 0 },
+          "hitSpread": { "type": "integer", "minimum": 0 },
+          "hitBuckets": { "type": "array", "minItems": 64, "maxItems": 64, "items": { "type": "integer", "minimum": 0 } },
+          "defeats": { "type": "integer", "minimum": 0 },
+          "oneShots": { "type": "integer", "minimum": 0 },
+          "oneShotPermille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+          "casts": { "type": "integer", "minimum": 0 },
+          "healed": { "$ref": "#/$defs/big" },
+          "experience": { "$ref": "#/$defs/summary" },
+          "levels": { "$ref": "#/$defs/summary" },
+          "firstLevelTick": { "$ref": "#/$defs/summary" },
+          "maxValue": { "$ref": "#/$defs/big" },
+          "headroomBits": { "type": "integer", "maximum": 63 }
+        }
+      }
+    },
+    "divergences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variant", "baseline", "outcomeDiffers", "outcomeDiffersPermille", "characterWinPermilleDelta", "meanTicksDelta", "expectedAttackDelta"],
+        "properties": {
+          "variant": { "type": "integer", "minimum": 1 },
+          "baseline": { "const": 0 },
+          "outcomeDiffers": { "type": "integer", "minimum": 0 },
+          "outcomeDiffersPermille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+          "characterWinPermilleDelta": { "type": "integer", "minimum": -1000, "maximum": 1000 },
+          "meanTicksDelta": { "$ref": "#/$defs/rational" },
+          "expectedAttackDelta": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/rational" }] }
+        }
+      }
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["indicator", "variant", "value", "min", "max", "state"],
+        "properties": {
+          "indicator": { "enum": ["characterWinPermille", "timeoutPermille", "oneShotPermille", "hitSpread", "headroomBits", "rejected", "divergencePermille"] },
+          "variant": { "type": "integer" },
+          "value": { "type": "integer" },
+          "min": { "type": ["integer", "null"] },
+          "max": { "type": ["integer", "null"] },
+          "state": { "enum": ["OK", "FLAGGED"] }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replayed", "mismatches"],
+      "properties": { "replayed": { "type": "integer", "minimum": 1 }, "mismatches": { "type": "integer", "minimum": 0 } }
+    },
+    "runs": { "type": "array", "minItems": 1, "maxItems": 20000, "items": { "$ref": "#/$defs/record" } },
+    "sha256": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "big": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,4999})$" },
+    "signed": { "type": "string", "pattern": "^(0|-?[1-9][0-9]{0,4999})$" },
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator", "decimal"],
+      "properties": {
+        "numerator": { "$ref": "#/$defs/signed" },
+        "denominator": { "type": "string", "pattern": "^[1-9][0-9]{0,9999}$" },
+        "decimal": { "type": "string", "pattern": "^-?[0-9]+\\.[0-9]{6}$" }
+      }
+    },
+    "summary": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "min", "p50", "p90", "max", "sum", "mean", "variance"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 1 },
+            "min": { "$ref": "#/$defs/big" }, "p50": { "$ref": "#/$defs/big" }, "p90": { "$ref": "#/$defs/big" },
+            "max": { "$ref": "#/$defs/big" }, "sum": { "$ref": "#/$defs/big" },
+            "mean": { "$ref": "#/$defs/rational" }, "variance": { "$ref": "#/$defs/rational" }
+          }
+        }
+      ]
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "maxHealth", "maxEnergy", "attack", "defense", "fitsInt64"],
+      "properties": {
+        "items": { "type": "array", "maxItems": 3, "items": { "type": "string" } },
+        "maxHealth": { "$ref": "#/$defs/big" }, "maxEnergy": { "$ref": "#/$defs/big" },
+        "attack": { "$ref": "#/$defs/big" }, "defense": { "$ref": "#/$defs/big" },
+        "fitsInt64": { "type": "boolean" }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant", "run", "seed", "outcome", "error", "ticks", "hits", "damage", "minHit", "maxHit", "defeats", "oneShots", "casts",
+        "healed", "experience", "levels", "firstLevelTick", "maxValue", "commands", "result"],
+      "properties": {
+        "variant": { "type": "integer", "minimum": 0, "maximum": 15 },
+        "run": { "type": "integer", "minimum": 0, "maximum": 4999 },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 9223372036854775807 },
+        "outcome": { "enum": ["character", "creature", "timeout", "rejected"] },
+        "error": { "type": ["string", "null"], "pattern": "^[A-Z_]+$" },
+        "ticks": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "hits": { "type": "integer", "minimum": 0 },
+        "damage": { "$ref": "#/$defs/big" },
+        "minHit": { "type": "integer", "minimum": 0 },
+        "maxHit": { "type": "integer", "minimum": 0 },
+        "defeats": { "type": "integer", "minimum": 0 },
+        "oneShots": { "type": "integer", "minimum": 0 },
+        "casts": { "type": "integer", "minimum": 0 },
+        "healed": { "$ref": "#/$defs/big" },
+        "experience": { "$ref": "#/$defs/big" },
+        "levels": { "$ref": "#/$defs/big" },
+        "firstLevelTick": { "type": ["integer", "null"], "minimum": 1 },
+        "maxValue": { "$ref": "#/$defs/big" },
+        "commands": { "$ref": "#/$defs/sha256" },
+        "result": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/sha256" }] }
+      }
+    }
+  }
+}

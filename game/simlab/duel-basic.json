@@ -1,0 +1,186 @@
+{
+  "contract": "rea.simlab.experiment",
+  "version": "0.1.0",
+  "synthetic": true,
+  "id": "duel-basic",
+  "seed": 20261217,
+  "runs": 40,
+  "maxTicks": 400,
+  "checkpointEvery": 10,
+  "policy": {
+    "id": "rea.simlab.greedy",
+    "version": "0.1.0"
+  },
+  "formulaSets": [
+    {
+      "label": "basic",
+      "formulas": "rea.synthetic.basic",
+      "version": "1.0.0"
+    },
+    {
+      "label": "param",
+      "formulas": "rea.simlab.parametric",
+      "version": "0.1.0"
+    },
+    {
+      "label": "harsh",
+      "formulas": "rea.simlab.parametric",
+      "version": "0.1.0",
+      "parameters": {
+        "healthPerVitality": 6,
+        "damageBase": 110,
+        "rewardPercent": 150
+      }
+    }
+  ],
+  "sweeps": [
+    {
+      "set": "param",
+      "parameter": "mitigation",
+      "values": [60, 160]
+    }
+  ],
+  "analysis": {
+    "attacker": "hero",
+    "defender": "brute",
+    "levels": ["1", "2", "5", "10", "100", "1000000", "1000000000000000000000000000000"],
+    "progressionMaxLevel": 20
+  },
+  "indicators": {
+    "characterWinPermille": {
+      "min": 200,
+      "max": 800
+    },
+    "timeoutPermilleMax": 50,
+    "oneShotPermilleMax": 500,
+    "hitSpreadMax": 20,
+    "headroomBitsMin": 16,
+    "divergencePermilleMax": 150,
+    "rejectedMax": 0
+  },
+  "scenario": {
+    "contract": "rea.scenario",
+    "version": "0.2.0",
+    "synthetic": true,
+    "seed": 0,
+    "world": {
+      "width": 8,
+      "height": 8
+    },
+    "rules": {
+      "formulas": "rea.synthetic.basic",
+      "version": "1.0.0"
+    },
+    "skills": [
+      {
+        "id": "strike",
+        "kind": "damage",
+        "power": 150,
+        "cost": 5,
+        "range": 1
+      },
+      {
+        "id": "bolt",
+        "kind": "damage",
+        "power": 400,
+        "cost": 8,
+        "range": 4
+      },
+      {
+        "id": "mend",
+        "kind": "heal",
+        "power": 300,
+        "cost": 6,
+        "range": 0
+      }
+    ],
+    "items": [
+      {
+        "id": "short-blade",
+        "slot": "weapon",
+        "level": 1,
+        "effects": {
+          "attack": 6,
+          "strength": 1
+        }
+      },
+      {
+        "id": "padded-vest",
+        "slot": "armor",
+        "level": 1,
+        "effects": {
+          "defense": 4,
+          "vitality": 2
+        }
+      },
+      {
+        "id": "lucky-charm",
+        "slot": "accessory",
+        "level": 2,
+        "effects": {
+          "agility": 2,
+          "intellect": 2
+        }
+      },
+      {
+        "id": "tonic",
+        "slot": "consumable",
+        "level": 1,
+        "effects": {
+          "health": 40,
+          "energy": 10
+        }
+      }
+    ],
+    "entities": [
+      {
+        "id": "hero",
+        "kind": "character",
+        "x": 1,
+        "y": 1,
+        "experience": "0",
+        "attributes": {
+          "strength": 5,
+          "vitality": 4,
+          "agility": 3,
+          "intellect": 3
+        },
+        "skills": ["strike", "bolt", "mend"],
+        "inventory": ["short-blade", "padded-vest", "lucky-charm", "tonic", "tonic"]
+      },
+      {
+        "id": "slime",
+        "kind": "creature",
+        "x": 2,
+        "y": 3,
+        "experience": "0",
+        "attributes": {
+          "strength": 3,
+          "vitality": 2,
+          "agility": 1,
+          "intellect": 0
+        },
+        "skills": [],
+        "inventory": [],
+        "reward": "300"
+      },
+      {
+        "id": "brute",
+        "kind": "creature",
+        "x": 6,
+        "y": 5,
+        "experience": "0",
+        "attributes": {
+          "strength": 18,
+          "vitality": 16,
+          "agility": 2,
+          "intellect": 0
+        },
+        "skills": [],
+        "inventory": [],
+        "reward": "900"
+      }
+    ],
+    "commands": []
+  }
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.53-lot040 — B4: Simulation Lab experimental 0.0.1-D
+
+- `Rea.SimLab` e `Rea.SimTool` fora do Game Core (só `Rea.Contracts`); contratos `rea.simlab.experiment` e `rea.simlab.report` `0.1.0`; anteriores inalterados;
+- lotes com sementes SplitMix64 pareadas, conjunto paramétrico `rea.simlab.parametric 0.1.0` (padrões ≡ `rea.synthetic.basic`), varreduras, métricas e distribuições exatas (`BigInteger`), divergências, limites numéricos e 7 indicadores configuráveis;
+- replay e exportação para `rea.scenario 0.2.0` (reproduzida pelo `Rea.Headless`), `verify` byte a byte, checkpoints com gravador único, execução incremental, cancelamento e retomada após morte do processo;
+- GOV-005: nenhuma ferramenta externa adotada; nenhum pacote novo. CI: testes `147` + `38` + `53`, ponta a ponta `72/72`, validação independente `644/644`, build reproduzível; restore e auditoria ajustados à cota de processos do perfil Econômico; toolkit inalterado e não executado (bloqueado pelo piso de RAM);
+- sem dados do PW, sem fidelidade nem equilíbrio declarados, sem B5, B6, P6 ou push. [Registro](history/LOT-040-CONSOLIDATION.md).
+
 ## v0.1.52-lot039 — B3: persistência experimental 0.0.1-C
 
 - `rea.save 0.1.0` e `Rea.Persistence` (SQLite WAL, transações, SHA-256 por revisão, migração `1→2` com backup, recuperação explícita), fora do Game Core;

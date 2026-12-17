@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "rea.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Rea.Core": "[0.0.1-d.1, )"
+        }
+      },
+      "rea.core": {
+        "type": "Project"
+      },
+      "rea.simlab": {
+        "type": "Project",
+        "dependencies": {
+          "Rea.Contracts": "[0.0.1-d.1, )"
+        }
+      }
+    }
+  }
+}

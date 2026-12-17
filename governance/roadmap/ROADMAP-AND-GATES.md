@@ -127,6 +127,8 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 **Atualização (LOTE-039, 17/12/2026, `SRC-044`):** o B3 foi autorizado e executado somente com dados sintéticos (SQLite WAL, `rea.save 0.1.0`). B4, B5 e B6 seguem `PROPOSED`. [Registro](../../history/LOT-039-CONSOLIDATION.md).
 
+**Atualização (LOTE-040, 17/12/2026, `SRC-045`):** o B4 foi autorizado e executado somente com dados sintéticos (Simulation Lab headless `0.0.1-D`, `rea.simlab` `0.1.0`). B5 e B6 seguem `PROPOSED`. [Registro](../../history/LOT-040-CONSOLIDATION.md).
+
 1. Autorização explícita do proprietário para o B1, com escopo limitado a `0.0.1-A` e dados sintéticos.
 2. Instalação do .NET SDK autorizada. No host existe apenas o runtime `10.0.16`; nenhum SDK foi encontrado. Godot `4.7.2` está presente, mas não é necessário no B1.
 3. Local do código decidido pelo proprietário: diretório do jogo neste repositório ou repositório separado.

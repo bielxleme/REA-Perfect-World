@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea:contract:simlab-experiment:0.1.0",
+  "title": "rea.simlab.experiment 0.1.0 (EXPERIMENTAL, somente dados sintéticos; B4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "version", "synthetic", "id", "seed", "runs", "maxTicks", "checkpointEvery", "policy", "formulaSets", "sweeps", "analysis", "indicators", "scenario"],
+  "properties": {
+    "contract": { "const": "rea.simlab.experiment" },
+    "version": { "const": "0.1.0" },
+    "synthetic": { "const": true },
+    "id": { "$ref": "#/$defs/label" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 9223372036854775807 },
+    "runs": { "type": "integer", "minimum": 1, "maximum": 5000 },
+    "maxTicks": { "type": "integer", "minimum": 1, "maximum": 1000 },
+    "checkpointEvery": { "type": "integer", "minimum": 1, "maximum": 20000 },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": { "id": { "const": "rea.simlab.greedy" }, "version": { "const": "0.1.0" } }
+    },
+    "formulaSets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "formulas", "version"],
+        "properties": {
+          "label": { "$ref": "#/$defs/label" },
+          "formulas": { "enum": ["rea.synthetic.basic", "rea.simlab.parametric"] },
+          "version": { "type": "string", "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$" },
+          "parameters": { "$ref": "#/$defs/parameters" }
+        }
+      }
+    },
+    "sweeps": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["set", "parameter", "values"],
+        "properties": {
+          "set": { "$ref": "#/$defs/label" },
+          "parameter": { "$ref": "#/$defs/parameterName" },
+          "values": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "integer", "minimum": 0, "maximum": 1000000000 } }
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attacker", "defender", "levels", "progressionMaxLevel"],
+      "properties": {
+        "attacker": { "type": "string" },
+        "defender": { "type": "string" },
+        "levels": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "type": "string", "pattern": "^[1-9][0-9]{0,99}$" } },
+        "progressionMaxLevel": { "type": "integer", "minimum": 1, "maximum": 200 }
+      }
+    },
+    "indicators": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["characterWinPermille", "timeoutPermilleMax", "oneShotPermilleMax", "hitSpreadMax", "headroomBitsMin", "divergencePermilleMax", "rejectedMax"],
+      "properties": {
+        "characterWinPermille": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": { "min": { "$ref": "#/$defs/permille" }, "max": { "$ref": "#/$defs/permille" } }
+        },
+        "timeoutPermilleMax": { "$ref": "#/$defs/permille" },
+        "oneShotPermilleMax": { "$ref": "#/$defs/permille" },
+        "hitSpreadMax": { "type": "integer", "minimum": 1, "maximum": 9223372036854775807 },
+        "headroomBitsMin": { "type": "integer", "minimum": 0, "maximum": 63 },
+        "divergencePermilleMax": { "$ref": "#/$defs/permille" },
+        "rejectedMax": { "type": "integer", "minimum": 0, "maximum": 20000 }
+      }
+    },
+    "scenario": {
+      "allOf": [
+        { "$ref": "urn:rea:contract:scenario:0.2.0" },
+        { "properties": { "commands": { "maxItems": 0 } } }
+      ]
+    }
+  },
+  "$defs": {
+    "label": { "type": "string", "pattern": "^[a-z][a-z0-9.-]{0,63}$" },
+    "permille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+    "parameterName": {
+      "enum": ["xpScale", "xpExponent", "healthBase", "healthPerVitality", "healthPerLevel", "energyBase", "energyPerIntellect",
+        "energyPerLevel", "attackPerStrength", "attackPerAgility", "attackPerLevel", "defensePerVitality", "defensePerAgility",
+        "damageBase", "rollRange", "mitigation", "healPerIntellect", "healPerLevel", "rewardPercent"]
+    },
+    "parameters": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/parameterName" },
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 1000000000 }
+    }
+  }
+}

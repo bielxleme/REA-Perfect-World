@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- LOTE-040 (B4): Simulation Lab. Depende só dos contratos (e, por eles, do Core); sem pacote novo. -->
+  <ItemGroup>
+    <ProjectReference Include="../Rea.Contracts/Rea.Contracts.csproj" />
+  </ItemGroup>
+</Project>

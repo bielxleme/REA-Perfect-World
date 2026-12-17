@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.52-lot039 (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.53-lot040 (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 17/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -15,6 +15,10 @@
 ## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.42-lot032-r1`)
 
 Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+
+## LOTE-040 — B4, Simulation Lab experimental `0.0.1-D` (17/12/2026, documentação `0.1.53-lot040`)
+
+`IMPLEMENTED / VERIFIED_WITH_CAVEATS`, somente com dados sintéticos. Simulation Lab headless fora do Game Core: lotes com sementes determinísticas, comparação de conjuntos de fórmulas versionados e varredura de parâmetros, métricas exatas, indicadores configuráveis, replay e retomada por checkpoint. Sem fidelidade ao PW nem equilíbrio declarado. B5, B6 e P6 não autorizados. [Registro](history/LOT-040-CONSOLIDATION.md).
 
 ## LOTE-039 — B3, persistência experimental `0.0.1-C` (17/12/2026, documentação `0.1.52-lot039`)
 

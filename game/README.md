@@ -1,7 +1,7 @@
-# REA — jogo (`0.0.1-C`, persistência experimental)
+# REA — jogo (`0.0.1-D`, Simulation Lab experimental)
 
-**Estado:** `EXPERIMENTAL`, somente dados sintéticos (LOTE-037 a LOTE-039). Nada aqui é dado, regra ou constante do Perfect World.
-Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLIDATION.md) (fundação) e [LOTE-038](../history/LOT-038-CONSOLIDATION.md) (B2), [LOTE-039](../history/LOT-039-CONSOLIDATION.md) (B3, com uso do `Rea.SaveTool`). Fórmulas: [`rea.synthetic.basic 1.0.0`](../mathematics/LOTE-038-SYNTHETIC-FORMULAS.md).
+**Estado:** `EXPERIMENTAL`, somente dados sintéticos (LOTE-037 a LOTE-040). Nada aqui é dado, regra ou constante do Perfect World.
+Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLIDATION.md) (fundação) e [LOTE-038](../history/LOT-038-CONSOLIDATION.md) (B2), [LOTE-039](../history/LOT-039-CONSOLIDATION.md) (B3, com uso do `Rea.SaveTool`), [LOTE-040](../history/LOT-040-CONSOLIDATION.md) (B4, com uso do `Rea.SimTool`). Fórmulas: [`rea.synthetic.basic 1.0.0`](../mathematics/LOTE-038-SYNTHETIC-FORMULAS.md) e [Simulation Lab](../mathematics/LOTE-040-SIMLAB-FORMULAS-AND-METRICS.md).
 
 ## Estrutura
 
@@ -13,8 +13,11 @@ Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLID
 | `src/Rea.Headless` | `Rea.Headless <cenario.json>`: `0` aceito, `2` recusado | Contracts |
 | `src/Rea.Persistence` | Saves SQLite WAL (`rea.save 0.1.0`): transações, integridade, migração e recuperação | Contracts, Microsoft.Data.Sqlite |
 | `src/Rea.SaveTool` | Salvar, avançar, retomar e recuperar pela linha de comando | Persistence |
-| `tests/Rea.Core.Tests`, `tests/Rea.Persistence.Tests` | xunit.v3 | Contracts, Persistence |
-| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result`, versões `0.1.0` (grade) e `0.2.0` (B2) | — |
+| `src/Rea.SimLab` | B4: lotes com sementes, fórmulas paramétricas, métricas exatas, relatório, checkpoints | Contracts (sem SQLite) |
+| `src/Rea.SimTool` | Executar, verificar, reproduzir e exportar experimentos pela linha de comando | SimLab |
+| `tests/Rea.Core.Tests`, `tests/Rea.Persistence.Tests`, `tests/Rea.SimLab.Tests` | xunit.v3 | Contracts, Persistence, SimLab |
+| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result` (`0.1.0`, `0.2.0`), `rea.save 0.1.0`, `rea.simlab.experiment` e `rea.simlab.report` `0.1.0` | — |
+| `simlab/` | Experimento sintético de referência (`duel-basic.json`) | — |
 | `fixtures/` | Entradas sintéticas válidas e inválidas, com o código de erro esperado | — |
 | `tools/` | CI local, execução contida, validador independente e seus testes | toolkit (só importação) |
 
@@ -43,3 +46,16 @@ Se o restore falhar com acesso a soquete proibido, o firewall do host está bloq
 ## Contratos
 
 Mudança incompatível cria nova versão de schema; as anteriores são preservadas. O executável escolhe pela `version` declarada: `0.2.0` segue o contrato B2; todo o resto, o `0.1.0`. `integer` segue o JSON Schema (`1.0` é aceito) e é lido do texto, sem arredondamento: `1.0000000000000000000000000000001` e `1e-400` são recusados. Nível, XP e recompensa (`0.2.0`) são texto decimal de precisão arbitrária. Chaves duplicadas, comentários, vírgula final, `NaN` e documentos acima de 1 MiB são recusados.
+
+## Simulation Lab (B4)
+
+A partir de `game/`, após o build:
+
+```powershell
+dotnet src/Rea.SimTool/bin/Release/net10.0/Rea.SimTool.dll run simlab/duel-basic.json report.json --checkpoint lab.ckpt --budget 50
+dotnet src/Rea.SimTool/bin/Release/net10.0/Rea.SimTool.dll verify simlab/duel-basic.json report.json
+dotnet src/Rea.SimTool/bin/Release/net10.0/Rea.SimTool.dll export simlab/duel-basic.json 0 3 run.json   # cenário 0.2.0 da rodada
+python -B tools/validate_simlab.py simlab/duel-basic.json report.json
+```
+
+`run` devolve `3` enquanto faltar rodada (checkpoint salvo; repita o comando para continuar) e `0` ao gravar o relatório. Ctrl+C descarta a rodada em curso, salva o checkpoint e sai com `3`. Um segundo processo no mesmo checkpoint é recusado (`BUSY`).

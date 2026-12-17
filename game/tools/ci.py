@@ -7,6 +7,7 @@ Cada etapa roda sozinha, no perfil Econômico.
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -17,9 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contained  # noqa: E402
 
 GAME = Path(__file__).resolve().parent.parent
+# Um único nó do MSBuild: mais nós passam da cota de processos do perfil Econômico (LOTE-040).
+RESTORE_FLAGS = ["-m:1", "-nodeReuse:false"]
 BUILD_FLAGS = ["-c", "Release", "--nologo", "-m:1", "-nodeReuse:false", "-p:UseSharedCompilation=false"]
-ASSEMBLIES = ("Rea.Core", "Rea.Contracts", "Rea.Headless", "Rea.Persistence", "Rea.SaveTool")
-PROJECTS = 7
+ASSEMBLIES = ("Rea.Core", "Rea.Contracts", "Rea.Headless", "Rea.Persistence", "Rea.SaveTool", "Rea.SimLab", "Rea.SimTool")
+PROJECTS = 10
 steps = []
 
 
@@ -55,10 +58,17 @@ def main():
     })
 
     version = contained.text(step("sdk", [dotnet, "--version"])).strip()
-    step("restore", [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel"])
-    listing = step("vulnerabilities", [dotnet, "list", "Rea.slnx", "package", "--vulnerable", "--include-transitive",
-                                       "--format", "json"], show=False)
-    report = json.loads(listing)
+    step("restore", [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel", *RESTORE_FLAGS])
+    # Um projeto por vez (LOTE-040): a listagem da solução inteira abre nós do MSBuild além da cota
+    # de processos do perfil Econômico. A soma dos relatórios é conferida como antes.
+    projects = re.findall(r'<Project Path="([^"]+)"', (GAME / "Rea.slnx").read_text(encoding="utf-8"))
+    report = {"problems": [], "projects": []}
+    for project in projects:
+        listing = step(f"vulnerabilities {Path(project).stem}", [dotnet, "list", project, "package", "--vulnerable",
+                                                                 "--include-transitive", "--format", "json"], show=False)
+        part = json.loads(listing)
+        report["problems"] += part.get("problems", [])
+        report["projects"] += part.get("projects", [])
     # Auditoria que não alcançou a fonte ou não listou todos os projetos não vale como "sem alertas".
     if report.get("problems") or len(report.get("projects", [])) != PROJECTS:
         raise SystemExit(f"CI failed: vulnerability audit incomplete: {report.get('problems')}")
@@ -72,6 +82,7 @@ def main():
     step("build", [dotnet, "build", "Rea.slnx", "--no-restore", "--no-incremental", *BUILD_FLAGS])
     step("tests", [dotnet, dll(GAME, "Rea.Core.Tests", "tests")])
     step("persistence-tests", [dotnet, dll(GAME, "Rea.Persistence.Tests", "tests")])
+    step("simlab-tests", [dotnet, dll(GAME, "Rea.SimLab.Tests", "tests")])
     step("contained-tests", [python, "-I", "-B", "tools/test_contained.py"])
     step("validator-tests", [python, "-I", "-B", "tools/test_validate_contracts.py"])
 
@@ -97,11 +108,17 @@ def main():
         step("interruption", [python, "-I", "-B", "tools/test_interruption.py", dotnet, saves])
         results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db"]
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])
+        # B4: determinismo entre processos, execução incremental, morte do processo, replay no Headless.
+        lab = temp / "simlab"
+        step("simlab-end-to-end", [python, "-I", "-B", "tools/test_simlab.py", dotnet, lab])
+        step("independent-simlab-validation", [python, "-I", "-B", "tools/validate_simlab.py", "simlab/duel-basic.json",
+                                               lab / "report.json", "--replay", "0", "3", lab / "replay-0-3.json",
+                                               "--replay", "0", "3", lab / "headless-0-3.json"])
 
         if "--reproducible" in sys.argv:
             copy = temp / "other-path" / "game"
             shutil.copytree(GAME, copy, ignore=shutil.ignore_patterns("bin", "obj", ".venv", "artifacts", "__pycache__"))
-            step("clean-restore", [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel"], cwd=copy)
+            step("clean-restore", [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel", *RESTORE_FLAGS], cwd=copy)
             step("clean-build", [dotnet, "build", "Rea.slnx", "--no-restore", *BUILD_FLAGS], cwd=copy, show=False)
             first, second = digests(GAME), digests(copy)
             print("assemblies:", json.dumps(first, indent=1))
