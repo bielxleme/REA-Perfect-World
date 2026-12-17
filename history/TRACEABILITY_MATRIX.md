@@ -7,6 +7,7 @@
 | Validação independente dos schemas (C8) | SRC-036 | PARTIAL | Executada com ressalvas; D01–D08 abertos; plano R1 `PLANNED` |
 | Correção D01–D08 (LOTE-034-R1; D01=C, D03=C) | SRC-037 | PARTIAL | Implementada e verificada com dados sintéticos, com ressalvas; substitui a situação "abertos" da linha anterior |
 | Contenção do TK-01, versões, verificação do R1 e perfil Econômico (LOTE-034-R2) | SRC-038 | PARTIAL | Implementada e verificada com dados sintéticos, com ressalvas; resolve a ressalva de venv do R1 |
+| Decisões D35-01–D35-07, emendas DEC-026/027 e roadmap com gates (LOTE-035) | SRC-040 | APPROVED | Recorte inicial, antecipação e lotes `PROPOSED`; divergências da D35-04 e voo/água na `0.1.0` `PENDING` |
 | Bloqueadores P01–P04 do TK-01 (LOTE-034-R3) | SRC-039 | PARTIAL | Implementados e verificados com dados sintéticos, com ressalvas; substituem a criação suspensa e o job-âncora do R2 |
 | DEC-001 a DEC-005 | SRC-005; SRC-001 | PARTIAL | Seleções C/D/B/C/D e respostas de aprovação visíveis na conversa original; texto mecânico preservado em SRC-001; consulte `recovery_batches/LOT-01.md` |
 | DEC-006 a DEC-009 | SRC-005; SRC-001 | PARTIAL | Escolhas D e respostas formais visíveis no Lote 2; texto mecânico preservado em SRC-001; sem transcrição bruta ou anexos |

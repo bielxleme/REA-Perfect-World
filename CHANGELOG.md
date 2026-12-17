@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.48-lot035 — Decisões D35, roadmap do jogo e gates
+
+- formalizadas as decisões [D35-01–D35-07](decisions/LOT-035-DECISIONS.md) (`APPROVED`): `0.0.1` demonstração jogável, `0.1.0` primeira versão jogável oficial, frentes paralelas, recorte inicial do PW Reference, TK-AC essenciais, ferramentas externas isoladas sem GPL, adiamentos e rota direta controlada;
+- emendas anexadas às DEC-026 e DEC-027, preservando os textos anteriores; critérios C6/C2 do TK-03 atualizados; TK-03 segue `PARTIAL`;
+- [roadmap e gates](governance/roadmap/ROADMAP-AND-GATES.md) com recorte inicial, antecipação da `0.0.1` e lotes A1–A6/B1–B6 (`PROPOSED`);
+- divergências da D35-04 (AC01, AC05, AC11, SKIP) e voo/água na `0.1.0` registradas como `PENDING`;
+- sem implementação, extração, P6, processamento real pelo TK-01 ou execução de ferramentas externas.
+
 ## v0.1.47-lot034-r3 — Bloqueadores críticos do TK-01
 
 - falha na consulta de RAM interrompe a execução; encerramento de processos verificado e comprovado;

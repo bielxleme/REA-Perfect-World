@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.47-lot034-r3",
+  "documentationVersion": "0.1.48-lot035",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -307,6 +307,14 @@
       "reviewedOn": "2026-12-17",
       "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: blockers P01-P04 of TK-01 corrected with synthetic data; no authorization for real processing.",
       "auditPath": "history/LOT-034-R3-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-040",
+      "kind": "lot-035-owner-decisions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-17",
+      "result": "APPROVED: decisions D35-01 to D35-07, amendments to DEC-026/027, game roadmap and gates; initial PW Reference cut, anticipation and lots PROPOSED; no implementation, extraction, P6 or external tool execution.",
+      "auditPath": "history/LOT-035-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -573,6 +581,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-034-R3-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-034-R3-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-035",
+      "scope": "Owner decisions D35-01 to D35-07, DEC-026/027 amendments, game roadmap with gates and two parallel fronts",
+      "source": "SRC-040",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-035-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-035-CONSOLIDATION.md"
     }
   ],
   "decisions": [

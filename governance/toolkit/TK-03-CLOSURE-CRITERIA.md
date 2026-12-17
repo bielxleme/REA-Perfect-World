@@ -22,4 +22,6 @@ A lista de requisitos essenciais do C6 ainda não está definida; depende de dec
 
 **Situação de C8 (LOTE-034-R2):** validadores atuais comparados com os anteriores à centralização, versões atualizadas e revalidação repetida com dados sintéticos ([registro](../../history/LOT-034-R2-CONSOLIDATION.md)). Não há promoção de `V01..V10`.
 
+**C6 e C2 (LOTE-035, `SRC-040`):** os essenciais foram definidos na [D35-04](../../decisions/LOT-035-DECISIONS.md): `TK-AC-01`–`05`, `10`–`12`, `14`, `15`, sem ressalva substitutiva; `06`–`09` e `13` admitem ressalva aprovada. Divergências de redação em AC01, AC05 e AC11, e a aceitação de SKIP em AC02/15, estão `PENDING`. O AC10 essencial exige execução real medida, ainda não autorizada. Os adiamentos aprovados na D35-06 estão registrados no mesmo arquivo e cumprem o C2 para os itens listados. O TK-03 segue `PARTIAL`.
+
 Cumprir os critérios não comprova fidelidade ao PW original. O encerramento exige declaração explícita do proprietário.

@@ -23,3 +23,7 @@
 ## Outras limitações conhecidas (fora do backlog acima)
 
 Estão nas ressalvas do [LOTE-034-R3](../../history/LOT-034-R3-CONSOLIDATION.md#6-ressalvas) e nos registros dos lotes anteriores.
+
+## LOTE-035
+
+P05–P07 não são bloqueadores gerais do jogo ([D35-07](../../decisions/LOT-035-DECISIONS.md)). Eles bloqueiam somente o uso do TK-01 em processamento real, que continua sem autorização.

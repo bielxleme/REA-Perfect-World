@@ -31,3 +31,7 @@ pendentes.
 ## Adendo LOTE-032
 
 TK-03 está `PARTIAL`: E01–E12 têm extração e conversão estrutural; P6 e fontes restantes estão abertos. TK-05 a TK-13 não mudam. Encerramento: [critérios](TK-03-CLOSURE-CRITERIA.md) (`APPROVED` no LOTE-032-R1), preservando `TK-AC-01..15` e `V01..V10`. Planejamento: [próximos lotes](TK-03-NEXT-LOTS.md).
+
+## Adendo LOTE-035
+
+TK-05 a TK-12 completos estão adiados ([D35-06](../../decisions/LOT-035-DECISIONS.md)): só são desenvolvidos os módulos exigidos pelo caminho crítico do [roadmap do jogo](../roadmap/ROADMAP-AND-GATES.md). Os estados da tabela acima não mudam. Essenciais do `TK-AC` definidos na D35-04, com as definições acima preservadas.

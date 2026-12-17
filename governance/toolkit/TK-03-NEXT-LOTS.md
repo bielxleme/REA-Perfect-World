@@ -33,3 +33,5 @@ E02 e E04 têm apenas backlog de referências; E01, E03, E09 e E12 não têm pla
 **LOTE-034-R1:** autorizado e executado com ressalvas ([registro](../../history/LOT-034-R1-CONSOLIDATION.md)). Pendente de autorização própria: contenção dos workers do TK-01 quando executado a partir de um venv.
 
 Ordem recomendada: 1 → 2 → 3 → extrações priorizadas → 4.
+
+**LOTE-035:** a ordem acima é subordinada ao [roadmap do jogo](../roadmap/ROADMAP-AND-GATES.md). Mapas de outras instâncias, arquivos auxiliares, `gshop` (E05), leilão e territórios (E12) foram adiados com justificativa aprovada ([D35-06](../../decisions/LOT-035-DECISIONS.md)). As demais fontes do item 3 seguem sem adiamento. P6 só onde a Frente A exigir.
