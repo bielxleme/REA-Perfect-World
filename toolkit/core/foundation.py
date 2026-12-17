@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-TOOLKIT_VERSION = "0.0.0"
+TOOLKIT_VERSION = "0.1.0"
 CONTRACT_VERSION = "0.1"
 SCHEMA_VERSION = "0.1"
 OPERATING = frozenset({"PENDING", "RUNNING", "PAUSED", "COMPLETED", "PARTIAL", "FAILED", "BLOCKED", "CANCELLED", "SKIPPED", "CACHED"})
@@ -66,10 +66,16 @@ def _inside(child: Path, parent: Path) -> bool:
 
 @dataclass(frozen=True)
 class ResourceProfile:
+    """CPU, memory and process count are limits of one Job Object, shared by every worker of a wave.
+
+    ``max_processes`` is a ceiling: a wave is limited to what its tasks actually need.  The two
+    free-memory floors are host conditions to start and to keep running; zero means none declared.
+    """
     name: str; cpu_percent: int; worker_memory_mb: int; max_tasks: int; timeout_minutes: int; enforced: bool = False
+    max_processes: int = 8; min_free_start_mb: int = 0; min_free_run_mb: int = 0
 
 
-PROFILES = {"economic": ResourceProfile("economic", 25, 512, 1, 15), "balanced": ResourceProfile("balanced", 50, 2048, 2, 30), "intensive": ResourceProfile("intensive", 80, 4096, 4, 60)}
+PROFILES = {"economic": ResourceProfile("economic", 25, 512, 1, 15, min_free_start_mb=2048, min_free_run_mb=1024), "balanced": ResourceProfile("balanced", 50, 2048, 2, 30), "intensive": ResourceProfile("intensive", 80, 4096, 4, 60)}
 
 
 @dataclass(frozen=True)

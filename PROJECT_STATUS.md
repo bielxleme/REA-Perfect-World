@@ -1,8 +1,8 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.45-lot034-r1 (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.46-lot034-r2 (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
-**Atualizado em:** 16/12/2026
+**Atualizado em:** 17/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
 ### Cabeçalho histórico (LOTE-020)
@@ -15,6 +15,10 @@
 ## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.42-lot032-r1`)
 
 Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+
+## LOTE-034-R2 — contenção do TK-01, versões e verificação (17/12/2026, documentação `0.1.46-lot034-r2`)
+
+`IMPLEMENTED / VERIFIED_WITH_CAVEATS`, somente com dados sintéticos: workers contidos sob interpretador base e venv, versões incrementadas, perfil Econômico formalizado, `203` testes sem falhas. A ressalva sobre venv no adendo do R1 abaixo está resolvida. O TK-03 segue `PARTIAL`. [Registro](history/LOT-034-R2-CONSOLIDATION.md).
 
 ## LOTE-034-R1 — correção da validação de schemas (16/12/2026, documentação `0.1.45-lot034-r1`)
 

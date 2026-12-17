@@ -205,6 +205,7 @@
 - [Consolidação LOTE-034](history/LOT-034-CONSOLIDATION.md)
 - [Plano corretivo LOTE-034-R1](governance/toolkit/TK-03-LOT-034-R1-PLAN.md)
 - [Consolidação LOTE-034-R1](history/LOT-034-R1-CONSOLIDATION.md)
+- [Consolidação LOTE-034-R2](history/LOT-034-R2-CONSOLIDATION.md)
 - [Backlog de referências de criaturas](governance/toolkit/TK-03-E04-CREATURE-REFERENCE-BACKLOG.md)
 - [Consolidação LOTE-020](history/LOT-020-CONSOLIDATION.md)
 - [Checkpoint LOTE-020](history/LOT-020-CHECKPOINT.md)

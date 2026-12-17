@@ -20,4 +20,6 @@ A lista de requisitos essenciais do C6 ainda não está definida; depende de dec
 
 **Situação de C8 (LOTE-034-R1):** D01–D08 corrigidos e a validação independente reexecutada com dados sintéticos ([registro](../../history/LOT-034-R1-CONSOLIDATION.md)); permanecem as ressalvas ali registradas. A avaliação do encerramento continua com o proprietário.
 
+**Situação de C8 (LOTE-034-R2):** validadores atuais comparados com os anteriores à centralização, versões atualizadas e revalidação repetida com dados sintéticos ([registro](../../history/LOT-034-R2-CONSOLIDATION.md)). Não há promoção de `V01..V10`.
+
 Cumprir os critérios não comprova fidelidade ao PW original. O encerramento exige declaração explícita do proprietário.

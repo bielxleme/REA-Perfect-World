@@ -19,7 +19,7 @@ from typing import Any, Iterable
 from toolkit.core.foundation import canonical, sha256
 
 EXTRACTOR_ID = "tk04.elements-selective"
-EXTRACTOR_VERSION = "0.4.0"
+EXTRACTOR_VERSION = "0.5.0"
 ELEMENTS_VERSION = 0x30000007
 
 

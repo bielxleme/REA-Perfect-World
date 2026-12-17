@@ -28,7 +28,7 @@ from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
 from toolkit.validation.schema_check import matches_both_envelopes, validate_file
 
 EXTRACTOR_ID = "tk03.tasks-selective"
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 TASKS_SOURCE_BYTES = 20_784_995
 TASKS_SOURCE_SHA256 = "2c37bd5a069747efc8924c7139a9b1dc692622000e2a62cc163ea8312ffffaf2"
 TASKS_MAGIC = 0x93858361

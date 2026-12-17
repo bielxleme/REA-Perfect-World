@@ -197,7 +197,7 @@ class PromotionDecision:
 
 class ResourceValidator:
     """Deterministic policy evaluator for synthetic resources and contracts."""
-    implementation_version = "0.1.0"
+    implementation_version = "0.2.0"
 
     def __init__(self, registry: ValidatorRegistry | None = None) -> None:
         self.registry = registry or ValidatorRegistry()

@@ -77,3 +77,13 @@ fa0a61cbffd3bf0f75d602568ad77149e15064330233225610054e984f5f61b2 snapshot.py
 ```
 
 O checkpoint completo, com todas as dependências e o commit, fica no laboratório privado.
+
+## Errata anexada pelo LOTE-034-R2 (17/12/2026)
+
+O texto acima é preservado como registrado. Correções e esclarecimentos:
+
+1. **Seção 3, "Restam 52":** são 52 em cada conjunto, não 52 no total. No replay de 1.812 casos (1.809 originais e 3 complementares) houve 1.760 concordâncias e 52 divergências (44 D05 e 8 D06). Nos 1.848 casos novos, outro conjunto, houve também 52 divergências (44 D05 e 8 D06).
+2. **Seção 6, ressalva 1:** resolvida no [LOTE-034-R2](LOT-034-R2-CONSOLIDATION.md).
+3. **Seção 6, ressalva 4:** as versões foram incrementadas no LOTE-034-R2.
+4. **Seção 8:** omitiu o script privado `explain_diff.py`, que consta no checkpoint (`6209e8c13e7b675f12ffc17703bffe5d55c26c4fdc7d607c4e9301e7c1a0925f`). Sua criação está documentada no R2.
+5. **Checkpoint privado:** a entrada `*CHECKPOINT-SHA256.txt` usa caminho relativo ambíguo; refere-se ao checkpoint da pasta do LOTE-034, não ao próprio arquivo.

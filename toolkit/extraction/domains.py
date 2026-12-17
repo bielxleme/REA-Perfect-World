@@ -19,7 +19,7 @@ from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
 from toolkit.extraction.extradrops import _digest, _write_private
 from toolkit.validation.schema_check import validate_file
 
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 LAYOUT_BASIS = "EMPIRICAL_BYTE_ANALYSIS"
 DATA_MAGIC = b"MOXB"
 NAME_BYTES = 32  # fixed buffer observed as zero-terminated UTF-16LE

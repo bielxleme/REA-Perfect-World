@@ -20,7 +20,7 @@ from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
 from toolkit.extraction.extradrops import _digest, _write_private, float32_field
 from toolkit.validation.schema_check import validate_file
 
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 # record layout: (leading int32 field names, vector field names); vertex records append count x vec3
 PRECINCT_INTS = ("priority_raw_i32", "dst_instance_id_raw_i32", "src_instance_id_raw_i32", "domain_id_raw_i32")
 BOX_INTS = ("instance_id_raw_i32", "src_instance_id_raw_i32", "level_limit_raw_i32")

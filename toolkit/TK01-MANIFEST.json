@@ -7,6 +7,20 @@
   "tests": {"total": 24, "passed": 22, "skipped": 2, "skips": ["symlink fixture unavailable without Windows privilege", "reparse-point fixture unavailable without Windows privilege"]},
   "resource_enforcement": {"mechanism": "Windows Job Object", "scope": "aggregate worker wave and subprocesses", "verified": ["CPU", "memory", "concurrency", "timeout"], "fallback": "BLOCKED", "workspace_exclusivity": "atomic execution lock"},
   "demonstrations": 20,
+  "containment": {
+    "lot": "LOT-034-R2",
+    "revision": "v0.1.46-lot034-r2",
+    "processor_version": "0.2.0",
+    "tests": {"suite_total": 203, "passed": 199, "skipped": 4},
+    "verified": ["assignment before execution", "no suspended orphan", "base interpreter under venv", "read-back of job limits", "free-memory floors"],
+    "hashes": "SHA-256 of LF-normalized content; earlier entries describe their own lots, and interfaces/cli.py already differed from the artifact list before this lot",
+    "artifacts": [
+      {"path": "batch/processor.py", "sha256": "702499790618B746453D6FEF23208716EC820F87D10631E5B1B525153433CF13"},
+      {"path": "tests/test_tk01_control.py", "sha256": "F08A284F71C76B1B99C2FA1C6293F5591B2456F60231EE8F904F94AC3538D6F7"},
+      {"path": "tests/test_tk14.py", "sha256": "974FDF63C3F02373BD1FA5655B9A8930EDEF068BBB7581E36F009464F599A3FA"},
+      {"path": "TK01-IMPLEMENTATION.md", "sha256": "DA13DFBCF9533558304680AAF63351E5F6A3239C9ECBFB6546188288EC9AB61F"}
+    ]
+  },
   "stabilization": {"lot": "LOT-030", "revision": "v0.1.39-lot030-r1", "tests": {"tk01_total": 40, "passed": 39, "skipped": 1, "repeated_runs": 5}, "verified": ["active-task protection", "cross-process pause/cancel/stop", "interrupted-coordinator recovery", "no orphan workers", "persisted sanitized failure cause", "explicit recovery of failed tasks"], "controls": "cooperative at synthetic worker safe points", "hashes": "SHA-256 of LF-normalized content"},
   "artifacts": [
     {"path": "batch/__init__.py", "sha256": "D7123C549CA901C23FE1E06DE0EDFAE27077AEE0B73C1F1DA24C585C03BC6A5D"},

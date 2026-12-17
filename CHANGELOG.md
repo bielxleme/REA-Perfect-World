@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.46-lot034-r2 — Contenção do TK-01, versões e verificação do R1
+
+- workers do TK-01 contidos antes do trabalho, sob interpretador base ou venv; contenção não comprovada bloqueia a execução;
+- perfil Econômico formalizado, com teto de processos e pisos de RAM livre; abaixo de 2.048 MiB livres a onda não inicia;
+- versões incrementadas nos componentes alterados e incluídas na identidade do cache; contratos e schemas seguem `0.1`;
+- `test_tk14.py` (suíte: `203` testes, `0 FAIL`, `4 SKIP`); errata anexada ao registro do R1.
+
 ## v0.1.45-lot034-r1 — Correção da validação de schemas
 
 - interpretador único `toolkit/validation/schema_check.py` usado pelos nove validadores de catálogo; leitura, validação e serialização JSON rejeitam não finitos; o conversor recusa classificação fora do contrato em 13 catálogos;

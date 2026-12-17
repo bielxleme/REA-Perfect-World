@@ -23,7 +23,7 @@ from toolkit.extraction.elements import ElementsSafetyError, PrivateRecordStore,
 from toolkit.validation.schema_check import matches_both_envelopes, validate_file
 
 EXTRACTOR_ID = "tk03.npcgen-selective"
-EXTRACTOR_VERSION = "0.2.0"
+EXTRACTOR_VERSION = "0.3.0"
 NPCGEN_SOURCE_BYTES = 2_217_119
 NPCGEN_SOURCE_SHA256 = "4217fc2e3a584dddfa1eedeb66b89ba32bb6d4d16c74176ddf8b5fc7243670c4"
 NPCGEN_HEADER_BYTES = 20

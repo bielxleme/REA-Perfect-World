@@ -19,7 +19,7 @@ from toolkit.extraction.extradrops import _digest, _write_private, float32_field
 from toolkit.validation.schema_check import validate_file
 
 EXTRACTOR_ID = "tk03.paths-selective"
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 PATHS_SOURCE_BYTES = 200_384
 PATHS_SOURCE_SHA256 = "64f4c519a3e78978db0c6d222c3ce85c5fec624e7203cd14e2c29e91a89e77a4"
 PATHS_FILE_VERSION = 1

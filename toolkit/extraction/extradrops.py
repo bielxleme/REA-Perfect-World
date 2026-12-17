@@ -21,7 +21,7 @@ from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
 from toolkit.validation.schema_check import validate_file
 
 EXTRACTOR_ID = "tk03.extradrops-selective"
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 EXTRADROPS_SOURCE_BYTES = 39_352
 EXTRADROPS_SOURCE_SHA256 = "d1035f273e6f1998d96a1fb131ee12c7ed63f3c9cda57c055d0cbff5a063a768"
 EXTRADROPS_VERSION = 1

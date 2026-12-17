@@ -36,6 +36,12 @@ O exemplo é uma especificação `PROPOSED`, não schema implementado. Especiali
 - `NaN`, infinitos e estouros numéricos não são JSON e são rejeitados na leitura, validação e serialização;
 - classificação fora do enum do schema é recusada pelo produtor, nunca reescrita.
 
+## Versão de componente e identidade do cache (LOTE-034-R2)
+
+- mudança de comportamento de um extrator, conversor, validador ou coordenador incrementa a versão desse componente; as versões de contrato e schema só mudam quando o formato muda;
+- as versões envolvidas fazem parte da identidade do cache: um resultado de outra versão não é reaproveitado;
+- artefatos históricos permanecem legíveis e inalterados; a versão e os hashes derivados dela descrevem quem os produziu e não são recalculados.
+
 ## Separação obrigatória
 
 A IR de referência do Perfect World preserva procedência, valores e incerteza. Transformações destinadas ao REA são artefatos distintos, exigem autorização e não podem sobrescrever a IR de referência.

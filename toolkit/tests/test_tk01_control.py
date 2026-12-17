@@ -278,7 +278,7 @@ class TK01ControlTests(unittest.TestCase):
 
     def run_fake_worker(self, process: FakeProcess, task_id: str) -> tuple[BatchProcessor, str]:
         processor = self.processor(); processor.submit(self.task(task_id))
-        with patch("toolkit.batch.processor.subprocess.Popen", return_value=process), patch.object(WindowsJob, "assign"):
+        with patch.object(BatchProcessor, "_launch_contained", return_value=process):
             return processor, processor.run_ready()[task_id]
 
     def test_long_traceback_keeps_the_final_cause_without_private_paths(self) -> None:

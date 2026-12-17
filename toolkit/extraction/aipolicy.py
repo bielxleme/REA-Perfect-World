@@ -25,7 +25,7 @@ from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
 from toolkit.validation.schema_check import matches_both_envelopes, validate_file
 
 EXTRACTOR_ID = "tk03.aipolicy-selective"
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"
 AIPOLICY_SOURCE_BYTES = 231_898
 AIPOLICY_SOURCE_SHA256 = "e4a0d4eabf6a9b02dfae1567978d37562d62ebc2055a5f36047989d7b487d3d6"
 AIPOLICY_HEADER_BYTES = 8

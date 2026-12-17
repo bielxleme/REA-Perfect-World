@@ -20,7 +20,7 @@ from typing import Any
 from toolkit.core.foundation import canonical, load_json, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
-CONVERTER_VERSION = "0.11.0"
+CONVERTER_VERSION = "0.12.0"
 DOMAIN_LAYOUTS = {"domain_data_catalog": "DOMAIN_DATA_ENTRY", "domain_sev_catalog": "DOMAIN_SEV_ENTRY"}
 TERRITORY_LAYOUTS = {"precinct_catalog": (6, {"PRECINCT"}), "region_catalog": (5, {"REGION", "TRANSBOX"})}
 SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-ir", "item_common": "json-ir", "weapon": "json-ir", "armor": "json-ir", "accessory": "json-ir", "equipment_addon": "json-ir", "recipe_major_type": "json-ir", "recipe_sub_type": "json-ir", "recipe_essence": "json-ir", "monster_type": "json-ir", "monster_essence": "json-ir", "premium_shop_catalog": "json-ir", "npcgen_catalog": "json-ir", "aipolicy_catalog": "json-ir", "tasks_catalog": "json-ir", "extra_drops_catalog": "json-ir", "path_catalog": "json-ir",

@@ -28,6 +28,8 @@ E02 e E04 têm apenas backlog de referências; E01, E03, E09 e E12 não têm pla
 
 **LOTE-034:** o item 2 foi executado com ressalvas ([registro](../../history/LOT-034-CONSOLIDATION.md)); a correção proposta é o [LOTE-034-R1](TK-03-LOT-034-R1-PLAN.md), não autorizado.
 
+**LOTE-034-R2:** autorizado e executado com ressalvas ([registro](../../history/LOT-034-R2-CONSOLIDATION.md)); resolve a contenção dos workers do TK-01 que a linha do R1 abaixo dava como pendente.
+
 **LOTE-034-R1:** autorizado e executado com ressalvas ([registro](../../history/LOT-034-R1-CONSOLIDATION.md)). Pendente de autorização própria: contenção dos workers do TK-01 quando executado a partir de um venv.
 
 Ordem recomendada: 1 → 2 → 3 → extrações priorizadas → 4.
