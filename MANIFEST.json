@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.50-lot037",
+  "documentationVersion": "0.1.51-lot038",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -331,6 +331,14 @@
       "reviewedOn": "2026-12-17",
       "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: experimental 0.0.1-A foundation in game/ with synthetic data only; .NET SDK 10.0.405 verified; 36 tests and 34 independent contract checks passed; reproducible build; no PW data, no B2, no P6.",
       "auditPath": "history/LOT-037-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-043",
+      "kind": "lot-038-owner-decisions-and-local-synthetic-implementation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-17",
+      "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: corrective subcheckpoint (exact integers in C# and Python, contained.py review) and B2 synthetic rules with 0.2.0 contracts; 147 tests and 112 independent checks passed; reproducible build; GameLattice not adopted; no PW data, no B3/B4, no P6.",
+      "auditPath": "history/LOT-038-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -621,6 +629,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-037-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-037-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-038",
+      "scope": "Front B2: synthetic 0.0.1-B rules (character, creature, combat, items, equipment, XP and uncapped levels) with EXPERIMENTAL pluggable formulas and 0.2.0 contracts, after a corrective subcheckpoint",
+      "source": "SRC-043",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-038-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-038-CONSOLIDATION.md"
     }
   ],
   "decisions": [

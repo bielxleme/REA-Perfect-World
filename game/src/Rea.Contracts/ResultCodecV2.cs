@@ -1,0 +1,299 @@
+using System.Buffers;
+using System.Globalization;
+using System.Numerics;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Rea.Core.Rpg;
+
+namespace Rea.Contracts;
+
+/// <summary>
+/// Escrita canônica de <c>contracts/result-0.2.schema.json</c>: sem espaços, ordem fixa, inteiros de
+/// precisão arbitrária (nível, XP, recompensa, estado do PRNG) como texto decimal.
+/// </summary>
+public static class ResultCodecV2
+{
+    public const string Version = "0.2.0";
+
+    public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
+    {
+        try
+        {
+            var parsed = ScenarioCodecV2.Parse(scenario);
+            var (rules, state) = Battle.Start(parsed);
+            var events = new List<RpgEvent>(parsed.Commands.Count);
+            for (var index = 0; index < parsed.Commands.Count; index++)
+            {
+                (state, var produced) = Battle.Step(rules, state, parsed.Commands[index], index);
+                events.AddRange(produced);
+            }
+
+            return (true, Ok(rules, state, events));
+        }
+        catch (ContractViolation violation)
+        {
+            return (false, Rejected(violation.Code, violation.Path));
+        }
+        catch (RpgViolation violation)
+        {
+            return (false, Rejected(Code(violation.Error), violation.Path));
+        }
+    }
+
+    public static byte[] Ok(Rules rules, BattleState state, IReadOnlyList<RpgEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(events);
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Write(writer =>
+        {
+            writer.WriteStartObject();
+            Body(writer, rules, state, events);
+            writer.WriteEndObject();
+        })));
+
+        return Write(writer =>
+        {
+            Header(writer, "ok");
+            Body(writer, rules, state, events);
+            writer.WriteString("sha256", hash);
+            writer.WriteEndObject();
+        });
+    }
+
+    public static byte[] Rejected(string code, string path) => Write(writer =>
+    {
+        Header(writer, "rejected");
+        writer.WriteStartObject("error");
+        writer.WriteString("code", code);
+        writer.WriteString("path", path);
+        writer.WriteEndObject();
+        writer.WriteEndObject();
+    });
+
+    /// <summary>Nomes estáveis no contrato; os nove primeiros são os mesmos da 0.1.0.</summary>
+    public static string Code(RpgError error) => error switch
+    {
+        RpgError.InvalidSeed => "INVALID_SEED",
+        RpgError.InvalidWorld => "INVALID_WORLD",
+        RpgError.InvalidEntityCount => "INVALID_ENTITY_COUNT",
+        RpgError.TooManyCommands => "TOO_MANY_COMMANDS",
+        RpgError.DuplicateEntity => "DUPLICATE_ENTITY",
+        RpgError.EntityOutOfBounds => "ENTITY_OUT_OF_BOUNDS",
+        RpgError.UnknownEntity => "UNKNOWN_ENTITY",
+        RpgError.InvalidStep => "INVALID_STEP",
+        RpgError.MoveOutOfBounds => "MOVE_OUT_OF_BOUNDS",
+        RpgError.UnknownFormulas => "UNKNOWN_FORMULAS",
+        RpgError.DuplicateSkill => "DUPLICATE_SKILL",
+        RpgError.DuplicateItem => "DUPLICATE_ITEM",
+        RpgError.UnknownSkill => "UNKNOWN_SKILL",
+        RpgError.UnknownItem => "UNKNOWN_ITEM",
+        RpgError.InvalidDefinition => "INVALID_DEFINITION",
+        RpgError.EntityDefeated => "ENTITY_DEFEATED",
+        RpgError.NoTarget => "NO_TARGET",
+        RpgError.InvalidTarget => "INVALID_TARGET",
+        RpgError.OutOfRange => "OUT_OF_RANGE",
+        RpgError.SkillNotKnown => "SKILL_NOT_KNOWN",
+        RpgError.NotEnoughEnergy => "NOT_ENOUGH_ENERGY",
+        RpgError.ItemNotInInventory => "ITEM_NOT_IN_INVENTORY",
+        RpgError.WrongSlot => "WRONG_SLOT",
+        RpgError.LevelTooLow => "LEVEL_TOO_LOW",
+        RpgError.SlotEmpty => "SLOT_EMPTY",
+        RpgError.InventoryFull => "INVENTORY_FULL",
+        RpgError.NumericOverflow => "NUMERIC_OVERFLOW",
+        _ => throw new ArgumentOutOfRangeException(nameof(error)),
+    };
+
+    private static void Header(Utf8JsonWriter writer, string status)
+    {
+        writer.WriteStartObject();
+        writer.WriteString("contract", ResultCodec.Contract);
+        writer.WriteString("version", Version);
+        writer.WriteString("status", status);
+    }
+
+    private static void Body(Utf8JsonWriter writer, Rules rules, BattleState state, IReadOnlyList<RpgEvent> events)
+    {
+        writer.WriteNumber("tick", state.Tick);
+        writer.WriteStartObject("rules");
+        writer.WriteString("formulas", rules.Formulas.Id);
+        writer.WriteString("version", rules.Formulas.Version);
+        writer.WriteString("status", rules.Formulas.Status);
+        writer.WriteEndObject();
+        writer.WriteString("random", state.Random.ToString(CultureInfo.InvariantCulture));
+        writer.WriteStartArray("entities");
+        foreach (var combatant in state.Combatants)
+        {
+            Entity(writer, combatant, Battle.Derive(rules, combatant, "/entities"));
+        }
+
+        writer.WriteEndArray();
+        writer.WriteStartArray("events");
+        foreach (var item in events)
+        {
+            Event(writer, item);
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private static void Entity(Utf8JsonWriter writer, Combatant c, Derived d)
+    {
+        writer.WriteStartObject();
+        writer.WriteString("id", c.Id);
+        writer.WriteString("kind", c.Kind == Kind.Character ? "character" : "creature");
+        writer.WriteNumber("x", c.X);
+        writer.WriteNumber("y", c.Y);
+        writer.WriteBoolean("alive", c.Alive);
+        writer.WriteString("level", Text(c.Level));
+        writer.WriteString("experience", Text(c.Experience));
+        writer.WriteString("reward", Text(c.Reward));
+        writer.WriteNumber("health", c.Health);
+        writer.WriteNumber("maxHealth", d.MaxHealth);
+        writer.WriteNumber("energy", c.Energy);
+        writer.WriteNumber("maxEnergy", d.MaxEnergy);
+        writer.WriteNumber("attack", d.Attack);
+        writer.WriteNumber("defense", d.Defense);
+        AttributesObject(writer, "base", c.Base);
+        AttributesObject(writer, "attributes", d.Attributes);
+        OptionalString(writer, "target", c.Target);
+        writer.WriteStartObject("equipment");
+        OptionalString(writer, "weapon", c.Equipment.Weapon);
+        OptionalString(writer, "armor", c.Equipment.Armor);
+        OptionalString(writer, "accessory", c.Equipment.Accessory);
+        writer.WriteEndObject();
+        Strings(writer, "inventory", c.Inventory);
+        Strings(writer, "skills", c.Skills);
+        writer.WriteEndObject();
+    }
+
+    private static void Event(Utf8JsonWriter writer, RpgEvent item)
+    {
+        writer.WriteStartObject();
+        writer.WriteNumber("tick", item.Tick);
+        switch (item)
+        {
+            case Walked e:
+                Head(writer, "moved", e);
+                writer.WriteNumber("x", e.X);
+                writer.WriteNumber("y", e.Y);
+                break;
+            case Targeted e:
+                Head(writer, "targeted", e);
+                writer.WriteString("target", e.TargetId);
+                break;
+            case Damaged e:
+                Head(writer, "damaged", e);
+                writer.WriteString("target", e.TargetId);
+                OptionalString(writer, "skill", e.SkillId);
+                writer.WriteNumber("amount", e.Amount);
+                writer.WriteNumber("health", e.Health);
+                break;
+            case Healed e:
+                Head(writer, "healed", e);
+                OptionalString(writer, "skill", e.SkillId);
+                writer.WriteNumber("amount", e.Amount);
+                writer.WriteNumber("health", e.Health);
+                break;
+            case Spent e:
+                Head(writer, "spent", e);
+                writer.WriteString("skill", e.SkillId);
+                writer.WriteNumber("cost", e.Cost);
+                writer.WriteNumber("energy", e.Energy);
+                break;
+            case Defeated e:
+                Head(writer, "defeated", e);
+                writer.WriteString("by", e.By);
+                break;
+            case Gained e:
+                Head(writer, "gained", e);
+                writer.WriteString("amount", Text(e.Amount));
+                writer.WriteString("total", Text(e.Total));
+                break;
+            case LeveledUp e:
+                Head(writer, "leveled", e);
+                writer.WriteString("level", Text(e.Level));
+                break;
+            case Equipped e:
+                Head(writer, "equipped", e);
+                writer.WriteString("item", e.ItemId);
+                writer.WriteString("slot", SlotName(e.Slot));
+                break;
+            case Unequipped e:
+                Head(writer, "unequipped", e);
+                writer.WriteString("item", e.ItemId);
+                writer.WriteString("slot", SlotName(e.Slot));
+                break;
+            case Used e:
+                Head(writer, "used", e);
+                writer.WriteString("item", e.ItemId);
+                writer.WriteNumber("health", e.Health);
+                writer.WriteNumber("energy", e.Energy);
+                break;
+            default:
+                throw new ArgumentException($"unsupported event {item.GetType().Name}", nameof(item));
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static void Head(Utf8JsonWriter writer, string type, RpgEvent item)
+    {
+        writer.WriteString("type", type);
+        writer.WriteString("entity", item.EntityId);
+    }
+
+    private static string SlotName(Slot slot) => slot switch
+    {
+        Slot.Weapon => "weapon",
+        Slot.Armor => "armor",
+        Slot.Accessory => "accessory",
+        _ => "consumable",
+    };
+
+    private static void AttributesObject(Utf8JsonWriter writer, string name, Attributes a)
+    {
+        writer.WriteStartObject(name);
+        writer.WriteNumber("strength", a.Strength);
+        writer.WriteNumber("vitality", a.Vitality);
+        writer.WriteNumber("agility", a.Agility);
+        writer.WriteNumber("intellect", a.Intellect);
+        writer.WriteEndObject();
+    }
+
+    private static void OptionalString(Utf8JsonWriter writer, string name, string? value)
+    {
+        if (value is null)
+        {
+            writer.WriteNull(name);
+        }
+        else
+        {
+            writer.WriteString(name, value);
+        }
+    }
+
+    private static void Strings(Utf8JsonWriter writer, string name, IReadOnlyList<string> values)
+    {
+        writer.WriteStartArray(name);
+        foreach (var value in values)
+        {
+            writer.WriteStringValue(value);
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private static string Text(BigInteger value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static byte[] Write(Action<Utf8JsonWriter> write)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            write(writer);
+        }
+
+        return buffer.WrittenSpan.ToArray();
+    }
+}

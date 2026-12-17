@@ -43,6 +43,12 @@ public static class ResultCodec
     /// <summary>Ponto único de execução: entrada em bytes, resultado em bytes.</summary>
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
+        // Documento que declara 0.2.0 segue o contrato B2; todo o resto, inclusive o inválido, segue 0.1.0.
+        if (ScenarioCodecV2.Declares(scenario))
+        {
+            return ResultCodecV2.Execute(scenario);
+        }
+
         try
         {
             return (true, Ok(Simulation.Run(ScenarioCodec.Parse(scenario))));

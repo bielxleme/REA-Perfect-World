@@ -8,6 +8,9 @@ public struct SplitMix64(ulong seed)
 {
     private ulong _state = seed;
 
+    /// <summary>Estado interno: <c>new SplitMix64(State)</c> continua exatamente a mesma sequência (LOTE-038).</summary>
+    public readonly ulong State => _state;
+
     public ulong Next()
     {
         unchecked

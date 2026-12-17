@@ -1,0 +1,217 @@
+{
+  "contract": "rea.scenario",
+  "version": "0.2.0",
+  "synthetic": true,
+  "seed": 20261217,
+  "world": {
+    "width": 8,
+    "height": 8
+  },
+  "rules": {
+    "formulas": "rea.synthetic.basic",
+    "version": "1.0.0"
+  },
+  "skills": [
+    {
+      "id": "strike",
+      "kind": "damage",
+      "power": 150,
+      "cost": 5,
+      "range": 1
+    },
+    {
+      "id": "bolt",
+      "kind": "damage",
+      "power": 900,
+      "cost": 8,
+      "range": 4
+    },
+    {
+      "id": "mend",
+      "kind": "heal",
+      "power": 100,
+      "cost": 6,
+      "range": 0
+    }
+  ],
+  "items": [
+    {
+      "id": "short-blade",
+      "slot": "weapon",
+      "level": 1,
+      "effects": {
+        "attack": 6,
+        "strength": 1
+      }
+    },
+    {
+      "id": "padded-vest",
+      "slot": "armor",
+      "level": 1,
+      "effects": {
+        "defense": 4,
+        "vitality": 2
+      }
+    },
+    {
+      "id": "lucky-charm",
+      "slot": "accessory",
+      "level": 2,
+      "effects": {
+        "agility": 2,
+        "intellect": 2
+      }
+    },
+    {
+      "id": "tonic",
+      "slot": "consumable",
+      "level": 1,
+      "effects": {
+        "health": 40,
+        "energy": 10
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "hero",
+      "kind": "character",
+      "x": 1,
+      "y": 1,
+      "experience": "0",
+      "attributes": {
+        "strength": 5,
+        "vitality": 4,
+        "agility": 3,
+        "intellect": 3
+      },
+      "skills": [
+        "strike",
+        "bolt",
+        "mend"
+      ],
+      "inventory": [
+        "short-blade",
+        "padded-vest",
+        "lucky-charm",
+        "tonic",
+        "tonic"
+      ]
+    },
+    {
+      "id": "slime-a",
+      "kind": "creature",
+      "x": 2,
+      "y": 2,
+      "experience": "0",
+      "attributes": {
+        "strength": 2,
+        "vitality": 1,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": [],
+      "reward": "120"
+    },
+    {
+      "id": "slime-b",
+      "kind": "creature",
+      "x": 6,
+      "y": 6,
+      "experience": "0",
+      "attributes": {
+        "strength": 3,
+        "vitality": 2,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": [],
+      "reward": "700"
+    }
+  ],
+  "commands": [
+    {
+      "type": "equip",
+      "entity": "hero",
+      "item": "short-blade"
+    },
+    {
+      "type": "equip",
+      "entity": "hero",
+      "item": "padded-vest"
+    },
+    {
+      "type": "target-nearest",
+      "entity": "hero"
+    },
+    {
+      "type": "attack",
+      "entity": "hero"
+    },
+    {
+      "type": "target",
+      "entity": "slime-a",
+      "target": "hero"
+    },
+    {
+      "type": "attack",
+      "entity": "slime-a"
+    },
+    {
+      "type": "cast",
+      "entity": "hero",
+      "skill": "mend"
+    },
+    {
+      "type": "cast",
+      "entity": "hero",
+      "skill": "bolt"
+    },
+    {
+      "type": "equip",
+      "entity": "hero",
+      "item": "lucky-charm"
+    },
+    {
+      "type": "use",
+      "entity": "hero",
+      "item": "tonic"
+    },
+    {
+      "type": "unequip",
+      "entity": "hero",
+      "slot": "weapon"
+    },
+    {
+      "type": "target-nearest",
+      "entity": "hero"
+    },
+    {
+      "type": "move",
+      "entity": "hero",
+      "dx": 1,
+      "dy": 1
+    },
+    {
+      "type": "cast",
+      "entity": "hero",
+      "skill": "bolt"
+    },
+    {
+      "type": "wander",
+      "entity": "hero"
+    },
+    {
+      "type": "use",
+      "entity": "hero",
+      "item": "tonic"
+    },
+    {
+      "type": "use",
+      "entity": "hero",
+      "item": "tonic"
+    }
+  ]
+}

@@ -118,6 +118,275 @@
       "file": "invalid/trailing-comma.json",
       "code": "MALFORMED_JSON",
       "layer": "syntax"
+    },
+    {
+      "file": "valid/seed-int64-max.json"
+    },
+    {
+      "file": "valid/seed-int64-max-integral-fraction.json"
+    },
+    {
+      "file": "valid/integral-exponent.json"
+    },
+    {
+      "file": "valid/integral-exponent-upper.json"
+    },
+    {
+      "file": "invalid/high-precision-fraction.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/very-high-precision-fraction.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/tiny-exponent.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/huge-exponent.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/giant-exponent.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/seed-int64-max-plus-half.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/seed-int64-max-plus-one.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/seed-int64-max-plus-one-exponent.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/seed-many-digits.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "valid/battle.json"
+    },
+    {
+      "file": "valid/battle-integral-power.json"
+    },
+    {
+      "file": "valid/battle-huge-experience.json"
+    },
+    {
+      "file": "valid/battle-int64-boundaries.json"
+    },
+    {
+      "file": "invalid/v2-character-with-reward.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-creature-without-reward.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-experience-number.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-experience-leading-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-experience-too-long.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-attribute-above-int64.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-attribute-negative.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-fractional-power.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-unknown-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-unequip-consumable.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-unknown-effect.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-bad-formula-version.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-missing-rules.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-high-precision-power.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-tiny-exponent-cost.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v2-duplicate-key.json",
+      "code": "MALFORMED_JSON",
+      "layer": "syntax"
+    },
+    {
+      "file": "invalid/v2-unknown-formulas.json",
+      "code": "UNKNOWN_FORMULAS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-unknown-formula-version.json",
+      "code": "UNKNOWN_FORMULAS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-duplicate-skill.json",
+      "code": "DUPLICATE_SKILL",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-duplicate-item.json",
+      "code": "DUPLICATE_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-unknown-skill.json",
+      "code": "UNKNOWN_SKILL",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-unknown-item.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-duplicate-entity.json",
+      "code": "DUPLICATE_ENTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-level-too-low.json",
+      "code": "LEVEL_TOO_LOW",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-wrong-slot-equip.json",
+      "code": "WRONG_SLOT",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-wrong-slot-use.json",
+      "code": "WRONG_SLOT",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-no-target.json",
+      "code": "NO_TARGET",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-out-of-range.json",
+      "code": "OUT_OF_RANGE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-self-target.json",
+      "code": "INVALID_TARGET",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-target-unknown.json",
+      "code": "UNKNOWN_ENTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-skill-not-known.json",
+      "code": "SKILL_NOT_KNOWN",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-not-enough-energy.json",
+      "code": "NOT_ENOUGH_ENERGY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-defeated-actor.json",
+      "code": "ENTITY_DEFEATED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-defeated-target.json",
+      "code": "INVALID_TARGET",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-item-not-in-inventory.json",
+      "code": "ITEM_NOT_IN_INVENTORY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-slot-empty.json",
+      "code": "SLOT_EMPTY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-leaves-world.json",
+      "code": "MOVE_OUT_OF_BOUNDS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-attribute-overflow.json",
+      "code": "NUMERIC_OVERFLOW",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-level-overflow.json",
+      "code": "NUMERIC_OVERFLOW",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v2-equipment-overflow.json",
+      "code": "NUMERIC_OVERFLOW",
+      "layer": "semantic"
     }
   ]
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.51-lot038 — B2: regras sintéticas 0.0.1-B e subcheckpoint corretivo
+
+- corrigido: inteiros lidos do texto JSON no C# (`ExactInteger`) e no validador Python (`exact_number`), sem arredondamento; 13 fixtures `0.1.0` novas, as 25 anteriores inalteradas;
+- `game/tools/contained.py` revisado: encerramento sempre comprovado, falha de leitura bloqueia, saída em bytes com teto, job + supervisor conferidos contra 512 MiB; 14 testes;
+- B2: personagem, criatura, atributos, vida/energia, alvo, habilidades, dano, defesa, itens, equipamento, XP e nível sem teto (`BigInteger`, `Int64` verificado); fórmulas plugáveis `rea.synthetic.basic 1.0.0` (`EXPERIMENTAL`);
+- contratos `rea.scenario`/`rea.result` `0.2.0`, com `0.1.0` preservado; estado determinístico retomável para B3/B4 (não implementados);
+- `147` testes C#, `112/112` verificações independentes, build reproduzível; toolkit `218` testes sem alteração;
+- GameLattice reavaliado (GOV-005): não adotado. Sem dados do PW, B3/B4, P6 ou push. [Registro](history/LOT-038-CONSOLIDATION.md).
+
 ## v0.1.50-lot037 — B1: fundação experimental 0.0.1-A
 
 - novo diretório [`game/`](game/README.md): Game Core mínimo em C#/.NET 10, contratos `rea.scenario`/`rea.result` `0.1.0`, executável headless, `36` testes, fixtures sintéticas e CI local;

@@ -13,13 +13,7 @@ public static class ScenarioCodec
     public const string Version = "0.1.0";
     public const int MaxBytes = 1024 * 1024;
 
-    private static readonly JsonDocumentOptions Strict = new()
-    {
-        AllowDuplicateProperties = false,
-        AllowTrailingCommas = false,
-        CommentHandling = JsonCommentHandling.Disallow,
-        MaxDepth = 8,
-    };
+    private static readonly JsonDocumentOptions Strict = JsonRead.Options(8);
 
     public static Scenario Parse(ReadOnlyMemory<byte> utf8)
     {
@@ -96,69 +90,16 @@ public static class ScenarioCodec
         }
     }
 
-    /// <summary>Objeto com exatamente estas propriedades: nem faltando, nem sobrando.</summary>
-    private static void Require(JsonElement element, string path, params string[] names)
-    {
-        if (element.ValueKind != JsonValueKind.Object)
-        {
-            throw Invalid(path);
-        }
+    private static void Require(JsonElement element, string path, params string[] names) => JsonRead.Require(element, path, names);
 
-        foreach (var name in names)
-        {
-            if (!element.TryGetProperty(name, out _))
-            {
-                throw Invalid($"{path}/{name}");
-            }
-        }
+    private static void Const(JsonElement root, string name, string expected) => JsonRead.Const(root, name, expected);
 
-        foreach (var property in element.EnumerateObject())
-        {
-            if (!names.Contains(property.Name, StringComparer.Ordinal))
-            {
-                throw Invalid(path);
-            }
-        }
-    }
+    private static long Integer(JsonElement value, string path, long minimum, long maximum) => JsonRead.Integer(value, path, minimum, maximum);
 
-    private static void Const(JsonElement root, string name, string expected)
-    {
-        var value = root.GetProperty(name);
-        if (value.ValueKind != JsonValueKind.String || !value.ValueEquals(expected))
-        {
-            throw Invalid($"/{name}");
-        }
-    }
+    private static string Id(JsonElement value, string path) => JsonRead.Id(value, path);
 
-    // Como no JSON Schema, "integer" é o valor matemático: 1.0 é aceito, 1.5 não.
-    private static long Integer(JsonElement value, string path, long minimum, long maximum) =>
-        value.ValueKind == JsonValueKind.Number
-        && value.TryGetDecimal(out var number)
-        && number == decimal.Truncate(number)
-        && number >= minimum
-        && number <= maximum
-            ? (long)number
-            : throw Invalid(path);
+    private static List<T> Array<T>(JsonElement root, string name, int minimum, int maximum, Func<JsonElement, string, T> read) =>
+        JsonRead.ListOf(root, name, "", minimum, maximum, read);
 
-    private static string Id(JsonElement value, string path)
-    {
-        var text = value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
-        var valid = text.Length is >= 1 and <= 32
-            && char.IsAsciiLetterLower(text[0])
-            && text.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
-        return valid ? text : throw Invalid(path);
-    }
-
-    private static List<T> Array<T>(JsonElement root, string name, int minimum, int maximum, Func<JsonElement, string, T> read)
-    {
-        var array = root.GetProperty(name);
-        if (array.ValueKind != JsonValueKind.Array || array.GetArrayLength() < minimum || array.GetArrayLength() > maximum)
-        {
-            throw Invalid($"/{name}");
-        }
-
-        return [.. array.EnumerateArray().Select((item, index) => read(item, $"/{name}/{index}"))];
-    }
-
-    private static ContractViolation Invalid(string path) => new(ContractViolation.Schema, path);
+    private static ContractViolation Invalid(string path) => JsonRead.Invalid(path);
 }

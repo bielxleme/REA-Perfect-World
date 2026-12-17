@@ -27,7 +27,7 @@ def step(name, args, cwd=GAME, expected=0, show=True):
     steps.append({"step": name, "exit": code, **measures})
     print(f"== {name}: exit {code} {measures}")
     if show or code != expected:
-        print((out + err).strip()[-4000:])
+        print(contained.text(out + err).strip()[-4000:])
     if code != expected:
         raise SystemExit(f"CI failed at {name}")
     return out
@@ -51,7 +51,7 @@ def main():
         "DOTNET_ROOT": str(Path(dotnet).parent),
     })
 
-    version = step("sdk", [dotnet, "--version"]).strip()
+    version = contained.text(step("sdk", [dotnet, "--version"])).strip()
     step("restore", [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel"])
     listing = step("vulnerabilities", [dotnet, "list", "Rea.slnx", "package", "--vulnerable", "--include-transitive",
                                        "--format", "json"], show=False)
@@ -68,21 +68,28 @@ def main():
     print("vulnerable packages: none")
     step("build", [dotnet, "build", "Rea.slnx", "--no-restore", "--no-incremental", *BUILD_FLAGS])
     step("tests", [dotnet, dll(GAME, "Rea.Core.Tests", "tests")])
+    step("contained-tests", [python, "-I", "-B", "tools/test_contained.py"])
+    step("validator-tests", [python, "-I", "-B", "tools/test_validate_contracts.py"])
 
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for number in (1, 2):
-            out = step(f"headless-{number}", [dotnet, dll(GAME, "Rea.Headless"), "fixtures/valid/walk.json"], show=False)
-            path = temp / f"run{number}.json"
-            path.write_text(out, encoding="utf-8", newline="")
-            results.append(path)
-        if results[0].read_bytes() != results[1].read_bytes():
-            raise SystemExit("CI failed: two processes gave different results")
-        out = step("headless-rejects", [dotnet, dll(GAME, "Rea.Headless"), "fixtures/invalid/leaves-world.json"], expected=2)
-        rejected = temp / "rejected.json"
-        rejected.write_text(out, encoding="utf-8", newline="")
-        step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results, rejected])
+        for scenario in ("walk", "battle"):  # contratos 0.1.0 e 0.2.0
+            runs = []
+            for number in (1, 2):
+                out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
+                path = temp / f"{scenario}-run{number}.json"
+                path.write_bytes(out)
+                runs.append(path)
+            if runs[0].read_bytes() != runs[1].read_bytes():
+                raise SystemExit(f"CI failed: two processes gave different results for {scenario}")
+            results += runs
+        for name in ("leaves-world", "v2-not-enough-energy"):
+            out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
+            rejected = temp / f"rejected-{name}.json"
+            rejected.write_bytes(out)
+            results.append(rejected)
+        step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])
 
         if "--reproducible" in sys.argv:
             copy = temp / "other-path" / "game"

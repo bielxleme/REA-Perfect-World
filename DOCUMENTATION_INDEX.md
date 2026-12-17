@@ -214,6 +214,8 @@
 - [Consolidação LOTE-036 (Frente A1)](history/LOT-036-CONSOLIDATION.md)
 - [Consolidação LOTE-037 (B1, fundação `0.0.1-A`)](history/LOT-037-CONSOLIDATION.md)
 - [Jogo experimental: estrutura e reprodução](game/README.md)
+- [Consolidação LOTE-038 (B2, regras sintéticas `0.0.1-B`)](history/LOT-038-CONSOLIDATION.md)
+- [Fórmulas sintéticas do Core B2 (`EXPERIMENTAL`)](mathematics/LOTE-038-SYNTHETIC-FORMULAS.md)
 - [Backlog de referências de criaturas](governance/toolkit/TK-03-E04-CREATURE-REFERENCE-BACKLOG.md)
 - [Consolidação LOTE-020](history/LOT-020-CONSOLIDATION.md)
 - [Checkpoint LOTE-020](history/LOT-020-CHECKPOINT.md)

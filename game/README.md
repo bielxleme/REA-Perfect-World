@@ -1,19 +1,20 @@
-# REA — jogo (`0.0.1-A`, fundação experimental)
+# REA — jogo (`0.0.1-B`, regras sintéticas)
 
-**Estado:** `EXPERIMENTAL`, somente dados sintéticos (LOTE-037). Nada aqui é dado, regra ou constante do Perfect World.
-Registro, decisões e pesquisa GOV-005: [LOTE-037](../history/LOT-037-CONSOLIDATION.md).
+**Estado:** `EXPERIMENTAL`, somente dados sintéticos (LOTE-037 e LOTE-038). Nada aqui é dado, regra ou constante do Perfect World.
+Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLIDATION.md) (fundação) e [LOTE-038](../history/LOT-038-CONSOLIDATION.md) (B2). Fórmulas: [`rea.synthetic.basic 1.0.0`](../mathematics/LOTE-038-SYNTHETIC-FORMULAS.md).
 
 ## Estrutura
 
 | Caminho | Conteúdo | Depende de |
 |---|---|---|
 | `src/Rea.Core` | Regras puras e determinísticas (mover, vagar) e PRNG SplitMix64 | só a biblioteca base do .NET |
+| `src/Rea.Core/Rpg` | B2: personagem, criatura, combate, itens, XP e nível; fórmulas plugáveis (`IFormulaSet`); `BattleState` retomável | só a biblioteca base (inclui `BigInteger`) |
 | `src/Rea.Contracts` | Leitura estrita do cenário e escrita canônica do resultado | Core |
 | `src/Rea.Headless` | `Rea.Headless <cenario.json>`: `0` aceito, `2` recusado | Contracts |
 | `tests/Rea.Core.Tests` | xunit.v3 | Contracts |
-| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result`, versão `0.1.0` | — |
+| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result`, versões `0.1.0` (grade) e `0.2.0` (B2) | — |
 | `fixtures/` | Entradas sintéticas válidas e inválidas, com o código de erro esperado | — |
-| `tools/` | CI local, execução contida e validador independente | toolkit (só importação) |
+| `tools/` | CI local, execução contida, validador independente e seus testes | toolkit (só importação) |
 
 O Core não conhece arquivo, relógio, rede, renderização, persistência nem IA. Godot e SQLite entram depois, por fora, através dos contratos.
 
@@ -39,4 +40,4 @@ Se o restore falhar com acesso a soquete proibido, o firewall do host está bloq
 
 ## Contratos
 
-Mudança incompatível cria nova versão de schema; as anteriores são preservadas. `integer` segue o JSON Schema (`1.0` é aceito). Chaves duplicadas, comentários, vírgula final, `NaN` e documentos acima de 1 MiB são recusados.
+Mudança incompatível cria nova versão de schema; as anteriores são preservadas. O executável escolhe pela `version` declarada: `0.2.0` segue o contrato B2; todo o resto, o `0.1.0`. `integer` segue o JSON Schema (`1.0` é aceito) e é lido do texto, sem arredondamento: `1.0000000000000000000000000000001` e `1e-400` são recusados. Nível, XP e recompensa (`0.2.0`) são texto decimal de precisão arbitrária. Chaves duplicadas, comentários, vírgula final, `NaN` e documentos acima de 1 MiB são recusados.

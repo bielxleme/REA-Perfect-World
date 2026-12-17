@@ -138,7 +138,8 @@ public sealed class CoreTests
     [Fact]
     public void Core_depends_only_on_the_base_class_library()
     {
-        string[] allowed = ["System.Runtime", "System.Collections", "System.Linq"];
+        // System.Runtime.Numerics (BigInteger) entra no LOTE-038; continua sendo a biblioteca base.
+        string[] allowed = ["System.Runtime", "System.Collections", "System.Linq", "System.Runtime.Numerics"];
         var references = typeof(Simulation).Assembly.GetReferencedAssemblies().Select(a => a.Name!).ToArray();
 
         Assert.All(references, name => Assert.Contains(name, allowed));

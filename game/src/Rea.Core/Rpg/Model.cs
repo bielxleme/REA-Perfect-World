@@ -1,0 +1,217 @@
+using System.Numerics;
+
+namespace Rea.Core.Rpg;
+
+// Modelo B2 (LOTE-038). EXPERIMENTAL, somente dados sintéticos: nenhum nome, valor ou regra do PW.
+
+public enum Kind
+{
+    Character,
+    Creature,
+}
+
+public enum Slot
+{
+    Weapon,
+    Armor,
+    Accessory,
+    Consumable,
+}
+
+public enum SkillKind
+{
+    Damage,
+    Heal,
+}
+
+public sealed record Attributes(long Strength, long Vitality, long Agility, long Intellect)
+{
+    public static readonly Attributes Zero = new(0, 0, 0, 0);
+
+    /// <summary>Soma verificada: estouro de Int64 vira <see cref="RpgError.NumericOverflow"/>.</summary>
+    public Attributes Plus(ItemEffects bonus, string path) => new(
+        Numeric.Add(Strength, bonus.Strength, path),
+        Numeric.Add(Vitality, bonus.Vitality, path),
+        Numeric.Add(Agility, bonus.Agility, path),
+        Numeric.Add(Intellect, bonus.Intellect, path));
+}
+
+/// <summary>Efeitos não negativos de um item: bônus enquanto equipado, ou restauração ao usar.</summary>
+public sealed record ItemEffects(
+    long Attack = 0,
+    long Defense = 0,
+    long Strength = 0,
+    long Vitality = 0,
+    long Agility = 0,
+    long Intellect = 0,
+    long Health = 0,
+    long Energy = 0)
+{
+    public static readonly ItemEffects None = new();
+}
+
+public sealed record ItemDefinition(string Id, Slot Slot, long RequiredLevel, ItemEffects Effects);
+
+/// <summary><see cref="Power"/> em pontos percentuais (100 = 100%). <see cref="Range"/> em células (Chebyshev).</summary>
+public sealed record SkillDefinition(string Id, SkillKind Kind, long Power, long Cost, int Range);
+
+public sealed record Equipment(string? Weapon = null, string? Armor = null, string? Accessory = null)
+{
+    public static readonly Equipment Empty = new();
+
+    public string? this[Slot slot] => slot switch
+    {
+        Slot.Weapon => Weapon,
+        Slot.Armor => Armor,
+        Slot.Accessory => Accessory,
+        _ => null,
+    };
+
+    public Equipment With(Slot slot, string? item) => slot switch
+    {
+        Slot.Weapon => this with { Weapon = item },
+        Slot.Armor => this with { Armor = item },
+        Slot.Accessory => this with { Accessory = item },
+        _ => throw new ArgumentOutOfRangeException(nameof(slot)),
+    };
+
+    public IEnumerable<string> Items() => new[] { Weapon, Armor, Accessory }.OfType<string>();
+}
+
+/// <summary>Entidade como o cenário a declara. Criaturas têm <see cref="Reward"/>; personagens, zero.</summary>
+public sealed record CombatantSpec(
+    string Id,
+    Kind Kind,
+    int X,
+    int Y,
+    BigInteger Experience,
+    Attributes Attributes,
+    IReadOnlyList<string> Skills,
+    IReadOnlyList<string> Inventory,
+    BigInteger Reward);
+
+/// <summary>Estado de uma entidade. Nível e XP sem teto (BigInteger); recursos em Int64 verificado.</summary>
+public sealed record Combatant(
+    string Id,
+    Kind Kind,
+    int X,
+    int Y,
+    BigInteger Experience,
+    BigInteger Level,
+    Attributes Base,
+    long Health,
+    long Energy,
+    string? Target,
+    Equipment Equipment,
+    IReadOnlyList<string> Inventory,
+    IReadOnlyList<string> Skills,
+    BigInteger Reward)
+{
+    public bool Alive => Health > 0;
+}
+
+/// <summary>Valores derivados pelas fórmulas, já convertidos para Int64 com verificação.</summary>
+public sealed record Derived(Attributes Attributes, long MaxHealth, long MaxEnergy, long Attack, long Defense);
+
+public sealed record FormulaRef(string Id, string Version);
+
+public sealed record RpgScenario(
+    long Seed,
+    World World,
+    FormulaRef Formulas,
+    IReadOnlyList<SkillDefinition> Skills,
+    IReadOnlyList<ItemDefinition> Items,
+    IReadOnlyList<CombatantSpec> Entities,
+    IReadOnlyList<RpgCommand> Commands);
+
+public abstract record RpgCommand(string EntityId);
+
+public sealed record Walk(string EntityId, int Dx, int Dy) : RpgCommand(EntityId);
+
+public sealed record Roam(string EntityId) : RpgCommand(EntityId);
+
+public sealed record SelectTarget(string EntityId, string TargetId) : RpgCommand(EntityId);
+
+/// <summary>Alvo vivo mais próximo do outro tipo (personagem × criatura); empate pelo id ordinal.</summary>
+public sealed record SelectNearest(string EntityId) : RpgCommand(EntityId);
+
+public sealed record Attack(string EntityId) : RpgCommand(EntityId);
+
+public sealed record Cast(string EntityId, string SkillId) : RpgCommand(EntityId);
+
+public sealed record Equip(string EntityId, string ItemId) : RpgCommand(EntityId);
+
+public sealed record Unequip(string EntityId, Slot Slot) : RpgCommand(EntityId);
+
+public sealed record UseItem(string EntityId, string ItemId) : RpgCommand(EntityId);
+
+public abstract record RpgEvent(long Tick, string EntityId);
+
+public sealed record Walked(long Tick, string EntityId, int X, int Y) : RpgEvent(Tick, EntityId);
+
+public sealed record Targeted(long Tick, string EntityId, string TargetId) : RpgEvent(Tick, EntityId);
+
+public sealed record Damaged(long Tick, string EntityId, string TargetId, string? SkillId, long Amount, long Health) : RpgEvent(Tick, EntityId);
+
+public sealed record Healed(long Tick, string EntityId, string? SkillId, long Amount, long Health) : RpgEvent(Tick, EntityId);
+
+public sealed record Spent(long Tick, string EntityId, string SkillId, long Cost, long Energy) : RpgEvent(Tick, EntityId);
+
+public sealed record Defeated(long Tick, string EntityId, string By) : RpgEvent(Tick, EntityId);
+
+public sealed record Gained(long Tick, string EntityId, BigInteger Amount, BigInteger Total) : RpgEvent(Tick, EntityId);
+
+public sealed record LeveledUp(long Tick, string EntityId, BigInteger Level) : RpgEvent(Tick, EntityId);
+
+public sealed record Equipped(long Tick, string EntityId, string ItemId, Slot Slot) : RpgEvent(Tick, EntityId);
+
+public sealed record Unequipped(long Tick, string EntityId, string ItemId, Slot Slot) : RpgEvent(Tick, EntityId);
+
+public sealed record Used(long Tick, string EntityId, string ItemId, long Health, long Energy) : RpgEvent(Tick, EntityId);
+
+/// <summary>
+/// Estado determinístico completo entre dois ticks: basta para retomar a simulação de onde parou
+/// (base da persistência do B3 e do Simulation Lab do B4, que não são implementados aqui).
+/// </summary>
+public sealed record BattleState(long Tick, ulong Random, IReadOnlyList<Combatant> Combatants);
+
+public sealed record BattleOutcome(BattleState State, IReadOnlyList<RpgEvent> Events);
+
+public enum RpgError
+{
+    InvalidSeed,
+    InvalidWorld,
+    InvalidEntityCount,
+    TooManyCommands,
+    DuplicateEntity,
+    EntityOutOfBounds,
+    UnknownEntity,
+    InvalidStep,
+    MoveOutOfBounds,
+    UnknownFormulas,
+    DuplicateSkill,
+    DuplicateItem,
+    UnknownSkill,
+    UnknownItem,
+    InvalidDefinition,
+    EntityDefeated,
+    NoTarget,
+    InvalidTarget,
+    OutOfRange,
+    SkillNotKnown,
+    NotEnoughEnergy,
+    ItemNotInInventory,
+    WrongSlot,
+    LevelTooLow,
+    SlotEmpty,
+    InventoryFull,
+    NumericOverflow,
+}
+
+/// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>
+public sealed class RpgViolation(RpgError error, string path) : Exception($"{error} at {path}")
+{
+    public RpgError Error { get; } = error;
+
+    public string Path { get; } = path;
+}

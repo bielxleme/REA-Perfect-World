@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea:contract:scenario:0.2.0",
+  "title": "rea.scenario 0.2.0 (EXPERIMENTAL, somente dados sintéticos; B2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "version", "synthetic", "seed", "world", "rules", "skills", "items", "entities", "commands"],
+  "properties": {
+    "contract": { "const": "rea.scenario" },
+    "version": { "const": "0.2.0" },
+    "synthetic": { "const": true },
+    "seed": { "$ref": "#/$defs/int64natural" },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 1000 }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formulas", "version"],
+      "properties": {
+        "formulas": { "type": "string", "pattern": "^[a-z][a-z0-9.-]{0,63}(?![\\s\\S])" },
+        "version": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(?![\\s\\S])" }
+      }
+    },
+    "skills": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/skill" } },
+    "items": { "type": "array", "maxItems": 128, "items": { "$ref": "#/$defs/item" } },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "oneOf": [{ "$ref": "#/$defs/character" }, { "$ref": "#/$defs/creature" }] }
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/move" }, { "$ref": "#/$defs/entityOnly" }, { "$ref": "#/$defs/target" },
+          { "$ref": "#/$defs/cast" }, { "$ref": "#/$defs/itemCommand" }, { "$ref": "#/$defs/unequip" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])" },
+    "int64natural": { "type": "integer", "minimum": 0, "maximum": 9223372036854775807 },
+    "natural": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,999})(?![\\s\\S])" },
+    "coordinate": { "type": "integer", "minimum": 0, "maximum": 999 },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "power", "cost", "range"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["damage", "heal"] },
+        "power": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "cost": { "$ref": "#/$defs/int64natural" },
+        "range": { "type": "integer", "minimum": 0, "maximum": 1000 }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "slot", "level", "effects"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "slot": { "enum": ["weapon", "armor", "accessory", "consumable"] },
+        "level": { "type": "integer", "minimum": 1, "maximum": 9223372036854775807 },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attack": { "$ref": "#/$defs/int64natural" },
+            "defense": { "$ref": "#/$defs/int64natural" },
+            "strength": { "$ref": "#/$defs/int64natural" },
+            "vitality": { "$ref": "#/$defs/int64natural" },
+            "agility": { "$ref": "#/$defs/int64natural" },
+            "intellect": { "$ref": "#/$defs/int64natural" },
+            "health": { "$ref": "#/$defs/int64natural" },
+            "energy": { "$ref": "#/$defs/int64natural" }
+          }
+        }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strength", "vitality", "agility", "intellect"],
+      "properties": {
+        "strength": { "$ref": "#/$defs/int64natural" },
+        "vitality": { "$ref": "#/$defs/int64natural" },
+        "agility": { "$ref": "#/$defs/int64natural" },
+        "intellect": { "$ref": "#/$defs/int64natural" }
+      }
+    },
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "x", "y", "experience", "attributes", "skills", "inventory"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "const": "character" },
+        "x": { "$ref": "#/$defs/coordinate" },
+        "y": { "$ref": "#/$defs/coordinate" },
+        "experience": { "$ref": "#/$defs/natural" },
+        "attributes": { "$ref": "#/$defs/attributes" },
+        "skills": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/id" } },
+        "inventory": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "creature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "x", "y", "experience", "attributes", "skills", "inventory", "reward"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "const": "creature" },
+        "x": { "$ref": "#/$defs/coordinate" },
+        "y": { "$ref": "#/$defs/coordinate" },
+        "experience": { "$ref": "#/$defs/natural" },
+        "attributes": { "$ref": "#/$defs/attributes" },
+        "skills": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/id" } },
+        "inventory": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/id" } },
+        "reward": { "$ref": "#/$defs/natural" }
+      }
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "entity", "dx", "dy"],
+      "properties": {
+        "type": { "const": "move" },
+        "entity": { "$ref": "#/$defs/id" },
+        "dx": { "type": "integer", "minimum": -1, "maximum": 1 },
+        "dy": { "type": "integer", "minimum": -1, "maximum": 1 }
+      }
+    },
+    "entityOnly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "entity"],
+      "properties": {
+        "type": { "enum": ["wander", "target-nearest", "attack"] },
+        "entity": { "$ref": "#/$defs/id" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "entity", "target"],
+      "properties": {
+        "type": { "const": "target" },
+        "entity": { "$ref": "#/$defs/id" },
+        "target": { "$ref": "#/$defs/id" }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "entity", "skill"],
+      "properties": {
+        "type": { "const": "cast" },
+        "entity": { "$ref": "#/$defs/id" },
+        "skill": { "$ref": "#/$defs/id" }
+      }
+    },
+    "itemCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "entity", "item"],
+      "properties": {
+        "type": { "enum": ["equip", "use"] },
+        "entity": { "$ref": "#/$defs/id" },
+        "item": { "$ref": "#/$defs/id" }
+      }
+    },
+    "unequip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "entity", "slot"],
+      "properties": {
+        "type": { "const": "unequip" },
+        "entity": { "$ref": "#/$defs/id" },
+        "slot": { "enum": ["weapon", "armor", "accessory"] }
+      }
+    }
+  }
+}
