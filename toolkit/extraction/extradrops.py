@@ -8,10 +8,8 @@ and no monster or item relation is inferred.
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 import os
-import re
 import stat
 import struct
 import uuid
@@ -20,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
+from toolkit.validation.schema_check import validate_file
 
 EXTRACTOR_ID = "tk03.extradrops-selective"
 EXTRACTOR_VERSION = "0.1.0"
@@ -165,60 +164,12 @@ def select_pilot_tables(data: bytes, limit: int = 10) -> list[int]:
     return sorted(list(dict.fromkeys(picks))[:limit])
 
 
-_TYPES = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float), "null": type(None)}
-
-
-def _check(value: Any, rule: dict[str, Any], root: dict[str, Any], where: str) -> None:
-    """Interpreter for the JSON Schema subset used by the catalog (not an independent validator)."""
-    if "$ref" in rule:
-        _check(value, root["$defs"][rule["$ref"].rsplit("/", 1)[-1]], root, where)
-        return
-    if "oneOf" in rule:
-        matches = 0
-        for option in rule["oneOf"]:
-            try:
-                _check(value, option, root, where)
-                matches += 1
-            except ExtraDropsFormatError:
-                pass
-        if matches != 1:
-            raise ExtraDropsFormatError(f"schema: {where} matches {matches} variants")
-    kinds = rule.get("type")
-    if kinds is not None:
-        kinds = [kinds] if isinstance(kinds, str) else kinds
-        if isinstance(value, bool) or not any(isinstance(value, _TYPES[k]) for k in kinds):
-            raise ExtraDropsFormatError(f"schema: {where} has the wrong type")
-    if "const" in rule and value != rule["const"]:
-        raise ExtraDropsFormatError(f"schema: {where} differs from its constant")
-    if "enum" in rule and value not in rule["enum"]:
-        raise ExtraDropsFormatError(f"schema: {where} is outside its enumeration")
-    if "pattern" in rule and isinstance(value, str) and not re.search(rule["pattern"], value):
-        raise ExtraDropsFormatError(f"schema: {where} does not match its pattern")
-    if isinstance(value, (int, float)):
-        if value < rule.get("minimum", value) or value > rule.get("maximum", value):
-            raise ExtraDropsFormatError(f"schema: {where} is out of range")
-    if isinstance(value, dict):
-        missing = [key for key in rule.get("required", []) if key not in value]
-        if missing:
-            raise ExtraDropsFormatError(f"schema: {where} is missing {missing}")
-        for key, child in rule.get("properties", {}).items():
-            if key in value:
-                _check(value[key], child, root, f"{where}.{key}")
-    if isinstance(value, list):
-        if len(value) < rule.get("minItems", 0) or len(value) > rule.get("maxItems", len(value)):
-            raise ExtraDropsFormatError(f"schema: {where} has the wrong length")
-        if "items" in rule:
-            for index, item in enumerate(value):
-                _check(item, rule["items"], root, f"{where}[{index}]")
-
-
 def schema_path() -> Path:
     return Path(__file__).resolve().parents[1] / "schemas" / "extra-drops-catalog-0.1.json"
 
 
 def validate_extradrops_schema(document: dict[str, Any]) -> None:
-    schema = json.loads(schema_path().read_text(encoding="utf-8"))
-    _check(document, schema, schema, "document")
+    validate_file(document, schema_path(), ExtraDropsFormatError)
 
 
 @dataclass(frozen=True)

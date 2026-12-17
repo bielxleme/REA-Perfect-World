@@ -25,6 +25,7 @@ from typing import Any
 
 from toolkit.core.foundation import sha256
 from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
+from toolkit.validation.schema_check import matches_both_envelopes, validate_file
 
 EXTRACTOR_ID = "tk03.tasks-selective"
 EXTRACTOR_VERSION = "0.1.0"
@@ -651,50 +652,9 @@ def synthesize_node_bytes_from_ir_and_store(known: dict[str, Any], assoc_bytes: 
 def validate_tasks_schema(document: dict[str, Any], schema_path: Path | None = None) -> None:
     if schema_path is None:
         schema_path = Path(__file__).resolve().parents[1] / "schemas" / "tasks-catalog-0.1.json"
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    if schema.get("type") != "object" or not isinstance(document, dict):
-        raise TasksFormatError("document must be a JSON object")
-
-    is_extraction = all(k in document for k in ("source_scope", "format", "category", "classification", "records"))
-    is_converted = all(
-        k in document
-        for k in ("contract_version", "schema_version", "ir_type", "records", "provenance", "classification", "limitations", "result_hash")
-    )
-    if is_extraction == is_converted:
+    if matches_both_envelopes(document):
         raise TasksFormatError("document must match exactly one tasks-catalog-0.1 envelope variant")
-
-    if is_extraction:
-        if document["source_scope"] not in {"synthetic", "investigative_ir"} or document["format"] != "json-ir" or document["category"] != "tasks_catalog":
-            raise TasksFormatError("invalid tasks extraction envelope header")
-    else:
-        if document["contract_version"] != "0.1" or document["schema_version"] != "0.1" or document["ir_type"] != "tasks_catalog":
-            raise TasksFormatError("invalid tasks converted envelope header")
-        if document["classification"] not in {"PARTIAL", "UNVERIFIED", "BLOCKED"} or not isinstance(document["result_hash"], str) or not _SHA256_RE.fullmatch(document["result_hash"]):
-            raise TasksFormatError("invalid tasks converted classification or result_hash")
-        if not document["records"]:
-            raise TasksFormatError("converted IR requires at least one record")
-
-    records = document["records"]
-    if not isinstance(records, list):
-        raise TasksFormatError("records must be a list")
-    id_pat = re.compile(r"^tasks:(TASK_ROOT|TASK_SUBNODE):[0-9]{6}$")
-    for rec in records:
-        if not isinstance(rec, dict) or not all(k in rec for k in ("original_id", "index", "known", "unknown")):
-            raise TasksFormatError("record missing required keys")
-        if not isinstance(rec["original_id"], str) or not id_pat.fullmatch(rec["original_id"]):
-            raise TasksFormatError("invalid tasks original_id")
-        if isinstance(rec["index"], bool) or not isinstance(rec["index"], int) or rec["index"] < 1:
-            raise TasksFormatError("invalid record index")
-        kn = rec["known"]
-        if not isinstance(kn, dict) or kn.get("layout_version") != TASKS_VERSION:
-            raise TasksFormatError("invalid record.known or layout_version")
-        if kn.get("structural_type") not in {"TASK_ROOT", "TASK_SUBNODE"}:
-            raise TasksFormatError("invalid structural_type")
-        refs = kn.get("references")
-        if not isinstance(refs, dict) or refs.get("state") != "NOT_DECODED":
-            raise TasksFormatError("references.state must remain NOT_DECODED")
-        if is_converted and rec.get("unknown_available") is not True:
-            raise TasksFormatError("converted record requires unknown_available == True")
+    validate_file(document, schema_path, TasksFormatError)
 
 
 @dataclass(frozen=True)
@@ -952,7 +912,7 @@ class TasksExtractor:
             "residual_bytes": residual,
             "coverage_percent": 100.0,
         }
-        manifest_canonical = json.dumps({"summary": summary, "segments": segments}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        manifest_canonical = json.dumps({"summary": summary, "segments": segments}, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         return {
             "summary": summary,
             "segments": segments,

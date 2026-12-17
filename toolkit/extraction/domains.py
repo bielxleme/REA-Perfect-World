@@ -8,7 +8,6 @@ relation between sources is asserted; field names describe position and shape.
 """
 from __future__ import annotations
 
-import json
 import os
 import stat
 import struct
@@ -17,7 +16,8 @@ from pathlib import Path
 from typing import Any
 
 from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
-from toolkit.extraction.extradrops import ExtraDropsFormatError, _check, _digest, _write_private
+from toolkit.extraction.extradrops import _digest, _write_private
+from toolkit.validation.schema_check import validate_file
 
 EXTRACTOR_VERSION = "0.1.0"
 LAYOUT_BASIS = "EMPIRICAL_BYTE_ANALYSIS"
@@ -217,11 +217,7 @@ def schema_path(kind: str) -> Path:
 
 
 def validate_domain_schema(kind: str, document: dict[str, Any]) -> None:
-    schema = json.loads(schema_path(kind).read_text(encoding="utf-8"))
-    try:
-        _check(document, schema, schema, "document")
-    except ExtraDropsFormatError as error:
-        raise DomainFormatError(str(error)) from error
+    validate_file(document, schema_path(kind), DomainFormatError)
 
 
 @dataclass(frozen=True)

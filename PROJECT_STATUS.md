@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.44-lot034 (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.45-lot034-r1 (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 16/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -15,6 +15,10 @@
 ## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.42-lot032-r1`)
 
 Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+
+## LOTE-034-R1 — correção da validação de schemas (16/12/2026, documentação `0.1.45-lot034-r1`)
+
+`IMPLEMENTED / VERIFIED_WITH_CAVEATS`, somente com dados sintéticos: D01–D08 corrigidos, `185` testes sem falhas, `11/11` sobreposições e nenhuma divergência sem explicação. Ressalva principal: workers do TK-01 sob venv escapam do job; o coordenador não foi alterado. O TK-03 segue `PARTIAL`. [Registro](history/LOT-034-R1-CONSOLIDATION.md). O adendo abaixo (LOTE-034) descreve os achados antes da correção.
 
 ## LOTE-034 — validação independente de schemas (16/12/2026, documentação `0.1.44-lot034`)
 

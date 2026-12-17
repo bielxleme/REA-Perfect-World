@@ -9,7 +9,6 @@ files are not inferred.
 """
 from __future__ import annotations
 
-import json
 import os
 import stat
 import struct
@@ -18,7 +17,8 @@ from pathlib import Path
 from typing import Any
 
 from toolkit.extraction.elements import PrivateRecordStore, _is_reparse
-from toolkit.extraction.extradrops import ExtraDropsFormatError, _check, _digest, _write_private, float32_field
+from toolkit.extraction.extradrops import _digest, _write_private, float32_field
+from toolkit.validation.schema_check import validate_file
 
 EXTRACTOR_VERSION = "0.1.0"
 # record layout: (leading int32 field names, vector field names); vertex records append count x vec3
@@ -197,11 +197,7 @@ def schema_path(kind: str) -> Path:
 
 
 def validate_territory_schema(kind: str, document: dict[str, Any]) -> None:
-    schema = json.loads(schema_path(kind).read_text(encoding="utf-8"))
-    try:
-        _check(document, schema, schema, "document")
-    except ExtraDropsFormatError as error:
-        raise TerritoryFormatError(str(error)) from error
+    validate_file(document, schema_path(kind), TerritoryFormatError)
 
 
 @dataclass(frozen=True)

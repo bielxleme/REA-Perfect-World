@@ -7,7 +7,6 @@ an IR envelope, not a PW Reference or a REA adaptation.
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 import msvcrt
 import os
@@ -18,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from toolkit.core.foundation import canonical, sha256
+from toolkit.core.foundation import canonical, load_json, sha256
 from toolkit.validation.resource_validator import CATEGORY_POLICIES, ResourceValidator
 
 CONVERTER_VERSION = "0.11.0"
@@ -28,6 +27,9 @@ SUPPORTED = {"experience_progression": "json-ir", "class_configuration": "json-i
                  "precinct_catalog": "json-ir", "region_catalog": "json-ir",
              "domain_data_catalog": "json-ir", "domain_sev_catalog": "json-ir"}
 CLASSIFICATIONS = frozenset({"PROVEN", "VALIDATED", "PARTIAL", "EXPERIMENTAL", "HYPOTHESIS", "UNVERIFIED", "UNKNOWN", "BLOCKED", "DIVERGENT", "SUPERSEDED"})
+# Categories whose published schema closes the converted classification; test_tk13 keeps both in step.
+CATALOG_CLASSIFICATIONS = frozenset({"PARTIAL", "UNVERIFIED", "BLOCKED"})
+CLOSED_CLASSIFICATION_CATEGORIES = frozenset({"equipment_addon", "monster_type", "monster_essence", "recipe_essence", "npcgen_catalog", "aipolicy_catalog", "tasks_catalog", "extra_drops_catalog", "path_catalog", "precinct_catalog", "region_catalog", "domain_data_catalog", "domain_sev_catalog"})
 REFERENCE_STATES = frozenset({"RESOLVED", "UNRESOLVED", "NOT_DECODED", "AMBIGUOUS", "INVALID", "NOT_APPLICABLE"})
 # Compatibility name retained for the published TK-03-E02 API.
 ADDON_REFERENCE_STATES = REFERENCE_STATES
@@ -499,6 +501,10 @@ class DataConverter:
         category = raw.get("category");
         if category not in manifest.categories: raise ConversionError("converter does not support category")
         records = self._validate_input(raw, category)
+        if category in CLOSED_CLASSIFICATION_CATEGORIES and raw["classification"] not in CATALOG_CLASSIFICATIONS:
+            # The published contract of these categories is narrower than the historical vocabulary.
+            # Refuse before emitting; the source classification is never rewritten.
+            raise ConversionError(f"{category} output admits only {sorted(CATALOG_CLASSIFICATIONS)} classification, got {raw['classification']}")
         normalized = [self._normalize_record(record, category) for record in records]
         ordered = sorted(normalized, key=lambda value: (value["index"] is None, value["index"], value["original_id"]))
         if category == "npcgen_catalog" and any("structural_type" in item["known"] or item["known"].get("layout_version") is not None for item in ordered):
@@ -517,11 +523,18 @@ class DataConverter:
             self._validate_domain_hierarchy(category, ordered)
         transformations = ("canonical-record-order", "known-unknown-separation", "original-id-preserved")
         output = {"contract_version": "0.1", "schema_version": "0.1", "ir_type": category, "records": ordered, "provenance": {"source_hash": source_hash, "source_scope": raw["source_scope"], "historical_classification": raw["classification"], "limitations": raw.get("limitations", []), "converter_id": manifest.converter_id, "converter_version": manifest.version, "configuration_hash": sha256(configuration or {}), "transformations": transformations}, "classification": raw["classification"], "limitations": raw.get("limitations", [])}
-        output["result_hash"] = sha256(output)
+        try:
+            output["result_hash"] = sha256(output)
+        except ValueError as error:
+            raise ConversionError(f"converted output is not valid JSON: {error}") from error
         return output
 
     def convert_authorized(self, authorization_id: str, *, configuration: dict[str, Any] | None = None) -> dict[str, Any]:
-        data = self.sources.read_verified(authorization_id); raw = json.loads(data.decode("utf-8")); source = self.sources.get(authorization_id)
+        data = self.sources.read_verified(authorization_id); source = self.sources.get(authorization_id)
+        try:
+            raw = load_json(data.decode("utf-8"))
+        except ValueError as error:
+            raise ConversionError(f"authorized source is not valid JSON: {error}") from error
         if raw.get("source_scope") != "investigative_ir": raise SourceSafetyError("authorized non-synthetic source must declare investigative_ir")
         if raw.get("category") != source.category: raise SourceSafetyError("source category does not match authorization")
         return self.convert(raw, source_hash=_digest(data), configuration=configuration)

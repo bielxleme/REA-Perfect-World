@@ -39,6 +39,7 @@
 | SRC-034 | Instrução explícita — LOTE-032-R1 | Ajustes e aprovação de C1–C9; sanitização do `PROJECT_STATUS.md` | `AVAILABLE_IN_CONVERSATION` | Não é fonte do PW original; não autoriza pesquisa externa, extração ou `P6` |
 | SRC-035 | Pesquisa web pública — LOTE-033 | Páginas e resultados de busca citados na matriz de ferramentas | `AVAILABLE_PUBLIC_WEB` | Consulta de 16/12/2026; conteúdo de terceiros não redistribuído; nenhuma compatibilidade comprovada |
 | SRC-036 | Execução privada autorizada — LOTE-034 | Validação independente dos schemas com dados sintéticos; 14 hashes de evidência | `PRIVATE_EVIDENCE_SANITIZED_SUMMARY` | Evidências não publicadas; não é fonte do PW original |
+| SRC-037 | Autorização do proprietário e execução privada — LOTE-034-R1 | Decisões D01=C e D03=C; correção e revalidação com dados sintéticos; hashes das evidências no registro | `PRIVATE_EVIDENCE_SANITIZED_SUMMARY` | Evidências não publicadas; não é fonte do PW original |
 
 ## Regra de uso
 

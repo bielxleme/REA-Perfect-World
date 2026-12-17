@@ -28,6 +28,14 @@ Chamadas diretas, CLI, arquivos estruturados, API local, MCP e eventos internos 
 
 O exemplo é uma especificação `PROPOSED`, não schema implementado. Especializações por categoria podem usar JSON, SQLite, GLB/glTF, PNG, KTX2, WAV ou binário somente após validação técnica. Dados desconhecidos devem ser mantidos diretamente ou por referência verificável à fonte privada; nunca substituídos silenciosamente por zero.
 
+## Regras de validação JSON (LOTE-034-R1, `APPROVED` D01/D03)
+
+- os schemas são interpretados por `toolkit/validation/schema_check.py`; palavra-chave não suportada falha explicitamente;
+- `1.0` é inteiro nesta camada, sem conversão; registros binários continuam exigindo inteiro real;
+- booleano não equivale a `0`/`1` em `const` e `enum`; o `$` final de um `pattern` significa fim do texto;
+- `NaN`, infinitos e estouros numéricos não são JSON e são rejeitados na leitura, validação e serialização;
+- classificação fora do enum do schema é recusada pelo produtor, nunca reescrita.
+
 ## Separação obrigatória
 
 A IR de referência do Perfect World preserva procedência, valores e incerteza. Transformações destinadas ao REA são artefatos distintos, exigem autorização e não podem sobrescrever a IR de referência.

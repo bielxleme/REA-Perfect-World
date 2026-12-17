@@ -18,4 +18,6 @@ A lista de requisitos essenciais do C6 ainda não está definida; depende de dec
 
 **Situação de C8 (LOTE-034):** validação independente **executada com ressalvas**, com [achados](TK-03-LOT-034-R1-PLAN.md) abertos; não promove conformidade dos schemas nem `V01..V10`.
 
+**Situação de C8 (LOTE-034-R1):** D01–D08 corrigidos e a validação independente reexecutada com dados sintéticos ([registro](../../history/LOT-034-R1-CONSOLIDATION.md)); permanecem as ressalvas ali registradas. A avaliação do encerramento continua com o proprietário.
+
 Cumprir os critérios não comprova fidelidade ao PW original. O encerramento exige declaração explícita do proprietário.

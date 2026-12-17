@@ -1,6 +1,6 @@
 # LOTE-034-R1 — Plano corretivo da validação de schemas
 
-**Estado:** `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`. Origem: [LOTE-034](../../history/LOT-034-CONSOLIDATION.md). "Comprovada" = confirmada por leitura do código ou pelo resultado dos casos; "hipótese" = não verificada.
+**Estado:** `IMPLEMENTED / VERIFIED_WITH_CAVEATS` em 16/12/2026, com autorização do proprietário (D01 = C, D03 = C); ver [registro](../../history/LOT-034-R1-CONSOLIDATION.md). Estado anterior: `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`; o texto abaixo é o plano original, preservado. Origem: [LOTE-034](../../history/LOT-034-CONSOLIDATION.md). "Comprovada" = confirmada por leitura do código ou pelo resultado dos casos; "hipótese" = não verificada.
 
 ## 1. Mecanismo central
 

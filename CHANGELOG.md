@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.45-lot034-r1 — Correção da validação de schemas
+
+- interpretador único `toolkit/validation/schema_check.py` usado pelos nove validadores de catálogo; leitura, validação e serialização JSON rejeitam não finitos; o conversor recusa classificação fora do contrato em 13 catálogos;
+- `test_tk13.py` (suíte: `185` testes, `0 FAIL`, `4 SKIP`); validação independente reexecutada com `11/11` sobreposições e nenhuma divergência sem explicação;
+- sem alteração de schemas, inventário, fórmulas ou coordenador TK-01.
+
 ## v0.1.44-lot034 — Validação independente dos schemas
 
 - registro do LOTE-034 (`EXECUTED / DEFECTS_IDENTIFIED / VERIFIED_WITH_CAVEATS`) e plano corretivo LOTE-034-R1 (`PLANNED`);

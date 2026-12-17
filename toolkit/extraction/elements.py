@@ -7,6 +7,7 @@ structural investigation. It is not a PCK extractor.
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 import stat
 import struct
@@ -217,7 +218,10 @@ class ElementsExtractor:
     def _f32(data: bytes, offset: int) -> float:
         if offset < 0 or offset + 4 > len(data):
             raise ElementsFormatError("truncated float32")
-        return struct.unpack_from("<f", data, offset)[0]
+        value = struct.unpack_from("<f", data, offset)[0]
+        if not math.isfinite(value):
+            raise ElementsFormatError(f"non-finite float32 at offset {offset} has no JSON representation")
+        return value
 
     def identify(self, data: bytes, authorization: ElementsSourceAuthorization) -> dict[str, Any]:
         authorization.validate()

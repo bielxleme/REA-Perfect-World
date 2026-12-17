@@ -11,7 +11,6 @@ import hashlib
 import json
 import math
 import os
-import re
 import stat
 import struct
 import uuid
@@ -21,6 +20,7 @@ from typing import Any
 
 from toolkit.core.foundation import sha256
 from toolkit.extraction.elements import ElementsSafetyError, PrivateRecordStore, _is_reparse
+from toolkit.validation.schema_check import matches_both_envelopes, validate_file
 
 EXTRACTOR_ID = "tk03.npcgen-selective"
 EXTRACTOR_VERSION = "0.2.0"
@@ -485,63 +485,9 @@ def validate_npcgen_schema(document: dict[str, Any], schema_path: Path | None = 
     """Validate an extraction or converted IR document against npcgen-catalog-0.1.json."""
     if schema_path is None:
         schema_path = Path(__file__).resolve().parents[1] / "schemas" / "npcgen-catalog-0.1.json"
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    if schema.get("type") != "object" or not isinstance(document, dict):
-        raise NpcgenFormatError("document must be a JSON object")
-
-    is_extraction = all(k in document for k in ("source_scope", "format", "category", "classification", "records"))
-    is_converted = all(
-        k in document
-        for k in ("contract_version", "schema_version", "ir_type", "records", "provenance", "classification", "limitations", "result_hash")
-    )
-    if is_extraction == is_converted:
+    if matches_both_envelopes(document):
         raise NpcgenFormatError("document must match exactly one npcgen-catalog-0.1 envelope variant")
-
-    if is_extraction:
-        if document["source_scope"] not in {"synthetic", "investigative_ir"}:
-            raise NpcgenFormatError("invalid source_scope")
-        if document["format"] != "json-ir" or document["category"] != "npcgen_catalog":
-            raise NpcgenFormatError("invalid extraction format or category")
-        if not isinstance(document["classification"], str) or not document["classification"]:
-            raise NpcgenFormatError("invalid extraction classification")
-    else:
-        if document["contract_version"] != "0.1" or document["schema_version"] != "0.1" or document["ir_type"] != "npcgen_catalog":
-            raise NpcgenFormatError("invalid converted envelope header")
-        if document["classification"] not in {"PARTIAL", "UNVERIFIED", "BLOCKED"}:
-            raise NpcgenFormatError("invalid converted classification")
-        if not isinstance(document["provenance"], dict) or not isinstance(document["limitations"], list):
-            raise NpcgenFormatError("invalid provenance or limitations")
-        if not isinstance(document["result_hash"], str) or not re.fullmatch(r"[0-9a-f]{64}", document["result_hash"]):
-            raise NpcgenFormatError("invalid result_hash")
-        if not document["records"]:
-            raise NpcgenFormatError("converted IR requires at least one record")
-
-    records = document["records"]
-    if not isinstance(records, list):
-        raise NpcgenFormatError("records must be a list")
-    for rec in records:
-        if not isinstance(rec, dict) or not all(k in rec for k in ("original_id", "known", "unknown")):
-            raise NpcgenFormatError("record missing required top-level keys")
-        if not isinstance(rec["original_id"], str) or not rec["original_id"]:
-            raise NpcgenFormatError("invalid original_id")
-        if "index" in rec and rec["index"] is not None and (isinstance(rec["index"], bool) or not isinstance(rec["index"], int) or rec["index"] < 0):
-            raise NpcgenFormatError("invalid record index")
-        known = rec["known"]
-        if not isinstance(known, dict) or not all(k in known for k in ("source_index", "region_kind", "source_offset", "source_size", "references")):
-            raise NpcgenFormatError("record.known missing required provenance keys")
-        if isinstance(known["source_index"], bool) or not isinstance(known["source_index"], int) or known["source_index"] < 0:
-            raise NpcgenFormatError("invalid source_index")
-        if not isinstance(known["region_kind"], str) or not known["region_kind"]:
-            raise NpcgenFormatError("invalid region_kind")
-        if any(isinstance(known[f], bool) or not isinstance(known[f], int) for f in ("source_offset", "source_size")) or known["source_offset"] < 0 or known["source_size"] < 1:
-            raise NpcgenFormatError("invalid source_offset or source_size")
-        refs = known["references"]
-        if not isinstance(refs, dict) or refs.get("state") != "NOT_DECODED":
-            raise NpcgenFormatError("references.state must be NOT_DECODED")
-        if not isinstance(rec["unknown"], dict):
-            raise NpcgenFormatError("record.unknown must be an object")
-        if is_converted and rec.get("unknown_available") is not True:
-            raise NpcgenFormatError("converted record requires unknown_available == True")
+    validate_file(document, schema_path, NpcgenFormatError)
 
 
 @dataclass(frozen=True)
@@ -955,7 +901,7 @@ class NpcgenExtractor:
             "total_size": total_size,
             "residual_bytes": residual,
         }
-        r1v_canonical = json.dumps({"summary": summary, "segments": segments}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        r1v_canonical = json.dumps({"summary": summary, "segments": segments}, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         return {
             "summary": summary,
             "segments": segments,

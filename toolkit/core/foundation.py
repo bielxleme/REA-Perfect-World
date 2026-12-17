@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -17,7 +18,23 @@ TRANSITIONS = {"PENDING": {"RUNNING", "BLOCKED", "SKIPPED", "CANCELLED"}, "RUNNI
 
 
 def canonical(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _finite_float(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"JSON number out of range: {text[:40]}")
+    return value
+
+
+def _reject_constant(text: str) -> None:
+    raise ValueError(f"non-JSON constant: {text}")
+
+
+def load_json(text: str) -> Any:
+    """``json.loads`` that refuses NaN, the infinities and overflowing numbers such as ``1e999``."""
+    return json.loads(text, parse_float=_finite_float, parse_constant=_reject_constant)
 
 
 def sha256(value: bytes | Any) -> str:
@@ -76,7 +93,7 @@ class Config:
 
     @classmethod
     def from_json(cls, path: Path) -> "Config":
-        return cls.from_mapping(json.loads(Path(path).read_text(encoding="utf-8")))
+        return cls.from_mapping(load_json(Path(path).read_text(encoding="utf-8")))
 
     def validate(self) -> None:
         for protected in self.original_source_roots + self.private_record_roots:

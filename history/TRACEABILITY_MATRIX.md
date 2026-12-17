@@ -5,6 +5,7 @@
 | GOV-004 e GOV-005 | SRC-033 | APPROVED | Decisões explícitas do proprietário no LOTE-032; critérios operacionais do TK-03 `APPROVED` no LOTE-032-R1 (SRC-034) |
 | Matriz de ferramentas do TK-03 | SRC-035 | UNVERIFIED | Levantamento documental do LOTE-033; recomendações não são aprovação de uso |
 | Validação independente dos schemas (C8) | SRC-036 | PARTIAL | Executada com ressalvas; D01–D08 abertos; plano R1 `PLANNED` |
+| Correção D01–D08 (LOTE-034-R1; D01=C, D03=C) | SRC-037 | PARTIAL | Implementada e verificada com dados sintéticos, com ressalvas; substitui a situação "abertos" da linha anterior |
 | DEC-001 a DEC-005 | SRC-005; SRC-001 | PARTIAL | Seleções C/D/B/C/D e respostas de aprovação visíveis na conversa original; texto mecânico preservado em SRC-001; consulte `recovery_batches/LOT-01.md` |
 | DEC-006 a DEC-009 | SRC-005; SRC-001 | PARTIAL | Escolhas D e respostas formais visíveis no Lote 2; texto mecânico preservado em SRC-001; sem transcrição bruta ou anexos |
 | DEC-010 | SRC-005; SRC-001 | PARTIAL | Escolha A visível no Lote 2 e resposta formal “Aprovada — Opção A” visível no Lote 3; transcrição literal e identificadores ainda ausentes |

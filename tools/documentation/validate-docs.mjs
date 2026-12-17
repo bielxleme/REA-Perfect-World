@@ -39,7 +39,7 @@ const manifest = JSON.parse(await readFile(path.join(root, 'MANIFEST.json'), 'ut
 checks += 1;
 if (manifest.decisions?.length !== 32) failures.push(`MANIFEST.json must list 32 decision records, found ${manifest.decisions?.length ?? 0}.`);
 checks += 1;
-if (manifest.documentationVersion !== '0.1.44-lot034') failures.push(`Unexpected documentation version: ${manifest.documentationVersion ?? 'missing'}.`);
+if (manifest.documentationVersion !== '0.1.45-lot034-r1') failures.push(`Unexpected documentation version: ${manifest.documentationVersion ?? 'missing'}.`);
 checks += 1;
 if (!manifest.sources?.some((source) => source.id === 'SRC-004' && source.accessibility === 'AVAILABLE_RELATED_ONLY')) failures.push('MANIFEST.json must distinguish the shared related conversation as SRC-004.');
 checks += 1;

@@ -100,18 +100,18 @@ class TK03Tests(unittest.TestCase):
             "level": 8, "strategy_id": 77, "hp": 465, "physical_defense": 159, "walk_speed": 2.0,
             "run_speed": 3.3, "sight_range": 32.0, "aggro_range": 15.0, "selectable_role_flag": 0,
         }, "unknown": {"opaque_record": {"record_sha256": "b" * 64}}}
-        self.assertEqual(converter.convert(source("monster_type", [monster_type]), source_hash="a" * 64)["records"][0]["known"]["original_id"], 14)
-        converted = converter.convert(source("monster_essence", [essence]), source_hash="b" * 64)
+        self.assertEqual(converter.convert(source("monster_type", [monster_type], classification="PARTIAL"), source_hash="a" * 64)["records"][0]["known"]["original_id"], 14)
+        converted = converter.convert(source("monster_essence", [essence], classification="PARTIAL"), source_hash="b" * 64)
         self.assertEqual(converted["records"][0]["known"]["hp"], 465)
         self.assertEqual(converted["records"][0]["unknown"], essence["unknown"])
 
     def test_monster_definition_rejects_missing_or_nonfinite_direct_fields(self) -> None:
         record = {"original_id": "monster_essence:1", "known": {"original_id": 1}, "unknown": {}}
-        with self.assertRaises(ConversionError):
-            DataConverter().convert(source("monster_essence", [record]), source_hash="a" * 64)
+        with self.assertRaisesRegex(ConversionError, "uint32"):
+            DataConverter().convert(source("monster_essence", [record], classification="PARTIAL"), source_hash="a" * 64)
         record["known"] = {"original_id": 1, "level": 1, "strategy_id": 0, "hp": 1, "physical_defense": 1, "selectable_role_flag": 0, "size": float("nan"), "walk_speed": 1.0, "run_speed": 1.0, "sight_range": 1.0, "aggro_range": 1.0}
-        with self.assertRaises(ConversionError):
-            DataConverter().convert(source("monster_essence", [record]), source_hash="a" * 64)
+        with self.assertRaisesRegex(ConversionError, "finite"):
+            DataConverter().convert(source("monster_essence", [record], classification="PARTIAL"), source_hash="a" * 64)
 
     def test_monster_type_reference_states_require_proven_representation(self) -> None:
         resolver = DataConverter.resolve_monster_type_reference
@@ -121,7 +121,7 @@ class TK03Tests(unittest.TestCase):
         self.assertEqual(resolver({"representation": "proven-monster-type-id", "original_id": -1}, {})["state"], "INVALID")
 
     def test_addon_conversion_preserves_structural_values(self) -> None:
-        raw = source("equipment_addon", [{"original_id": "equipment_addon:7", "index": 0, "known": {"original_id": 7, "type_or_parameter_metadata": 3, "argument_words": [4, 9, 0xfffffffc]}, "unknown": {"opaque_record": {"record_sha256": "a" * 64}}}])
+        raw = source("equipment_addon", [{"original_id": "equipment_addon:7", "index": 0, "known": {"original_id": 7, "type_or_parameter_metadata": 3, "argument_words": [4, 9, 0xfffffffc]}, "unknown": {"opaque_record": {"record_sha256": "a" * 64}}}], classification="PARTIAL")
         converted = DataConverter().convert(raw, source_hash="a" * 64)
         self.assertEqual(converted["ir_type"], "equipment_addon")
         self.assertEqual(converted["records"][0]["known"]["argument_words"], [4, 9, 0xfffffffc])
@@ -148,7 +148,7 @@ class TK03Tests(unittest.TestCase):
             "crafting_duration": 3.0, "experience": 0, "skill_point": 0,
             "ingredients": [{"slot": slot, "original_id": 10 if slot == 0 else 0, "quantity": 2 if slot == 0 else 0} for slot in range(32)],
         }, "unknown": {"opaque_record": {"record_sha256": "b" * 64}}}
-        converted = DataConverter().convert(source("recipe_essence", [recipe]), source_hash="a" * 64)
+        converted = DataConverter().convert(source("recipe_essence", [recipe], classification="PARTIAL"), source_hash="a" * 64)
         self.assertEqual(converted["records"][0]["known"]["ingredients"][31], {"slot": 31, "original_id": 0, "quantity": 0})
         self.assertEqual({row["level"]: row["state"] for row in DataConverter.validation_report(converted)["results"]}["V05"], "NOT_TESTED")
         resolver = DataConverter.resolve_recipe_reference
@@ -160,8 +160,8 @@ class TK03Tests(unittest.TestCase):
 
     def test_recipe_rejects_incomplete_or_nonfinite_direct_fields(self) -> None:
         recipe = {"original_id": "recipe_essence:1", "known": {"original_id": 1}, "unknown": {}}
-        with self.assertRaises(ConversionError):
-            DataConverter().convert(source("recipe_essence", [recipe]), source_hash="a" * 64)
+        with self.assertRaisesRegex(ConversionError, "uint32"):
+            DataConverter().convert(source("recipe_essence", [recipe], classification="PARTIAL"), source_hash="a" * 64)
 
     def test_09_10_identifiers_unknown_and_normalization(self) -> None:
         records = [{"original_id": "level:2", "index": 2, "known": {"experience": 200}, "unknown": {"x": 7}}, {"original_id": "level:1", "index": 1, "known": {"experience": 100}, "unknown": {"x": 8}}]
