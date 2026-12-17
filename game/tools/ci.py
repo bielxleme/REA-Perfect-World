@@ -10,10 +10,8 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -29,8 +27,8 @@ PROJECTS = 11
 steps = []
 
 
-def step(name, args, cwd=GAME, expected=0, show=True):
-    code, out, err, measures = contained.run(args, cwd)
+def step(name, args, cwd=GAME, expected=0, show=True, deliberate_escapes=False):
+    code, out, err, measures = contained.run(args, cwd, deliberate_escapes=deliberate_escapes)
     steps.append({"step": name, "exit": code, **measures})
     print(f"== {name}: exit {code} {measures}")
     if show or code != expected:
@@ -53,6 +51,9 @@ def main():
     sys.stdout.reconfigure(errors="backslashreplace")
     dotnet = os.environ.get("REA_DOTNET") or shutil.which("dotnet")
     python = os.environ.get("REA_PYTHON") or getattr(sys, "_base_executable", None) or sys.executable
+    if contained.packaged_path(python):  # LOTE-041-R2: a contenção de um interpretador da Store não é garantida
+        print(f"BLOCKED: {python} is a packaged (Store) interpreter; set REA_PYTHON to a conventional one")
+        sys.exit(75)
     os.environ.update({
         "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "TESTINGPLATFORM_TELEMETRY_OPTOUT": "1",
         "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1", "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
@@ -87,17 +88,9 @@ def main():
     step("persistence-tests", [dotnet, dll(GAME, "Rea.Persistence.Tests", "tests")])
     step("simlab-tests", [dotnet, dll(GAME, "Rea.SimLab.Tests", "tests")])
     step("contained-tests", [python, "-I", "-B", "tools/test_contained.py", "--no-escape"])
-    # LOTE-041-R1: os casos de fuga proposital rodam pelo supervisor, fora de um job externo (cada
-    # caso tem o próprio job e observador); dentro da etapa contida, a fuga seria acusada também ali.
-    started = time.monotonic()
-    escape = subprocess.run([python, "-I", "-B", "tools/test_contained.py", "EscapeTests"], cwd=GAME, capture_output=True, timeout=300)
-    steps.append({"step": "escape-tests", "exit": escape.returncode, "contained": False,
-                  "reason": "deliberate escape; each case has its own job and watcher",
-                  "seconds": round(time.monotonic() - started, 1)})
-    print(f"== escape-tests (supervisor, sem job da etapa): exit {escape.returncode}")
-    print(contained.text(escape.stderr).strip()[-1500:])
-    if escape.returncode != 0:
-        raise SystemExit("CI failed at escape-tests")
+    # LOTE-041-R2: os casos de fuga proposital rodam numa etapa contida (perfil Econômico, pisos,
+    # tempo, saída e prioridade valem); o observador da etapa encerra e conta as fugas, sem bloquear.
+    step("escape-tests", [python, "-I", "-B", "tools/test_contained.py", "EscapeTests"], deliberate_escapes=True)
     step("validator-tests", [python, "-I", "-B", "tools/test_validate_contracts.py"])
 
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:

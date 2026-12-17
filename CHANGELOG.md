@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.56-lot041-r2 — Eliminação estrutural da fuga e observador fail-closed
+
+- GOV-005: CPython 3.13.17 do python.org, já instalado e assinado, adotado; Python da Store recusado como raiz e na árvore; a raiz nasce suspensa; PATH da árvore sem `WindowsApps`;
+- observador: pai lido do próprio processo, pid fixado por handle, falhas viram `BLOCKED`, encerramento repetido até nada novo aparecer (fugas concorrentes e abortos);
+- testes de fuga proposital numa etapa contida que encerra e conta as fugas; 15 testes simulados aprovados;
+- revalidações contidas `BLOCKED` pelo piso de RAM; privacidade dos LOTES 041/R1/R2 revisada. [Registro](history/LOT-041-R2-CONSOLIDATION.md).
+
 ## v0.1.55-lot041-r1 — Contenção da árvore de processos e falhas do Toolkit
 
 - causa: filhos de programas fora do pacote, criados pelo Python da Store (app empacotado), saíam de todo Job Object; `contained.py` cria a raiz com `DESKTOP_APP_POLICY = DISABLE_PROCESS_TREE`, troca lançador de venv pelo interpretador base e observa a árvore: fuga é encerrada e vira `BLOCKED`;

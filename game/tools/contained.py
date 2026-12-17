@@ -9,12 +9,21 @@ job. A raiz nasce agora com PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_DISABLE_PROCE
 por toda a árvore, e um observador confere a árvore durante a execução: descendente fora do job é
 fuga, encerrada e reportada como BLOCKED.
 
+LOTE-041-R2: prevenção antes de detecção. A causa é eliminada usando um interpretador convencional
+(python.org): processo não empacotado não sai do job sem BREAKAWAY_OK, que é recusado. Rotas que não
+podem ser garantidas são bloqueadas: app empacotado como raiz (antes de criar o processo) ou na árvore
+(ao ser visto), e o PATH da árvore não alcança os aliases de `WindowsApps`. A raiz nasce suspensa e só
+roda depois de conferida. O observador continua como proteção complementar: pid fixado por handle,
+pai lido do próprio processo, toda falha de enumeração, abertura ou verificação vira BLOCKED, e o
+encerramento dos descendentes fora do job é repetido até nada novo aparecer.
+
 Revisão do LOTE-038: nenhuma falha é silenciosa. O encerramento do job é sempre comprovado, uma
 falha ao ler stdout/stderr bloqueia a etapa, a saída capturada tem teto (a memória do supervisor
 conta para o perfil) e a saída é devolvida em bytes, sem substituição de caracteres.
 """
 import ctypes
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -41,6 +50,11 @@ PROCESS_TERMINATE = 0x0001
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 SYNCHRONIZE = 0x00100000
 ERROR_INVALID_PARAMETER = 87  # o processo já terminou
+ERROR_INSUFFICIENT_BUFFER = 122  # GetPackageFullName: o processo tem pacote
+APPMODEL_ERROR_NO_PACKAGE = 15700
+CREATE_SUSPENDED = 0x00000004
+WAIT_OBJECT_0, WAIT_TIMEOUT = 0, 0x102
+END_ROUNDS = 20
 READER_JOIN_SECONDS = 10.0
 CHUNK = 64 * 1024
 
@@ -103,15 +117,39 @@ def resolve_venv(args):
     return [executable, *args[1:]], {"__PYVENV_LAUNCHER__": str(launcher)}
 
 
-class TreeProcess(ContainedProcess):
-    """Nasce no job e com a política que mantém dentro dele toda a árvore de descendentes."""
+def packaged_path(path):
+    """Aliases e pacotes da Store moram em pastas `WindowsApps`."""
+    return "\\windowsapps\\" in str(path).lower().replace("/", "\\")
 
-    def __init__(self, args, *, cwd, job_handles, environment=None):
-        block = None
-        if environment:
-            merged = {**os.environ, **environment}
-            block = ctypes.create_unicode_buffer("".join(f"{k}={v}\0" for k, v in sorted(merged.items())) + "\0")
-        self._environment = block
+
+def tree_environment(extra):
+    """Ambiente da árvore: o do supervisor, mais `extra`, com o PATH sem pastas `WindowsApps`."""
+    environment = {**os.environ, **extra}
+    key = next((name for name in environment if name.upper() == "PATH"), "PATH")
+    entries = environment.get(key, "").split(os.pathsep)
+    environment[key] = os.pathsep.join(entry for entry in entries if entry and not packaged_path(entry + "\\"))
+    return environment
+
+
+def resolve_root(args, environment):
+    """Caminho absoluto do executável raiz; app empacotado é recusado antes de qualquer processo existir."""
+    name = str(args[0])
+    path = name if os.path.isabs(name) else shutil.which(name, path=next(
+        (value for key, value in environment.items() if key.upper() == "PATH"), ""))
+    if not path or not os.path.isfile(path):
+        raise Blocked(f"BLOCKED: executable not found: {name}")
+    if packaged_path(path):
+        raise Blocked(f"BLOCKED: packaged app as root, containment cannot be guaranteed: {path}; use a conventional interpreter (REA_PYTHON)")
+    return [os.path.abspath(path), *args[1:]]
+
+
+class TreeProcess(ContainedProcess):
+    """Nasce suspensa, no job e com a política que mantém dentro dele toda a árvore de descendentes."""
+
+    def __init__(self, args, *, cwd, job_handles, environment):
+        self._environment = ctypes.create_unicode_buffer(
+            "".join(f"{k}={v}\0" for k, v in sorted(environment.items(), key=lambda item: item[0].upper())) + "\0")
+        self._thread = None
         super().__init__(args, cwd=cwd, job_handles=job_handles)
 
     def _create(self, args, cwd, handles, jobs):
@@ -135,14 +173,26 @@ class TreeProcess(ContainedProcess):
             startup.lpAttributeList = ctypes.addressof(attributes)
             information = base.PROCESS_INFORMATION()
             command = ctypes.create_unicode_buffer(subprocess.list2cmdline(args))
-            flags = base.EXTENDED_STARTUPINFO_PRESENT | base.CREATE_UNICODE_ENVIRONMENT
-            environment = ctypes.addressof(self._environment) if self._environment is not None else None
-            if not kernel32.CreateProcessW(None, command, None, None, True, flags, environment, cwd, ctypes.byref(startup), ctypes.byref(information)):
+            flags = base.EXTENDED_STARTUPINFO_PRESENT | base.CREATE_UNICODE_ENVIRONMENT | CREATE_SUSPENDED
+            if not kernel32.CreateProcessW(None, command, None, None, True, flags, ctypes.addressof(self._environment), cwd, ctypes.byref(startup), ctypes.byref(information)):
                 raise ctypes.WinError(ctypes.get_last_error())
         finally:
             kernel32.DeleteProcThreadAttributeList(attributes)
-        kernel32.CloseHandle(information.hThread)
+        self._thread = information.hThread
         return information.hProcess, information.dwProcessId
+
+    def resume(self):
+        k = _api()
+        try:
+            if k.ResumeThread(self._thread) == 0xFFFFFFFF:
+                raise Blocked(f"BLOCKED: the root could not be resumed ({ctypes.get_last_error()})")
+        finally:
+            self.release_thread()
+
+    def release_thread(self):
+        if self._thread:
+            _api().CloseHandle(self._thread)
+            self._thread = None
 
 
 class PROCESSENTRY32W(ctypes.Structure):
@@ -150,6 +200,12 @@ class PROCESSENTRY32W(ctypes.Structure):
                 ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
                 ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD),
                 ("szExeFile", ctypes.c_wchar * 260)]
+
+
+class PROCESS_BASIC_INFORMATION(ctypes.Structure):
+    _fields_ = [("ExitStatus", ctypes.c_long), ("PebBaseAddress", ctypes.c_void_p), ("AffinityMask", ctypes.c_size_t),
+                ("BasePriority", ctypes.c_long), ("UniqueProcessId", ctypes.c_size_t),
+                ("InheritedFromUniqueProcessId", ctypes.c_size_t)]
 
 
 def _api():
@@ -161,14 +217,19 @@ def _api():
     k.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
     k.GetProcessTimes.argtypes = (ctypes.c_void_p,) + (ctypes.POINTER(ctypes.c_ulonglong),) * 4
     k.IsProcessInJob.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(wintypes.BOOL))
+    k.GetPackageFullName.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32), ctypes.c_void_p)
+    k.GetPackageFullName.restype = ctypes.c_long
     k.TerminateProcess.argtypes = (ctypes.c_void_p, wintypes.UINT)
     k.WaitForSingleObject.argtypes = (ctypes.c_void_p, wintypes.DWORD)
+    k.WaitForSingleObject.restype = wintypes.DWORD
+    k.ResumeThread.argtypes = (ctypes.c_void_p,)
+    k.ResumeThread.restype = wintypes.DWORD
     k.CloseHandle.argtypes = (ctypes.c_void_p,)
     return k
 
 
 def processes():
-    """{pid: (pid do pai, executável)} de um instantâneo do sistema."""
+    """{pid: (pid do pai, executável)} de um instantâneo do sistema; falha vira BLOCKED."""
     k = _api()
     snapshot = k.CreateToolhelp32Snapshot(0x2, 0)
     if not snapshot or snapshot == ctypes.c_void_p(-1).value:
@@ -177,31 +238,56 @@ def processes():
     entry.dwSize = ctypes.sizeof(entry)
     found = {}
     try:
-        more = k.Process32FirstW(snapshot, ctypes.byref(entry))
-        while more:
+        if not k.Process32FirstW(snapshot, ctypes.byref(entry)):
+            raise Blocked(f"BLOCKED: process snapshot could not be read ({ctypes.get_last_error()})")
+        while True:
             found[entry.th32ProcessID] = (entry.th32ParentProcessID, entry.szExeFile)
-            more = k.Process32NextW(snapshot, ctypes.byref(entry))
+            if not k.Process32NextW(snapshot, ctypes.byref(entry)):
+                if ctypes.get_last_error() != 18:  # ERROR_NO_MORE_FILES
+                    raise Blocked(f"BLOCKED: process snapshot read was interrupted ({ctypes.get_last_error()})")
+                break
     finally:
         k.CloseHandle(snapshot)
     return found
 
 
-class Tree:
-    """Toda a descendência da raiz, conferida contra o job.
+@dataclass
+class Member:
+    handle: int
+    created: int
+    exe: str
+    inside: bool
+    packaged: bool
 
-    Guarda um handle de cada processo visto: o pid não é reutilizado enquanto o handle existir, e o
-    horário de criação descarta quem só herdou um pid antigo como "pai". Um processo que nasce e
-    termina entre duas varreduras não é visto (contado em `unverified_exits` quando sumiu antes de
-    ser aberto); por isso a raiz nasce com a política que impede a fuga, e o observador a confere.
+
+class Tree:
+    """Toda a descendência da raiz, conferida contra o job (proteção complementar à prevenção).
+
+    Cada processo visto fica com um handle aberto: o pid dele não é reutilizado enquanto o handle
+    existir. Um candidato a descendente só é aceito se o pai lido do próprio processo (com o pid já
+    fixado) for o do instantâneo e se ele tiver nascido depois desse pai. Toda falha de enumeração,
+    abertura ou verificação vira BLOCKED, inclusive o descendente que termina antes de ser aberto. Um
+    processo que nasce e termina entre duas varreduras não é visto: por isso a prevenção vem antes.
     """
 
-    def __init__(self, job):
-        self.job, self.k = job, _api()
-        self.known = {}  # pid -> (handle, criação, executável)
-        self.escaped = []
-        self.unverified_exits = 0
+    def __init__(self, job, *, deliberate=False):
+        self.job, self.k, self.deliberate = job, _api(), deliberate
+        self.known = {}  # pid -> Member
+        self.problems = []
+        self.ended = 0  # fora do job ou empacotados, encerrados e comprovados
+
+    # Primitivas do sistema, isoladas para os testes de falha.
+    def _snapshot(self):
+        return processes()
+
+    def _job_ids(self):
+        try:
+            return self.job.process_ids()
+        except (ContainmentFailure, ResourceEnforcementUnavailable, OSError) as error:
+            raise Blocked(f"BLOCKED: job members could not be listed ({error})") from error
 
     def _open(self, pid):
+        """(handle, criação) ou (None, erro)."""
         handle = self.k.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE | PROCESS_TERMINATE, False, pid)
         if not handle:
             return None, ctypes.get_last_error()
@@ -209,8 +295,17 @@ class Tree:
         if not self.k.GetProcessTimes(handle, *map(ctypes.byref, times)):
             error = ctypes.get_last_error()
             self.k.CloseHandle(handle)
-            return None, error
+            raise Blocked(f"BLOCKED: creation time of process {pid} could not be read ({error})")
         return (handle, times[0].value), 0
+
+    def _parent(self, handle):
+        info = PROCESS_BASIC_INFORMATION()
+        ntdll = ctypes.WinDLL("ntdll")
+        ntdll.NtQueryInformationProcess.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p)
+        status = ntdll.NtQueryInformationProcess(handle, 0, ctypes.byref(info), ctypes.sizeof(info), None)
+        if status != 0:
+            raise Blocked(f"BLOCKED: parent process could not be read (status {status & 0xFFFFFFFF:#x})")
+        return info.InheritedFromUniqueProcessId
 
     def _inside(self, handle):
         result = wintypes.BOOL()
@@ -218,52 +313,114 @@ class Tree:
             raise Blocked(f"BLOCKED: job membership could not be read ({ctypes.get_last_error()})")
         return bool(result.value)
 
-    def scan(self):
-        """Inclui os novos descendentes; encerra e acusa os que estiverem fora do job."""
-        for pid in self.job.process_ids():
-            if pid not in self.known:
-                opened, _ = self._open(pid)
-                if opened:
-                    self.known[pid] = (*opened, "?")
-        snapshot = processes()
+    def _packaged(self, handle):
+        length = ctypes.c_uint32(0)
+        result = self.k.GetPackageFullName(handle, ctypes.byref(length), None)
+        if result == APPMODEL_ERROR_NO_PACKAGE:
+            return False
+        if result in (0, ERROR_INSUFFICIENT_BUFFER):
+            return True
+        raise Blocked(f"BLOCKED: package identity could not be read ({result})")
+
+    def _alive(self, handle):
+        state = self.k.WaitForSingleObject(handle, 0)
+        if state not in (WAIT_OBJECT_0, WAIT_TIMEOUT):
+            raise Blocked(f"BLOCKED: process state could not be read ({ctypes.get_last_error()})")
+        return state == WAIT_TIMEOUT
+
+    def _end(self, member, pid):
+        self.k.TerminateProcess(member.handle, 1)  # a espera é o que comprova o fim
+        if self.k.WaitForSingleObject(member.handle, 10_000) != WAIT_OBJECT_0:
+            raise Blocked(f"BLOCKED: process {member.exe} ({pid}) did not end")
+
+    def _close(self, handle):
+        self.k.CloseHandle(handle)
+
+    def _discover(self):
+        ended_members = set()  # listados pelo kernel como membros do job, já terminados (só nesta varredura)
+        for pid in self._job_ids():
+            if pid in self.known:
+                continue
+            opened, error = self._open(pid)
+            if opened is None:
+                if error == ERROR_INVALID_PARAMETER:
+                    ended_members.add(pid)  # membro do job que já terminou: estava dentro
+                    continue
+                raise Blocked(f"BLOCKED: job member {pid} could not be opened ({error})")
+            handle, created = opened
+            if not self._inside(handle):  # pid reaproveitado entre a lista e a abertura
+                self._close(handle)
+                continue
+            self._add(pid, handle, created, "?", True)
+        snapshot = self._snapshot()
         grew = True
         while grew:
             grew = False
             for pid, (parent, exe) in snapshot.items():
-                if pid in self.known or parent not in self.known:
+                if pid in self.known or parent not in self.known or pid == parent or pid in ended_members:
                     continue
                 opened, error = self._open(pid)
                 if opened is None:
-                    if error == ERROR_INVALID_PARAMETER:
-                        self.unverified_exits += 1
-                        self.known[pid] = (None, self.known[parent][1], exe)
-                        grew = True
-                        continue
-                    raise Blocked(f"BLOCKED: descendant {exe} ({pid}) could not be inspected ({error})")
+                    reason = "ended before it could be verified" if error == ERROR_INVALID_PARAMETER else f"could not be opened ({error})"
+                    raise Blocked(f"BLOCKED: descendant {exe} ({pid}) {reason}")
                 handle, created = opened
-                if created < self.known[parent][1]:
-                    self.k.CloseHandle(handle)  # pid antigo reaproveitado: não é descendente
+                if self._parent(handle) != parent or created < self.known[parent].created:
+                    self._close(handle)  # o pid do instantâneo já é de outro processo
                     continue
-                self.known[pid] = (handle, created, exe)
+                self._add(pid, handle, created, exe, self._inside(handle))
                 grew = True
-                if not self._inside(handle):
-                    self.escaped.append(f"{exe} ({pid})")
-        if self.escaped:
-            self.end_escaped()
-            raise Blocked(f"BLOCKED: process escaped the Job Object: {', '.join(self.escaped)}")
 
-    def end_escaped(self):
-        """Encerra e comprova o fim de todo descendente vivo fora do job."""
-        for pid, (handle, _, exe) in self.known.items():
-            if handle and self.k.WaitForSingleObject(handle, 0) != 0 and not self._inside(handle):
-                self.k.TerminateProcess(handle, 1)
-                if self.k.WaitForSingleObject(handle, 10_000) != 0:
-                    raise Blocked(f"BLOCKED: escaped process {exe} ({pid}) did not end")
+    def _add(self, pid, handle, created, exe, inside):
+        member = Member(handle, created, exe, inside, False)
+        self.known[pid] = member
+        member.packaged = self._packaged(handle)
+        if not inside:
+            self.problems.append(f"process escaped the Job Object: {exe} ({pid})")
+        elif member.packaged and pid != self.root:
+            self.problems.append(f"packaged app in the tree, containment cannot be guaranteed: {exe} ({pid})")
+
+    root = None  # pid da raiz: empacotada, ela é recusada em run() antes de rodar
+
+    def _end_unsafe(self):
+        """Encerra os vivos fora do job ou empacotados; devolve quantos."""
+        count = 0
+        for pid, member in list(self.known.items()):
+            if (not member.inside or (member.packaged and pid != self.root)) and self._alive(member.handle):
+                self._end(member, pid)
+                count += 1
+        self.ended += count
+        return count
+
+    def scan(self):
+        """Inclui os novos descendentes; encerra e acusa os que não podem ser garantidos."""
+        self._discover()
+        if self.problems:
+            self.settle()
+            self._report()
+
+    def settle(self):
+        """Repete descoberta e encerramento até nada novo aparecer (fugas concorrentes)."""
+        for _ in range(END_ROUNDS):
+            before = len(self.known)
+            ended = self._end_unsafe()
+            self._discover()
+            if not ended and len(self.known) == before:
+                return
+        raise Blocked("BLOCKED: processes outside the job kept appearing")
+
+    def _report(self):
+        problems, self.problems = self.problems, []
+        if problems and not self.deliberate:
+            raise Blocked("BLOCKED: " + "; ".join(problems))
+
+    def finish(self):
+        """No fim e em abortos: encerra e comprova toda a descendência insegura, depois acusa o que for novo."""
+        self.settle()
+        self._report()
 
     def close(self):
-        for handle, _, _ in self.known.values():
-            if handle:
-                self.k.CloseHandle(handle)
+        for member in self.known.values():
+            self._close(member.handle)
         self.known.clear()
 
 
@@ -341,8 +498,12 @@ def confirm_end(job, reason):
     return problem
 
 
-def run(args, cwd, profile=ECONOMIC):
-    """Devolve (código, stdout, stderr, medidas), saídas em bytes. Bloqueia abaixo dos pisos e limites."""
+def run(args, cwd, profile=ECONOMIC, *, deliberate_escapes=False):
+    """Devolve (código, stdout, stderr, medidas), saídas em bytes. Bloqueia abaixo dos pisos e limites.
+
+    `deliberate_escapes` só serve à etapa dos testes de fuga proposital: o que sair do job ou for
+    empacotado é encerrado e contado em `unsafe_ended`, sem bloquear; os demais controles valem.
+    """
     free = free_mb()
     if free < profile.start_free_mb:
         raise Blocked(f"BLOCKED: {free:.0f} MiB free, the Economic profile needs {profile.start_free_mb} MiB to start")
@@ -362,10 +523,12 @@ def run(args, cwd, profile=ECONOMIC):
     started = time.monotonic()
     lowest = free
     process = None
-    tree = Tree(job)
+    tree = Tree(job, deliberate=deliberate_escapes)
     finished = False
     try:
-        command, environment = resolve_venv([str(a) for a in args])
+        command, extra = resolve_venv([str(a) for a in args])
+        environment = tree_environment(extra)
+        command = resolve_root(command, environment)
         process = TreeProcess(command, cwd=cwd, job_handles=(job.handle,), environment=environment)
         process.stdin.close()
         captures = [Capture(process.stdout, profile.output_limit_bytes), Capture(process.stderr, profile.output_limit_bytes)]
@@ -373,7 +536,11 @@ def run(args, cwd, profile=ECONOMIC):
             capture.thread.start()
         if not job.holds(process):
             raise Blocked("BLOCKED: the process is not inside the Job Object")
+        tree.root = process.pid
         tree.scan()
+        if tree.known[process.pid].packaged:
+            raise Blocked(f"BLOCKED: packaged app as root, containment cannot be guaranteed: {command[0]}")
+        process.resume()  # nada roda antes de a raiz estar conferida
         while process.poll() is None:
             tree.scan()
             lowest = min(lowest, free_mb())
@@ -389,7 +556,7 @@ def run(args, cwd, profile=ECONOMIC):
         cpu_seconds, job_processes = job_accounting(job)
         leftovers = len(job.process_ids())  # netos que sobreviveram ao processo principal
         termination = confirm_end(job, "after exit") if leftovers else None
-        tree.scan()  # nada pode ter escapado enquanto o job era encerrado
+        tree.finish()  # nada pode ter escapado enquanto o job era encerrado
         for capture in captures:
             capture.thread.join(READER_JOIN_SECONDS)
             if capture.thread.is_alive():
@@ -405,18 +572,22 @@ def run(args, cwd, profile=ECONOMIC):
                     "peak_supervisor_mib": round(supervisor, 1), "free_mib_start": round(free),
                     "free_mib_lowest": round(lowest), "leftover_processes": leftovers,
                     "cpu_seconds": round(cpu_seconds, 2), "job_processes": job_processes,
-                    "descendants_seen": len(tree.known), "unverified_exits": tree.unverified_exits}
+                    "descendants_seen": len(tree.known)}
+        if deliberate_escapes:
+            measures["unsafe_ended"] = tree.ended
         if termination:
             measures["termination"] = termination
         finished = True
         return process.returncode, captures[0].data(), captures[1].data(), measures
     finally:
         try:
+            if process is not None:
+                process.release_thread()
             if not finished and process is not None:
                 confirm_end(job, "aborted")  # comprova o fim antes de propagar o motivo original
         finally:
             try:
-                tree.end_escaped()
+                tree.finish()  # descendentes fora do job: encerrados e comprovados também nos abortos
             finally:
                 tree.close()
                 job.close()

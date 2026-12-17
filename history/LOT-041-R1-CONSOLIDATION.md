@@ -100,3 +100,7 @@ Uma execução da reprodução terminou com código `1` e saída vazia; a repeti
 **Limitações:** um descendente que nasce **e** termina entre duas varreduras (50 ms) não é visto; se esteve fora do job, a fuga passa sem registro (a contabilidade do kernel mostra quantos estiveram dentro: `job_processes` ≥ `descendants_seen`). A política impede a fuga por padrão; código que pede explicitamente `ENABLE_PROCESS_TREE` só é acusado se viver ao menos uma varredura. Um venv iniciado **dentro** da árvore continua escapando e vira `BLOCKED`: use o interpretador base. Um host Windows.
 
 Preservados: funcionalidades, contratos, dados, fórmulas, perfil Econômico, Frente A, `GATE-001/002/003`, tag `v0.1.54-lot041`. Sem push.
+
+## Adendo do LOTE-041-R2
+
+Registrado em 17/12/2026 (SRC-048); o texto acima é preservado. O R2 mostrou que a política herdada não atravessa a ativação de um app empacotado (Python da Store dentro da árvore) e eliminou a causa ao adotar o CPython convencional já instalado. O observador passou a ser fail-closed: a medida `unverified_exits` deixou de existir. As evidências deste registro ficam como estão; a revalidação com o novo supervisor está na [seção 6 do R2](LOT-041-R2-CONSOLIDATION.md#6-evidências-afetadas-e-bloqueio).

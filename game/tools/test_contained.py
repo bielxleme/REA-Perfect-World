@@ -6,7 +6,11 @@ mais apertado que o Econômico, e confere que o fim de cada processo foi comprov
 LOTE-041-R1 (`TreeTests`): descendentes que não são Python (cmd, PowerShell, dotnet, Godot), venv e
 fuga deliberada. `REA_DOTNET` e `REA_GODOT` habilitam os casos de dotnet e Godot; sem eles, SKIP.
 `EscapeTests` criam de propósito um processo fora de qualquer job: dentro de uma etapa contida, o
-observador da etapa o acusaria. Com `--no-escape` eles ficam como SKIP e a CI os roda pelo supervisor.
+observador da etapa o acusaria. Com `--no-escape` eles ficam como SKIP e a CI os roda numa etapa
+própria, contida, em que o observador encerra e conta as fugas em vez de bloquear (LOTE-041-R2).
+
+LOTE-041-R2: rode com um interpretador convencional (python.org); o da Store é recusado como raiz.
+`PidTests`, `FailClosedTests` e `EndingTests` exercitam o observador com um sistema simulado.
 """
 import os
 import sys
@@ -133,6 +137,9 @@ GAME = Path(__file__).resolve().parent.parent
 NO_ESCAPE = "--no-escape" in sys.argv
 if NO_ESCAPE:
     sys.argv.remove("--no-escape")
+if contained.packaged_path(PYTHON):
+    raise SystemExit(f"BLOCKED: {PYTHON} is a packaged (Store) interpreter; use a conventional one (REA_PYTHON)")
+STORE = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WindowsApps" / "python.exe"
 TREE = contained.Profile(cpu_percent=25, job_memory_mb=200, total_memory_mb=512, processes=6, seconds=60,
                          start_free_mb=0, run_free_mb=0, output_limit_bytes=64 * 1024)
 PING = "['cmd.exe', '/d', '/c', 'ping -n 3 127.0.0.1 >nul']"
@@ -154,7 +161,7 @@ info = cp.PROCESS_INFORMATION(); command = ctypes.create_unicode_buffer('cmd.exe
 k.CreateProcessW.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, wintypes.BOOL, wintypes.DWORD, ctypes.c_void_p, wintypes.LPCWSTR, ctypes.c_void_p, ctypes.POINTER(cp.PROCESS_INFORMATION))
 assert k.CreateProcessW(None, command, None, None, False, 0x00080000 | 0x08000000, None, None, ctypes.byref(startup), ctypes.byref(info))
 open(sys.argv[2], 'w').write(str(info.dwProcessId))
-time.sleep(30)
+time.sleep(2)
 """
 
 
@@ -169,8 +176,8 @@ def alive(pid):
         k.CloseHandle(handle)
 
 
-def escaped_pid(blocked):
-    return int(str(blocked.exception).rsplit("(", 1)[1].rstrip(")"))
+def blocked_pid(blocked):
+    return int(str(blocked.exception).rsplit("(", 1)[1].split(")")[0])
 
 
 def spawn(command, then="p.wait()"):
@@ -178,13 +185,13 @@ def spawn(command, then="p.wait()"):
 
 
 class TreeTests(unittest.TestCase):
-    """Toda a árvore fica no job; o que escapar é encerrado e vira BLOCKED."""
+    """Toda a árvore fica no job; rotas que não podem ser garantidas são recusadas antes de rodar."""
 
     def test_non_python_grandchildren_stay_in_the_job(self):
         code, _, _, measures = run(spawn(PING), TREE)
         self.assertEqual(code, 0)
         self.assertGreaterEqual(measures["job_processes"], 3)  # python, cmd, ping
-        self.assertEqual(measures["unverified_exits"], 0)
+        self.assertEqual(measures["descendants_seen"], measures["job_processes"])
 
     def test_memory_ceiling_covers_non_python_descendants(self):
         script = "try {{ $b = New-Object byte[] ({0}MB); $b[-1] = 1; 'allocated' }} catch {{ 'refused' }}"
@@ -196,35 +203,40 @@ class TreeTests(unittest.TestCase):
             self.assertEqual(out.strip().splitlines()[-1], expected, (out, measures))
             self.assertGreater(measures["peak_job_mib"], 40)  # o PowerShell conta no job
 
+    @unittest.skipUnless(STORE.exists(), "no Store python alias on this host")
+    def test_a_packaged_root_is_refused_before_any_process_exists(self):
+        before = set(contained.processes())
+        with self.assertRaisesRegex(contained.Blocked, "packaged app as root"):
+            contained.run([str(STORE), "-c", "print(1)"], os.getcwd(), TREE)
+        started = {pid for pid, (_, exe) in contained.processes().items() if pid not in before and exe.lower().startswith("python")}
+        self.assertEqual(started, set())
 
-@unittest.skipIf(NO_ESCAPE, "fuga proposital: a CI roda estes casos pelo supervisor, fora do job da etapa")
-class EscapeTests(unittest.TestCase):
-    """Processos que saem do job são encerrados e viram BLOCKED."""
+    def test_the_tree_path_does_not_reach_windowsapps_aliases(self):
+        _, out, _, _ = run("import os; print(os.environ['PATH'])", TREE)
+        self.assertNotIn(b"windowsapps", out.lower())
 
-    def test_without_the_policy_a_store_python_child_escapes_and_is_blocked(self):
-        # Reproduz a causa: o filho criado como antes do R1 deixa o cmd sair do job; o observador o acusa.
-        class Before(contained.ContainedProcess):
-            def __init__(self, args, *, cwd, job_handles, environment=None):
-                super().__init__(args, cwd=cwd, job_handles=job_handles)
-        with mock.patch.object(contained, "TreeProcess", Before):
-            with self.assertRaisesRegex(contained.Blocked, "escaped the Job Object: cmd.exe") as blocked:
-                run(spawn(PING), TREE)
-        self.assertFalse(alive(escaped_pid(blocked)))
-
-    def test_explicit_breakaway_is_blocked_and_the_process_ended(self):
+    def test_an_explicit_breakaway_request_stays_in_the_job(self):
+        # Fora de um app empacotado, pedir a política de fuga não tira o processo do job.
         pid_file = Path(tempfile.mkdtemp()) / "pid"
-        with self.assertRaisesRegex(contained.Blocked, "escaped the Job Object") as blocked:
-            contained.run([PYTHON, "-I", "-B", "-c", BREAKAWAY, str(GAME.parent), str(pid_file)], os.getcwd(), TREE)
-        self.assertFalse(alive(escaped_pid(blocked)))
+        code, _, _, measures = contained.run([PYTHON, "-I", "-B", "-c", BREAKAWAY, str(GAME.parent), str(pid_file)], os.getcwd(), TREE)
+        self.assertEqual(code, 0)
+        self.assertGreaterEqual(measures["leftover_processes"], 1)  # o cmd ficou no job e foi encerrado com ele
+        self.assertFalse(alive(int(pid_file.read_text())))
 
-    def test_a_venv_started_inside_the_tree_is_blocked_when_its_children_escape(self):
-        folder = tempfile.mkdtemp()
-        venv.EnvBuilder(with_pip=False).create(folder)
-        launcher = str(Path(folder) / "Scripts" / "python.exe")
-        inner = spawn(PING).replace("\n", "; ").replace("import subprocess, sys, time; ", "import subprocess, time; ")
-        with self.assertRaisesRegex(contained.Blocked, "escaped the Job Object: cmd.exe") as blocked:
-            run(f"import subprocess\nsubprocess.run([{launcher!r}, '-I', '-c', {inner!r}])", TREE)
-        self.assertFalse(alive(escaped_pid(blocked)))
+
+@unittest.skipIf(NO_ESCAPE, "fuga proposital: a CI roda estes casos numa etapa própria")
+@unittest.skipUnless(STORE.exists(), "no Store python alias on this host")
+class EscapeTests(unittest.TestCase):
+    """Um app empacotado iniciado dentro da árvore sai do job: é encerrado, com os descendentes, e vira BLOCKED."""
+
+    def test_a_store_python_started_inside_the_tree_is_blocked_and_ended_with_its_children(self):
+        inner = "import subprocess; subprocess.run(['cmd.exe', '/d', '/c', 'ping -n 30 127.0.0.1 >nul'])"
+        with self.assertRaisesRegex(contained.Blocked, r"escaped the Job Object|packaged app in the tree|ended before") as blocked:
+            run(f"import subprocess\nsubprocess.run([{str(STORE)!r}, '-I', '-c', {inner!r}])", TREE)
+        pid = blocked_pid(blocked)
+        self.assertFalse(alive(pid))
+        time.sleep(0.5)
+        self.assertEqual([p for p, (parent, _) in contained.processes().items() if parent == pid and alive(p)], [])
 
 
 class TreeLimitTests(unittest.TestCase):
@@ -252,15 +264,18 @@ class TreeLimitTests(unittest.TestCase):
             run(spawn(BUSY, f"open({str(pid_file)!r}, 'w').write(str(p.pid)); time.sleep(60)"), changed(seconds=2, processes=4))
         self.assertFalse(alive(int(pid_file.read_text())))
 
-    def test_venv_launcher_and_its_children_stay_in_the_job(self):
+    def test_venv_at_the_root_and_inside_the_tree_stays_in_the_job(self):
         folder = tempfile.mkdtemp()
         venv.EnvBuilder(with_pip=False).create(folder)
         launcher = str(Path(folder) / "Scripts" / "python.exe")
-        code, out, _, measures = contained.run([launcher, "-I", "-B", "-c", "import sys; print(sys.prefix); " + spawn(PING).replace("\n", "; ").replace("import subprocess, sys, time; ", "import subprocess, time; ")],
-                                               os.getcwd(), TREE)
+        inner = "import sys; print(sys.prefix); " + spawn(PING).replace("\n", "; ").replace("import subprocess, sys, time; ", "import subprocess, time; ")
+        code, out, _, measures = contained.run([launcher, "-I", "-B", "-c", inner], os.getcwd(), TREE)
         self.assertEqual(code, 0)
         self.assertEqual(Path(out.decode().splitlines()[0]).resolve(), Path(folder).resolve())  # o venv vale
         self.assertGreaterEqual(measures["job_processes"], 3)  # interpretador, cmd, ping
+        code, out, _, measures = run(f"import subprocess\nsubprocess.run([{launcher!r}, '-I', '-c', {inner!r}])", TREE)
+        self.assertEqual(code, 0)
+        self.assertEqual(measures["descendants_seen"], measures["job_processes"])
 
     @unittest.skipUnless(os.environ.get("REA_DOTNET"), "REA_DOTNET is not set")
     def test_dotnet_grandchild_is_counted(self):
@@ -273,7 +288,6 @@ class TreeLimitTests(unittest.TestCase):
                                      changed(job_memory_mb=200, processes=4))
         self.assertIn(b"rea.client", out)
         self.assertGreaterEqual(measures["job_processes"], 2)
-        self.assertEqual(measures["unverified_exits"], 0)
 
     @unittest.skipUnless(os.environ.get("REA_DOTNET") and os.environ.get("REA_GODOT"), "REA_DOTNET or REA_GODOT is not set")
     def test_godot_and_its_dotnet_host_are_counted(self):
@@ -289,6 +303,165 @@ class TreeLimitTests(unittest.TestCase):
         with mock.patch.object(contained, "WindowsJob", lambda *a: real(*a, silent_breakaway=True)):
             with self.assertRaisesRegex(contained.Blocked, "allows breakaway"):
                 run("print(1)")
+
+
+class World(contained.Tree):
+    """Observador sobre um sistema simulado: pid -> dados do processo; o handle é o próprio pid."""
+
+    def __init__(self, members, procs, deliberate=False):
+        self.job, self.k, self.deliberate = None, None, deliberate
+        self.known, self.problems, self.ended, self.root = {}, [], 0, min(members)
+        self.members, self.procs, self.closed, self.on_end = set(members), procs, [], {}
+
+    def _snapshot(self):
+        return {pid: (p["parent"], p["exe"]) for pid, p in self.procs.items()}
+
+    def _job_ids(self):
+        return set(self.members)
+
+    def _open(self, pid):
+        p = self.procs.get(pid)
+        if p is None or p.get("error"):
+            return None, (p or {}).get("error", contained.ERROR_INVALID_PARAMETER)
+        return (pid, p["created"]), 0
+
+    def _parent(self, handle):
+        return self.procs[handle].get("real_parent", self.procs[handle]["parent"])
+
+    def _inside(self, handle):
+        return self.procs[handle].get("inside", True)
+
+    def _packaged(self, handle):
+        return self.procs[handle].get("packaged", False)
+
+    def _alive(self, handle):
+        return self.procs[handle].get("alive", True)
+
+    def _end(self, member, pid):
+        self.procs[pid]["alive"] = False
+        self.procs.update(self.on_end.pop(pid, {}))  # filho criado enquanto era encerrado
+
+    def _close(self, handle):
+        self.closed.append(handle)
+
+
+def proc(parent, created, exe="cmd.exe", **extra):
+    return {"parent": parent, "created": created, "exe": exe, **extra}
+
+
+ROOT = {1: proc(0, 10, "python.exe")}
+
+
+class PidTests(unittest.TestCase):
+    """P07: pid reaproveitado ou pai antigo nunca fazem um processo alheio passar por descendente."""
+
+    def test_a_stale_snapshot_entry_is_not_taken_for_a_descendant(self):
+        tree = World({1}, {**ROOT, 7: proc(1, 20, inside=False, real_parent=99)})
+        tree.scan()  # o pid 7 já é de outro processo: não é acusado nem encerrado
+        self.assertNotIn(7, tree.known)
+        self.assertIn(7, tree.closed)
+        self.assertTrue(tree.procs[7].get("alive", True))
+
+    def test_a_process_older_than_its_supposed_parent_is_ignored(self):
+        tree = World({1}, {**ROOT, 7: proc(1, 5, inside=False)})
+        tree.scan()
+        self.assertNotIn(7, tree.known)
+
+    def test_a_listed_job_member_whose_pid_was_reused_is_ignored(self):
+        tree = World({1, 7}, {**ROOT, 7: proc(0, 20, inside=False)})
+        tree.scan()
+        self.assertNotIn(7, tree.known)
+        self.assertIn(7, tree.closed)
+
+
+class FailClosedTests(unittest.TestCase):
+    """P08: falha de enumeração, abertura ou verificação vira BLOCKED."""
+
+    def test_a_descendant_that_ends_before_it_is_opened_blocks(self):
+        with self.assertRaisesRegex(contained.Blocked, "ended before it could be verified"):
+            World({1}, {**ROOT, 7: proc(1, 20, error=contained.ERROR_INVALID_PARAMETER)}).scan()
+
+    def test_a_descendant_that_cannot_be_opened_blocks(self):
+        with self.assertRaisesRegex(contained.Blocked, r"could not be opened \(5\)"):
+            World({1}, {**ROOT, 7: proc(1, 20, error=5)}).scan()
+
+    def test_a_job_member_that_cannot_be_opened_blocks(self):
+        with self.assertRaisesRegex(contained.Blocked, r"job member 7 could not be opened \(5\)"):
+            World({1, 7}, {**ROOT, 7: proc(1, 20, error=5)}).scan()
+
+    def test_failed_verifications_block(self):
+        for method in ("_inside", "_packaged", "_parent", "_snapshot", "_job_ids"):
+            with self.subTest(method), mock.patch.object(World, method, side_effect=contained.Blocked(f"BLOCKED: {method}")):
+                with self.assertRaisesRegex(contained.Blocked, method):
+                    World({1}, {**ROOT, 7: proc(1, 20)}).scan()
+
+    def test_real_primitives_fail_closed(self):
+        k = mock.Mock()
+        k.CreateToolhelp32Snapshot.return_value = None
+        with mock.patch.object(contained, "_api", return_value=k), self.assertRaisesRegex(contained.Blocked, "snapshot failed"):
+            contained.processes()
+        k.CreateToolhelp32Snapshot.return_value = 5
+        k.Process32FirstW.return_value = 0
+        with mock.patch.object(contained, "_api", return_value=k), self.assertRaisesRegex(contained.Blocked, "could not be read"):
+            contained.processes()
+        tree = World({1}, dict(ROOT))
+        tree.k = mock.Mock()
+        tree.k.GetPackageFullName.return_value = 5
+        with self.assertRaisesRegex(contained.Blocked, "package identity"):
+            contained.Tree._packaged(tree, 1)
+        tree.k.WaitForSingleObject.return_value = 0xFFFFFFFF
+        with self.assertRaisesRegex(contained.Blocked, "state could not be read"):
+            contained.Tree._alive(tree, 1)
+
+    def test_a_job_member_that_already_ended_is_not_a_failure(self):
+        World({1, 7}, {**ROOT, 7: proc(1, 20, error=contained.ERROR_INVALID_PARAMETER)}).scan()
+
+
+class EndingTests(unittest.TestCase):
+    """P09: tudo o que não pode ser garantido é encerrado e o fim comprovado, inclusive fugas concorrentes."""
+
+    def test_an_escape_and_the_child_it_creates_while_ending_are_both_ended(self):
+        tree = World({1}, {**ROOT, 7: proc(1, 20, inside=False)})
+        tree.on_end = {7: {8: proc(7, 30, "ping.exe", inside=False)}}
+        with self.assertRaisesRegex(contained.Blocked, r"escaped the Job Object: cmd.exe \(7\)"):
+            tree.scan()
+        self.assertFalse(tree.procs[7]["alive"])
+        self.assertFalse(tree.procs[8]["alive"])
+        self.assertEqual(tree.ended, 2)
+
+    def test_a_packaged_descendant_inside_the_job_is_ended(self):
+        tree = World({1, 7}, {**ROOT, 7: proc(1, 20, "python3.13.exe", packaged=True)})
+        with self.assertRaisesRegex(contained.Blocked, "packaged app in the tree"):
+            tree.scan()
+        self.assertFalse(tree.procs[7]["alive"])
+
+    def test_finish_reports_an_escape_found_only_at_the_end(self):
+        tree = World({1}, dict(ROOT))
+        tree.scan()
+        tree.procs[9] = proc(1, 40, inside=False)
+        with self.assertRaisesRegex(contained.Blocked, r"\(9\)"):
+            tree.finish()
+        self.assertFalse(tree.procs[9]["alive"])
+
+    def test_escapes_that_keep_appearing_block(self):
+        tree = World({1}, {**ROOT, 100: proc(1, 20, inside=False)})
+        tree.on_end = {pid: {pid + 1: proc(pid, 20 + pid, inside=False)} for pid in range(100, 200)}
+        with self.assertRaisesRegex(contained.Blocked, "kept appearing"):
+            tree.scan()
+
+    def test_an_end_that_is_not_confirmed_blocks(self):
+        tree = World({1}, dict(ROOT))
+        tree.k = mock.Mock()
+        tree.k.WaitForSingleObject.return_value = contained.WAIT_TIMEOUT
+        with self.assertRaisesRegex(contained.Blocked, "did not end"):
+            contained.Tree._end(tree, contained.Member(7, 20, "cmd.exe", False, False), 7)
+
+    def test_deliberate_mode_ends_and_counts_without_blocking(self):
+        tree = World({1}, {**ROOT, 7: proc(1, 20, inside=False)}, deliberate=True)
+        tree.scan()
+        tree.finish()
+        self.assertEqual(tree.ended, 1)
+        self.assertFalse(tree.procs[7]["alive"])
 
 
 if __name__ == "__main__":
