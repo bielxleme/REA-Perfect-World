@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.57-lot041-r3",
+  "documentationVersion": "0.1.58-lot041-r4",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -387,6 +387,14 @@
       "reviewedOn": "2026-12-17",
       "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: containment guarantee limited to validated roots; robust cleanup preserving original errors; real deliberate escape removed (BLOCKED) with simulated coverage; local paths generalized in the unpublished history (originals kept locally); CI PASS and Toolkit 218/4 skips with the conventional CPython.",
       "auditPath": "history/LOT-041-R3-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-050",
+      "kind": "lot-041-r4-owner-authorization-after-independent-review",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-17",
+      "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: non-blocking client/host channel (bounded queue, per-request deadline, late replies, uncertain results never resent, host unavailability); save/load/recover from the graphical client through the B3 persistence owned by the host; additive rea.client 0.2.0; automated graphical integration; P06 roadmap without human approval.",
+      "auditPath": "history/LOT-041-R4-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -733,6 +741,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-041-R3-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-041-R3-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-041-R4",
+      "scope": "Graphical finalization of LOT-041: P04 non-blocking client/host IPC and P05 save/load from the graphical client through the host",
+      "source": "SRC-050",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-041-R4-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-041-R4-CONSOLIDATION.md"
     }
   ],
   "decisions": [

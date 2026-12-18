@@ -214,6 +214,7 @@
 - [Consolidação LOTE-036 (Frente A1)](history/LOT-036-CONSOLIDATION.md)
 - [Consolidação LOTE-037 (B1, fundação `0.0.1-A`)](history/LOT-037-CONSOLIDATION.md)
 - [Jogo experimental: estrutura e reprodução](game/README.md)
+- [Consolidação LOTE-041-R4 (P04/P05: IPC sem bloqueio e saves pela interface)](history/LOT-041-R4-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)

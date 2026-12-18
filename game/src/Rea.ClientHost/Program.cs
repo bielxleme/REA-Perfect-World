@@ -1,14 +1,20 @@
 using System.Numerics;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Rea.Contracts;
 using Rea.Core.Rpg;
+using Rea.Persistence;
+using Saved = Rea.Contracts.Session;
 
-// Uso: Rea.ClientHost <cenario-0.2.json>. Protocolo rea.client 0.1.0 (EXPERIMENTAL): uma requisição
-// JSON por linha na entrada, uma resposta JSON por linha na saída. Só o Core aplica regras; aqui há
-// apenas transporte, a apresentação do estado e a política sintética das criaturas.
-if (args.Length != 1)
+// Uso: Rea.ClientHost <cenario-0.2.json> [<saves.db>]. Protocolo rea.client 0.2.0 (EXPERIMENTAL): uma
+// requisição JSON por linha na entrada, uma resposta JSON por linha na saída. Só o Core aplica regras;
+// aqui há apenas transporte, a apresentação do estado, a política sintética das criaturas e, com
+// <saves.db>, salvar e carregar pela persistência B3 (o cliente nunca abre o SQLite).
+// REA_CLIENT_FAULT=<tipo>@<seq>[:<ms>] simula falhas do host para os testes do cliente (LOTE-041-R4).
+if (args.Length is < 1 or > 2 || !Fault.TryParse(Environment.GetEnvironmentVariable("REA_CLIENT_FAULT"), out var fault))
 {
-    Console.Error.WriteLine("usage: Rea.ClientHost <scenario.json>");
+    Console.Error.WriteLine("usage: Rea.ClientHost <scenario.json> [<saves.db>]");
     return 64;
 }
 
@@ -20,7 +26,8 @@ try
     using var file = File.OpenRead(args[0]);
     var buffer = new byte[ScenarioCodec.MaxBytes + 1];
     var length = file.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
-    session = new Session(ScenarioCodecV2.Parse(buffer.AsMemory(0, length)));
+    var document = buffer.AsMemory(0, length);
+    session = new Session(ScenarioCodecV2.Parse(document), document, args.Length == 2 ? Path.GetFullPath(args[1]) : null);
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
 {
@@ -42,6 +49,32 @@ var reader = new LineReader(input, 4096);
 for (long seq = 1; reader.Next(out var line, out var tooLong); seq++)
 {
     var (response, quit) = tooLong ? (Session.Failure(seq, ContractViolation.TooLarge, ""), false) : session.Handle(seq, line);
+    if (fault is { } injected && injected.At == seq)
+    {
+        // A requisição já foi processada: para o cliente, o resultado é incerto.
+        switch (injected.Kind)
+        {
+            case "delay":
+                Thread.Sleep(injected.Milliseconds);
+                break;
+            case "hang":
+                Thread.Sleep(Timeout.Infinite);
+                break;
+            case "exit":
+                return 3;
+            case "partial":
+                output.Write(response.AsSpan(0, response.Length / 2));
+                output.Flush();
+                return 3;
+            case "garbage":
+                response = "not a protocol line"u8.ToArray();
+                break;
+            case "exit-after":
+                Send(response);
+                return 3;
+        }
+    }
+
     Send(response);
     if (quit)
     {
@@ -56,6 +89,44 @@ void Send(byte[] response)
     output.Write(response);
     output.WriteByte((byte)'\n');
     output.Flush();
+}
+
+/// <summary>Falha simulada do host, só para testes: <c>delay|hang|exit|partial|garbage|exit-after@seq[:ms]</c>.</summary>
+internal sealed record Fault(string Kind, long At, int Milliseconds)
+{
+    private static readonly string[] Kinds = ["delay", "hang", "exit", "partial", "garbage", "exit-after"];
+
+    public static bool TryParse(string? text, out Fault? fault)
+    {
+        fault = null;
+        if (string.IsNullOrEmpty(text))
+        {
+            return true;
+        }
+
+        var at = text.IndexOf('@');
+        if (at < 1 || !Kinds.Contains(text[..at]))
+        {
+            return false;
+        }
+
+        var rest = text[(at + 1)..].Split(':');
+        var style = System.Globalization.NumberStyles.None;
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        if (rest.Length > 2 || !long.TryParse(rest[0], style, culture, out var seq) || seq < 1)
+        {
+            return false;
+        }
+
+        var ms = 0;
+        if (rest.Length == 2 && !int.TryParse(rest[1], style, culture, out ms))
+        {
+            return false;
+        }
+
+        fault = new Fault(text[..at], seq, ms);
+        return true;
+    }
 }
 
 /// <summary>Linhas com teto: o excesso é descartado sem entrar na memória.</summary>
@@ -88,15 +159,18 @@ internal sealed class LineReader(Stream stream, int limit)
 internal sealed class Session
 {
     private const string Protocol = "rea.client";
-    private const string Version = "0.1.0";
+    private const string Version = "0.2.0";
 
     private readonly RpgScenario _scenario;
+    private readonly string _base;
+    private readonly string? _saves;
+    private readonly Dictionary<string, long> _revisions = new(StringComparer.Ordinal);
     private readonly List<RpgCommand> _log = [];
     private readonly List<RpgEvent> _history = [];
     private Rules _rules = null!;
     private BattleState _state = null!;
 
-    public Session(RpgScenario scenario)
+    public Session(RpgScenario scenario, ReadOnlyMemory<byte> document, string? saves)
     {
         if (scenario.Commands.Count != 0)
         {
@@ -104,6 +178,8 @@ internal sealed class Session
         }
 
         _scenario = scenario;
+        _base = Base(document);
+        _saves = saves;
         Restart();
     }
 
@@ -125,6 +201,11 @@ internal sealed class Session
             if (name == "command" && fields == 2 && root.TryGetProperty("command", out var command))
             {
                 return (Play(seq, ScenarioCodecV2.ParseCommand(command)), false);
+            }
+
+            if (name is "save" or "load" or "recover")
+            {
+                return (Persist(seq, name, root, fields), false);
             }
 
             if (fields != 1)
@@ -156,6 +237,182 @@ internal sealed class Session
             return (Failure(seq, ContractViolation.MalformedJson, ""), false);
         }
     }
+
+    /// <summary>
+    /// P05 (LOTE-041-R4): salvar, carregar e recuperar pela persistência B3. Uma falha nunca muda a sessão
+    /// nem substitui uma revisão gravada: a gravação exige a última revisão que esta sessão conhece
+    /// (nenhuma = slot novo) ou <c>"replace": true</c>, pedido explícito do jogador.
+    /// </summary>
+    private byte[] Persist(long seq, string name, JsonElement root, int fields)
+    {
+        var replace = false;
+        if (name == "save" && root.TryGetProperty("replace", out var flag))
+        {
+            if (flag.ValueKind != JsonValueKind.True)
+            {
+                return Failure(seq, "INVALID_REQUEST", "/replace");
+            }
+
+            replace = true;
+        }
+
+        if (fields != (replace ? 3 : 2) || !root.TryGetProperty("slot", out var field) || field.ValueKind != JsonValueKind.String)
+        {
+            return Failure(seq, "INVALID_REQUEST", "/slot");
+        }
+
+        var slot = field.GetString()!;
+        if (!ValidSlot(slot))
+        {
+            return Failure(seq, "INVALID_SLOT", "/slot");
+        }
+
+        if (_saves is null)
+        {
+            return Failure(seq, "SAVES_UNAVAILABLE", "");
+        }
+
+        try
+        {
+            return name == "save" ? Save(seq, slot, replace) : Load(seq, slot, name == "recover");
+        }
+        catch (SaveException error)
+        {
+            return Failure(seq, Code(error.Error), "/slot");
+        }
+        catch (SaveFormatException)
+        {
+            return Failure(seq, "SAVE_TOO_LARGE", "");
+        }
+    }
+
+    private byte[] Save(long seq, string slot, bool replace)
+    {
+        // Grava-se a reprodução, pelo Core, dos comandos aceitos: ela precisa dar exatamente esta sessão.
+        var replay = Saved.Start(Encoding.UTF8.GetBytes(Document())).Advance();
+        if (!replay.Result().AsSpan().SequenceEqual(ResultCodecV2.Ok(_rules, _state, _history)))
+        {
+            return Failure(seq, "SAVE_REPLAY_MISMATCH", "");
+        }
+
+        var store = SaveStore.Open(_saves!);
+        var revision = store.Save(slot, replay, replace ? null : _revisions.GetValueOrDefault(slot));
+        _revisions[slot] = revision;
+        return Response(seq, true, writer => Stored(writer, slot, revision, null));
+    }
+
+    private byte[] Load(long seq, string slot, bool recover)
+    {
+        // Carregar não cria arquivo.
+        if (!File.Exists(_saves))
+        {
+            throw new SaveException(SaveError.NotFound, slot);
+        }
+
+        var store = SaveStore.Open(_saves);
+        Saved saved;
+        long revision;
+        IReadOnlyList<long> damaged = [];
+        if (recover)
+        {
+            var recovered = store.Recover(slot);
+            (saved, revision, damaged) = (recovered.Session, recovered.Revision, recovered.Damaged);
+        }
+        else
+        {
+            var loaded = store.Load(slot);
+            (saved, revision) = (loaded.Session, loaded.Revision);
+        }
+
+        // Só se adota um save desta sessão interativa: mesmo cenário, sem comandos por executar.
+        if (saved.Remaining != 0)
+        {
+            return Failure(seq, "SAVE_PENDING_COMMANDS", "/slot");
+        }
+
+        if (Base(saved.ScenarioDocument) != _base)
+        {
+            return Failure(seq, "SAVE_OTHER_SCENARIO", "/slot");
+        }
+
+        // Autoridade do Core: os comandos gravados, reproduzidos, precisam dar o estado gravado.
+        var replay = Saved.Start(saved.ScenarioDocument).Advance();
+        if (!replay.Result().AsSpan().SequenceEqual(saved.Result()))
+        {
+            return Failure(seq, "SAVE_REPLAY_MISMATCH", "/slot");
+        }
+
+        (_rules, _state) = (replay.Rules, replay.State);
+        _log.Clear();
+        _log.AddRange(replay.Scenario.Commands);
+        _history.Clear();
+        _history.AddRange(replay.Events);
+        // Revisões estragadas ficam como evidência; a próxima gravação vai por cima da mais nova.
+        _revisions[slot] = damaged.Append(revision).Max();
+        return Snapshot(seq, [], writer => Stored(writer, slot, revision, recover ? damaged : null));
+    }
+
+    /// <summary>O cenário sem os comandos, em forma compacta, para comparar sessões.</summary>
+    private static string Base(ReadOnlyMemory<byte> document)
+    {
+        var node = JsonNode.Parse(document.Span)!.AsObject();
+        node.Remove("commands");
+        return node.ToJsonString();
+    }
+
+    /// <summary>O cenário 0.2.0 desta sessão: o original com os comandos aceitos.</summary>
+    private string Document()
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartArray();
+            foreach (var command in _log)
+            {
+                Command(writer, command);
+            }
+
+            writer.WriteEndArray();
+        }
+
+        var node = JsonNode.Parse(_base)!.AsObject();
+        node["commands"] = JsonNode.Parse(stream.ToArray());
+        return node.ToJsonString();
+    }
+
+    private static void Stored(Utf8JsonWriter writer, string slot, long revision, IReadOnlyList<long>? damaged)
+    {
+        writer.WriteStartObject("save");
+        writer.WriteString("slot", slot);
+        writer.WriteNumber("revision", revision);
+        if (damaged is not null)
+        {
+            writer.WriteStartArray("damaged");
+            foreach (var item in damaged)
+            {
+                writer.WriteNumberValue(item);
+            }
+
+            writer.WriteEndArray();
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static string Code(SaveError error) => error switch
+    {
+        SaveError.NotFound => "SAVE_NOT_FOUND",
+        SaveError.NotASaveFile => "SAVE_NOT_A_SAVE_FILE",
+        SaveError.Incompatible => "SAVE_INCOMPATIBLE",
+        SaveError.Corrupted => "SAVE_CORRUPTED",
+        SaveError.Conflict => "SAVE_CONFLICT",
+        SaveError.Busy => "SAVE_BUSY",
+        _ => "SAVE_IO",
+    };
+
+    private static bool ValidSlot(string slot) =>
+        slot.Length is >= 1 and <= 32 && char.IsAsciiLetterLower(slot[0])
+        && slot.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 
     private void Restart()
     {
@@ -239,8 +496,9 @@ internal sealed class Session
         }
     }
 
-    private byte[] Snapshot(long seq, IReadOnlyList<RpgEvent> events) => Response(seq, true, writer =>
+    private byte[] Snapshot(long seq, IReadOnlyList<RpgEvent> events, Action<Utf8JsonWriter>? extra = null) => Response(seq, true, writer =>
     {
+        extra?.Invoke(writer);
         writer.WriteStartObject("state");
         writer.WriteString("tick", Text(_state.Tick));
         writer.WriteStartObject("world");

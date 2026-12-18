@@ -1,0 +1,126 @@
+{
+ "first": {
+  "actions": 34,
+  "checks": 705,
+  "creatures_left": 0,
+  "frame_ms_average": 16.6595473372782,
+  "frame_ms_max": 16.6666666666667,
+  "frame_ms_p95": 16.6666666666667,
+  "frames": 338,
+  "godot": "4.7.2-stable (official)",
+  "hero_alive": true,
+  "hero_level": "3",
+  "ipc": {
+   "dropped": 0,
+   "late": 0,
+   "refused": 0,
+   "sent": 36
+  },
+  "mismatches": [],
+  "rejections": [
+   "NO_TARGET",
+   "SLOT_EMPTY",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE"
+  ],
+  "suite": "play",
+  "video_adapter": "",
+  "waits": {}
+ },
+ "robustness": {
+  "actions": 43,
+  "checks": 506,
+  "creatures_left": 3,
+  "frame_ms_average": 16.6639649923894,
+  "frame_ms_max": 49.998,
+  "frame_ms_p95": 16.6666666666667,
+  "frames": 876,
+  "godot": "4.7.2-stable (official)",
+  "hero_alive": true,
+  "hero_level": "1",
+  "ipc": {
+   "dropped": 0,
+   "late": 0,
+   "refused": 0,
+   "sent": 2
+  },
+  "mismatches": [],
+  "rejections": [
+   "SAVE_CONFLICT",
+   "SAVE_CORRUPTED",
+   "SAVE_NOT_FOUND",
+   "SAVE_CONFLICT"
+  ],
+  "suite": "robustness",
+  "video_adapter": "",
+  "waits": {
+   "exit@2": {
+    "frame_ms_max": 16.666,
+    "frames": 3
+   },
+   "garbage@2": {
+    "frame_ms_max": 16.666,
+    "frames": 2
+   },
+   "hung-host": {
+    "frame_ms_max": 16.6666666666667,
+    "frames": 331
+   },
+   "late-reply": {
+    "frame_ms_max": 16.6666666666667,
+    "frames": 182
+   },
+   "partial@2": {
+    "frame_ms_max": 16.666,
+    "frames": 2
+   },
+   "stop-with-pending": {
+    "ms": 6
+   }
+  }
+ },
+ "second": {
+  "actions": 34,
+  "checks": 705,
+  "creatures_left": 0,
+  "frame_ms_average": 16.6632428711899,
+  "frame_ms_max": 16.6666666666667,
+  "frame_ms_p95": 16.6666666666667,
+  "frames": 339,
+  "godot": "4.7.2-stable (official)",
+  "hero_alive": true,
+  "hero_level": "3",
+  "ipc": {
+   "dropped": 0,
+   "late": 0,
+   "refused": 0,
+   "sent": 36
+  },
+  "mismatches": [],
+  "rejections": [
+   "NO_TARGET",
+   "SLOT_EMPTY",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE",
+   "OUT_OF_RANGE"
+  ],
+  "suite": "play",
+  "video_adapter": "",
+  "waits": {}
+ }
+}

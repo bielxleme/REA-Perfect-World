@@ -4,6 +4,7 @@
     <UseAppHost>false</UseAppHost>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Rea.Contracts/Rea.Contracts.csproj" />
+    <!-- LOTE-041-R4 (P05): salvar e carregar pela infraestrutura B3; o Godot nunca abre o SQLite. -->
+    <ProjectReference Include="../Rea.Persistence/Rea.Persistence.csproj" />
   </ItemGroup>
 </Project>

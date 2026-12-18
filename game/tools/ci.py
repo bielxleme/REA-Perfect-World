@@ -119,7 +119,9 @@ def main():
         results.append(client / "client-result.json")
         engine = os.environ.get("REA_GODOT")
         if engine:
-            for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"])):
+            # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
+            robustness = ["--suite", "robustness", "--saves", client / "gui-saves.db", "--expected", client / "gui-recover-expected.json"]
+            for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"]), ("robustness", robustness)):
                 step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
                                        "--report", client / f"godot-{name}.json", *extra])
             step("client-godot-check", [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"])

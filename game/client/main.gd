@@ -2,6 +2,8 @@ extends Node3D
 # Cliente experimental 0.0.1-E. Envia comandos ao Core (via bridge.gd) e desenha o estado devolvido.
 # Nenhuma fórmula aqui: vida, energia, XP, nível e proporções chegam prontos.
 # A aparência (appearance.json) é só visual e nunca é enviada ao Core.
+# LOTE-041-R4: a comunicação não bloqueia o quadro (P04); salvar, carregar e recuperar são pedidos
+# ao host, dono da persistência (P05). O cliente nunca abre o banco de saves.
 
 const Bridge := preload("res://bridge.gd")
 const Autoplay := preload("res://autoplay.gd")
@@ -28,6 +30,15 @@ var log_label: Label
 var messages: Array[String] = []
 var appearance := {}
 var zoom := 9.0
+var status_label: Label
+var dotnet := ""
+var host := ""
+var scenario := ""
+var saves := ""
+var slot := "quick"
+var last_save := {}
+var result_line := ""
+var uncertain: Array[String] = []
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -35,23 +46,81 @@ func _ready() -> void:
 		options[args[i].trim_prefix("--")] = args[i + 1]
 	_build_hud()
 	appearance = _read_json(options.get("appearance", "res://appearance.json"))
-	var dotnet: String = options.get("dotnet", OS.get_environment("REA_DOTNET"))
-	var host: String = options.get("host", ProjectSettings.globalize_path("res://").path_join("../src/Rea.ClientHost/bin/Release/net10.0/Rea.ClientHost.dll"))
-	var scenario: String = options.get("scenario", ProjectSettings.globalize_path("res://demo-scenario.json"))
-	if dotnet.is_empty() or not FileAccess.file_exists(host) or not bridge.start(dotnet, host, scenario):
+	dotnet = options.get("dotnet", OS.get_environment("REA_DOTNET"))
+	host = options.get("host", ProjectSettings.globalize_path("res://").path_join("../src/Rea.ClientHost/bin/Release/net10.0/Rea.ClientHost.dll"))
+	scenario = options.get("scenario", ProjectSettings.globalize_path("res://demo-scenario.json"))
+	saves = options.get("saves", OS.get_user_data_dir().path_join("saves.db"))
+	slot = options.get("slot", slot)
+	bridge.timeout_ms = int(options.get("timeout-ms", "5000"))
+	bridge.grace_ms = int(options.get("grace-ms", "10000"))
+	if dotnet.is_empty() or not FileAccess.file_exists(host) or not reconnect():
 		_fail("Core indisponível: defina REA_DOTNET e compile a solução (game/README.md).")
 		return
-	if not send({"op": "state"}):
-		_fail("Core recusou o cenário: %s" % last_error)
-		return
-	_build_world(int(state["world"]["width"]), int(state["world"]["height"]))
-	_apply([])
-	_snap()
 	if options.has("report"):
 		add_child(Autoplay.new())
 
 func _exit_tree() -> void:
 	bridge.stop()
+
+# Inicia um host novo (sessão no estado inicial) e pede o estado. Usado no início e pela tecla F2.
+func reconnect(fault := "") -> bool:
+	uncertain.clear()
+	if not bridge.start(dotnet, PackedStringArray([host, scenario, saves]), fault):
+		return false
+	return send({"op": "state"}, "connect")
+
+func idle() -> bool:
+	return bridge.idle()
+
+func _on_outcome(outcome: Dictionary) -> void:
+	match outcome["kind"]:
+		"reply":
+			_on_reply(outcome["tag"], outcome["reply"], outcome["late"])
+		"uncertain":
+			last_error = "UNCERTAIN"
+			uncertain.append(outcome["tag"])
+			_note("Core sem resposta: resultado de %s incerto; não será reenviado" % outcome["tag"])
+		"dropped":
+			_note("descartado sem envio: " + outcome["tag"])
+		"unavailable":
+			_note("Core indisponível: %s (F2 reconecta)" % outcome["reason"])
+			if views.is_empty():
+				_fail("Core indisponível: " + outcome["reason"])
+
+func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
+	if late:
+		_note("resposta tardia do Core aplicada (%s)" % tag)
+	if not reply["ok"]:
+		last_error = reply["error"]["code"]
+		rejections.append(last_error)
+		_note("recusado: " + last_error)
+		if views.is_empty():
+			_fail("Core recusou o cenário: %s" % last_error)
+		return
+	last_error = ""
+	if reply.has("save"):
+		last_save = reply["save"]
+		var damaged: Array = last_save.get("damaged", [])
+		_note("%s: %s, revisão %d%s" % [{"save": "salvo", "load": "carregado", "recover": "recuperado"}.get(tag, tag), last_save["slot"],
+			int(last_save["revision"]), "" if damaged.is_empty() else " (estragadas: %s)" % str(damaged)])
+	if tag == "result":
+		result_line = bridge.last_line
+	if reply.has("state"):
+		state = reply["state"]
+		if views.is_empty():
+			_build_world(int(state["world"]["width"]), int(state["world"]["height"]))
+		_apply(reply["events"])
+		if tag in ["connect", "restart", "load", "recover"]:
+			_snap()
+
+func save(replace := false) -> bool:
+	var message := {"op": "save", "slot": slot}
+	if replace:
+		message["replace"] = true
+	return send(message, "save", bridge.timeout_ms * 4)
+
+func load_slot(recover := false) -> bool:
+	return send({"op": "recover" if recover else "load", "slot": slot}, "recover" if recover else "load", bridge.timeout_ms * 4)
 
 func _fail(text: String) -> void:
 	broken = true
@@ -64,29 +133,22 @@ func _read_json(path: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed if parsed is Dictionary else {}
 
-# Envia uma requisição; devolve false se o Core recusou (o estado mostrado não muda).
-func send(message: Dictionary) -> bool:
-	var reply: Dictionary = bridge.request(message)
-	if reply.is_empty():
-		_fail("Core parou de responder.")
+# Enfileira uma requisição sem esperar; a resposta chega por _on_reply. Devolve false se o pedido foi
+# recusado aqui (fila cheia, resultado incerto pendente ou host indisponível): nada é enviado.
+func send(message: Dictionary, tag: String, timeout := -1) -> bool:
+	if broken:
 		return false
-	if not reply["ok"]:
-		last_error = reply["error"]["code"]
-		rejections.append(last_error)
-		_note("recusado: " + last_error)
-		return false
-	last_error = ""
-	state = reply["state"]
-	if not views.is_empty():
-		_apply(reply["events"])
-	return true
+	if bridge.submit(message, tag, timeout):
+		return true
+	_note("Core ocupado: pedido recusado" if bridge.ready() else "Core indisponível: pedido recusado (F2 reconecta)")
+	return false
 
 func command(type: String, extra := {}) -> bool:
 	if broken or hero_id.is_empty():
 		return false
 	var body := {"type": type, "entity": hero_id}
 	body.merge(extra)
-	return send({"op": "command", "command": body})
+	return send({"op": "command", "command": body}, type)
 
 func entity(id: Variant) -> Dictionary:
 	for e in state.get("entities", []):
@@ -107,7 +169,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key: Key = event.keycode
 	var hero := entity(hero_id)
-	if MOVES.has(key):
+	if key == KEY_F2:
+		_note("reconectando: sessão nova no estado inicial")
+		reconnect()
+	elif key == KEY_F5:
+		save(event.shift_pressed)
+	elif key == KEY_F9:
+		load_slot()
+	elif key == KEY_F8:
+		load_slot(true)
+	elif MOVES.has(key):
 		command("move", {"dx": MOVES[key].x, "dy": MOVES[key].y})
 	elif key == KEY_TAB:
 		command("target-nearest")
@@ -126,8 +197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		command("unequip", {"slot": "weapon"})
 	elif key == KEY_R:
 		messages.clear()
-		send({"op": "restart"})
-		_snap()
+		send({"op": "restart"}, "restart")
 	elif key == KEY_ESCAPE:
 		get_tree().quit()
 
@@ -263,6 +333,10 @@ func settled() -> bool:
 	return true
 
 func _process(delta: float) -> void:
+	for outcome in bridge.poll():
+		_on_outcome(outcome)
+	if status_label != null:
+		status_label.text = status_text()
 	if views.is_empty():
 		return
 	for view in views.values():
@@ -340,13 +414,28 @@ func _build_hud() -> void:
 		bars[row[0]] = {"bar": bar, "text": text}
 	info = Label.new()
 	box.add_child(info)
+	status_label = Label.new()
+	status_label.modulate = Color(0.95, 0.85, 0.4)
+	box.add_child(status_label)
 	log_label = Label.new()
 	log_label.modulate = Color(0.85, 0.85, 0.85)
 	box.add_child(log_label)
 	var help := Label.new()
-	help.text = "WASD/setas mover · Tab/clique alvo · Espaço atacar · 1-3 habilidades\nF equipar · G tirar arma · C consumir · R reiniciar · Esc sair   [dados sintéticos]"
+	help.text = "WASD/setas mover · Tab/clique alvo · Espaço atacar · 1-3 habilidades\nF equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F2 reconectar   [dados sintéticos]"
 	layer.add_child(help)
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 10)
+
+func status_text() -> String:
+	match bridge.status:
+		Bridge.Status.READY:
+			return "Core: pronto · slot %s" % slot
+		Bridge.Status.BUSY:
+			return "Core: processando (%d pendente(s))" % bridge.pending()
+		Bridge.Status.UNCERTAIN:
+			return "Core: sem resposta, resultado incerto (não reenviado); aguardando"
+		Bridge.Status.UNAVAILABLE:
+			return "Core indisponível: %s · F2 reconecta" % bridge.reason
+	return "Core: parado"
 
 # Textos das barras para uma entidade; o Autoplay compara com o que está na tela.
 func hud_texts(hero: Dictionary) -> Dictionary:

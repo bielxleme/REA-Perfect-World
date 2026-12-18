@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.58-lot041-r4 — Finalização gráfica do LOTE-041: P04 e P05
+
+- P04: canal cliente/host sem bloqueio do quadro (thread por conexão), fila limitada a 4, prazo por requisição, resposta tardia aplicada na tolerância, resultado incerto nunca reenviado, host indisponível tratado e reconexão explícita (F2);
+- P05: salvar (F5, Shift+F5 explícito), carregar (F9) e recuperar (F8) pela interface; o host usa a persistência B3 (`Rea.Persistence` inalterado); conflito, estrago, adulteração, arquivos alheios e banco ocupado recusados sem escrita; saves do `Rea.SaveTool` compatíveis;
+- contrato `rea.client 0.2.0` aditivo (`0.1.0` preservado); falhas do host simuláveis só para testes (`REA_CLIENT_FAULT`);
+- integração gráfica automatizada (`robustness`); roteiro de P06 sem aprovação humana; contenção, Toolkit, Frente A, fórmulas e gates preservados. [Registro](history/LOT-041-R4-CONSOLIDATION.md).
+
 ## v0.1.57-lot041-r3 — Checkpoint consolidado do LOTE-041
 
 - garantia de contenção restrita a raízes validadas (CPython convencional, `REA_DOTNET`, `REA_GODOT`); rotas não garantidas documentadas; o PATH filtrado não é garantia;

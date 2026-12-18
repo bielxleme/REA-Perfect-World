@@ -16,9 +16,9 @@ Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLID
 | `src/Rea.SimLab` | B4: lotes com sementes, fórmulas paramétricas, métricas exatas, relatório, checkpoints | Contracts (sem SQLite) |
 | `src/Rea.SimTool` | Executar, verificar, reproduzir e exportar experimentos pela linha de comando | SimLab |
 | `tests/Rea.Core.Tests`, `tests/Rea.Persistence.Tests`, `tests/Rea.SimLab.Tests` | xunit.v3 | Contracts, Persistence, SimLab |
-| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result` (`0.1.0`, `0.2.0`), `rea.save 0.1.0`, `rea.simlab.experiment` e `rea.simlab.report` `0.1.0` | — |
-| `src/Rea.ClientHost` | B5: processo que liga o cliente ao Core (`rea.client 0.1.0`) | Contracts |
-| `client/` | B5: cliente Godot `4.7.2` (GDScript), formas primitivas e `appearance.json` | host, por stdin/stdout |
+| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result` (`0.1.0`, `0.2.0`), `rea.save 0.1.0`, `rea.simlab.experiment` e `rea.simlab.report` `0.1.0`, respostas `rea.client` `0.1.0` e `0.2.0` | — |
+| `src/Rea.ClientHost` | B5: processo que liga o cliente ao Core (`rea.client 0.2.0` desde o LOTE-041-R4: salvar, carregar e recuperar) | Persistence |
+| `client/` | B5: cliente Godot `4.7.2` (GDScript), formas primitivas e `appearance.json`; canal não bloqueante (`bridge.gd`) | host, por stdin/stdout |
 | `simlab/` | Experimento sintético de referência (`duel-basic.json`) | — |
 | `fixtures/` | Entradas sintéticas válidas e inválidas, com o código de erro esperado | — |
 | `tools/` | CI local, execução contida, validador independente e seus testes | toolkit (só importação) |
@@ -73,6 +73,10 @@ python -B game/tools/contained.py <godot.exe> --path game/client
 
 `contained.py` aplica o perfil Econômico e encerra o jogo após 900 s. Teclas: WASD/setas mover, Tab ou clique escolher alvo, Espaço atacar, 1–3 habilidades, F equipar, G tirar arma, C consumir, R reiniciar, Esc sair; roda do mouse aproxima. A aparência muda em `client/appearance.json` sem afetar regras (ou `-- --appearance <arquivo>`).
 
-Verificação automática: `-- --report <relatorio.json> [--screenshot <imagem.png>]`. Na CI, defina `REA_GODOT`; sem ele o Godot fica como `SKIP` declarado. O Godot é lançado direto pelo supervisor: iniciado por um script do Python da Store, ele sairia do Job Object.
+Salvar e carregar (LOTE-041-R4): F5 salva no slot (padrão `quick`; `-- --slot <nome>`), F9 carrega, F8 recupera a revisão íntegra mais nova, Shift+F5 substitui um slot que esta sessão não leu. O banco é `saves.db` na pasta de dados do usuário do Godot (ou `-- --saves <arquivo>`), aberto **só pelo host** com o `Rea.Persistence` (B3); o Godot nunca abre o SQLite. Sem pedido explícito, o host não grava por cima de uma revisão que a sessão não conhece (`SAVE_CONFLICT`); revisão estragada é recusada (`SAVE_CORRUPTED`) e fica como evidência; só se carregam saves do mesmo cenário, completos e cuja reprodução pelo Core dá o estado gravado.
+
+Comunicação (LOTE-041-R4): o quadro nunca espera o host. Uma requisição por vez, fila de até 4, prazo de 5 s (20 s para saves; `-- --timeout-ms`) e tolerância de 10 s (`-- --grace-ms`). Sem resposta no prazo, o resultado fica **incerto**: nada é reenviado, a fila é descartada e a entrada é recusada; resposta na tolerância é aplicada como tardia; depois dela, ou com fim do processo ou resposta fora do protocolo, o host é encerrado e fica indisponível. F2 inicia um host novo no estado inicial (depois, F9 recarrega um save). `REA_CLIENT_FAULT=<delay|hang|exit|partial|garbage|exit-after>@<seq>[:<ms>]` simula falhas do host **só para testes**.
+
+Verificação automática: `-- --report <relatorio.json> [--screenshot <imagem.png>]`; `-- --suite robustness` (com `--saves` e `--expected` preparados por `tools/test_client.py`) salva, carrega e recupera pela interface e simula as falhas do host. Na CI, defina `REA_GODOT`; sem ele o Godot fica como `SKIP` declarado. O Godot é lançado direto pelo supervisor: iniciado por um script do Python da Store, ele sairia do Job Object.
 
 Relatórios do Simulation Lab retomados de checkpoint só valem após `verify`.
