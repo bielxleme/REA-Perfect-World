@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.60-lot042 — Monetização e arquitetura offline-first
+
+- formalizados `REQ-MON-001..014` a partir de fonte `CONTEXTUAL_RECOVERY`: F2P sem P2W, duas economias sem conversão, cosméticos, caixas condicionais, apoiador, passes, QoL, comunidade, sustentabilidade e offline-first;
+- preservadas DEC-015, DEC-024, DEC-025, DEC-027, Toolkit, Frente A, B6, fórmulas, contratos e `GATE-001/002/003`; monetização continua fora da versão inicial;
+- nenhum serviço comercial, código, schema, pagamento, migração, multiplayer ou teste pesado foi iniciado. [Registro](history/LOT-042-CONSOLIDATION.md).
+
 ## v0.1.59-lot041-p06 — Aceitação humana do cliente gráfico (P06)
 
 - registro das dez etapas da validação manual P06 do LOTE-041-R4, aprovadas pelo proprietário; evidência humana distinta das automatizadas;

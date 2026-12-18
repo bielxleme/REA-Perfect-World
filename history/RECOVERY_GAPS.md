@@ -45,6 +45,10 @@
 
 Nenhuma lacuna desta lista deve ser preenchida por conjectura. Quando uma fonte for recebida, registre-a no inventário, preserve sua proveniência e reavalie apenas os itens diretamente cobertos.
 
+## Lacuna registrada no LOTE-042 (18/12/2026 — `SRC-052`)
+
+- **`GAP-038` (monetização — recuperação contextual):** as dez etapas comerciais e offline-first foram fornecidas em pacote revisado, suficiente para formalização documental contextual de `REQ-MON-001..014`, mas não recuperam mensagens originais, cronologia, identificadores, anexos, pareceres jurídicos, modelo econômico, provedores, contratos, preços, probabilidades, política de migração ou implementação. Esses itens permanecem `PENDING` e exigem fonte ou autorização específica; a lacuna não autoriza inferência.
+
 ## Lacunas registradas no LOTE-006 (08/12/2026 — `SRC-011`)
 
 - **`GAP-030` (Governança operacional — Sessão S1):** a Sessão ao Vivo S1 foi monitorada de `12:45:28` a `13:30:04` (`44m36s`, `0` conexões externas, VM desligada em `poweroff`), ultrapassando a marca prevista de `20` minutos sem evidência de checkpoint intermediário ou autorização complementar registrada aos 20 minutos. Registrado transparentemente sem justificativas inventadas.

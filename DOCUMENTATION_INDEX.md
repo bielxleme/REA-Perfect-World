@@ -216,6 +216,8 @@
 - [Jogo experimental: estrutura e reprodução](game/README.md)
 - [Consolidação LOTE-041-R4 (P04/P05: IPC sem bloqueio e saves pela interface)](history/LOT-041-R4-CONSOLIDATION.md)
 - [Aceitação humana LOTE-041-P06 (cliente gráfico experimental; backlog)](history/LOT-041-P06-ACCEPTANCE.md)
+- [Consolidação LOTE-042 (monetização e arquitetura offline-first)](history/LOT-042-CONSOLIDATION.md)
+- [Requisitos de monetização (`REQ-MON-001..014`)](decisions/REQ-MONETIZATION.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)

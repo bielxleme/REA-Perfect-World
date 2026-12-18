@@ -2,6 +2,7 @@
 
 | Artefato | Fonte recuperada | Estado de rastreabilidade | Observação |
 |---|---|---|---|
+| Monetização e arquitetura offline-first (`REQ-MON-001..014`) | SRC-052 | APPROVED_IN_CONTEXT / CONTEXTUAL_RECOVERY | Dez etapas temáticas formalizadas sem alegar transcrição literal; serviços, implementação, migração, multiplayer e gates permanecem pendentes/inalterados. |
 | GOV-004 e GOV-005 | SRC-033 | APPROVED | Decisões explícitas do proprietário no LOTE-032; critérios operacionais do TK-03 `APPROVED` no LOTE-032-R1 (SRC-034) |
 | Matriz de ferramentas do TK-03 | SRC-035 | UNVERIFIED | Levantamento documental do LOTE-033; recomendações não são aprovação de uso |
 | Validação independente dos schemas (C8) | SRC-036 | PARTIAL | Executada com ressalvas; D01–D08 abertos; plano R1 `PLANNED` |

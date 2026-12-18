@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.59-lot041-p06 (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.60-lot042 (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 18/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -15,6 +15,10 @@
 ## LOTE-032 — estado atual do TK-03 (16/12/2026, documentação `0.1.42-lot032-r1`)
 
 Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
+
+## LOTE-042 — monetização e arquitetura offline-first (18/12/2026, documentação `0.1.60-lot042`)
+
+`LOCAL_CONSOLIDATED / CONTEXTUAL_RECOVERY / NOT_AUTHORIZED_TO_IMPLEMENT`. `REQ-MON-001..014` formalizam F2P sem P2W, economias separadas, fronteiras comerciais e offline-first. Serviços, pagamentos, migração, multiplayer, caixas pagas, conveniências condicionais, Studio comunitário, B6 e gates continuam pendentes de autorização. [Registro](history/LOT-042-CONSOLIDATION.md).
 
 ## LOTE-041-P06 — aceitação humana do cliente gráfico (18/12/2026, documentação `0.1.59-lot041-p06`)
 

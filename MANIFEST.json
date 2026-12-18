@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.59-lot041-p06",
+  "documentationVersion": "0.1.60-lot042",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -403,6 +403,15 @@
       "reviewedOn": "2026-12-18",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner approved the ten manual P06 steps of the synthetic experimental client at checkpoint e63db84; P06-08 repeated after the 900 s limit; P06-07 without a final log presented to the Chat; backlog items PROPOSED (continuous movement, visual equipment).",
       "auditPath": "history/LOT-041-P06-ACCEPTANCE.md"
+    },
+    {
+      "id": "SRC-052",
+      "kind": "lot-042-owner-provided-monetization-package",
+      "accessibility": "AVAILABLE_LOCAL_SANITIZED",
+      "reviewedOn": "2026-12-18",
+      "sha256": "C4857452B5BAB127EDA7002AD8A5E15E63101A79FA9EFD6F7BD14CBAB8DD04A9",
+      "result": "CONTEXTUAL_RECOVERY / DOCUMENTATION_ONLY: ten monetization and offline-first stages, formalized as REQ-MON-001 through REQ-MON-014 without implementation authorization.",
+      "auditPath": "history/LOT-042-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -765,6 +774,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-041-P06-ACCEPTANCE.md",
       "checkpointPath": "history/LOT-041-P06-ACCEPTANCE.md"
+    },
+    {
+      "id": "LOT-042",
+      "scope": "Documentary consolidation of contextual monetization requirements and offline-first commercial boundaries",
+      "source": "SRC-052",
+      "status": "LOCAL_CONSOLIDATED / NOT_AUTHORIZED_TO_IMPLEMENT",
+      "evidencePath": "history/LOT-042-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-042-CONSOLIDATION.md"
     }
   ],
   "decisions": [

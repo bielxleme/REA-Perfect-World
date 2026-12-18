@@ -34,3 +34,5 @@ node tools/documentation/build-recovered-index.mjs
 O gerador apenas reparte o texto já presente na fonte preservada e acrescenta as adendas SRC-005 especificamente inventariadas para DEC-001–DEC-020. Ele não inventa alternativas, datas ou critérios de aceite ausentes.
 
 O LOTE-007 (`SRC-012`) preserva fontes integrais sanitizadas para as 36 subdivisões aprovadas e seus requisitos complementares: [recompensas diárias](REQ-LOTE007-DAILY-REWARDS.md), [mapa/navegação](REQ-LOTE007-WORLD-MAP.md) e [NPCs](REQ-LOTE007-NPC-INTELLIGENCE.md). Não cria decisões novas nem altera o estado de artefatos executáveis ausentes.
+
+O LOTE-042 (`SRC-052`) formaliza os [requisitos de monetização e offline-first](REQ-MONETIZATION.md) como `APPROVED_IN_CONTEXT / CONTEXTUAL_RECOVERY / NOT_AUTHORIZED_TO_IMPLEMENT`. O registro não substitui DEC-015, DEC-024, DEC-025 ou DEC-027, não autoriza implementação comercial e preserva todos os gates e pendências.

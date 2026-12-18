@@ -3,6 +3,8 @@
 **Estado:** roadmap e gates `APPROVED` por [D35-01–D35-07](../../decisions/LOT-035-DECISIONS.md). Proposta do recorte inicial, antecipação e lotes: `PROPOSED`. Nenhum lote abaixo está autorizado; a numeração oficial é atribuída na autorização.
 **Base preservada:** sequência do LOTE-009 ([DEC-027](../../decisions/DEC-027.md)): `LAB-007 → conversores → PW Reference → GATE-001 → 0.0.1 → GATE-002 → 0.1.0 → GATE-003`.
 
+> **Atualização LOTE-042 (`SRC-052`, documental):** a direção offline-first e a separação entre jogo local e futuros serviços comerciais foram formalizadas em [REQ-MONETIZATION](../../decisions/REQ-MONETIZATION.md). Não alteram esta sequência, os gates, a Frente A/B, B6 ou os critérios de aceite; monetização, sincronização e multiplayer continuam dependentes de autorização específica.
+
 ## 1. Sequência após o LOTE-035
 
 ```
