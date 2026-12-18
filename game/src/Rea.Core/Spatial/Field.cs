@@ -66,7 +66,8 @@ public static class Motion
     /// Posição + resto + impulso, exatos. A divisão arredonda para −∞, então o resto fica em [0, Divisor) e voltar
     /// pelo mesmo caminho devolve os mesmos números. Na borda, desliza: só o eixo bloqueado para, sem resto.
     /// </summary>
-    private static (long Position, long Left) Axis(long position, long rest, long push, int side)
+    /// <summary>Deslocamento inteiro e resto de <paramref name="rest"/> + <paramref name="push"/>, com resto em [0, Divisor).</summary>
+    public static (long Whole, long Left) Split(long rest, long push)
     {
         var (whole, left) = Math.DivRem(checked(rest + push), Divisor);
         if (left < 0)
@@ -74,6 +75,13 @@ public static class Motion
             left += Divisor;
             whole--;
         }
+
+        return (whole, left);
+    }
+
+    private static (long Position, long Left) Axis(long position, long rest, long push, int side)
+    {
+        var (whole, left) = Split(rest, push);
 
         position = checked(position + whole);
         var last = (side * Unit) - Edge;
@@ -106,6 +114,11 @@ public static class Field
         }
 
         var (rules, start) = Battle.Start(scenario.Combat with { Commands = [] }, formulas);
+        if ((scenario.Terrain is null) != (scenario.Physics is null))
+        {
+            throw new ArgumentException("terrain and physics come together", nameof(scenario));
+        }
+
         var bodies = new Dictionary<string, Body>(StringComparer.Ordinal);
         for (var index = 0; index < scenario.Bodies.Count; index++)
         {
@@ -120,7 +133,21 @@ public static class Field
                 throw Fail(RpgError.InvalidDefinition, $"/entities/{index}/speed");
             }
 
-            bodies.Add(scenario.Combat.Entities[index].Id, new Body(spec.X, spec.Y, 0, 0, 0, 0, false, spec.Speed, 0));
+            var z = scenario.Terrain is null ? 0 : Ground.Support(scenario.Terrain, spec.X, spec.Y, scenario.Physics!.Radius);
+            bodies.Add(scenario.Combat.Entities[index].Id, new Body(spec.X, spec.Y, z, 0, 0, 0, false, spec.Speed, 0));
+        }
+
+        if (scenario.Physics is { } physics)
+        {
+            for (var index = 0; index < scenario.Bodies.Count; index++)
+            {
+                var others = scenario.Combat.Entities.Select(e => bodies[e.Id]).ToArray();
+                var alive = start.Combatants;
+                if (Ground.Overlaps(alive, others, index, others[index].X, others[index].Y, physics.Radius))
+                {
+                    throw Fail(RpgError.EntityOverlap, $"/entities/{index}");
+                }
+            }
         }
 
         long last = 0;
@@ -136,7 +163,7 @@ public static class Field
         }
 
         // X e Y do combatente são da grade; no espaço contínuo só o Body vale, e eles ficam zerados.
-        return (new SpatialRules(rules, scenario.Settings),
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics),
             new SpatialState(0, start.Random, [.. start.Combatants.Select(c => c with { X = 0, Y = 0 })], [.. start.Combatants.Select(c => bodies[c.Id])]));
     }
 
@@ -225,6 +252,12 @@ public static class Field
                 var random = new SplitMix64(state.Random);
                 var heading = random.NextBelow(Motion.Headings);
                 return (state with { Random = random.State, Bodies = With(state.Bodies, at, body with { Heading = heading, Moving = true }) }, []);
+            case Jump when rules.Physics is { } physics:
+                return body.Grounded
+                    ? (state with { Bodies = With(state.Bodies, at, body with { Vz = physics.JumpSpeed, Grounded = false }) }, [])
+                    : throw Fail(RpgError.NotGrounded, path);
+            case Jump:
+                throw new ArgumentException("jumping needs the 0.4.0 physics", nameof(command));
             case Walk:
                 throw new ArgumentException("grid steps do not exist in continuous space", nameof(command));
         }
@@ -254,6 +287,22 @@ public static class Field
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(state);
         var tick = checked(state.Tick + 1);
+        if (rules.Physics is not null)
+        {
+            if (!state.Bodies.Any(b => b.Moving || !b.Grounded))
+            {
+                return state with { Tick = tick };
+            }
+
+            Body[] moved = [.. state.Bodies];
+            for (var i = 0; i < moved.Length; i++)
+            {
+                moved[i] = Ground.Step(rules, state.Combatants, moved, i);
+            }
+
+            return state with { Tick = tick, Bodies = moved };
+        }
+
         return state.Bodies.Any(b => b.Moving)
             ? state with { Tick = tick, Bodies = [.. state.Bodies.Select(b => Motion.Advance(rules.Combat.World, b))] }
             : state with { Tick = tick };

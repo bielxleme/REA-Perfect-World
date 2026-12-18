@@ -38,6 +38,11 @@ var history := {}         # tick -> posição prevista, para conferir com o Core
 var compared := 0
 var divergences := 0
 var defeats := 0           # o Core parou o personagem porque ele caiu: imprevisível aqui, contado à parte
+# LOTE-045-B: terreno e física do cenário 0.4.0, os mesmos números do Core (Rea.Core/Spatial/Ground.cs). Vazios no 0.3.0.
+var terrain := {}
+var physics := {}
+var others: Array = []    # outras entidades vivas, onde o Core as confirmou: {x, y}; a previsão as trata como paradas
+const SUB_STEP := 250_000
 
 static func sine(angle: int) -> int:
 	angle = posmod(angle, HEADINGS)
@@ -100,7 +105,14 @@ func _play(entry: Dictionary) -> void:
 		next["moving"] = entry["intent"] != STOPPED
 		if next["moving"]:
 			next["heading"] = entry["intent"]
-	body = advance(next, width, height)
+	if physics.is_empty():
+		body = advance(next, width, height)
+	else:
+		# Mesma ordem do Core: comandos do tick (aqui, o salto) e depois o movimento.
+		if next["grounded"] and entry["commands"].any(func(c): return c["type"] == "jump"):
+			next["vz"] = physics["jumpSpeed"]
+			next["grounded"] = false
+		body = step_physics(next)
 	tick += 1
 	history[tick] = body
 
@@ -206,4 +218,147 @@ static func _axis(b: Dictionary, axis: String, rest: String, push: int, side: in
 # JSON do Godot traz números como float; os valores do contrato cabem exatos em 53 bits.
 static func _body(e: Dictionary) -> Dictionary:
 	return {"x": int(e["x"]), "y": int(e["y"]), "z": int(e["z"]), "restX": int(e["restX"]), "restY": int(e["restY"]),
-		"heading": int(e["heading"]), "moving": bool(e["moving"]), "speed": int(e["speed"])}
+		"heading": int(e["heading"]), "moving": bool(e["moving"]), "speed": int(e["speed"]),
+		"vz": int(e.get("vz", 0)), "grounded": bool(e.get("grounded", true))}
+
+# --- Terreno e física (LOTE-045-B): a mesma geometria e os mesmos inteiros do Core. ---
+
+# Divisão que arredonda para -infinito (divisor positivo).
+static func floor_div(a: int, b: int) -> int:
+	@warning_ignore("integer_division")
+	var q := a / b
+	if a % b != 0 and a < 0:
+		q -= 1
+	return q
+
+func _height_at(s: Dictionary, c: int) -> int:
+	var low: int = int(s["x0"]) if s["axis"] == "x" else int(s["y0"])
+	var high: int = int(s["x1"]) if s["axis"] == "x" else int(s["y1"])
+	return int(s["h0"]) + floor_div((int(s["h1"]) - int(s["h0"])) * (c - low), high - low)
+
+# Altura da superfície sob a base de meia-largura r em (x, y), ou null se só se tocam.
+func _top(s: Dictionary, x: int, y: int) -> Variant:
+	var r: int = physics["radius"]
+	var xa := maxi(x - r, int(s["x0"]))
+	var xb := mini(x + r, int(s["x1"]))
+	var ya := maxi(y - r, int(s["y0"]))
+	var yb := mini(y + r, int(s["y1"]))
+	if xa >= xb or ya >= yb:
+		return null
+	if s["axis"] == "x":
+		return maxi(_height_at(s, xa), _height_at(s, xb))
+	if s["axis"] == "y":
+		return maxi(_height_at(s, ya), _height_at(s, yb))
+	return int(s["h0"])
+
+func support(x: int, y: int) -> int:
+	var best: int = terrain["base"]
+	for s in terrain["surfaces"]:
+		var top: Variant = _top(s, x, y)
+		if top != null:
+			best = maxi(best, top)
+	return best
+
+func steep(s: Dictionary) -> bool:
+	if s["axis"] == "none":
+		return false
+	var length: int = (int(s["x1"]) - int(s["x0"])) if s["axis"] == "x" else (int(s["y1"]) - int(s["y0"]))
+	return absi(int(s["h1"]) - int(s["h0"])) * 1000 > int(physics["maxGradient"]) * length
+
+func blocked(x: int, y: int, z: int) -> bool:
+	if int(terrain["base"]) - z > int(physics["stepUp"]):
+		return true
+	for s in terrain["surfaces"]:
+		var top: Variant = _top(s, x, y)
+		if top != null and top - z > (0 if steep(s) else int(physics["stepUp"])):
+			return true
+	return false
+
+func is_free(x: int, y: int, z: int) -> bool:
+	if x < EDGE or x > width * UNIT - EDGE or y < EDGE or y > height * UNIT - EDGE or blocked(x, y, z):
+		return false
+	var r: int = physics["radius"]
+	for o in others:
+		if absi(int(o["x"]) - x) < 2 * r and absi(int(o["y"]) - y) < 2 * r:
+			return false
+	return true
+
+# O ponto livre mais distante de `from` rumo a `to` em um eixo (bisseção inteira).
+func _reach(from: int, to: int, along_x: bool, other: int, z: int) -> int:
+	var at_to := is_free(to, other, z) if along_x else is_free(other, to, z)
+	if at_to:
+		return to
+	var sign := 1 if to > from else -1
+	var low := 0
+	var high := absi(to - from)
+	while high - low > 1:
+		@warning_ignore("integer_division")
+		var middle := (low + high) / 2
+		var at := from + sign * middle
+		if (is_free(at, other, z) if along_x else is_free(other, at, z)):
+			low = middle
+		else:
+			high = middle
+	return from + sign * low
+
+# Um tick do corpo: andar em sub-passos e depois a gravidade (Ground.Step).
+func step_physics(b: Dictionary) -> Dictionary:
+	if b["moving"] and b["speed"] != 0:
+		var push_x: int = b["speed"] * sine(b["heading"] + 64)
+		var push_y: int = b["speed"] * sine(b["heading"])
+		var total_x: int = b["restX"] + push_x
+		var total_y: int = b["restY"] + push_y
+		var dx := floor_div(total_x, DIVISOR)
+		var dy := floor_div(total_y, DIVISOR)
+		var left_x := total_x - dx * DIVISOR
+		var left_y := total_y - dy * DIVISOR
+		@warning_ignore("integer_division")
+		var steps := maxi(1, (maxi(absi(dx), absi(dy)) + SUB_STEP - 1) / SUB_STEP)
+		var x: int = b["x"]
+		var y: int = b["y"]
+		var z: int = b["z"]
+		var vz: int = b["vz"]
+		var grounded: bool = b["grounded"]
+		var stuck_x := false
+		var stuck_y := false
+		var k := 1
+		while k <= steps and not (stuck_x and stuck_y):
+			var goal_x: int = int(b["x"]) + floor_div(dx * k, steps)
+			var goal_y: int = int(b["y"]) + floor_div(dy * k, steps)
+			if not stuck_x and goal_x != x:
+				var reached := _reach(x, goal_x, true, y, z)
+				stuck_x = reached != goal_x
+				x = reached
+			if not stuck_y and goal_y != y:
+				var reached := _reach(y, goal_y, false, x, z)
+				stuck_y = reached != goal_y
+				y = reached
+			var under := support(x, y)
+			if grounded:
+				if under >= z - int(physics["stepDown"]):
+					z = under
+				else:
+					grounded = false
+					vz = 0
+			elif under > z:
+				z = under
+			k += 1
+		b["x"] = x
+		b["y"] = y
+		b["z"] = z
+		b["vz"] = vz
+		b["grounded"] = grounded
+		b["restX"] = 0 if stuck_x else left_x
+		b["restY"] = 0 if stuck_y else left_y
+	if not b["grounded"]:
+		var fall := maxi(int(b["vz"]) - int(physics["gravity"]), -int(physics["maxFall"]))
+		var next: int = int(b["z"]) + fall
+		var under := support(b["x"], b["y"])
+		if next <= under and fall <= 0:
+			b["z"] = under
+			b["vz"] = 0
+			b["grounded"] = true
+		else:
+			b["z"] = maxi(next, under)
+			b["vz"] = fall
+	return b

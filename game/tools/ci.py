@@ -95,7 +95,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field"):  # contratos 0.1.0, 0.2.0 e 0.3.0
+        for scenario in ("walk", "battle", "field", "terrain-field"):  # contratos 0.1.0, 0.2.0, 0.3.0 e 0.4.0
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -105,7 +105,7 @@ def main():
             if runs[0].read_bytes() != runs[1].read_bytes():
                 raise SystemExit(f"CI failed: two processes gave different results for {scenario}")
             results += runs
-        for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon"):
+        for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon", "v4-jump-in-the-air", "v4-overlapping-entities"):
             out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
@@ -121,6 +121,10 @@ def main():
         field = temp / "field"
         step("spatial-end-to-end", [python, "-I", "-B", "tools/test_spatial.py", dotnet, field])
         results += [field / "field-result.json", field / "field-saves.db"]
+        # LOTE-045-B: protocolo 0.4.0, salvar no ar, migração do espaço plano para o terreno.
+        terrain = temp / "terrain"
+        step("terrain-end-to-end", [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain])
+        results += [terrain / "terrain-result.json", terrain / "terrain-saves.db", terrain / "terrain-migration.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -133,9 +137,16 @@ def main():
             persistence = ["--suite", "persistence", "--saves", field / "field-gui.db", "--expected", field / "field-gui-expected.json"]
             for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"]),
                                 ("spatial", ["--suite", "spatial"]), ("persistence", persistence)):
-                step(f"godot-field-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
+                step(f"godot-field-{name}", [engine, "--headless", "--path", GAME / "client", "res://field.tscn", "--", "--dotnet", dotnet,
                                              "--report", field / f"godot-field-{name}.json", *extra])
             step("spatial-godot-check", [python, "-I", "-B", "tools/test_spatial.py", dotnet, field, "--godot"])
+            # LOTE-045-B: o cliente do terreno (cena principal): previsão, câmera, salto, saves e migração.
+            gui = ["--suite", "terrain-persistence", "--saves", terrain / "terrain-gui.db", "--expected", terrain / "terrain-gui-expected.json"]
+            for name, extra in (("terrain", ["--suite", "terrain", "--scenario", terrain / "terrain-static-scenario.json", "--static", "1"]),
+                                ("terrain-persistence", gui)):
+                step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
+                                       "--report", terrain / f"godot-{name}.json", *extra])
+            step("terrain-godot-check", [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain, "--godot"])
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

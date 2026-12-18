@@ -12,7 +12,8 @@ using Rea.Persistence;
 /// </summary>
 internal sealed class SpatialHost
 {
-    public const string Version = "0.3.0";
+    /// <summary>"0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B).</summary>
+    public string Version { get; }
 
     private readonly byte[] _scenario;
     private readonly JsonNode _definition;
@@ -25,9 +26,10 @@ internal sealed class SpatialHost
         (_scenario, _saves) = (scenario.ToArray(), saves);
         _session = SpatialSession.Start(_scenario);
         _definition = JsonNode.Parse(_session.Definition.Span)!;
+        Version = _session.Rules.Physics is null ? "0.3.0" : "0.4.0";
     }
 
-    public static byte[] Failure(long seq, string code, string path) => Session.Failure(seq, code, path, Version);
+    public byte[] Failure(long seq, string code, string path) => Session.Failure(seq, code, path, Version);
 
     public (byte[] Response, bool Quit) Handle(long seq, byte[] line)
     {
@@ -44,7 +46,7 @@ internal sealed class SpatialHost
             switch (name)
             {
                 case "advance":
-                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root)), false);
+                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -72,6 +74,10 @@ internal sealed class SpatialHost
         catch (ContractViolation violation)
         {
             return (Failure(seq, violation.Code, violation.Path), false);
+        }
+        catch (RpgViolation violation)
+        {
+            return (Failure(seq, ResultCodecV2.Code(violation.Error), violation.Path), false);
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException)
         {
@@ -134,7 +140,7 @@ internal sealed class SpatialHost
             }
 
             writer.WriteEndArray();
-        });
+        }, false);
     }
 
     private byte[] Persist(long seq, string name, JsonElement root)
@@ -213,6 +219,11 @@ internal sealed class SpatialHost
         }
 
         // Ler já reproduziu o segmento pelo Core; falta ser o mesmo cenário.
+        if (_session.Rules.Physics is not null && loaded.Session.Rules.Physics is null)
+        {
+            return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
+        }
+
         if (!JsonNode.DeepEquals(JsonNode.Parse(loaded.Session.Definition.Span), _definition))
         {
             return Failure(seq, "SAVE_OTHER_SCENARIO", "/slot");
@@ -228,6 +239,14 @@ internal sealed class SpatialHost
     private byte[] Migrate(long seq, string from, string slot)
     {
         var store = Existing(from);
+        if (_session.Rules.Physics is not null)
+        {
+            var terrain = store.MigrateToTerrain(from, slot, _scenario);
+            _session = terrain.Session;
+            _revisions[slot] = terrain.Revision;
+            return Snapshot(seq, [], writer => Session.Stored(writer, slot, terrain.Revision, null, from), true);
+        }
+
         var converted = SpatialMigration.Convert(store.Load(from).Session.ScenarioDocument);
         if (!JsonNode.DeepEquals(JsonNode.Parse(converted), _definition))
         {
@@ -237,7 +256,7 @@ internal sealed class SpatialHost
         var migrated = store.Migrate(from, slot);
         _session = migrated.Session;
         _revisions[slot] = migrated.Revision;
-        return Snapshot(seq, [], writer => Session.Stored(writer, slot, migrated.Revision, null, from));
+        return Snapshot(seq, [], writer => Session.Stored(writer, slot, migrated.Revision, null, from), true);
     }
 
     private static bool IsGrid(SaveStore store, string slot)
@@ -257,7 +276,7 @@ internal sealed class SpatialHost
     private SaveStore Existing(string slot) =>
         File.Exists(_saves) ? SaveStore.Open(_saves) : throw new SaveException(SaveError.NotFound, slot);
 
-    private byte[] Snapshot(long seq, IReadOnlyList<RpgEvent>? events = null, Action<Utf8JsonWriter>? extra = null) => Session.Response(seq, true, writer =>
+    private byte[] Snapshot(long seq, IReadOnlyList<RpgEvent>? events = null, Action<Utf8JsonWriter>? extra = null, bool full = true) => Session.Response(seq, true, writer =>
     {
         extra?.Invoke(writer);
         var (rules, state) = (_session.Rules, _session.State);
@@ -274,11 +293,19 @@ internal sealed class SpatialHost
         writer.WriteNumber("recovery", rules.Settings.Recovery);
         writer.WriteNumber("reach", rules.Settings.Reach);
         writer.WriteEndObject();
+        if (full && rules.Physics is not null)
+        {
+            // A mesma geometria do cenário, para a tela desenhar e prever com o que o Core usa.
+            writer.WritePropertyName("terrain");
+            writer.WriteRawValue(_definition["terrain"]!.ToJsonString());
+            writer.WritePropertyName("physics");
+            writer.WriteRawValue(_definition["physics"]!.ToJsonString());
+        }
         writer.WriteStartArray("entities");
         for (var i = 0; i < state.Combatants.Count; i++)
         {
             var body = state.Bodies[i];
-            Session.Entity(writer, rules.Combat, state.Combatants[i], w => ResultCodecV3.Place(w, body));
+            Session.Entity(writer, rules.Combat, state.Combatants[i], w => ResultCodecV3.Place(w, body, rules.Physics is not null));
         }
 
         writer.WriteEndArray();

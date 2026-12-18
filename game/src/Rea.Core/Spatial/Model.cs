@@ -12,12 +12,30 @@ namespace Rea.Core.Spatial;
 /// </summary>
 public sealed record SimulationSettings(int Recovery, long Reach);
 
-public sealed record SpatialRules(Rules Combat, SimulationSettings Settings);
+/// <summary>
+/// LOTE-045-B (EXPERIMENTAL): superfície do terreno, um retângulo [X0,X1)×[Y0,Y1) em unidades. A altura é a de
+/// <see cref="H0"/> em toda a superfície (<see cref="Slope"/> = 0) ou vai linearmente de <see cref="H0"/> a
+/// <see cref="H1"/> ao longo de x (1) ou de y (2), com divisão que arredonda para −∞.
+/// </summary>
+public sealed record Surface(long X0, long Y0, long X1, long Y1, int Slope, long H0, long H1);
+
+/// <summary>Geometria do mundo, versionada e sem apresentação: altura-base e superfícies; vale a mais alta em cada ponto.</summary>
+public sealed record Terrain(string Id, string Version, long Base, IReadOnlyList<Surface> Surfaces);
+
+/// <summary>
+/// Parâmetros físicos EXPERIMENTAIS (não são fórmulas oficiais). Velocidades verticais em unidades/tick e gravidade em
+/// unidades/tick². <see cref="Radius"/> é a meia-largura da base quadrada do corpo. <see cref="MaxGradient"/> é a maior
+/// inclinação de rampa caminhável, em milésimos (1000 = 45°); uma rampa mais íngreme só deixa subir até a altura dos pés.
+/// </summary>
+public sealed record Physics(long Gravity, long JumpSpeed, long MaxFall, long StepUp, long StepDown, long Radius, long MaxGradient);
+
+/// <summary><see cref="Terrain"/> e <see cref="Physics"/> só existem nos cenários 0.4.0; sem eles vale o LOTE-045-A, inalterado.</summary>
+public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null);
 
 /// <summary>
 /// Posição e intenção de uma entidade. <see cref="RestX"/> e <see cref="RestY"/> guardam a fração de unidade ainda
 /// não percorrida, em 1/<see cref="Motion.Divisor"/>, sempre em [0, Divisor): a representação é única e o movimento
-/// não acumula erro. <see cref="Z"/> (altura) é sempre 0 no LOTE-045-A.
+/// não acumula erro. <see cref="Z"/> (altura dos pés) é sempre 0 sem terreno (0.3.0); com terreno (0.4.0), <see cref="Vz"/> e <see cref="Grounded"/> descrevem o movimento vertical.
 /// </summary>
 public sealed record Body(
     long X,
@@ -28,7 +46,9 @@ public sealed record Body(
     int Heading,
     bool Moving,
     long Speed,
-    long ReadyAt);
+    long ReadyAt,
+    long Vz = 0,
+    bool Grounded = true);
 
 /// <summary>Estado completo entre dois ticks; <see cref="Bodies"/> segue a ordem de <see cref="Combatants"/>.</summary>
 public sealed record SpatialState(long Tick, ulong Random, IReadOnlyList<Combatant> Combatants, IReadOnlyList<Body> Bodies);
@@ -44,10 +64,15 @@ public sealed record Steer(string EntityId, int Heading) : RpgCommand(EntityId);
 
 public sealed record Stop(string EntityId) : RpgCommand(EntityId);
 
+/// <summary>LOTE-045-B: salta se estiver no chão. Não depende do intervalo entre ações, então não conflita com o combate.</summary>
+public sealed record Jump(string EntityId) : RpgCommand(EntityId);
+
 /// <summary><see cref="Combat"/> traz catálogo, mundo e entidades; seus comandos e coordenadas não são usados.</summary>
 public sealed record SpatialScenario(
     RpgScenario Combat,
     SimulationSettings Settings,
     IReadOnlyList<BodySpec> Bodies,
     long Ticks,
-    IReadOnlyList<TimedCommand> Commands);
+    IReadOnlyList<TimedCommand> Commands,
+    Terrain? Terrain = null,
+    Physics? Physics = null);

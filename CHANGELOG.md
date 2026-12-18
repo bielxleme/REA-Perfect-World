@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.64-lot045b — Terreno, gravidade e colisões
+
+- Core: terreno versionado (`rea.terrain 0.1.0`, superfícies planas e em rampa em inteiros), gravidade e salto determinísticos, colisão com o terreno e entre entidades vivas em sub-passos com bisseção inteira (sem atravessar, com deslizamento); entidades vivas bloqueiam e não servem de apoio; parâmetros físicos `EXPERIMENTAL`; fórmulas e combate inalterados;
+- contratos novos `rea.scenario`/`rea.result`/`rea.client 0.4.0` e `rea.save 0.3.0`; os anteriores, seus resultados e saves preservados; migração explícita do espaço plano (save 0.2.0) para o terreno em outro slot (F7), com backup conferido;
+- cliente: área experimental original, tecla de salto configurável (`E`), previsão com a mesma geometria do Core, câmera com `SpringArm3D`; cliente do 045-A mantido em `field.tscn`;
+- validação automatizada aprovada; aceitação humana `PENDING`. [Registro](history/LOT-045-B-CONSOLIDATION.md).
+
 ## v0.1.63-lot045a — Movimentação espacial livre
 
 - Core: espaço contínuo em inteiros e ticks fixos (30/s, 256 direções, resto exato), sem relógio; combate do B2 com intervalo de 1 s e alcance euclidiano `EXPERIMENTAL`; fórmulas inalteradas;

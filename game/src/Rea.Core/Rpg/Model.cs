@@ -210,6 +210,10 @@ public enum RpgError
     NotReady,
     /// <summary>Só no espaço contínuo: comando fora da ordem dos ticks ou além do fim.</summary>
     InvalidTick,
+    /// <summary>Só no contrato 0.4.0 (LOTE-045-B): salto pedido no ar.</summary>
+    NotGrounded,
+    /// <summary>Só no contrato 0.4.0: duas entidades começam uma sobre a outra.</summary>
+    EntityOverlap,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

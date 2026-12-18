@@ -84,7 +84,7 @@ public sealed class SaveStore
         ArgumentNullException.ThrowIfNull(session);
         var payload = SaveCodecV2.Write(session);
         ParseSpatial(payload, session.Rules.Combat.Formulas);
-        return Insert(slot, payload, expectedRevision, (connection, transaction) => RefuseOtherFormat(connection, transaction, slot, spatial: true));
+        return Insert(slot, payload, expectedRevision, (connection, transaction) => RefuseOtherFormat(connection, transaction, slot, spatial: true, payload));
     }
 
     public SpatialLoaded LoadSpatial(string slot, IFormulaSet? formulas = null)
@@ -108,7 +108,20 @@ public sealed class SaveStore
     /// e reproduzido pelas regras antigas; o arquivo é copiado e a cópia, conferida; uma só transação grava o slot
     /// novo. O original não é tocado, e uma interrupção em qualquer ponto deixa o arquivo como estava.
     /// </summary>
-    public Migrated Migrate(string slot, string target, IFormulaSet? formulas = null)
+    public Migrated Migrate(string slot, string target, IFormulaSet? formulas = null) =>
+        Migrate(slot, target, formulas, "pre-spatial",
+            (payload, source) => SpatialMigration.Convert(SaveCodec.Read(payload, formulas), source, formulas), SaveCodec.Version);
+
+    /// <summary>
+    /// LOTE-045-B: migração explícita de um save 0.2.0 (espaço plano) para um slot novo no mundo com terreno e física
+    /// (<paramref name="target"/> é o cenário 0.4.0). Mesmas garantias da migração da grade; o backup se chama <c>pre-terrain</c>.
+    /// </summary>
+    public Migrated MigrateToTerrain(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-terrain",
+            (payload, source) => SpatialMigration.ToTerrain(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.Version);
+
+    private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
+        Func<byte[], MigrationSource, SpatialSession> convert, string sourceVersion)
     {
         CheckSlot(slot);
         CheckSlot(target);
@@ -122,7 +135,7 @@ public sealed class SaveStore
         SpatialSession session;
         try
         {
-            session = SpatialMigration.Convert(SaveCodec.Read(payload, formulas), new MigrationSource(SaveCodec.Version, slot, revision, hash), formulas);
+            session = convert(payload, new MigrationSource(sourceVersion, slot, revision, hash));
         }
         catch (SaveFormatException error)
         {
@@ -140,7 +153,7 @@ public sealed class SaveStore
         var backup = Guard(() =>
         {
             using var connection = Connect(SqliteOpenMode.ReadWrite);
-            return Backup(connection, "pre-spatial", slot, revision, hash);
+            return Backup(connection, label, slot, revision, hash);
         });
         _checkpoint("convert:after-backup");
         // Zero revisões no destino, conferidas de novo sob o bloqueio de escrita.
@@ -361,8 +374,16 @@ public sealed class SaveStore
         }
     }
 
-    private static void RefuseOtherFormat(SqliteConnection connection, SqliteTransaction transaction, string slot, bool spatial)
+    private static void RefuseOtherFormat(SqliteConnection connection, SqliteTransaction transaction, string slot, bool spatial, byte[]? next = null)
     {
+        // LOTE-045-B: o save do terreno (0.3.0) não entra por cima de um slot do espaço plano (0.2.0), nem o contrário.
+        if (next is not null && Read(connection, transaction, slot, 1) is [var held] && Hash(held.Payload) == held.Hash
+            && SaveCodecV2.Declares(held.Payload) && SaveCodecV2.Declares(next)
+            && SaveCodecV2.DeclaresPhysics(held.Payload) != SaveCodecV2.DeclaresPhysics(next))
+        {
+            throw new SaveException(SaveError.Incompatible, $"slot {slot} holds another save format");
+        }
+
         // Uma revisão estragada não declara nada; gravar por cima dela continua permitido, como antes.
         if (Read(connection, transaction, slot, 1) is [var row] && Hash(row.Payload) == row.Hash && SaveCodecV2.Declares(row.Payload) != spatial)
         {

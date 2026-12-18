@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.63-lot045a",
+  "documentationVersion": "0.1.64-lot045b",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -444,6 +444,14 @@
       "reviewedOn": "2026-12-18",
       "result": "HUMAN_ACCEPTANCE_RECORDED / AUTOMATED_VALIDATION_PASSED: general owner acceptance recorded without individual MA01–MA09 results or new measurements; fixed-tick integer spatial Core, versioned contracts, explicit save migration and predicted client movement; earlier contracts and saves preserved; combat interval and Euclidean range remain EXPERIMENTAL.",
       "auditPath": "history/LOT-045-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-057",
+      "kind": "lot-045-b-owner-authorization-terrain-gravity-collisions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-18",
+      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: versioned integer terrain, deterministic gravity, jump and collisions in the fixed-tick Core, contracts 0.4.0 and save 0.3.0 with explicit migration; physical parameters remain EXPERIMENTAL; living entities block but are not platforms.",
+      "auditPath": "history/LOT-045-B-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -846,6 +854,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / AUTOMATED_VALIDATION_PASSED",
       "evidencePath": "history/LOT-045-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-045-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-045-B",
+      "scope": "Front B terrain, gravity and collisions: versioned integer terrain, deterministic jump, collisions with terrain and between entities, rea.scenario/result/client 0.4.0, rea.save 0.3.0 with explicit migration, terrain client with SpringArm3D camera",
+      "source": "SRC-057",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-045-B-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-045-B-CONSOLIDATION.md"
     }
   ],
   "decisions": [

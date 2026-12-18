@@ -505,6 +505,106 @@
       "file": "invalid/v3-unknown-formulas.json",
       "code": "UNKNOWN_FORMULAS",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/terrain-field.json"
+    },
+    {
+      "file": "valid/terrain-idle.json"
+    },
+    {
+      "file": "valid/terrain-ramp.json"
+    },
+    {
+      "file": "valid/terrain-jump-box.json"
+    },
+    {
+      "file": "valid/terrain-fast.json"
+    },
+    {
+      "file": "invalid/v4-no-terrain.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-no-physics.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-surface-axis-unknown.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-surface-missing-height.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-terrain-version.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-gravity-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-radius-too-small.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-radius-too-big.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-physics-unknown-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-fractional-height.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v4-surface-flat-with-slope.json",
+      "code": "SCHEMA",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v4-gradient-above-the-step.json",
+      "code": "SCHEMA",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v4-surface-inverted.json",
+      "code": "SCHEMA",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v4-surface-outside-world.json",
+      "code": "SCHEMA",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v4-jump-in-the-air.json",
+      "code": "NOT_GROUNDED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v4-overlapping-entities.json",
+      "code": "ENTITY_OVERLAP",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-jump-is-not-there.json",
+      "code": "SCHEMA",
+      "layer": "schema"
     }
   ]
 }

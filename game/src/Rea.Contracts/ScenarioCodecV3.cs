@@ -16,6 +16,10 @@ public sealed record AdvanceRequest(long From, int Ticks, IReadOnlyList<TimedCom
 public static class ScenarioCodecV3
 {
     public const string Version = "0.3.0";
+
+    /// <summary>LOTE-045-B (EXPERIMENTAL): o 0.3.0 mais <c>terrain</c>, <c>physics</c> e o comando <c>jump</c>.</summary>
+    public const string VersionPhysics = "0.4.0";
+    public const int MaxSurfaces = 256;
     public const int MaxBytes = 4 * 1024 * 1024;
 
     /// <summary>15 minutos simulados. Uma sessão mais longa é dividida em segmentos (<see cref="SpatialSession"/>).</summary>
@@ -45,16 +49,17 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0.</summary>
-    public static bool Declares(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, Version, MaxBytes);
+    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0 ou 0.4.0.</summary>
+    public static bool Declares(ReadOnlyMemory<byte> utf8) =>
+        ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes);
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
-    public static AdvanceRequest ParseAdvance(JsonElement root)
+    public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false)
     {
         Require(root, "", "op", "from", "ticks", "commands");
         var from = Integer(root.GetProperty("from"), "/from", 0, long.MaxValue - MaxAdvanceTicks);
         var ticks = (int)Integer(root.GetProperty("ticks"), "/ticks", 1, MaxAdvanceTicks);
-        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1));
+        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics));
         for (var i = 1; i < commands.Count; i++)
         {
             if (commands[i].Tick < commands[i - 1].Tick)
@@ -68,8 +73,9 @@ public static class ScenarioCodecV3
 
     private static SpatialScenario Read(JsonElement root)
     {
-        Require(root, "", "contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands");
-        Const(root, "version", Version);
+        var physics = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String && declared.ValueEquals(VersionPhysics);
+        Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands", .. physics ? new[] { "terrain", "physics" } : []]);
+        Const(root, "version", physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -94,11 +100,50 @@ public static class ScenarioCodecV3
             settings,
             bodies,
             Integer(root.GetProperty("ticks"), "/ticks", 0, MaxTicks),
-            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1)));
+            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics)),
+            physics ? ReadTerrain(root.GetProperty("terrain"), combat.World) : null,
+            physics ? ReadPhysics(root.GetProperty("physics")) : null);
+    }
+
+    /// <summary>Geometria versionada do terreno (<c>rea.terrain 0.1.0</c>, EXPERIMENTAL), sem nada de apresentação.</summary>
+    private static Terrain ReadTerrain(JsonElement item, World world)
+    {
+        Require(item, "/terrain", "id", "version", "base", "surfaces");
+        Const(item, "version", "0.1.0");
+        var surfaces = ListOf(item, "surfaces", "/terrain", 0, MaxSurfaces, (surface, path) =>
+        {
+            Require(surface, path, "x0", "y0", "x1", "y1", "axis", "h0", "h1");
+            long Side(string name, long limit) => Integer(surface.GetProperty(name), $"{path}/{name}", 0, limit * Motion.Unit);
+            long Height(string name) => Integer(surface.GetProperty(name), $"{path}/{name}", -Ground.MaxHeight, Ground.MaxHeight);
+            var slope = Array.IndexOf(new[] { "none", "x", "y" }, OneOf(surface.GetProperty("axis"), $"{path}/axis", "none", "x", "y"));
+            var read = new Surface(Side("x0", world.Width), Side("y0", world.Height), Side("x1", world.Width), Side("y1", world.Height), slope, Height("h0"), Height("h1"));
+            return read.X0 < read.X1 && read.Y0 < read.Y1 && (slope != 0 || read.H0 == read.H1) ? read : throw Invalid(path);
+        });
+        return new Terrain(
+            Id(item.GetProperty("id"), "/terrain/id"),
+            "0.1.0",
+            Integer(item.GetProperty("base"), "/terrain/base", -Ground.MaxHeight, Ground.MaxHeight),
+            surfaces);
+    }
+
+    private static Physics ReadPhysics(JsonElement item)
+    {
+        Require(item, "/physics", "gravity", "jumpSpeed", "maxFall", "stepUp", "stepDown", "radius", "maxGradient");
+        long Value(string name, long minimum, long maximum) => Integer(item.GetProperty(name), $"/physics/{name}", minimum, maximum);
+        var physics = new Physics(
+            Value("gravity", 1, Motion.Unit),
+            Value("jumpSpeed", 0, 2 * Motion.Unit),
+            Value("maxFall", 1, 2 * Motion.Unit),
+            Value("stepUp", 0, Motion.Unit),
+            Value("stepDown", 0, Motion.Unit),
+            Value("radius", Ground.MinRadius, Motion.Edge),
+            Value("maxGradient", 0, 10_000));
+        // Subir uma rampa no limite avança a altura em até um sub-passo por vez, que não pode passar do degrau.
+        return physics.MaxGradient * Ground.SubStep / 1000 <= physics.StepUp ? physics : throw Invalid("/physics/maxGradient");
     }
 
     /// <summary>Um comando com seu tick em <paramref name="clock"/>. O passo de grade (<c>move</c>) não existe aqui.</summary>
-    internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last)
+    internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last, bool physics = false)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)
         {
@@ -115,6 +160,10 @@ public static class ScenarioCodecV3
             case "stop":
                 Require(item, path, clock, "type", "entity");
                 command = new Stop(Id(item.GetProperty("entity"), $"{path}/entity"));
+                break;
+            case "jump" when physics:
+                Require(item, path, clock, "type", "entity");
+                command = new Jump(Id(item.GetProperty("entity"), $"{path}/entity"));
                 break;
             case "move":
                 throw Invalid($"{path}/type");
@@ -164,6 +213,7 @@ public static class ScenarioCodecV3
     {
         Steer => "steer",
         Stop => "stop",
+        Jump => "jump",
         Roam => "wander",
         SelectTarget => "target",
         SelectNearest => "target-nearest",

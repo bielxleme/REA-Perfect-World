@@ -105,6 +105,8 @@ public static class ResultCodecV2
         RpgError.NumericOverflow => "NUMERIC_OVERFLOW",
         RpgError.NotReady => "NOT_READY", // só no contrato 0.3.0
         RpgError.InvalidTick => "INVALID_TICK", // só no contrato 0.3.0
+        RpgError.NotGrounded => "NOT_GROUNDED", // só no contrato 0.4.0
+        RpgError.EntityOverlap => "ENTITY_OVERLAP", // só no contrato 0.4.0
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 

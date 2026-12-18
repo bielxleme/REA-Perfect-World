@@ -138,5 +138,73 @@ class MotionReplayTests(unittest.TestCase):
         self.assertEqual(self.walk(self.field(early, 40))[0], [])
 
 
+class PhysicsTests(unittest.TestCase):
+    """LOTE-045-B: terreno, salto e colisão, recalculados pelo validador independente."""
+
+    PHYSICS = {"gravity": 27_778, "jumpSpeed": 247_000, "maxFall": 400_000, "stepUp": 300_000, "stepDown": 300_000,
+               "radius": 300_000, "maxGradient": 1000}
+
+    def world(self, surfaces, commands, ticks, x=1_500_000, y=4_000_000, speed=5_555_556):
+        entity = {"id": "hero", "x": x, "y": y, "speed": speed}
+        return {"world": {"width": 8, "height": 8}, "simulation": {"recovery": 30, "reach": 500_000}, "skills": [], "seed": 1,
+                "entities": [entity], "commands": commands, "ticks": ticks, "physics": dict(self.PHYSICS),
+                "terrain": {"id": "t", "version": "0.1.0", "base": 0, "surfaces": surfaces}}
+
+    def play(self, scenario):
+        bodies = v.start_bodies(scenario)
+        problems, _ = v.replay_motion(scenario, bodies, 0, 1, scenario["commands"], scenario["ticks"], [])
+        return problems, bodies["hero"]
+
+    @staticmethod
+    def flat(x0, y0, x1, y1, h):
+        return {"x0": x0, "y0": y0, "x1": x1, "y1": y1, "axis": "none", "h0": h, "h1": h}
+
+    def test_a_wall_stops_the_body_flush_and_the_other_axis_slides(self):
+        wall = self.flat(3_000_000, 0, 3_500_000, 8_000_000, 3_000_000)
+        problems, hero = self.play(self.world([wall], [{"tick": 0, "type": "steer", "entity": "hero", "heading": 32}], 60, y=2_000_000))
+        self.assertEqual((problems, hero["x"], hero["restX"], hero["z"]), ([], 2_700_000, 0, 0))
+        self.assertGreater(hero["y"], 4_000_000)
+
+    def test_a_jump_goes_up_and_lands_on_the_ground_again(self):
+        problems, hero = self.play(self.world([], [{"tick": 0, "type": "jump", "entity": "hero"}], 60))
+        self.assertEqual((problems, hero["z"], hero["vz"], hero["grounded"]), ([], 0, 0, True))
+        problems, hero = self.play(self.world([], [{"tick": 0, "type": "jump", "entity": "hero"}], 5))
+        self.assertEqual((hero["grounded"], hero["vz"]), (False, 247_000 - 5 * 27_778))
+        self.assertEqual(hero["z"], sum(247_000 - n * 27_778 for n in range(1, 6)))
+
+    def test_jumping_in_the_air_is_reported(self):
+        jumps = [{"tick": 0, "type": "jump", "entity": "hero"}, {"tick": 3, "type": "jump", "entity": "hero"}]
+        self.assertEqual(len(self.play(self.world([], jumps, 10))[0]), 1)
+
+    def test_a_step_is_climbed_and_a_steeper_ramp_is_not(self):
+        steer = [{"tick": 0, "type": "steer", "entity": "hero", "heading": 0}]
+        _, hero = self.play(self.world([self.flat(3_000_000, 0, 8_000_000, 8_000_000, 300_000)], steer, 120))
+        self.assertEqual((hero["x"], hero["z"]), (7_500_000, 300_000))
+        ramp = {"x0": 3_000_000, "y0": 0, "x1": 5_000_000, "y1": 8_000_000, "axis": "x", "h0": 0, "h1": 3_000_000}
+        _, hero = self.play(self.world([ramp], steer, 120))
+        self.assertEqual((hero["x"], hero["z"]), (2_700_000, 0))
+        ramp["h1"] = 500_000
+        _, hero = self.play(self.world([ramp], steer, 120))
+        self.assertEqual(hero["x"], 7_500_000)
+
+    def test_nothing_crosses_a_thin_wall_even_at_the_top_speed(self):
+        wall = self.flat(4_000_000, 0, 4_050_000, 8_000_000, 3_000_000)
+        for heading in range(0, 256, 8):
+            with self.subTest(heading=heading):
+                _, hero = self.play(self.world([wall], [{"tick": 0, "type": "steer", "entity": "hero", "heading": heading}], 20,
+                                               x=1_000_000, speed=100_000_000))
+                self.assertLessEqual(hero["x"], 3_700_000)
+
+    def test_a_changed_height_is_reported(self):
+        scenario = self.world([], [{"tick": 0, "type": "jump", "entity": "hero"}], 5)
+        bodies = v.start_bodies(scenario)
+        _, random = v.replay_motion(scenario, bodies, 0, 1, scenario["commands"], 5, [])
+        good = {"tick": 5, "random": str(random), "entities": [{"id": "hero", **bodies["hero"]}], "events": []}
+        self.assertEqual(v.check_field(scenario, good), [])
+        for key, value in (("z", good["entities"][0]["z"] + 1), ("vz", 0), ("grounded", True)):
+            with self.subTest(key=key):
+                self.assertEqual(len(v.check_field(scenario, {**good, "entities": [{**good["entities"][0], key: value}]})), 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

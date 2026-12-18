@@ -1,0 +1,325 @@
+{
+  "contract": "rea.scenario",
+  "version": "0.4.0",
+  "synthetic": true,
+  "seed": 20261217,
+  "world": {
+    "width": 8,
+    "height": 8
+  },
+  "rules": {
+    "formulas": "rea.synthetic.basic",
+    "version": "1.0.0"
+  },
+  "skills": [
+    {
+      "id": "strike",
+      "kind": "damage",
+      "power": 150,
+      "cost": 5,
+      "range": 1
+    },
+    {
+      "id": "bolt",
+      "kind": "damage",
+      "power": 900,
+      "cost": 8,
+      "range": 4
+    },
+    {
+      "id": "mend",
+      "kind": "heal",
+      "power": 100,
+      "cost": 6,
+      "range": 0
+    }
+  ],
+  "items": [
+    {
+      "id": "short-blade",
+      "slot": "weapon",
+      "level": 1,
+      "effects": {
+        "attack": 6,
+        "strength": 1
+      }
+    },
+    {
+      "id": "padded-vest",
+      "slot": "armor",
+      "level": 1,
+      "effects": {
+        "defense": 4,
+        "vitality": 2
+      }
+    },
+    {
+      "id": "lucky-charm",
+      "slot": "accessory",
+      "level": 2,
+      "effects": {
+        "agility": 2,
+        "intellect": 2
+      }
+    },
+    {
+      "id": "tonic",
+      "slot": "consumable",
+      "level": 1,
+      "effects": {
+        "health": 40,
+        "energy": 10
+      }
+    }
+  ],
+  "simulation": {
+    "tickRate": 30,
+    "unit": 1000000,
+    "recovery": 30,
+    "reach": 500000
+  },
+  "entities": [
+    {
+      "id": "hero",
+      "kind": "character",
+      "x": 1500000,
+      "y": 1500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 5,
+        "vitality": 4,
+        "agility": 3,
+        "intellect": 3
+      },
+      "skills": [
+        "strike",
+        "bolt",
+        "mend"
+      ],
+      "inventory": [
+        "short-blade",
+        "padded-vest",
+        "lucky-charm",
+        "tonic",
+        "tonic"
+      ],
+      "speed": 5555556
+    },
+    {
+      "id": "slime-a",
+      "kind": "creature",
+      "x": 2500000,
+      "y": 2500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 2,
+        "vitality": 1,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": [],
+      "reward": "120",
+      "speed": 1500000
+    },
+    {
+      "id": "slime-b",
+      "kind": "creature",
+      "x": 6500000,
+      "y": 6500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 3,
+        "vitality": 2,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": [],
+      "reward": "700",
+      "speed": 1500000
+    }
+  ],
+  "ticks": 400,
+  "commands": [
+    {
+      "tick": 0,
+      "type": "equip",
+      "entity": "hero",
+      "item": "short-blade"
+    },
+    {
+      "tick": 30,
+      "type": "equip",
+      "entity": "hero",
+      "item": "padded-vest"
+    },
+    {
+      "tick": 30,
+      "type": "target-nearest",
+      "entity": "hero"
+    },
+    {
+      "tick": 60,
+      "type": "attack",
+      "entity": "hero"
+    },
+    {
+      "tick": 60,
+      "type": "target",
+      "entity": "slime-a",
+      "target": "hero"
+    },
+    {
+      "tick": 61,
+      "type": "attack",
+      "entity": "slime-a"
+    },
+    {
+      "tick": 70,
+      "type": "wander",
+      "entity": "slime-a"
+    },
+    {
+      "tick": 90,
+      "type": "cast",
+      "entity": "hero",
+      "skill": "mend"
+    },
+    {
+      "tick": 95,
+      "type": "steer",
+      "entity": "hero",
+      "heading": 5
+    },
+    {
+      "tick": 97,
+      "type": "steer",
+      "entity": "hero",
+      "heading": 133
+    },
+    {
+      "tick": 99,
+      "type": "stop",
+      "entity": "hero"
+    },
+    {
+      "tick": 120,
+      "type": "cast",
+      "entity": "hero",
+      "skill": "bolt"
+    },
+    {
+      "tick": 150,
+      "type": "equip",
+      "entity": "hero",
+      "item": "lucky-charm"
+    },
+    {
+      "tick": 180,
+      "type": "use",
+      "entity": "hero",
+      "item": "tonic"
+    },
+    {
+      "tick": 210,
+      "type": "unequip",
+      "entity": "hero",
+      "slot": "weapon"
+    },
+    {
+      "tick": 210,
+      "type": "target-nearest",
+      "entity": "hero"
+    },
+    {
+      "tick": 215,
+      "type": "steer",
+      "entity": "hero",
+      "heading": 32
+    },
+    {
+      "tick": 235,
+      "type": "stop",
+      "entity": "hero"
+    },
+    {
+      "tick": 240,
+      "type": "cast",
+      "entity": "hero",
+      "skill": "bolt"
+    },
+    {
+      "tick": 250,
+      "type": "wander",
+      "entity": "hero"
+    },
+    {
+      "tick": 300,
+      "type": "steer",
+      "entity": "hero",
+      "heading": 11
+    }
+  ],
+  "terrain": {
+    "id": "fixture-yard",
+    "version": "0.1.0",
+    "base": 0,
+    "surfaces": [
+      {
+        "x0": 1000000,
+        "y0": 5000000,
+        "x1": 2000000,
+        "y1": 6000000,
+        "axis": "none",
+        "h0": 250000,
+        "h1": 250000
+      },
+      {
+        "x0": 0,
+        "y0": 6500000,
+        "x1": 1000000,
+        "y1": 7500000,
+        "axis": "none",
+        "h0": 800000,
+        "h1": 800000
+      },
+      {
+        "x0": 3000000,
+        "y0": 0,
+        "x1": 5000000,
+        "y1": 3000000,
+        "axis": "x",
+        "h0": 0,
+        "h1": 600000
+      },
+      {
+        "x0": 5000000,
+        "y0": 0,
+        "x1": 8000000,
+        "y1": 3000000,
+        "axis": "none",
+        "h0": 600000,
+        "h1": 600000
+      },
+      {
+        "x0": 3000000,
+        "y0": 4000000,
+        "x1": 3500000,
+        "y1": 8000000,
+        "axis": "none",
+        "h0": 3000000,
+        "h1": 3000000
+      },
+      {
+        "x0": 6000000,
+        "y0": 4000000,
+        "x1": 7500000,
+        "y1": 5000000,
+        "axis": "y",
+        "h0": 0,
+        "h1": 3000000
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.63-lot045a (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.64-lot045b (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 18/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-045-B — terreno, gravidade e colisões (18/12/2026, documentação `0.1.64-lot045b`)
+
+`AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Terreno versionado, gravidade, salto e colisões no Core em ticks fixos e inteiros; contratos `rea.scenario`/`rea.result`/`rea.client 0.4.0` e `rea.save 0.3.0` novos, com os anteriores preservados e migração explícita do espaço plano para o terreno; cliente com área experimental original, salto e câmera que não atravessa obstáculos. Todos os parâmetros físicos seguem `EXPERIMENTAL`. Entidades vivas bloqueiam, mas não servem de apoio; pontes, cavernas e sobreposições verticais adiadas. 045-C, arte definitiva, voo, natação, monetização, multiplayer e B6 não autorizados. [Registro](history/LOT-045-B-CONSOLIDATION.md).
 
 ## LOTE-045-A — movimentação espacial livre (18/12/2026, documentação `0.1.63-lot045a`)
 

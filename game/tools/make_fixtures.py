@@ -94,6 +94,7 @@ def main():
 
     v2(add)
     v3(add)
+    v4(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -316,6 +317,90 @@ def v3(add):
         add(name, field(edit), code, "semantic")
 
 
+# --- Contrato 0.4.0 (LOTE-045-B): terreno, gravidade e colisões. Parâmetros EXPERIMENTAIS, dados sintéticos. ---
+
+M = 1_000_000
+PHYSICS = {"gravity": 27_778, "jumpSpeed": 247_000, "maxFall": 400_000, "stepUp": 300_000, "stepDown": 300_000, "radius": 300_000, "maxGradient": 1000}
+
+
+def surface(x0, y0, x1, y1, h0, h1=None, axis="none"):
+    """Em metros, convertidos para unidades."""
+    return {"x0": round(x0 * M), "y0": round(y0 * M), "x1": round(x1 * M), "y1": round(y1 * M), "axis": axis,
+            "h0": round(h0 * M), "h1": round((h0 if h1 is None else h1) * M)}
+
+
+# Mundo de 8 x 8 m: degrau, caixa que se pula, rampa que sobe a um patamar, parede alta e uma rampa íngreme demais.
+FIXTURE_TERRAIN = {
+    "id": "fixture-yard", "version": "0.1.0", "base": 0,
+    "surfaces": [
+        surface(1, 5, 2, 6, 0.25),                 # degrau: sobe andando
+        surface(0, 6.5, 1, 7.5, 0.8),              # caixa: precisa saltar
+        surface(3, 0, 5, 3, 0, 0.6, "x"),          # rampa suave
+        surface(5, 0, 8, 3, 0.6),                  # patamar
+        surface(3, 4, 3.5, 8, 3.0),                # parede
+        surface(6, 4, 7.5, 5, 0, 3, "y"),          # íngreme demais: vira parede
+    ],
+}
+
+
+def terrained(edit=lambda d: None, commands=None):
+    """O cenário 0.3.0 do LOTE-045-A, no mundo com terreno."""
+    document = json.loads(field())
+    document.update(version="0.4.0", terrain=copy.deepcopy(FIXTURE_TERRAIN), physics=dict(PHYSICS))
+    if commands is not None:
+        document["commands"] = commands
+    edit(document)
+    return json.dumps(document, indent=2) + "\n"
+
+
+def alone(x, y, commands, ticks, **more):
+    """Só o herói (e os outros longe), em (x, y) metros, com os comandos dados."""
+    def edit(document):
+        document["entities"][0].update(x=round(x * M), y=round(y * M))
+        document["entities"][1].update(x=round(2.5 * M), y=round(7.5 * M))
+        document["entities"][2].update(x=round(7.5 * M), y=round(7.5 * M))
+        document.update(ticks=ticks, commands=commands)
+        for key, value in more.items():
+            document[key].update(value)
+    return edit
+
+
+def v4(add):
+    base = json.loads(field())["commands"]
+    jumps = [at(100, "jump"), at(140, "jump"), at(262, "jump")]
+    add("terrain-field", terrained(commands=sorted([*base, *jumps], key=lambda c: c["tick"])))
+    add("terrain-idle", terrained(lambda d: d.update(ticks=0, commands=[])))
+    add("terrain-ramp", terrained(alone(3.0, 1.5, [at(0, "steer", heading=0)], 120)))
+    add("terrain-jump-box", terrained(alone(0.5, 5.5, [at(0, "steer", heading=64), at(2, "jump")], 60)))
+    add("terrain-fast", terrained(alone(1.5, 6.0, [at(0, "steer", heading=0)], 30)).replace('"speed": 5555556', '"speed": 100000000', 1))
+
+    for name, edit in {
+        "v4-no-terrain": lambda d: d.pop("terrain"),
+        "v4-no-physics": lambda d: d.pop("physics"),
+        "v4-surface-axis-unknown": lambda d: d["terrain"]["surfaces"][0].update(axis="z"),
+        "v4-surface-missing-height": lambda d: d["terrain"]["surfaces"][0].pop("h0"),
+        "v4-terrain-version": lambda d: d["terrain"].update(version="0.2.0"),
+        "v4-gravity-zero": lambda d: d["physics"].update(gravity=0),
+        "v4-radius-too-small": lambda d: d["physics"].update(radius=149_999),
+        "v4-radius-too-big": lambda d: d["physics"].update(radius=500_001),
+        "v4-physics-unknown-field": lambda d: d["physics"].update(wings=1),
+        "v4-fractional-height": lambda d: d["terrain"].update(base=0.5),
+    }.items():
+        add(name, terrained(edit), "SCHEMA", "schema")
+
+    for name, code, edit in (
+        ("v4-surface-flat-with-slope", "SCHEMA", lambda d: d["terrain"]["surfaces"][0].update(h1=1)),
+        ("v4-gradient-above-the-step", "SCHEMA", lambda d: d["physics"].update(maxGradient=2000)),
+        ("v4-surface-inverted", "SCHEMA", lambda d: d["terrain"]["surfaces"][0].update(x0=2_000_000, x1=1_000_000)),
+        ("v4-surface-outside-world", "SCHEMA", lambda d: d["terrain"]["surfaces"][0].update(x1=9_000_000)),
+        ("v4-jump-in-the-air", "NOT_GROUNDED", alone(3.0, 1.5, [at(0, "jump"), at(5, "jump")], 20)),
+        ("v4-overlapping-entities", "ENTITY_OVERLAP", lambda d: d["entities"][1].update(x=1_700_000, y=1_500_000)),
+    ):
+        add(name, terrained(edit), code, "semantic")
+    # jump no 0.3.0 não existe
+    add("v3-jump-is-not-there", field(lambda d: d["commands"].append(at(399, "jump"))), "SCHEMA", "schema")
+
+
 def demo():
     """client/field-scenario.json é a conversão de demo-scenario.json: os saves antigos do cliente migram para ela."""
     client = ROOT.parent / "client"
@@ -331,6 +416,28 @@ def demo():
     del new["commands"]
     new.update(version="0.3.0", ticks=0, commands=[])
     (client / "field-scenario.json").write_text(json.dumps(new, indent=2) + "\n", encoding="utf-8", newline="\n")
+    terrain(client, new)
+
+
+# Área experimental original (LOTE-045-B), no mundo de 10 x 10 m do cliente do LOTE-045-A (um save de lá migra para cá):
+# escada, rampa suave e íngreme, caixas, parede e plataforma. Dados sintéticos; nada aqui é do Perfect World.
+PROVING_GROUND = [
+    surface(2.5, 0.5, 3.25, 2.5, 0.25), surface(3.25, 0.5, 4, 2.5, 0.5), surface(4, 0.5, 4.75, 2.5, 0.75),
+    surface(4.75, 0.5, 5.5, 2.5, 1.0), surface(5.5, 0.5, 8.5, 2.5, 1.0),        # escada que sobe andando e seu patamar
+    surface(1, 4, 5, 6, 0, 1.0, "x"), surface(5, 4, 8.5, 6.5, 1.0),             # rampa suave e patamar
+    surface(0.5, 7, 2.5, 9, 0, 2.5, "y"),                                        # íngreme demais: vale como parede
+    surface(3, 7, 4, 8, 0.8), surface(4.5, 7, 5.5, 8, 2.0),                      # caixa que se pula e caixa que não
+    surface(8, 6.5, 8.3, 9.5, 3.0), surface(6, 8, 7, 9, 1.0),                    # parede e plataforma
+]
+
+
+def terrain(client, flat):
+    document = copy.deepcopy(flat)
+    document.update(version="0.4.0", terrain={"id": "proving-ground", "version": "0.1.0", "base": 0, "surfaces": PROVING_GROUND},
+                    physics=dict(PHYSICS))
+    ordered = {key: document[key] for key in ("contract", "version", "synthetic", "seed", "world", "rules", "simulation", "terrain", "physics",
+                                              "skills", "items", "entities", "ticks", "commands")}
+    (client / "terrain-scenario.json").write_text(json.dumps(ordered, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

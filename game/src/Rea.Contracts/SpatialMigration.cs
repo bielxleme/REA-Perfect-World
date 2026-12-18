@@ -83,6 +83,49 @@ public static class SpatialMigration
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
     }
 
+    /// <summary>
+    /// LOTE-045-B: leva uma sessão do espaço plano (0.3.0) para o cenário com terreno e física (<paramref name="target"/>,
+    /// 0.4.0, mesmo catálogo). Cada corpo fica onde estava, pousado no terreno, parado no ar sem velocidade vertical;
+    /// o tick volta a 0 e o intervalo restante entre ações é preservado. Posição bloqueada ou sobreposta é recusada.
+    /// </summary>
+    public static SpatialSession ToTerrain(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Physics is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_TERRAIN", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        var flat = JsonNode.Parse(start.Definition.Span)!.AsObject();
+        flat.Remove("terrain");
+        flat.Remove("physics");
+        flat["version"] = ScenarioCodecV3.Version;
+        if (!JsonNode.DeepEquals(flat, JsonNode.Parse(old.Definition.Span)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var (rules, tick) = (start.Rules, old.State.Tick);
+        Body[] bodies = [.. old.State.Bodies.Select(b => b with
+        {
+            Z = Ground.Support(rules.Terrain!, b.X, b.Y, rules.Physics!.Radius),
+            Vz = 0,
+            Grounded = true,
+            ReadyAt = Math.Max(0, b.ReadyAt - tick),
+        })];
+        for (var i = 0; i < bodies.Length; i++)
+        {
+            if (!Ground.Free(rules, old.State.Combatants, bodies, i, bodies[i].X, bodies[i].Y, bodies[i].Z))
+            {
+                throw new ContractViolation("SAVE_NOT_PLACEABLE", $"/entities/{i}");
+            }
+        }
+
+        var origin = new SpatialState(0, old.State.Random, old.State.Combatants, bodies);
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, rules, origin, origin, 0, source, [], []);
+    }
+
     public static long Center(long cell) => checked((cell * Motion.Unit) + Motion.Edge);
 
     /// <summary>Coordenada já validada; o texto pode ser "1.0" ou "10e-1".</summary>

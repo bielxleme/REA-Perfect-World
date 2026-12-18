@@ -15,9 +15,15 @@ namespace Rea.Contracts;
 public static class SaveCodecV2
 {
     public const string Version = "0.2.0";
+
+    /// <summary>LOTE-045-B: save de uma sessão 0.4.0 (terreno e física); guarda também <c>vz</c> e <c>grounded</c>.</summary>
+    public const string VersionPhysics = "0.3.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
+    private const long MaxZ = 1_000_000_000_000_000;
+
+    private static readonly string[] PlacePhysics = [.. Place, "vz", "grounded"];
 
     public static byte[] Write(SpatialSession session)
     {
@@ -26,7 +32,7 @@ public static class SaveCodecV2
         {
             writer.WriteStartObject();
             writer.WriteString("contract", SaveCodec.Contract);
-            writer.WriteString("version", Version);
+            writer.WriteString("version", session.Rules.Physics is null ? Version : VersionPhysics);
             writer.WriteBoolean("synthetic", true);
             writer.WriteStartObject("formulas");
             writer.WriteString("formulas", session.Rules.Combat.Formulas.Id);
@@ -66,7 +72,11 @@ public static class SaveCodecV2
     }
 
     /// <summary>Verdadeiro se o documento é um <c>rea.save</c> desta versão.</summary>
-    public static bool Declares(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, Version, MaxBytes);
+    public static bool Declares(ReadOnlyMemory<byte> utf8) =>
+        ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes);
+
+    /// <summary>Verdadeiro se o documento é um save do terreno (0.3.0).</summary>
+    public static bool DeclaresPhysics(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes);
 
     public static SpatialSession Read(ReadOnlyMemory<byte> utf8, IFormulaSet? formulas = null)
     {
@@ -105,9 +115,9 @@ public static class SaveCodecV2
         }
 
         var version = root.GetProperty("version").GetString();
-        if (version != Version)
+        if (version != Version && version != VersionPhysics)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version} or {VersionPhysics})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -120,6 +130,7 @@ public static class SaveCodecV2
         }
 
         var start = SpatialSession.Start(Encoding.UTF8.GetBytes(root.GetProperty("scenario").GetRawText()), formulas);
+        Check((version == VersionPhysics) == (start.Rules.Physics is not null), "the save version does not match the scenario");
         var source = ReadSource(root.GetProperty("migratedFrom"));
         var segment = (int)Integer(root.GetProperty("segment"), "/segment", 0, int.MaxValue);
         // O primeiro segmento de uma sessão não migrada começa no cenário: uma origem diferente é recusada na comparação.
@@ -130,7 +141,7 @@ public static class SaveCodecV2
         Require(saved, "/state", "tick", "random", "entities");
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
-            (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue));
+            (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -145,9 +156,10 @@ public static class SaveCodecV2
 
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
-        Check(item.GetProperty("version").ValueEquals(SaveCodec.Version) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        var from = item.GetProperty("version").GetString();
+        Check((from == SaveCodec.Version || from == Version) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
-            SaveCodec.Version,
+            from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
             Integer(item.GetProperty("revision"), "/migratedFrom/revision", 1, long.MaxValue),
             hash);
@@ -169,15 +181,23 @@ public static class SaveCodecV2
         {
             var path = $"/origin/entities/{i}";
             var entity = entities[i];
-            combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, initial.Combatants[i], ids, entity, path, Place));
+            combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, initial.Combatants[i], ids, entity, path, start.Rules.Physics is null ? Place : PlacePhysics));
             long Value(string name, long minimum, long maximum) => Integer(entity.GetProperty(name), $"{path}/{name}", minimum, maximum);
             var speed = initial.Bodies[i].Speed;
             var body = new Body(
-                Value("x", 0, long.MaxValue), Value("y", 0, long.MaxValue), Value("z", 0, 0),
+                Value("x", 0, long.MaxValue), Value("y", 0, long.MaxValue), start.Rules.Physics is null ? Value("z", 0, 0) : Value("z", -Ground.MaxHeight, MaxZ),
                 Value("restX", 0, Motion.Divisor - 1), Value("restY", 0, Motion.Divisor - 1),
                 (int)Value("heading", 0, Motion.Headings - 1), entity.GetProperty("moving").GetBoolean(),
-                Value("speed", speed, speed), Value("readyAt", 0, checked(tick + start.Rules.Settings.Recovery)));
+                Value("speed", speed, speed), Value("readyAt", 0, checked(tick + start.Rules.Settings.Recovery)),
+                start.Rules.Physics is null ? 0 : Value("vz", -MaxZ, MaxZ),
+                start.Rules.Physics is null || entity.GetProperty("grounded").GetBoolean());
             Check(Field.Inside(start.Rules.Combat.World, body.X, body.Y), "position");
+            if (start.Rules.Physics is { } physics)
+            {
+                var support = Ground.Support(start.Rules.Terrain!, body.X, body.Y, physics.Radius);
+                Check(body.Z >= support && (!body.Grounded || body.Z == support), "height");
+            }
+
             Check(combatants[i].Alive || !body.Moving, "a defeated entity does not move");
             bodies.Add(body);
         }

@@ -31,7 +31,8 @@ NUMBER = re.compile(r"(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?)([0-9]+))?")
 MAX_DIGITS = 400  # muito além de Int64 (19 dígitos); acima disso o valor só precisa ser "grande demais"
 SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
            "0.2.0": ("scenario-0.2.schema.json", "result-0.2.schema.json"),
-           "0.3.0": ("scenario-0.3.schema.json", "result-0.3.schema.json")}
+           "0.3.0": ("scenario-0.3.schema.json", "result-0.3.schema.json"),
+           "0.4.0": ("scenario-0.4.schema.json", "result-0.4.schema.json")}
 
 
 def no_remote(uri):
@@ -105,7 +106,8 @@ def validator(name, references=()):
 def save_validator():
     """Validador de cada versão de rea.save."""
     return {"0.1.0": validator("save-0.1.schema.json", ("scenario-0.2.schema.json", "result-0.2.schema.json")),
-            "0.2.0": validator("save-0.2.schema.json", ("scenario-0.3.schema.json", "result-0.3.schema.json"))}
+            "0.2.0": validator("save-0.2.schema.json", ("scenario-0.3.schema.json", "result-0.3.schema.json")),
+            "0.3.0": validator("save-0.3.schema.json", ("scenario-0.4.schema.json", "result-0.4.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -139,7 +141,7 @@ def check_save_file(path, schema):
         if version not in schema or not schema[version].is_valid(document):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
-        if version == "0.2.0":
+        if version in ("0.2.0", "0.3.0"):
             found, counted = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
             checks += counted
@@ -207,6 +209,8 @@ UNIT, RATE, MASK = 1_000_000, 30, 2 ** 64 - 1
 # A tabela é recalculada com seno em ponto flutuante: o erro (1e-16) não alcança o arredondamento em 10^6.
 QUARTER = [round(math.sin(math.pi * k / 128) * UNIT) for k in range(65)]
 PLACE = ("x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt")
+PLACE_PHYSICS = (*PLACE, "vz", "grounded")
+SUB_STEP = 250_000  # LOTE-045-B: maior avanço horizontal avaliado de uma vez
 
 
 def sine(angle):
@@ -233,11 +237,136 @@ class Random:
 
 
 def start_bodies(scenario):
-    return {e["id"]: dict(x=e["x"], y=e["y"], z=0, restX=0, restY=0, heading=0, moving=False, speed=e["speed"], readyAt=0)
-            for e in scenario["entities"]}
+    physics = scenario.get("physics")
+    bodies = {e["id"]: dict(x=e["x"], y=e["y"], z=0, restX=0, restY=0, heading=0, moving=False, speed=e["speed"], readyAt=0)
+              for e in scenario["entities"]}
+    if physics:
+        for body in bodies.values():
+            body.update(z=support(scenario["terrain"], physics, body["x"], body["y"]), vz=0, grounded=True)
+    return bodies
 
 
-def replay_motion(scenario, bodies, tick, random, commands, until, events):
+# --- Terreno e física 0.4.0 (LOTE-045-B), reescritos aqui a partir da especificação (não do C#). ---
+
+def height_at(surface, c):
+    low, high = (surface["x0"], surface["x1"]) if surface["axis"] == "x" else (surface["y0"], surface["y1"])
+    return surface["h0"] + (surface["h1"] - surface["h0"]) * (c - low) // (high - low)
+
+
+def covers(surface, physics, x, y):
+    """O retângulo da superfície sob a base do corpo, ou None se só se tocam."""
+    r = physics["radius"]
+    xa, xb = max(x - r, surface["x0"]), min(x + r, surface["x1"])
+    ya, yb = max(y - r, surface["y0"]), min(y + r, surface["y1"])
+    return None if xa >= xb or ya >= yb else (xa, xb, ya, yb)
+
+
+def surface_top(surface, area):
+    xa, xb, ya, yb = area
+    if surface["axis"] == "x":
+        return max(height_at(surface, xa), height_at(surface, xb))
+    if surface["axis"] == "y":
+        return max(height_at(surface, ya), height_at(surface, yb))
+    return surface["h0"]
+
+
+def support(terrain, physics, x, y):
+    best = terrain["base"]
+    for surface in terrain["surfaces"]:
+        area = covers(surface, physics, x, y)
+        if area:
+            best = max(best, surface_top(surface, area))
+    return best
+
+
+def steep(surface, physics):
+    if surface["axis"] == "none":
+        return False
+    length = surface["x1"] - surface["x0"] if surface["axis"] == "x" else surface["y1"] - surface["y0"]
+    return abs(surface["h1"] - surface["h0"]) * 1000 > physics["maxGradient"] * length
+
+
+def blocked(terrain, physics, x, y, z):
+    if terrain["base"] - z > physics["stepUp"]:
+        return True
+    for surface in terrain["surfaces"]:
+        area = covers(surface, physics, x, y)
+        if area and surface_top(surface, area) - z > (0 if steep(surface, physics) else physics["stepUp"]):
+            return True
+    return False
+
+
+def is_free(scenario, bodies, alive, name, x, y, z):
+    world, physics = scenario["world"], scenario["physics"]
+    if not (UNIT // 2 <= x <= world["width"] * UNIT - UNIT // 2 and UNIT // 2 <= y <= world["height"] * UNIT - UNIT // 2):
+        return False
+    if blocked(scenario["terrain"], physics, x, y, z):
+        return False
+    r = physics["radius"]
+    return not any(other != name and other in alive and abs(b["x"] - x) < 2 * r and abs(b["y"] - y) < 2 * r
+                   for other, b in bodies.items())
+
+
+def reach(scenario, bodies, alive, name, start, goal, along_x, other, z):
+    """O ponto livre mais distante de ``start`` rumo a ``goal`` (bisseção inteira, como na especificação)."""
+    def free(at):
+        return is_free(scenario, bodies, alive, name, *((at, other) if along_x else (other, at)), z)
+    if free(goal):
+        return goal
+    sign = 1 if goal > start else -1
+    low, high = 0, abs(goal - start)
+    while high - low > 1:
+        middle = (low + high) // 2
+        if free(start + sign * middle):
+            low = middle
+        else:
+            high = middle
+    return start + sign * low
+
+
+def step_physics(scenario, bodies, alive, name):
+    """Um tick de um corpo: andar em sub-passos (terreno, entidades, bordas), depois a gravidade."""
+    physics, terrain = scenario["physics"], scenario["terrain"]
+    body = bodies[name]
+    if body["moving"] and body["speed"]:
+        ux, uy = sine(body["heading"] + 64), sine(body["heading"])
+        moves, rests = {}, {}
+        for axis, rest, push in (("x", "restX", body["speed"] * ux), ("y", "restY", body["speed"] * uy)):
+            moves[axis], rests[rest] = divmod(body[rest] + push, RATE * UNIT)
+        steps = max(1, -(-max(abs(moves["x"]), abs(moves["y"])) // SUB_STEP))
+        x, y, z, vz, grounded = body["x"], body["y"], body["z"], body["vz"], body["grounded"]
+        stuck = {"x": False, "y": False}
+        k = 1
+        while k <= steps and not (stuck["x"] and stuck["y"]):
+            goal_x, goal_y = body["x"] + moves["x"] * k // steps, body["y"] + moves["y"] * k // steps
+            if not stuck["x"] and goal_x != x:
+                reached = reach(scenario, bodies, alive, name, x, goal_x, True, y, z)
+                stuck["x"], x = reached != goal_x, reached
+            if not stuck["y"] and goal_y != y:
+                reached = reach(scenario, bodies, alive, name, y, goal_y, False, x, z)
+                stuck["y"], y = reached != goal_y, reached
+            under = support(terrain, physics, x, y)
+            if grounded:
+                if under >= z - physics["stepDown"]:
+                    z = under
+                else:
+                    grounded, vz = False, 0
+            elif under > z:
+                z = under
+            k += 1
+        body.update(x=x, y=y, z=z, vz=vz, grounded=grounded,
+                    restX=0 if stuck["x"] else rests["restX"], restY=0 if stuck["y"] else rests["restY"])
+    if not body["grounded"]:
+        vz = max(body["vz"] - physics["gravity"], -physics["maxFall"])
+        target = body["z"] + vz
+        under = support(terrain, physics, body["x"], body["y"])
+        if target <= under and vz <= 0:
+            body.update(z=under, vz=0, grounded=True)
+        else:
+            body.update(z=max(target, under), vz=vz)
+
+
+def replay_motion(scenario, bodies, tick, random, commands, until, events, alive=None):
     """Posições, direções, intervalos e gerador no tick ``until``; as mortes vêm dos eventos do resultado."""
     problems, random = [], Random(random)
     settings, world = scenario["simulation"], scenario["world"]
@@ -249,6 +378,8 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events):
         elif event["type"] == "damaged":
             hits[event["tick"], event["entity"]] = event["target"]
     pending = list(reversed(commands))
+    physics = scenario.get("physics")
+    alive = set(bodies) if alive is None else alive
     while tick < until:
         while pending and pending[-1]["tick"] == tick:
             command = pending.pop()
@@ -258,6 +389,10 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events):
                 body.update(heading=command["heading"], moving=True)
             elif kind == "stop":
                 body["moving"] = False
+            elif kind == "jump":
+                if not body["grounded"]:
+                    problems.append(f"{name} jumped in the air at {tick}")
+                body.update(vz=physics["jumpSpeed"], grounded=False)
             elif kind == "wander":
                 body.update(heading=random.below(256), moving=True)
             elif kind not in ("target", "target-nearest"):
@@ -273,7 +408,14 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events):
                         problems.append(f"{name} hit out of range at {tick}")
                     for dead in deaths.get(tick + 1, ()):
                         bodies[dead]["moving"] = False
-        for body in bodies.values():
+                        alive.discard(dead)
+        if physics:
+            for name in bodies:
+                step_physics(scenario, bodies, alive, name)
+            bodies_to_move = ()
+        else:
+            bodies_to_move = bodies.values()
+        for body in bodies_to_move:
             if body["moving"] and body["speed"]:
                 for axis, rest, angle, side in (("x", "restX", body["heading"] + 64, "width"), ("y", "restY", body["heading"], "height")):
                     total = body[axis] * RATE * UNIT + body[rest] + body["speed"] * sine(angle)
@@ -287,10 +429,10 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events):
     return problems, random.state
 
 
-def compare_motion(bodies, random, state):
+def compare_motion(bodies, random, state, keys=PLACE):
     problems = [] if str(random) == state["random"] else ["random state differs from the independent replay"]
     for entity in state["entities"]:
-        found = {key: entity[key] for key in PLACE}
+        found = {key: entity[key] for key in keys}
         if found != bodies[entity["id"]]:
             problems.append(f"{entity['id']}: {found} differs from the independent replay {bodies[entity['id']]}")
     return problems
@@ -302,19 +444,21 @@ def check_field(scenario, result):
     problems, random = replay_motion(scenario, bodies, 0, scenario["seed"], scenario["commands"], scenario["ticks"], result["events"])
     if result["tick"] != scenario["ticks"]:
         problems.append("the result stops at another tick")
-    return problems + compare_motion(bodies, random, result)
+    return problems + compare_motion(bodies, random, result, PLACE_PHYSICS if scenario.get("physics") else PLACE)
 
 
 def check_spatial_save(document):
     """Origem, comandos e estado de um save 0.2.0: a origem reproduzida precisa dar o estado."""
     origin, state = document["origin"], document["state"]
     problems, checks = [], 2
-    bodies = {e["id"]: {key: e[key] for key in PLACE} for e in origin["entities"]}
+    keys = PLACE_PHYSICS if document["scenario"].get("physics") else PLACE
+    bodies = {e["id"]: {key: e[key] for key in keys} for e in origin["entities"]}
     if document["segment"] == 0 and (origin["tick"] != 0 or (document["migratedFrom"] is None and bodies != start_bodies(document["scenario"]))):
         problems.append("the first segment does not start at the scenario")
     found, random = replay_motion(document["scenario"], bodies, origin["tick"], int(origin["random"]),
-                                  document["commands"], state["tick"], document["events"])
-    problems += found + compare_motion(bodies, random, state)
+                                  document["commands"], state["tick"], document["events"],
+                                  {e["id"] for e in origin["entities"] if e["alive"]})
+    problems += found + compare_motion(bodies, random, state, keys)
     for entity in [*origin["entities"], *state["entities"]]:
         checks += 1
         problems += check_basic(entity)
@@ -372,7 +516,7 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
-        if path in goldens and not found and load(path).get("version") == "0.3.0":
+        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0"):
             checks += 1
             scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
             failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]

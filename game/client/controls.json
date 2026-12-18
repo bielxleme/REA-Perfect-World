@@ -1,10 +1,22 @@
 {
-  "movement": { "step_ms": 180, "max_lead": 0.35, "turn_speed": 14.0 },
+  "movement": {
+    "step_ms": 180,
+    "max_lead": 0.35,
+    "turn_speed": 14.0
+  },
   "camera": {
     "rotate_button": "right",
     "yaw_per_pixel": 0.008,
     "follow_smoothing": 8.0,
-    "zoom": 9.0, "zoom_min": 5.0, "zoom_max": 16.0, "zoom_step": 1.0, "zoom_smoothing": 10.0,
-    "height_ratio": 0.85, "distance_ratio": 0.7
+    "zoom": 9.0,
+    "zoom_min": 5.0,
+    "zoom_max": 16.0,
+    "zoom_step": 1.0,
+    "zoom_smoothing": 10.0,
+    "height_ratio": 0.85,
+    "distance_ratio": 0.7
+  },
+  "keys": {
+    "jump": "E"
   }
 }

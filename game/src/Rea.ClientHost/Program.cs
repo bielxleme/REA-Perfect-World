@@ -33,8 +33,9 @@ try
     var saves = args.Length == 2 ? Path.GetFullPath(args[1]) : null;
     if (ScenarioCodecV3.Declares(document))
     {
-        version = SpatialHost.Version;
-        handle = new SpatialHost(document, saves).Handle;
+        var spatial = new SpatialHost(document, saves);
+        version = spatial.Version;
+        handle = spatial.Handle;
     }
     else
     {

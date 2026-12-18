@@ -14,6 +14,11 @@ public static class ResultCodecV3
 {
     public const string Version = "0.3.0";
 
+    /// <summary>LOTE-045-B: com terreno e física, o resultado é 0.4.0 e traz <c>vz</c> e <c>grounded</c>.</summary>
+    public const string VersionPhysics = "0.4.0";
+
+    public static string VersionOf(SpatialRules rules) => rules.Physics is null ? Version : VersionPhysics;
+
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
         try
@@ -26,11 +31,11 @@ public static class ResultCodecV3
         }
         catch (ContractViolation violation)
         {
-            return (false, Rejected(violation.Code, violation.Path));
+            return (false, Rejected(violation.Code, violation.Path, Declared(scenario)));
         }
         catch (RpgViolation violation)
         {
-            return (false, Rejected(ResultCodecV2.Code(violation.Error), violation.Path));
+            return (false, Rejected(ResultCodecV2.Code(violation.Error), violation.Path, Declared(scenario)));
         }
     }
 
@@ -48,17 +53,19 @@ public static class ResultCodecV3
 
         return ResultCodecV2.Write(writer =>
         {
-            ResultCodecV2.Header(writer, "ok", Version);
+            ResultCodecV2.Header(writer, "ok", VersionOf(rules));
             Body(writer, rules, state, events);
             writer.WriteString("sha256", hash);
             writer.WriteEndObject();
         });
     }
 
-    public static byte[] Rejected(string code, string path) => ResultCodecV2.Rejected(code, path, Version);
+    public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
+
+    private static string Declared(ReadOnlyMemory<byte> scenario) => ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionPhysics, ScenarioCodecV3.MaxBytes) ? VersionPhysics : Version;
 
     /// <summary>Os campos espaciais de uma entidade, no lugar do <c>x</c>/<c>y</c> da grade.</summary>
-    public static void Place(Utf8JsonWriter writer, Body body)
+    public static void Place(Utf8JsonWriter writer, Body body, bool physics = false)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(body);
@@ -71,6 +78,11 @@ public static class ResultCodecV3
         writer.WriteBoolean("moving", body.Moving);
         writer.WriteNumber("speed", body.Speed);
         writer.WriteNumber("readyAt", body.ReadyAt);
+        if (physics)
+        {
+            writer.WriteNumber("vz", body.Vz);
+            writer.WriteBoolean("grounded", body.Grounded);
+        }
     }
 
     internal static void Entities(Utf8JsonWriter writer, SpatialRules rules, SpatialState state)
@@ -80,7 +92,7 @@ public static class ResultCodecV3
         for (var i = 0; i < state.Combatants.Count; i++)
         {
             var body = state.Bodies[i];
-            ResultCodecV2.Entity(writer, state.Combatants[i], Battle.Derive(rules.Combat, state.Combatants[i], "/entities"), w => Place(w, body));
+            ResultCodecV2.Entity(writer, state.Combatants[i], Battle.Derive(rules.Combat, state.Combatants[i], "/entities"), w => Place(w, body, rules.Physics is not null));
         }
 
         writer.WriteEndArray();
