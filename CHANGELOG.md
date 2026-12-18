@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.61-lot043 — Estratégia híbrida de desenvolvimento
+
+- separadas Frente A (investigação e validação autorizada) e Frente B (RPG próprio progressivo sobre B1–B5);
+- a reconstrução do jogo de referência deixou de ser pré-requisito para conteúdos originais, preservando `GATE-001` para integrações de referência e PW Reference;
+- registrada a ordem de construção própria, mantendo monetização, offline-first, Toolkit, B6, fórmulas e gates sem alteração. [Registro](history/LOT-043-CONSOLIDATION.md).
+
 ## v0.1.60-lot042 — Monetização e arquitetura offline-first
 
 - formalizados `REQ-MON-001..014` a partir de fonte `CONTEXTUAL_RECOVERY`: F2P sem P2W, duas economias sem conversão, cosméticos, caixas condicionais, apoiador, passes, QoL, comunidade, sustentabilidade e offline-first;

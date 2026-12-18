@@ -5,6 +5,10 @@
 
 > **Atualização LOTE-042 (`SRC-052`, documental):** a direção offline-first e a separação entre jogo local e futuros serviços comerciais foram formalizadas em [REQ-MONETIZATION](../../decisions/REQ-MONETIZATION.md). Não alteram esta sequência, os gates, a Frente A/B, B6 ou os critérios de aceite; monetização, sincronização e multiplayer continuam dependentes de autorização específica.
 
+> **Atualização LOTE-043 (`SRC-053`, documental):** a Frente A trata de investigação, referências e validação autorizada; a Frente B constrói progressivamente um RPG próprio sobre B1–B5. A reconstrução do jogo de referência não é pré-requisito para mecânicas originais. `GATE-001` permanece obrigatório para integrações de referência e PW Reference, mas não bloqueia a construção original. B6 segue conforme necessidade prática e autorização.
+
+**Ordem recomendada da Frente B:** movimento/câmera → terreno/colisão/cenário original → personagens/criaturas/combate → habilidades/equipamentos/progressão → NPCs/missões/drops → primeira região jogável completa.
+
 ## 1. Sequência após o LOTE-035
 
 ```

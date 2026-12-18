@@ -20,6 +20,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 `LOCAL_CONSOLIDATED / CONTEXTUAL_RECOVERY / NOT_AUTHORIZED_TO_IMPLEMENT`. `REQ-MON-001..014` formalizam F2P sem P2W, economias separadas, fronteiras comerciais e offline-first. Serviços, pagamentos, migração, multiplayer, caixas pagas, conveniências condicionais, Studio comunitário, B6 e gates continuam pendentes de autorização. [Registro](history/LOT-042-CONSOLIDATION.md).
 
+## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
+
+`LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
 ## LOTE-041-P06 — aceitação humana do cliente gráfico (18/12/2026, documentação `0.1.59-lot041-p06`)
 
 `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. O proprietário aprovou as dez etapas da validação manual P06 sobre o checkpoint `e63db84`; avaliação geral satisfatória. Ressalvas: P06-08 repetido após o limite de 900 s; P06-07 sem log final apresentado ao Chat. Backlog `PROPOSED`: movimentação contínua e representação visual do equipamento. O cliente segue experimental e sintético; B6, monetização e gates inalterados. [Registro](history/LOT-041-P06-ACCEPTANCE.md).

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.60-lot042",
+  "documentationVersion": "0.1.61-lot043",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -405,6 +405,14 @@
       "auditPath": "history/LOT-041-P06-ACCEPTANCE.md"
     },
     {
+      "id": "SRC-053",
+      "kind": "lot-043-owner-authorization-hybrid-development-strategy",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-18",
+      "result": "APPROVED / DOCUMENTATION_ONLY: hybrid A/B/C/D strategy, preserving gates, monetization and B6.",
+      "auditPath": "history/LOT-043-CONSOLIDATION.md"
+    },
+    {
       "id": "SRC-052",
       "kind": "lot-042-owner-provided-monetization-package",
       "accessibility": "AVAILABLE_LOCAL_SANITIZED",
@@ -782,6 +790,14 @@
       "status": "LOCAL_CONSOLIDATED / NOT_AUTHORIZED_TO_IMPLEMENT",
       "evidencePath": "history/LOT-042-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-042-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-043",
+      "scope": "Documentary hybrid A/B/C/D development strategy and independent RPG construction path",
+      "source": "SRC-053",
+      "status": "LOCAL_CONSOLIDATED / NOT_AUTHORIZED_TO_IMPLEMENT",
+      "evidencePath": "history/LOT-043-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-043-CONSOLIDATION.md"
     }
   ],
   "decisions": [

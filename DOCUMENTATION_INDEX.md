@@ -218,6 +218,8 @@
 - [Aceitação humana LOTE-041-P06 (cliente gráfico experimental; backlog)](history/LOT-041-P06-ACCEPTANCE.md)
 - [Consolidação LOTE-042 (monetização e arquitetura offline-first)](history/LOT-042-CONSOLIDATION.md)
 - [Requisitos de monetização (`REQ-MON-001..014`)](decisions/REQ-MONETIZATION.md)
+- [Estratégia híbrida de desenvolvimento — LOTE-043](governance/roadmap/LOT-043-HYBRID-DEVELOPMENT-STRATEGY.md)
+- [Consolidação LOTE-043](history/LOT-043-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)
