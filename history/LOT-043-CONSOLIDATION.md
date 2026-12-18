@@ -15,4 +15,4 @@ DEC-024–027, D35-01–07, GOV-004/005, `GATE-001/002/003`, Frente A/B, B6, mon
 
 ## Recomendação principal
 
-O próximo trabalho prático mais curto e seguro é **A1-R**: localizar a IR privada já existente de E06, confirmar o spawn da criatura do recorte ou registrar substituição baseada em evidência, e manter a arma como lacuna até autorização específica. Depois, A2 investiga uma única habilidade; B1–B5 permanecem reutilizáveis apenas com dados sintéticos até `GATE-001`.
+A primeira entrega de construção é **movimento contínuo e câmera**, sobre a infraestrutura B1–B5 e com conteúdo original. Seguem-se terreno/colisão/cenário original, personagens/criaturas/combate, habilidades/equipamentos/progressão, NPCs/missões/drops e a primeira região jogável completa. A1-R e demais trabalhos da Frente A permanecem investigação técnica independente; `GATE-001` só se aplica a PW Reference e integrações de referência, não ao desenvolvimento original.

@@ -13,13 +13,13 @@ Para cada componente, avaliar nesta ordem: **A** reutilizar componente próprio/
 | Sistema | Estratégia recomendada | Reaproveitamento comprovado | Dependências e investigação | Decisão prática |
 |---|---|---|---|---|
 | Contratos, CI e contenção | A | B1, `rea.*`, CI local e perfil Econômico; correções LOTE-041 | Manter validação independente e rotas de processo autorizadas | Reutilizar sem ampliar a garantia de contenção. |
-| Game Core, entidades, combate e XP | A + D | B2 sintético, inteiros exatos, fórmulas plugáveis `EXPERIMENTAL` | Fórmulas autoritativas do servidor e fidelidade PW são parciais | Reutilizar a arquitetura/testes; desenvolver regras próprias até validação do PW Reference. |
+| Game Core, entidades, combate e XP | A + D | B2 sintético, inteiros exatos, fórmulas plugáveis `EXPERIMENTAL` | Fórmulas autoritativas do servidor e fidelidade PW são parciais | Reutilizar a arquitetura/testes e desenvolver regras próprias; PW Reference só é necessário para integração de referência. |
 | Persistência local | A | B3, SQLite WAL, `rea.save`, migração e recuperação | Direitos comerciais e sincronização futura não fazem parte do save atual | Reutilizar para jogo local; separar qualquer serviço comercial futuro. |
 | Simulation Lab | A | B4, sementes, relatório, replay e checkpoint | Modelo econômico/comercial ainda inexistente | Reutilizar apenas para hipóteses e testes futuros autorizados. |
 | Cliente, HUD e interação | A + D | B5, cliente Godot, host separado, protocolo e testes; P06 aceito com ressalvas | Conteúdo, UX final, acessibilidade e arte final requerem trabalho próprio | Reutilizar infraestrutura; criar UI/arte original. |
-| Editor/Studio (B6) | D, posteriormente | DEC-024 e contratos conceituais; nenhuma implementação B6 | Necessidade do primeiro marco não demonstrada | Não iniciar nem tratar como pré-requisito da demonstração jogável. |
+| Editor/Studio (B6) | D, conforme necessidade prática | DEC-024 e contratos conceituais; nenhuma implementação B6 | Prioridade e escopo dependem da necessidade concreta do projeto | Não tratar como pré-requisito da demonstração jogável; requer autorização própria. |
 | Dados estruturais autorizados | A + B + C, condicionado | TK-00–04 e TK-03 E01–E12 privados, com IRs e proveniência | Uso depende de fonte, hash, licença e autorização por conjunto | Reutilizar somente ferramentas/IR autorizadas; converter apenas o recorte do caminho crítico. |
-| Região, spawns e placements do PW Reference | C, condicionado | A1 selecionou região/classe; E06 estrutural existe privadamente | T1–T4, especialmente spawn confirmável, continuam parciais | Próximo passo da Frente A: A1-R, em leitura privada autorizada. |
+| Região, spawns e placements do PW Reference | C, condicionado | A1 selecionou região/classe; E06 estrutural existe privadamente | T1–T4, especialmente spawn confirmável, continuam parciais | Investigação independente da Frente A; não bloqueia cenário, região ou conteúdo original. |
 | Habilidades e regras autoritativas | C + D | Catálogos estáticos e B2 reutilizáveis | H1 e F2 continuam `PENDING/PARTIAL`; servidor é autoridade | Investigar uma habilidade mínima só com autorização; implementar oráculo/regras próprias até evidência suficiente. |
 | Terreno, colisão, modelos, GFX e áudio | D no marco inicial; C futuro | Catálogos e formatos parciais; nenhum asset redistribuível | TK-06–10, colisão e fidelidade visual permanecem parciais | Usar marcadores e recursos originais; conversão futura somente se necessária e autorizada. |
 | Economia, monetização e direitos | D, futuro condicionado | REQ-MON-001..014 documental; B3 separa persistência | Juridicidade, provedores, segurança, parâmetros e serviços pendentes | Não integrar ao marco inicial; não alterar fórmulas, saves ou gates. |
@@ -32,15 +32,16 @@ Para cada componente, avaliar nesta ordem: **A** reutilizar componente próprio/
 - **Não comprovado:** fidelidade a PW Reference, licenças de terceiros, conversão de assets, economia comercial, sincronização, migração e multiplayer.
 - **Proibido por esta estratégia:** usar equivalência numérica de IDs como prova de relação, tratar exemplos/expressões experimentais como regras oficiais, ou criar conteúdo proprietário de referência.
 
-## Ordem mínima e segura até a versão própria
+## Ordem mínima e segura da construção própria
 
-1. **A1-R:** localizar a IR privada E06 já produzida, confirmar ou substituir a criatura do recorte e registrar a lacuna da arma, sem nova extração.
-2. **A2:** somente após autorização, investigar uma habilidade inicial e registrar evidência/limite.
-3. **A3–A4:** converter o recorte autorizado e especificar os seis comportamentos por dimensão de fidelidade.
-4. **A5:** reconstruir o PW Reference inicial separado do REA e preparar o dossiê para `GATE-001`.
-5. Após aprovação humana do `GATE-001`, adaptar rastreadamente o recorte à infraestrutura B1–B5 (`0.0.1-G`), então submeter `GATE-002`.
+1. Movimento contínuo e câmera.
+2. Terreno, colisão e cenário original.
+3. Personagens, criaturas e combate.
+4. Habilidades, equipamentos e progressão.
+5. NPCs, missões e drops.
+6. Primeira região jogável completa.
 
-B1–B5 reduzem custo e risco, mas não atravessam o `GATE-001` enquanto usam dados sintéticos. B6, monetização, conversores não críticos, assets, multiplayer e serviços comerciais permanecem fora dessa rota.
+B1–B5 reduzem custo e risco e podem evoluir com conteúdo original sob seus contratos e controles já validados. A Frente A pode, em paralelo, seguir A1-R, A2–A5 quando autorizada, para referência e validação técnica. `GATE-001` só condiciona uma integração de referência/PW Reference; não condiciona a lista acima. B6, monetização, conversores não críticos, assets, multiplayer e serviços comerciais permanecem conforme necessidade e autorização.
 
 ## Critérios para cada escolha futura
 
