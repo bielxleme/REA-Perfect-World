@@ -36,9 +36,11 @@ public static class ScenarioCodecV2
     }
 
     /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.2.0.</summary>
-    public static bool Declares(ReadOnlyMemory<byte> utf8)
+    public static bool Declares(ReadOnlyMemory<byte> utf8) => Declares(utf8, Version, ScenarioCodec.MaxBytes);
+
+    internal static bool Declares(ReadOnlyMemory<byte> utf8, string expected, int maxBytes)
     {
-        if (utf8.Length > ScenarioCodec.MaxBytes)
+        if (utf8.Length > maxBytes)
         {
             return false;
         }
@@ -50,7 +52,7 @@ public static class ScenarioCodecV2
             return root.ValueKind == JsonValueKind.Object
                 && root.TryGetProperty("version", out var version)
                 && version.ValueKind == JsonValueKind.String
-                && version.ValueEquals(Version);
+                && version.ValueEquals(expected);
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException)
         {
@@ -61,8 +63,17 @@ public static class ScenarioCodecV2
     private static RpgScenario Read(JsonElement root)
     {
         Require(root, "", "contract", "version", "synthetic", "seed", "world", "rules", "skills", "items", "entities", "commands");
-        Const(root, "contract", ScenarioCodec.Contract);
         Const(root, "version", Version);
+        return ReadCatalog(root, (item, path) => ReadEntity(item, path, 1)) with
+        {
+            Commands = ListOf(root, "commands", "", 0, Battle.MaxCommands, (item, path) => ReadCommand(item, path)),
+        };
+    }
+
+    /// <summary>A parte comum às versões 0.2.0 e 0.3.0: tudo menos a versão e os comandos.</summary>
+    internal static RpgScenario ReadCatalog(JsonElement root, Func<JsonElement, string, CombatantSpec> readEntity)
+    {
+        Const(root, "contract", ScenarioCodec.Contract);
         if (root.GetProperty("synthetic").ValueKind != JsonValueKind.True)
         {
             throw Invalid("/synthetic");
@@ -84,8 +95,8 @@ public static class ScenarioCodecV2
                 SemVer(rules.GetProperty("version"), "/rules/version")),
             ListOf(root, "skills", "", 0, Battle.MaxSkills, ReadSkill),
             ListOf(root, "items", "", 0, Battle.MaxItems, ReadItem),
-            ListOf(root, "entities", "", 1, Battle.MaxEntities, ReadEntity),
-            ListOf(root, "commands", "", 0, Battle.MaxCommands, ReadCommand));
+            ListOf(root, "entities", "", 1, Battle.MaxEntities, readEntity),
+            []);
     }
 
     private static SkillDefinition ReadSkill(JsonElement item, string path)
@@ -115,7 +126,11 @@ public static class ScenarioCodecV2
                 Effect("agility"), Effect("intellect"), Effect("health"), Effect("energy")));
     }
 
-    private static CombatantSpec ReadEntity(JsonElement item, string path)
+    /// <summary>
+    /// <paramref name="unit"/> é quantas unidades tem uma célula (1 na grade); as coordenadas viram células.
+    /// <paramref name="extra"/> são campos próprios de outra versão, lidos por quem chama.
+    /// </summary>
+    internal static CombatantSpec ReadEntity(JsonElement item, string path, long unit, params string[] extra)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("kind", out var kindValue))
         {
@@ -125,11 +140,11 @@ public static class ScenarioCodecV2
         var kind = OneOf(kindValue, $"{path}/kind", "character", "creature") == "character" ? Kind.Character : Kind.Creature;
         if (kind == Kind.Character)
         {
-            Require(item, path, "id", "kind", "x", "y", "experience", "attributes", "skills", "inventory");
+            Require(item, path, ["id", "kind", "x", "y", "experience", "attributes", "skills", "inventory", .. extra]);
         }
         else
         {
-            Require(item, path, "id", "kind", "x", "y", "experience", "attributes", "skills", "inventory", "reward");
+            Require(item, path, ["id", "kind", "x", "y", "experience", "attributes", "skills", "inventory", "reward", .. extra]);
         }
 
         var attributes = item.GetProperty("attributes");
@@ -139,8 +154,8 @@ public static class ScenarioCodecV2
         return new CombatantSpec(
             Id(item.GetProperty("id"), $"{path}/id"),
             kind,
-            (int)Integer(item.GetProperty("x"), $"{path}/x", 0, Simulation.MaxWorldSide - 1),
-            (int)Integer(item.GetProperty("y"), $"{path}/y", 0, Simulation.MaxWorldSide - 1),
+            (int)(Integer(item.GetProperty("x"), $"{path}/x", 0, (Simulation.MaxWorldSide * unit) - 1) / unit),
+            (int)(Integer(item.GetProperty("y"), $"{path}/y", 0, (Simulation.MaxWorldSide * unit) - 1) / unit),
             Natural(item.GetProperty("experience"), $"{path}/experience"),
             new Attributes(Attribute("strength"), Attribute("vitality"), Attribute("agility"), Attribute("intellect")),
             ListOf(item, "skills", path, 0, Battle.MaxKnownSkills, Id),
@@ -151,42 +166,44 @@ public static class ScenarioCodecV2
     /// <summary>Um comando avulso no formato de <c>commands[]</c> (cliente interativo, LOTE-041).</summary>
     public static RpgCommand ParseCommand(JsonElement command) => ReadCommand(command, "/command");
 
-    private static RpgCommand ReadCommand(JsonElement item, string path)
+    /// <summary><paramref name="clock"/> é o campo de tick da versão 0.3.0, lido por quem chama.</summary>
+    internal static RpgCommand ReadCommand(JsonElement item, string path, string? clock = null)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)
         {
             throw Invalid($"{path}/type");
         }
 
+        string[] time = clock is null ? [] : [clock];
         string Entity() => Id(item.GetProperty("entity"), $"{path}/entity");
         switch (type.GetString())
         {
             case "move":
-                Require(item, path, "type", "entity", "dx", "dy");
+                Require(item, path, [.. time, "type", "entity", "dx", "dy"]);
                 return new Walk(Entity(), (int)Integer(item.GetProperty("dx"), $"{path}/dx", -1, 1), (int)Integer(item.GetProperty("dy"), $"{path}/dy", -1, 1));
             case "wander":
-                Require(item, path, "type", "entity");
+                Require(item, path, [.. time, "type", "entity"]);
                 return new Roam(Entity());
             case "target":
-                Require(item, path, "type", "entity", "target");
+                Require(item, path, [.. time, "type", "entity", "target"]);
                 return new SelectTarget(Entity(), Id(item.GetProperty("target"), $"{path}/target"));
             case "target-nearest":
-                Require(item, path, "type", "entity");
+                Require(item, path, [.. time, "type", "entity"]);
                 return new SelectNearest(Entity());
             case "attack":
-                Require(item, path, "type", "entity");
+                Require(item, path, [.. time, "type", "entity"]);
                 return new Attack(Entity());
             case "cast":
-                Require(item, path, "type", "entity", "skill");
+                Require(item, path, [.. time, "type", "entity", "skill"]);
                 return new Cast(Entity(), Id(item.GetProperty("skill"), $"{path}/skill"));
             case "equip":
-                Require(item, path, "type", "entity", "item");
+                Require(item, path, [.. time, "type", "entity", "item"]);
                 return new Equip(Entity(), Id(item.GetProperty("item"), $"{path}/item"));
             case "unequip":
-                Require(item, path, "type", "entity", "slot");
+                Require(item, path, [.. time, "type", "entity", "slot"]);
                 return new Unequip(Entity(), ToSlot(OneOf(item.GetProperty("slot"), $"{path}/slot", "weapon", "armor", "accessory")));
             case "use":
-                Require(item, path, "type", "entity", "item");
+                Require(item, path, [.. time, "type", "entity", "item"]);
                 return new UseItem(Entity(), Id(item.GetProperty("item"), $"{path}/item"));
             default:
                 throw Invalid($"{path}/type");

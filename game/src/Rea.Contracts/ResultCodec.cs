@@ -49,6 +49,11 @@ public static class ResultCodec
             return ResultCodecV2.Execute(scenario);
         }
 
+        if (ScenarioCodecV3.Declares(scenario))
+        {
+            return ResultCodecV3.Execute(scenario);
+        }
+
         try
         {
             return (true, Ok(Simulation.Run(ScenarioCodec.Parse(scenario))));

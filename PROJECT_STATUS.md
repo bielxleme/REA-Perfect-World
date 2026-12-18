@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.62-lot044 (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.63-lot045a (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 18/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-045-A — movimentação espacial livre (18/12/2026, documentação `0.1.63-lot045a`)
+
+`AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Core em ticks fixos e inteiros, fora da grade; contratos `rea.scenario`/`rea.result`/`rea.client 0.3.0` e `rea.save 0.2.0` novos, com os anteriores preservados; migração explícita de saves para outro slot, com backup; cliente com previsão só do próprio movimento. Intervalo de 1 s e alcance euclidiano seguem `EXPERIMENTAL`. A ressalva de alternância rápida WASD depende da validação humana. 045-B e 045-C não autorizados. [Registro](history/LOT-045-A-CONSOLIDATION.md).
 
 ## LOTE-044-R1 — fluidez do movimento (18/12/2026)
 

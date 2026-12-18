@@ -27,6 +27,7 @@ class Channel:
 	var inbox: Array[String] = []
 	var closing := false
 
+var version := VERSION  # o cliente do espaço contínuo usa 0.3.0
 var status := Status.STOPPED
 var reason := ""
 var last_line := ""
@@ -174,7 +175,7 @@ func _parse(line: String) -> Dictionary:
 	if json.parse(line) != OK:
 		return {}
 	var reply: Variant = json.data
-	if reply is Dictionary and reply.get("protocol") == PROTOCOL and reply.get("version") == VERSION \
+	if reply is Dictionary and reply.get("protocol") == PROTOCOL and reply.get("version") == version \
 			and reply.get("seq") is float and reply.get("ok") is bool:
 		reply["seq"] = int(reply["seq"])
 		return reply

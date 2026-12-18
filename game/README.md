@@ -16,7 +16,8 @@ Registros, decisões e pesquisas GOV-005: [LOTE-037](../history/LOT-037-CONSOLID
 | `src/Rea.SimLab` | B4: lotes com sementes, fórmulas paramétricas, métricas exatas, relatório, checkpoints | Contracts (sem SQLite) |
 | `src/Rea.SimTool` | Executar, verificar, reproduzir e exportar experimentos pela linha de comando | SimLab |
 | `tests/Rea.Core.Tests`, `tests/Rea.Persistence.Tests`, `tests/Rea.SimLab.Tests` | xunit.v3 | Contracts, Persistence, SimLab |
-| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result` (`0.1.0`, `0.2.0`), `rea.save 0.1.0`, `rea.simlab.experiment` e `rea.simlab.report` `0.1.0`, respostas `rea.client` `0.1.0` e `0.2.0` | — |
+| `src/Rea.Core/Spatial` | LOTE-045-A: espaço contínuo em inteiros e ticks fixos; o combate é o do B2 | só a biblioteca base |
+| `contracts/` | JSON Schema 2020-12 `rea.scenario` e `rea.result` (`0.1.0`, `0.2.0`, `0.3.0`), `rea.save` (`0.1.0`, `0.2.0`), `rea.simlab.experiment` e `rea.simlab.report` `0.1.0`, respostas `rea.client` `0.1.0`, `0.2.0` e `0.3.0` | — |
 | `src/Rea.ClientHost` | B5: processo que liga o cliente ao Core (`rea.client 0.2.0` desde o LOTE-041-R4: salvar, carregar e recuperar) | Persistence |
 | `client/` | B5: cliente Godot `4.7.2` (GDScript), formas primitivas e `appearance.json`; canal não bloqueante (`bridge.gd`) | host, por stdin/stdout |
 | `simlab/` | Experimento sintético de referência (`duel-basic.json`) | — |
@@ -47,7 +48,7 @@ Se o restore falhar com acesso a soquete proibido, o firewall do host está bloq
 
 ## Contratos
 
-Mudança incompatível cria nova versão de schema; as anteriores são preservadas. O executável escolhe pela `version` declarada: `0.2.0` segue o contrato B2; todo o resto, o `0.1.0`. `integer` segue o JSON Schema (`1.0` é aceito) e é lido do texto, sem arredondamento: `1.0000000000000000000000000000001` e `1e-400` são recusados. Nível, XP e recompensa (`0.2.0`) são texto decimal de precisão arbitrária. Chaves duplicadas, comentários, vírgula final, `NaN` e documentos acima de 1 MiB são recusados.
+Mudança incompatível cria nova versão de schema; as anteriores são preservadas. O executável escolhe pela `version` declarada: `0.3.0` é o espaço contínuo (LOTE-045-A, até 4 MiB), `0.2.0` segue o contrato B2; todo o resto, o `0.1.0`. `integer` segue o JSON Schema (`1.0` é aceito) e é lido do texto, sem arredondamento: `1.0000000000000000000000000000001` e `1e-400` são recusados. Nível, XP e recompensa (`0.2.0`) são texto decimal de precisão arbitrária. Chaves duplicadas, comentários, vírgula final, `NaN` e documentos acima de 1 MiB são recusados.
 
 ## Simulation Lab (B4)
 
@@ -72,6 +73,10 @@ python -B game/tools/contained.py <godot.exe> --path game/client
 ```
 
 `contained.py` aplica o perfil Econômico e encerra o jogo após 900 s. Teclas: WASD/setas mover, Tab ou clique escolher alvo, Espaço atacar, 1–3 habilidades, F equipar, G tirar arma, C consumir, R reiniciar, Esc sair; roda do mouse aproxima. A aparência muda em `client/appearance.json` sem afetar regras (ou `-- --appearance <arquivo>`).
+
+Movimentação livre (LOTE-045-A, padrão): WASD/setas movem em qualquer direção relativa à câmera, fora da grade; a tecla mais nova vale. O Core anda em ticks de 1/30 s e só quando o cliente pede; a tela prevê apenas a posição do próprio personagem e é corrigida pelo Core. Ações têm intervalo de 1 s (`EXPERIMENTAL`), que não prende o movimento. Sem foco, o mundo pausa. F5/F9/F8 usam o slot `field`; **F7** converte o save da grade (`quick`, ou `-- --legacy-slot <nome>`) para ele, sem alterar o original e com uma cópia do banco em `saves.db.pre-spatial.bak`. Pela linha de comando: `Rea.SaveTool migrate <db> <slot> <slot-novo>`. Testes: `--suite spatial` e `--suite persistence`. [Registro](../history/LOT-045-A-CONSOLIDATION.md).
+
+O cliente de grade dos LOTES 041–044 continua disponível: acrescente `res://main.tscn` depois de `--path game/client`. Os três parágrafos seguintes o descrevem; a comunicação e os saves valem para os dois.
 
 Movimento e câmera (LOTE-044): segurar WASD/setas move de forma contínua; soltar para; um toque dá exatamente um passo; direções simultâneas não dão vantagem (o passo na diagonal custa √2 vezes o ortogonal) e o movimento é relativo à câmera. O Core continua em grade e autoritativo: o cliente só envia o próximo passo quando o host está livre (sem fila, nada reenviado), e a cadência depende do tempo, não do FPS. Um passo recusado pelo Core não se repete até mudar a direção. Perder o foco, host incerto/indisponível ou F2 descartam o movimento. Botão direito do mouse gira a câmera, a roda dá zoom (com limites) e a câmera segue suavemente; o personagem gira para onde anda. Cadência, suavização, giro e zoom ficam em `client/controls.json` (ou `-- --controls <arquivo>`), sem afetar regras. Teste: `--suite movement`.
 

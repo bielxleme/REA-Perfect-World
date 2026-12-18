@@ -12,7 +12,7 @@ try
 {
     using var file = File.OpenRead(args[0]);
     // Lê no máximo um byte além do limite: um arquivo enorme não entra na memória.
-    var buffer = new byte[ScenarioCodec.MaxBytes + 1];
+    var buffer = new byte[ScenarioCodecV3.MaxBytes + 1];
     var length = file.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
     input = buffer[..length];
 }

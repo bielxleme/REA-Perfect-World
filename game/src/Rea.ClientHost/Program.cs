@@ -7,11 +7,13 @@ using Rea.Core.Rpg;
 using Rea.Persistence;
 using Saved = Rea.Contracts.Session;
 
-// Uso: Rea.ClientHost <cenario-0.2.json> [<saves.db>]. Protocolo rea.client 0.2.0 (EXPERIMENTAL): uma
+// Uso: Rea.ClientHost <cenario.json> [<saves.db>]. Um cenário 0.3.0 usa o protocolo rea.client 0.3.0
+// (SpatialHost.cs, LOTE-045-A); um 0.2.0, o de sempre: protocolo rea.client 0.2.0 (EXPERIMENTAL): uma
 // requisição JSON por linha na entrada, uma resposta JSON por linha na saída. Só o Core aplica regras;
 // aqui há apenas transporte, a apresentação do estado, a política sintética das criaturas e, com
 // <saves.db>, salvar e carregar pela persistência B3 (o cliente nunca abre o SQLite).
-// REA_CLIENT_FAULT=<tipo>@<seq>[:<ms>] simula falhas do host para os testes do cliente (LOTE-041-R4).
+// REA_CLIENT_FAULT=<tipo>@<seq>[:<ms>] simula falhas do host para os testes do cliente (LOTE-041-R4);
+// latency@<seq>:<ms> atrasa todas as respostas a partir de <seq> (LOTE-045-A).
 if (args.Length is < 1 or > 2 || !Fault.TryParse(Environment.GetEnvironmentVariable("REA_CLIENT_FAULT"), out var fault))
 {
     Console.Error.WriteLine("usage: Rea.ClientHost <scenario.json> [<saves.db>]");
@@ -20,14 +22,24 @@ if (args.Length is < 1 or > 2 || !Fault.TryParse(Environment.GetEnvironmentVaria
 
 using var output = Console.OpenStandardOutput();
 using var input = Console.OpenStandardInput();
-Session session;
+Func<long, byte[], (byte[] Response, bool Quit)> handle;
+var version = Session.Version;
 try
 {
     using var file = File.OpenRead(args[0]);
-    var buffer = new byte[ScenarioCodec.MaxBytes + 1];
+    var buffer = new byte[ScenarioCodecV3.MaxBytes + 1];
     var length = file.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
     var document = buffer.AsMemory(0, length);
-    session = new Session(ScenarioCodecV2.Parse(document), document, args.Length == 2 ? Path.GetFullPath(args[1]) : null);
+    var saves = args.Length == 2 ? Path.GetFullPath(args[1]) : null;
+    if (ScenarioCodecV3.Declares(document))
+    {
+        version = SpatialHost.Version;
+        handle = new SpatialHost(document, saves).Handle;
+    }
+    else
+    {
+        handle = new Session(ScenarioCodecV2.Parse(document), document, saves).Handle;
+    }
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
 {
@@ -36,20 +48,24 @@ catch (Exception error) when (error is IOException or UnauthorizedAccessExceptio
 }
 catch (ContractViolation violation)
 {
-    Send(Session.Failure(0, violation.Code, violation.Path));
+    Send(Session.Failure(0, violation.Code, violation.Path, version));
     return 2;
 }
 catch (RpgViolation violation)
 {
-    Send(Session.Failure(0, ResultCodecV2.Code(violation.Error), violation.Path));
+    Send(Session.Failure(0, ResultCodecV2.Code(violation.Error), violation.Path, version));
     return 2;
 }
 
 var reader = new LineReader(input, 4096);
 for (long seq = 1; reader.Next(out var line, out var tooLong); seq++)
 {
-    var (response, quit) = tooLong ? (Session.Failure(seq, ContractViolation.TooLarge, ""), false) : session.Handle(seq, line);
-    if (fault is { } injected && injected.At == seq)
+    var (response, quit) = tooLong ? (Session.Failure(seq, ContractViolation.TooLarge, "", version), false) : handle(seq, line);
+    if (fault is { Kind: "latency" } slow && seq >= slow.At)
+    {
+        Thread.Sleep(slow.Milliseconds);
+    }
+    else if (fault is { } injected && injected.At == seq)
     {
         // A requisição já foi processada: para o cliente, o resultado é incerto.
         switch (injected.Kind)
@@ -91,10 +107,10 @@ void Send(byte[] response)
     output.Flush();
 }
 
-/// <summary>Falha simulada do host, só para testes: <c>delay|hang|exit|partial|garbage|exit-after@seq[:ms]</c>.</summary>
+/// <summary>Falha simulada do host, só para testes: <c>delay|latency|hang|exit|partial|garbage|exit-after@seq[:ms]</c>.</summary>
 internal sealed record Fault(string Kind, long At, int Milliseconds)
 {
-    private static readonly string[] Kinds = ["delay", "hang", "exit", "partial", "garbage", "exit-after"];
+    private static readonly string[] Kinds = ["delay", "latency", "hang", "exit", "partial", "garbage", "exit-after"];
 
     public static bool TryParse(string? text, out Fault? fault)
     {
@@ -159,7 +175,7 @@ internal sealed class LineReader(Stream stream, int limit)
 internal sealed class Session
 {
     private const string Protocol = "rea.client";
-    private const string Version = "0.2.0";
+    public const string Version = "0.2.0";
 
     private readonly RpgScenario _scenario;
     private readonly string _base;
@@ -183,7 +199,8 @@ internal sealed class Session
         Restart();
     }
 
-    public static byte[] Failure(long seq, string code, string path) => Response(seq, false, writer => Error(writer, code, path));
+    public static byte[] Failure(long seq, string code, string path, string version = Version) =>
+        Response(seq, false, writer => Error(writer, code, path), version);
 
     public (byte[] Response, bool Quit) Handle(long seq, byte[] line)
     {
@@ -380,7 +397,7 @@ internal sealed class Session
         return node.ToJsonString();
     }
 
-    private static void Stored(Utf8JsonWriter writer, string slot, long revision, IReadOnlyList<long>? damaged)
+    internal static void Stored(Utf8JsonWriter writer, string slot, long revision, IReadOnlyList<long>? damaged, string? migratedFrom = null)
     {
         writer.WriteStartObject("save");
         writer.WriteString("slot", slot);
@@ -396,10 +413,15 @@ internal sealed class Session
             writer.WriteEndArray();
         }
 
+        if (migratedFrom is not null)
+        {
+            writer.WriteString("migratedFrom", migratedFrom);
+        }
+
         writer.WriteEndObject();
     }
 
-    private static string Code(SaveError error) => error switch
+    internal static string Code(SaveError error) => error switch
     {
         SaveError.NotFound => "SAVE_NOT_FOUND",
         SaveError.NotASaveFile => "SAVE_NOT_A_SAVE_FILE",
@@ -410,7 +432,7 @@ internal sealed class Session
         _ => "SAVE_IO",
     };
 
-    private static bool ValidSlot(string slot) =>
+    internal static bool ValidSlot(string slot) =>
         slot.Length is >= 1 and <= 32 && char.IsAsciiLetterLower(slot[0])
         && slot.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 
@@ -508,7 +530,7 @@ internal sealed class Session
         writer.WriteStartArray("entities");
         foreach (var c in _state.Combatants)
         {
-            Entity(writer, c);
+            Entity(writer, _rules, c);
         }
 
         writer.WriteEndArray();
@@ -522,16 +544,25 @@ internal sealed class Session
         writer.WriteEndArray();
     });
 
-    private void Entity(Utf8JsonWriter writer, Combatant c)
+    /// <summary><paramref name="place"/> escreve a posição do espaço contínuo no lugar das células.</summary>
+    internal static void Entity(Utf8JsonWriter writer, Rules rules, Combatant c, Action<Utf8JsonWriter>? place = null)
     {
-        var derived = Battle.Derive(_rules, c, "/state");
-        var floor = _rules.Formulas.ExperienceForLevel(c.Level);
-        var next = _rules.Formulas.ExperienceForLevel(c.Level + 1);
+        var derived = Battle.Derive(rules, c, "/state");
+        var floor = rules.Formulas.ExperienceForLevel(c.Level);
+        var next = rules.Formulas.ExperienceForLevel(c.Level + 1);
         writer.WriteStartObject();
         writer.WriteString("id", c.Id);
         writer.WriteString("kind", c.Kind == Kind.Character ? "character" : "creature");
-        writer.WriteNumber("x", c.X);
-        writer.WriteNumber("y", c.Y);
+        if (place is null)
+        {
+            writer.WriteNumber("x", c.X);
+            writer.WriteNumber("y", c.Y);
+        }
+        else
+        {
+            place(writer);
+        }
+
         writer.WriteBoolean("alive", c.Alive);
         writer.WriteString("target", c.Target);
         writer.WriteString("health", Text(c.Health));
@@ -557,7 +588,7 @@ internal sealed class Session
         {
             writer.WriteStartObject();
             writer.WriteString("id", item);
-            writer.WriteString("slot", Name(_rules.Items[item].Slot));
+            writer.WriteString("slot", Name(rules.Items[item].Slot));
             writer.WriteEndObject();
         }
 
@@ -568,7 +599,7 @@ internal sealed class Session
         writer.WriteEndObject();
     }
 
-    private static void Event(Utf8JsonWriter writer, RpgEvent e)
+    internal static void Event(Utf8JsonWriter writer, RpgEvent e)
     {
         writer.WriteStartObject();
         writer.WriteString("type", e.GetType().Name.ToLowerInvariant());
@@ -662,14 +693,14 @@ internal sealed class Session
         writer.WriteEndObject();
     }
 
-    private static byte[] Response(long seq, bool ok, Action<Utf8JsonWriter> body)
+    internal static byte[] Response(long seq, bool ok, Action<Utf8JsonWriter> body, string version = Version)
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream))
         {
             writer.WriteStartObject();
             writer.WriteString("protocol", Protocol);
-            writer.WriteString("version", Version);
+            writer.WriteString("version", version);
             writer.WriteNumber("seq", seq);
             writer.WriteBoolean("ok", ok);
             body(writer);

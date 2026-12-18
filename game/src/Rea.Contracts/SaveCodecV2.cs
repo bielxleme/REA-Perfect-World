@@ -1,0 +1,203 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Rea.Core.Rpg;
+using Rea.Core.Spatial;
+using static Rea.Contracts.JsonRead;
+
+namespace Rea.Contracts;
+
+/// <summary>
+/// Formato <c>rea.save 0.2.0</c> (<c>contracts/save-0.2.schema.json</c>): definição do cenário, estado de origem do
+/// segmento, comandos desde a origem e estado atual. Ler reproduz os comandos e exige o mesmo documento, byte a byte.
+/// A origem de um segmento posterior ao primeiro só tem SHA-256 e invariantes: os segmentos antigos não são guardados.
+/// </summary>
+public static class SaveCodecV2
+{
+    public const string Version = "0.2.0";
+    public const int MaxBytes = SaveCodec.MaxBytes;
+
+    private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
+
+    public static byte[] Write(SpatialSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var document = ResultCodecV2.Write(writer =>
+        {
+            writer.WriteStartObject();
+            writer.WriteString("contract", SaveCodec.Contract);
+            writer.WriteString("version", Version);
+            writer.WriteBoolean("synthetic", true);
+            writer.WriteStartObject("formulas");
+            writer.WriteString("formulas", session.Rules.Combat.Formulas.Id);
+            writer.WriteString("version", session.Rules.Combat.Formulas.Version);
+            writer.WriteString("status", session.Rules.Combat.Formulas.Status);
+            writer.WriteEndObject();
+            writer.WritePropertyName("scenario");
+            writer.WriteRawValue(session.Definition.Span);
+            if (session.MigratedFrom is { } source)
+            {
+                writer.WriteStartObject("migratedFrom");
+                writer.WriteString("version", source.Version);
+                writer.WriteString("slot", source.Slot);
+                writer.WriteNumber("revision", source.Revision);
+                writer.WriteString("sha256", source.Sha256);
+                writer.WriteEndObject();
+            }
+            else
+            {
+                writer.WriteNull("migratedFrom");
+            }
+
+            writer.WriteNumber("segment", session.Segment);
+            State(writer, "origin", session.Rules, session.Origin);
+            writer.WriteStartArray("commands");
+            foreach (var command in session.Commands)
+            {
+                ScenarioCodecV3.WriteCommand(writer, command);
+            }
+
+            writer.WriteEndArray();
+            State(writer, "state", session.Rules, session.State);
+            ResultCodecV3.Events(writer, session.Events);
+            writer.WriteEndObject();
+        });
+        return document.Length <= MaxBytes ? document : throw new SaveFormatException(false, "save exceeds the size limit");
+    }
+
+    /// <summary>Verdadeiro se o documento é um <c>rea.save</c> desta versão.</summary>
+    public static bool Declares(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, Version, MaxBytes);
+
+    public static SpatialSession Read(ReadOnlyMemory<byte> utf8, IFormulaSet? formulas = null)
+    {
+        if (utf8.Length > MaxBytes)
+        {
+            throw new SaveFormatException(false, "save exceeds the size limit");
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(utf8, Options(16));
+            var session = Read(document.RootElement, formulas);
+            Check(Write(session).AsSpan().SequenceEqual(utf8.Span), "the commands do not reproduce the saved state");
+            return session;
+        }
+        catch (ContractViolation violation)
+        {
+            throw new SaveFormatException(false, $"invalid save: {violation.Code} at {violation.Path}");
+        }
+        catch (RpgViolation violation)
+        {
+            throw new SaveFormatException(false, $"invalid save: {violation.Error} at {violation.Path}");
+        }
+        catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException or OverflowException)
+        {
+            throw new SaveFormatException(false, $"unreadable save: {error.GetType().Name}");
+        }
+    }
+
+    private static SpatialSession Read(JsonElement root, IFormulaSet? formulas)
+    {
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("contract", out var contract)
+            || contract.ValueKind != JsonValueKind.String || !contract.ValueEquals(SaveCodec.Contract))
+        {
+            throw new SaveFormatException(false, "not a rea.save document");
+        }
+
+        var version = root.GetProperty("version").GetString();
+        if (version != Version)
+        {
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version})");
+        }
+
+        Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
+        var used = root.GetProperty("formulas");
+        Require(used, "/formulas", "formulas", "version", "status");
+        var reference = new FormulaRef(used.GetProperty("formulas").GetString()!, used.GetProperty("version").GetString()!);
+        if (formulas is null && FormulaCatalog.Find(reference) is null)
+        {
+            throw new SaveFormatException(true, $"formula set {reference.Id} {reference.Version} is not available");
+        }
+
+        var start = SpatialSession.Start(Encoding.UTF8.GetBytes(root.GetProperty("scenario").GetRawText()), formulas);
+        var source = ReadSource(root.GetProperty("migratedFrom"));
+        var segment = (int)Integer(root.GetProperty("segment"), "/segment", 0, int.MaxValue);
+        // O primeiro segmento de uma sessão não migrada começa no cenário: uma origem diferente é recusada na comparação.
+        var origin = segment == 0 && source is null ? start.State : ReadOrigin(start, root.GetProperty("origin"));
+        Check(segment > 0 || origin.Tick == 0, "the first segment starts at tick 0");
+
+        var saved = root.GetProperty("state");
+        Require(saved, "/state", "tick", "random", "entities");
+        var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
+        var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
+            (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue));
+        var events = new List<RpgEvent>();
+        var state = Field.Run(start.Rules, origin, commands, tick, events);
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
+    }
+
+    private static MigrationSource? ReadSource(JsonElement item)
+    {
+        if (item.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
+        var hash = item.GetProperty("sha256").GetString()!;
+        Check(item.GetProperty("version").ValueEquals(SaveCodec.Version) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        return new MigrationSource(
+            SaveCodec.Version,
+            Id(item.GetProperty("slot"), "/migratedFrom/slot"),
+            Integer(item.GetProperty("revision"), "/migratedFrom/revision", 1, long.MaxValue),
+            hash);
+    }
+
+    /// <summary>Estado de origem com os invariantes do combate (os do 0.1.0) e os do movimento.</summary>
+    private static SpatialState ReadOrigin(SpatialSession start, JsonElement item)
+    {
+        Require(item, "/origin", "tick", "random", "entities");
+        var tick = Integer(item.GetProperty("tick"), "/origin/tick", 0, long.MaxValue - ScenarioCodecV3.MaxTicks - Field.MaxRecovery);
+        Check(ulong.TryParse(item.GetProperty("random").GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var random), "random");
+        var initial = start.State;
+        var entities = item.GetProperty("entities");
+        Check(entities.GetArrayLength() == initial.Combatants.Count, "entity count");
+        var ids = initial.Combatants.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        var combatants = new List<Combatant>(initial.Combatants.Count);
+        var bodies = new List<Body>(initial.Combatants.Count);
+        for (var i = 0; i < initial.Combatants.Count; i++)
+        {
+            var path = $"/origin/entities/{i}";
+            var entity = entities[i];
+            combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, initial.Combatants[i], ids, entity, path, Place));
+            long Value(string name, long minimum, long maximum) => Integer(entity.GetProperty(name), $"{path}/{name}", minimum, maximum);
+            var speed = initial.Bodies[i].Speed;
+            var body = new Body(
+                Value("x", 0, long.MaxValue), Value("y", 0, long.MaxValue), Value("z", 0, 0),
+                Value("restX", 0, Motion.Divisor - 1), Value("restY", 0, Motion.Divisor - 1),
+                (int)Value("heading", 0, Motion.Headings - 1), entity.GetProperty("moving").GetBoolean(),
+                Value("speed", speed, speed), Value("readyAt", 0, checked(tick + start.Rules.Settings.Recovery)));
+            Check(Field.Inside(start.Rules.Combat.World, body.X, body.Y), "position");
+            Check(combatants[i].Alive || !body.Moving, "a defeated entity does not move");
+            bodies.Add(body);
+        }
+
+        return new SpatialState(tick, random, combatants, bodies);
+    }
+
+    private static void State(Utf8JsonWriter writer, string name, SpatialRules rules, SpatialState state)
+    {
+        writer.WriteStartObject(name);
+        writer.WriteNumber("tick", state.Tick);
+        ResultCodecV3.Entities(writer, rules, state);
+        writer.WriteEndObject();
+    }
+
+    private static void Check(bool condition, string what)
+    {
+        if (!condition)
+        {
+            throw new SaveFormatException(false, $"inconsistent save: {what}");
+        }
+    }
+}

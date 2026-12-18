@@ -30,6 +30,12 @@ public sealed record Loaded(Session Session, long Revision);
 /// <summary>Resultado da recuperação explícita: a revisão usada e as revisões estragadas que ficaram para trás.</summary>
 public sealed record Recovered(Session Session, long Revision, IReadOnlyList<long> Damaged);
 
+/// <summary>Sessão espacial (<c>rea.save 0.2.0</c>) lida de um slot; <see cref="Damaged"/> só vem da recuperação.</summary>
+public sealed record SpatialLoaded(SpatialSession Session, long Revision, IReadOnlyList<long> Damaged);
+
+/// <summary>Migração concluída: o slot novo, a cópia do arquivo feita antes e a sessão convertida.</summary>
+public sealed record Migrated(SpatialSession Session, long Revision, string Backup);
+
 /// <summary>
 /// Saves em SQLite (WAL, <c>synchronous=FULL</c>). O Game Core não conhece esta camada. Cada gravação é
 /// uma transação que acrescenta uma revisão com SHA-256; as últimas <see cref="KeptRevisions"/> revisões
@@ -65,6 +71,91 @@ public sealed class SaveStore
         var payload = SaveCodec.Write(session);
         // O que vai para o disco precisa poder ser lido de volta.
         Parse(payload, session.Rules.Formulas);
+        return Insert(slot, payload, expectedRevision, (connection, transaction) => RefuseOtherFormat(connection, transaction, slot, spatial: false));
+    }
+
+    /// <summary>
+    /// Grava uma sessão espacial. Um slot guarda um só formato: gravar um sobre o outro é recusado, porque a
+    /// retenção apagaria o original aos poucos.
+    /// </summary>
+    public long Save(string slot, SpatialSession session, long? expectedRevision = null)
+    {
+        CheckSlot(slot);
+        ArgumentNullException.ThrowIfNull(session);
+        var payload = SaveCodecV2.Write(session);
+        ParseSpatial(payload, session.Rules.Combat.Formulas);
+        return Insert(slot, payload, expectedRevision, (connection, transaction) => RefuseOtherFormat(connection, transaction, slot, spatial: true));
+    }
+
+    public SpatialLoaded LoadSpatial(string slot, IFormulaSet? formulas = null)
+    {
+        CheckSlot(slot);
+        var (revision, payload, hash) = Rows(slot, 1) is [var row] ? row : throw new SaveException(SaveError.NotFound, slot);
+        Verify(revision, payload, hash);
+        return new SpatialLoaded(ParseSpatial(payload, formulas), revision, []);
+    }
+
+    /// <summary>A mesma recuperação explícita de <see cref="Recover"/>, para sessões espaciais.</summary>
+    public SpatialLoaded RecoverSpatial(string slot, IFormulaSet? formulas = null)
+    {
+        CheckSlot(slot);
+        var (session, revision, damaged) = Recover(slot, payload => ParseSpatial(payload, formulas));
+        return new SpatialLoaded(session, revision, damaged);
+    }
+
+    /// <summary>
+    /// Migração explícita de um save 0.1.0 (grade) para um slot novo, em espaço contínuo. Ordem: o original é validado
+    /// e reproduzido pelas regras antigas; o arquivo é copiado e a cópia, conferida; uma só transação grava o slot
+    /// novo. O original não é tocado, e uma interrupção em qualquer ponto deixa o arquivo como estava.
+    /// </summary>
+    public Migrated Migrate(string slot, string target, IFormulaSet? formulas = null)
+    {
+        CheckSlot(slot);
+        CheckSlot(target);
+        if (slot == target)
+        {
+            throw new ArgumentException("the migrated save needs another slot", nameof(target));
+        }
+
+        var (revision, payload, hash) = Rows(slot, 1) is [var row] ? row : throw new SaveException(SaveError.NotFound, slot);
+        Verify(revision, payload, hash);
+        SpatialSession session;
+        try
+        {
+            session = SpatialMigration.Convert(SaveCodec.Read(payload, formulas), new MigrationSource(SaveCodec.Version, slot, revision, hash), formulas);
+        }
+        catch (SaveFormatException error)
+        {
+            throw Refusal(error);
+        }
+
+        var converted = SaveCodecV2.Write(session);
+        ParseSpatial(converted, formulas);
+        if (Rows(target, 1).Count != 0)
+        {
+            throw new SaveException(SaveError.Conflict, $"slot {target} already exists");
+        }
+
+        _checkpoint("convert:before-backup");
+        var backup = Guard(() =>
+        {
+            using var connection = Connect(SqliteOpenMode.ReadWrite);
+            return Backup(connection, "pre-spatial", slot, revision, hash);
+        });
+        _checkpoint("convert:after-backup");
+        // Zero revisões no destino, conferidas de novo sob o bloqueio de escrita.
+        var written = Insert(target, converted, 0, (connection, transaction) =>
+        {
+            if (Read(connection, transaction, slot, 1) is not [var now] || now.Revision != revision || now.Hash != hash)
+            {
+                throw new SaveException(SaveError.Conflict, $"slot {slot} changed during the migration");
+            }
+        });
+        return new Migrated(session, written, backup);
+    }
+
+    private long Insert(string slot, byte[] payload, long? expectedRevision, Action<SqliteConnection, SqliteTransaction> check)
+    {
         return Guard(() =>
         {
             using var connection = Connect(SqliteOpenMode.ReadWrite);
@@ -75,6 +166,7 @@ public sealed class SaveStore
                 throw new SaveException(SaveError.Conflict, $"slot {slot} is at revision {latest}, expected {expected}");
             }
 
+            check(connection, transaction);
             var revision = checked(latest + 1);
             Execute(connection, transaction, "INSERT INTO saves(slot, revision, payload, sha256) VALUES($slot, $revision, $payload, $hash)",
                 ("$slot", slot), ("$revision", revision), ("$payload", payload), ("$hash", Hash(payload)));
@@ -103,6 +195,12 @@ public sealed class SaveStore
     public Recovered Recover(string slot, IFormulaSet? formulas = null)
     {
         CheckSlot(slot);
+        var (session, revision, damaged) = Recover(slot, payload => Parse(payload, formulas));
+        return new Recovered(session, revision, damaged);
+    }
+
+    private (T Session, long Revision, List<long> Damaged) Recover<T>(string slot, Func<byte[], T> parse)
+    {
         var damaged = new List<long>();
         var rows = Rows(slot, int.MaxValue);
         foreach (var (revision, payload, hash) in rows)
@@ -110,7 +208,7 @@ public sealed class SaveStore
             try
             {
                 Verify(revision, payload, hash);
-                return new Recovered(Parse(payload, formulas), revision, damaged);
+                return (parse(payload), revision, damaged);
             }
             catch (SaveException error) when (error.Error == SaveError.Corrupted)
             {
@@ -230,6 +328,48 @@ public sealed class SaveStore
         connection.BackupDatabase(copy);
     }
 
+    /// <summary>
+    /// Cópia consistente (API de backup do SQLite, que inclui o WAL) antes de converter um save. É escrita com nome
+    /// provisório e só recebe o definitivo depois de conferida; uma cópia anterior nunca é sobrescrita.
+    /// </summary>
+    private string Backup(SqliteConnection connection, string label, string slot, long revision, string hash)
+    {
+        var partial = $"{_path}.{label}.partial";
+        File.Delete(partial); // sobra de uma migração interrompida; nunca foi uma cópia válida
+        using (var copy = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = partial, Pooling = false }.ToString()))
+        {
+            copy.Open();
+            connection.BackupDatabase(copy);
+            // A cópia herda o modo WAL; sem ele, fica inteira em um só arquivo.
+            Text(copy, "PRAGMA journal_mode=DELETE");
+            CheckIntegrity(copy);
+            if (Read(copy, null, slot, 1) is not [var row] || row.Revision != revision || row.Hash != hash || Hash(row.Payload) != hash)
+            {
+                throw new SaveException(SaveError.Conflict, $"the backup does not hold revision {revision} of {slot}");
+            }
+        }
+
+        _checkpoint("convert:backup-unnamed");
+        for (var n = 1; ; n++)
+        {
+            var target = n == 1 ? $"{_path}.{label}.bak" : $"{_path}.{label}.{n}.bak";
+            if (!File.Exists(target))
+            {
+                File.Move(partial, target);
+                return target;
+            }
+        }
+    }
+
+    private static void RefuseOtherFormat(SqliteConnection connection, SqliteTransaction transaction, string slot, bool spatial)
+    {
+        // Uma revisão estragada não declara nada; gravar por cima dela continua permitido, como antes.
+        if (Read(connection, transaction, slot, 1) is [var row] && Hash(row.Payload) == row.Hash && SaveCodecV2.Declares(row.Payload) != spatial)
+        {
+            throw new SaveException(SaveError.Incompatible, $"slot {slot} holds another save format");
+        }
+    }
+
     private void Prune(SqliteConnection connection, SqliteTransaction transaction, string slot)
     {
         var intact = 0;
@@ -289,9 +429,24 @@ public sealed class SaveStore
         }
         catch (SaveFormatException error)
         {
-            throw new SaveException(error.Incompatible ? SaveError.Incompatible : SaveError.Corrupted, error.Message, error);
+            throw Refusal(error);
         }
     }
+
+    private static SpatialSession ParseSpatial(byte[] payload, IFormulaSet? formulas)
+    {
+        try
+        {
+            return SaveCodecV2.Read(payload, formulas);
+        }
+        catch (SaveFormatException error)
+        {
+            throw Refusal(error);
+        }
+    }
+
+    private static SaveException Refusal(SaveFormatException error) =>
+        new(error.Incompatible ? SaveError.Incompatible : SaveError.Corrupted, error.Message, error);
 
     private static void CheckIntegrity(SqliteConnection connection)
     {

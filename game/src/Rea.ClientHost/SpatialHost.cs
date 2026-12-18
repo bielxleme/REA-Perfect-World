@@ -1,0 +1,309 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Rea.Contracts;
+using Rea.Core.Rpg;
+using Rea.Core.Spatial;
+using Rea.Persistence;
+
+/// <summary>
+/// Protocolo rea.client 0.3.0 (EXPERIMENTAL; LOTE-045-A), para cenários 0.3.0. O Core só avança quando o cliente pede:
+/// <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>, com até 8 ticks. <c>from</c> precisa ser o tick
+/// atual, então um pedido repetido ou fora de ordem é recusado sem efeito. O host não tem relógio.
+/// </summary>
+internal sealed class SpatialHost
+{
+    public const string Version = "0.3.0";
+
+    private readonly byte[] _scenario;
+    private readonly JsonNode _definition;
+    private readonly string? _saves;
+    private readonly Dictionary<string, long> _revisions = new(StringComparer.Ordinal);
+    private SpatialSession _session;
+
+    public SpatialHost(ReadOnlyMemory<byte> scenario, string? saves)
+    {
+        (_scenario, _saves) = (scenario.ToArray(), saves);
+        _session = SpatialSession.Start(_scenario);
+        _definition = JsonNode.Parse(_session.Definition.Span)!;
+    }
+
+    public static byte[] Failure(long seq, string code, string path) => Session.Failure(seq, code, path, Version);
+
+    public (byte[] Response, bool Quit) Handle(long seq, byte[] line)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(line, new JsonDocumentOptions { MaxDepth = 4, AllowDuplicateProperties = false });
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("op", out var op) || op.ValueKind != JsonValueKind.String)
+            {
+                return (Failure(seq, "INVALID_REQUEST", "/op"), false);
+            }
+
+            var name = op.GetString();
+            switch (name)
+            {
+                case "advance":
+                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root)), false);
+                case "save" or "load" or "recover" or "migrate":
+                    return (Persist(seq, name, root), false);
+            }
+
+            if (root.EnumerateObject().Count() != 1)
+            {
+                return (Failure(seq, "INVALID_REQUEST", ""), false);
+            }
+
+            switch (name)
+            {
+                case "state":
+                    return (Snapshot(seq), false);
+                case "restart":
+                    _session = SpatialSession.Start(_scenario);
+                    return (Snapshot(seq), false);
+                case "result":
+                    return (Result(seq), false);
+                case "quit":
+                    return (Snapshot(seq), true);
+                default:
+                    return (Failure(seq, "INVALID_REQUEST", "/op"), false);
+            }
+        }
+        catch (ContractViolation violation)
+        {
+            return (Failure(seq, violation.Code, violation.Path), false);
+        }
+        catch (Exception error) when (error is JsonException or InvalidOperationException)
+        {
+            return (Failure(seq, ContractViolation.MalformedJson, ""), false);
+        }
+    }
+
+    /// <summary>
+    /// Em cada tick: comandos do jogador, decisões das criaturas, movimento. Um comando recusado pelo Core (longe, cedo,
+    /// sem energia) volta em <c>rejected</c> e não impede o resto do lote; um pedido inválido não aplica nada.
+    /// </summary>
+    private byte[] Advance(long seq, AdvanceRequest request)
+    {
+        if (request.From != _session.State.Tick)
+        {
+            return Failure(seq, "OUT_OF_SYNC", "/from");
+        }
+
+        for (var i = 0; i < request.Commands.Count; i++)
+        {
+            var at = Field.Find(_session.State, request.Commands[i].Command.EntityId);
+            if (at >= 0 && _session.State.Combatants[at].Kind != Kind.Character)
+            {
+                return Failure(seq, "NOT_CONTROLLABLE", $"/commands/{i}/entity");
+            }
+        }
+
+        var creatures = _session.State.Combatants.Count(c => c.Kind == Kind.Creature);
+        _session.RollIfNeeded(request.Ticks, request.Commands.Count + (creatures * CreaturePolicy.MaxCommands * request.Ticks));
+        var events = new List<RpgEvent>();
+        var rejected = new List<(int Index, string Code)>();
+        var next = 0;
+        for (var tick = 0; tick < request.Ticks; tick++)
+        {
+            for (; next < request.Commands.Count && request.Commands[next].Tick == _session.State.Tick; next++)
+            {
+                try
+                {
+                    events.AddRange(_session.Apply(request.Commands[next].Command));
+                }
+                catch (RpgViolation violation)
+                {
+                    rejected.Add((next, ResultCodecV2.Code(violation.Error)));
+                }
+            }
+
+            CreaturePolicy.Act(_session, command => events.AddRange(_session.Apply(command)));
+            _session.Tick();
+        }
+
+        return Snapshot(seq, events, writer =>
+        {
+            writer.WriteStartArray("rejected");
+            foreach (var (index, code) in rejected)
+            {
+                writer.WriteStartObject();
+                writer.WriteNumber("index", index);
+                writer.WriteString("code", code);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        });
+    }
+
+    private byte[] Persist(long seq, string name, JsonElement root)
+    {
+        var fields = root.EnumerateObject().Count();
+        var replace = name == "save" && root.TryGetProperty("replace", out var flag) && flag.ValueKind == JsonValueKind.True;
+        if (fields != (replace || name == "migrate" ? 3 : 2))
+        {
+            return Failure(seq, "INVALID_REQUEST", "");
+        }
+
+        if (!Slot(root, "slot", out var slot))
+        {
+            return Failure(seq, "INVALID_SLOT", "/slot");
+        }
+
+        var from = "";
+        if (name == "migrate" && (!Slot(root, "from", out from) || from == slot))
+        {
+            return Failure(seq, "INVALID_SLOT", "/from");
+        }
+
+        if (_saves is null)
+        {
+            return Failure(seq, "SAVES_UNAVAILABLE", "");
+        }
+
+        try
+        {
+            return name switch
+            {
+                "save" => Save(seq, slot, replace),
+                "migrate" => Migrate(seq, from, slot),
+                _ => Load(seq, slot, name == "recover"),
+            };
+        }
+        catch (SaveException error)
+        {
+            return Failure(seq, Session.Code(error.Error), "/slot");
+        }
+        catch (SaveFormatException)
+        {
+            return Failure(seq, "SAVE_TOO_LARGE", "");
+        }
+    }
+
+    private static bool Slot(JsonElement root, string name, out string slot)
+    {
+        slot = root.TryGetProperty(name, out var field) && field.ValueKind == JsonValueKind.String ? field.GetString()! : "";
+        return Session.ValidSlot(slot);
+    }
+
+    private byte[] Save(long seq, string slot, bool replace)
+    {
+        if (!_session.Replay().AsSpan().SequenceEqual(_session.Result()))
+        {
+            return Failure(seq, "SAVE_REPLAY_MISMATCH", "");
+        }
+
+        var revision = SaveStore.Open(_saves!).Save(slot, _session, replace ? null : _revisions.GetValueOrDefault(slot));
+        _revisions[slot] = revision;
+        return Session.Response(seq, true, writer => Session.Stored(writer, slot, revision, null), Version);
+    }
+
+    private byte[] Load(long seq, string slot, bool recover)
+    {
+        var store = Existing(slot);
+        SpatialLoaded loaded;
+        try
+        {
+            loaded = recover ? store.RecoverSpatial(slot) : store.LoadSpatial(slot);
+        }
+        catch (SaveException error) when (error.Error == SaveError.Incompatible && IsGrid(store, slot))
+        {
+            return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
+        }
+
+        // Ler já reproduziu o segmento pelo Core; falta ser o mesmo cenário.
+        if (!JsonNode.DeepEquals(JsonNode.Parse(loaded.Session.Definition.Span), _definition))
+        {
+            return Failure(seq, "SAVE_OTHER_SCENARIO", "/slot");
+        }
+
+        _session = loaded.Session;
+        // Revisões estragadas ficam como evidência; a próxima gravação vai por cima da mais nova.
+        _revisions[slot] = loaded.Damaged.Append(loaded.Revision).Max();
+        return Snapshot(seq, [], writer => Session.Stored(writer, slot, loaded.Revision, recover ? loaded.Damaged : null));
+    }
+
+    /// <summary>Converte um save da grade em outro slot e passa a jogar a sessão convertida; o original fica como está.</summary>
+    private byte[] Migrate(long seq, string from, string slot)
+    {
+        var store = Existing(from);
+        var converted = SpatialMigration.Convert(store.Load(from).Session.ScenarioDocument);
+        if (!JsonNode.DeepEquals(JsonNode.Parse(converted), _definition))
+        {
+            return Failure(seq, "SAVE_OTHER_SCENARIO", "/from");
+        }
+
+        var migrated = store.Migrate(from, slot);
+        _session = migrated.Session;
+        _revisions[slot] = migrated.Revision;
+        return Snapshot(seq, [], writer => Session.Stored(writer, slot, migrated.Revision, null, from));
+    }
+
+    private static bool IsGrid(SaveStore store, string slot)
+    {
+        try
+        {
+            store.Load(slot);
+            return true;
+        }
+        catch (SaveException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Ler não cria arquivo.</summary>
+    private SaveStore Existing(string slot) =>
+        File.Exists(_saves) ? SaveStore.Open(_saves) : throw new SaveException(SaveError.NotFound, slot);
+
+    private byte[] Snapshot(long seq, IReadOnlyList<RpgEvent>? events = null, Action<Utf8JsonWriter>? extra = null) => Session.Response(seq, true, writer =>
+    {
+        extra?.Invoke(writer);
+        var (rules, state) = (_session.Rules, _session.State);
+        writer.WriteStartObject("state");
+        writer.WriteNumber("tick", state.Tick);
+        writer.WriteNumber("segment", _session.Segment);
+        writer.WriteStartObject("world");
+        writer.WriteNumber("width", rules.Combat.World.Width);
+        writer.WriteNumber("height", rules.Combat.World.Height);
+        writer.WriteEndObject();
+        writer.WriteStartObject("simulation");
+        writer.WriteNumber("tickRate", Motion.TickRate);
+        writer.WriteNumber("unit", Motion.Unit);
+        writer.WriteNumber("recovery", rules.Settings.Recovery);
+        writer.WriteNumber("reach", rules.Settings.Reach);
+        writer.WriteEndObject();
+        writer.WriteStartArray("entities");
+        for (var i = 0; i < state.Combatants.Count; i++)
+        {
+            var body = state.Bodies[i];
+            Session.Entity(writer, rules.Combat, state.Combatants[i], w => ResultCodecV3.Place(w, body));
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+        writer.WriteStartArray("events");
+        foreach (var e in events ?? [])
+        {
+            Session.Event(writer, e);
+        }
+
+        writer.WriteEndArray();
+    }, Version);
+
+    /// <summary>Comandos do segmento atual e o rea.result 0.3.0 do estado.</summary>
+    private byte[] Result(long seq) => Session.Response(seq, true, writer =>
+    {
+        writer.WriteNumber("segment", _session.Segment);
+        writer.WriteStartArray("commands");
+        foreach (var command in _session.Commands)
+        {
+            ScenarioCodecV3.WriteCommand(writer, command);
+        }
+
+        writer.WriteEndArray();
+        writer.WritePropertyName("result");
+        writer.WriteRawValue(_session.Result());
+    }, Version);
+}

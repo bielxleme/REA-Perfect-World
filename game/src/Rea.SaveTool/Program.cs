@@ -9,6 +9,8 @@ using Rea.Persistence;
 //   resume  <db> <slot>                          carrega, executa o resto e escreve o resultado
 //   recover <db> <slot>                          como resume, a partir da última revisão íntegra
 //   churn   <db> <slot> <cenario.json>           grava sem parar (teste de interrupção)
+//   migrate <db> <slot> <novo-slot>              converte um save 0.1.0 para 0.2.0 em outro slot (LOTE-045-A)
+//   show    <db> <slot>                          escreve o rea.result do save gravado, sem executar nada
 // Saída: 0 ok, 2 recusado, 64 uso, 66 arquivo ilegível.
 // REA_CRASH_AT=<ponto> mata o próprio processo naquele ponto (teste de interrupção).
 var crashAt = Environment.GetEnvironmentVariable("REA_CRASH_AT");
@@ -25,7 +27,7 @@ void Checkpoint(string point)
 
 static int Usage()
 {
-    Console.Error.WriteLine("usage: Rea.SaveTool save|advance|resume|recover|churn <db> <slot> [...]");
+    Console.Error.WriteLine("usage: Rea.SaveTool save|advance|resume|recover|churn|migrate|show <db> <slot> [...]");
     return 64;
 }
 
@@ -63,6 +65,23 @@ try
             var recovered = store.Recover(slot);
             Console.Error.WriteLine($"recovered revision {recovered.Revision}; damaged: [{string.Join(',', recovered.Damaged)}]");
             Emit(recovered.Session.Advance().Result());
+            return 0;
+        case "migrate" when args.Length == 4:
+            var migrated = store.Migrate(slot, args[3]);
+            Console.Out.WriteLine($"{args[3]}@{migrated.Revision} {Path.GetFileName(migrated.Backup)}");
+            return 0;
+        case "show" when args.Length == 3:
+            byte[] shown;
+            try
+            {
+                shown = store.LoadSpatial(slot).Session.Result();
+            }
+            catch (SaveException error) when (error.Error == SaveError.Incompatible)
+            {
+                shown = store.Load(slot).Session.Result();
+            }
+
+            Emit(shown);
             return 0;
         case "churn" when args.Length == 4:
             var scenario = File.ReadAllBytes(args[3]);

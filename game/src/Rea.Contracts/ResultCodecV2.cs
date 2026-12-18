@@ -61,9 +61,11 @@ public static class ResultCodecV2
         });
     }
 
-    public static byte[] Rejected(string code, string path) => Write(writer =>
+    public static byte[] Rejected(string code, string path) => Rejected(code, path, Version);
+
+    internal static byte[] Rejected(string code, string path, string version) => Write(writer =>
     {
-        Header(writer, "rejected");
+        Header(writer, "rejected", version);
         writer.WriteStartObject("error");
         writer.WriteString("code", code);
         writer.WriteString("path", path);
@@ -101,14 +103,16 @@ public static class ResultCodecV2
         RpgError.SlotEmpty => "SLOT_EMPTY",
         RpgError.InventoryFull => "INVENTORY_FULL",
         RpgError.NumericOverflow => "NUMERIC_OVERFLOW",
+        RpgError.NotReady => "NOT_READY", // só no contrato 0.3.0
+        RpgError.InvalidTick => "INVALID_TICK", // só no contrato 0.3.0
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
-    private static void Header(Utf8JsonWriter writer, string status)
+    internal static void Header(Utf8JsonWriter writer, string status, string version = Version)
     {
         writer.WriteStartObject();
         writer.WriteString("contract", ResultCodec.Contract);
-        writer.WriteString("version", Version);
+        writer.WriteString("version", version);
         writer.WriteString("status", status);
     }
 
@@ -137,13 +141,22 @@ public static class ResultCodecV2
         writer.WriteEndArray();
     }
 
-    internal static void Entity(Utf8JsonWriter writer, Combatant c, Derived d)
+    /// <summary><paramref name="place"/> escreve a posição do espaço contínuo (0.3.0) no lugar das células.</summary>
+    internal static void Entity(Utf8JsonWriter writer, Combatant c, Derived d, Action<Utf8JsonWriter>? place = null)
     {
         writer.WriteStartObject();
         writer.WriteString("id", c.Id);
         writer.WriteString("kind", c.Kind == Kind.Character ? "character" : "creature");
-        writer.WriteNumber("x", c.X);
-        writer.WriteNumber("y", c.Y);
+        if (place is null)
+        {
+            writer.WriteNumber("x", c.X);
+            writer.WriteNumber("y", c.Y);
+        }
+        else
+        {
+            place(writer);
+        }
+
         writer.WriteBoolean("alive", c.Alive);
         writer.WriteString("level", Text(c.Level));
         writer.WriteString("experience", Text(c.Experience));
@@ -286,7 +299,7 @@ public static class ResultCodecV2
 
     private static string Text(BigInteger value) => value.ToString(CultureInfo.InvariantCulture);
 
-    private static byte[] Write(Action<Utf8JsonWriter> write)
+    internal static byte[] Write(Action<Utf8JsonWriter> write)
     {
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))

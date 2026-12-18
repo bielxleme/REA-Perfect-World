@@ -11,6 +11,8 @@
 
 > **Atualização LOTE-044-R1 (`SRC-055`, documental):** MH01–MH09 e a fluidez visual foram aceitas; CI reproduzível e suíte `movement` foram aprovadas, com a ressalva de alternância rápida WASD ainda um pouco lenta. A responsividade estrutural não é declarada resolvida. O `LOTE-045` permanece `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`: A movimento espacial livre; B terreno, gravidade e colisões; C primeiro cenário experimental original. Não altera gates, Frente A, B6 ou autorização de implementação.
 
+> **Atualização LOTE-045-A (`SRC-056`):** a movimentação espacial livre foi autorizada e implementada com dados sintéticos, com aceitação humana `PENDING`. `LOTE-045-B` (terreno, gravidade e colisões) e `LOTE-045-C` (primeiro cenário original) seguem `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`. Gates, Frente A e B6 inalterados. [Registro](../../history/LOT-045-A-CONSOLIDATION.md).
+
 ## 1. Sequência após o LOTE-035
 
 ```

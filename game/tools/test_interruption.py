@@ -1,9 +1,10 @@
 """Gravações interrompidas de verdade: o processo do Rea.SaveTool é morto e o save é relido.
 
 Uso: python -I -B tools/test_interruption.py <dotnet> <pasta-de-saída>
-Deixa em <pasta-de-saída>: resume.json, interrupted.db e migrated.db (para o validador independente).
+Deixa em <pasta-de-saída>: resume.json, interrupted.db, migrated.db e converted.db (para o validador independente).
 """
 import hashlib
+import json
 import os
 import sqlite3
 import subprocess
@@ -97,6 +98,28 @@ def main(dotnet, output):
         check(query(old, "PRAGMA user_version") == 1, f"{point}: schema changed despite the crash")
     resume(dotnet, old, "migration")
     check(query(old, "PRAGMA user_version") == 2, "migration: schema was not upgraded")
+
+    # LOTE-045-A: conversão de um save de grade para o espaço contínuo, morta em cada ponto e refeita.
+    converted = output / "converted.db"
+    check(tool(dotnet, "save", converted, "grid", SCENARIO, 15).returncode == 0, "grid save")
+    original = query(converted, "SELECT sha256 FROM saves WHERE slot = 'grid'")
+    for point in ("convert:before-backup", "convert:backup-unnamed", "convert:after-backup", "save:after-insert", "save:before-commit"):
+        check(tool(dotnet, "migrate", converted, "grid", "field", crash=point).returncode != 0, f"{point}: the process was not killed")
+        check(query(converted, "SELECT COUNT(*) FROM saves WHERE slot = 'field'") == 0, f"{point}: half a migration was stored")
+        check(query(converted, "SELECT sha256 FROM saves WHERE slot = 'grid'") == original, f"{point}: the original changed")
+    done = tool(dotnet, "migrate", converted, "grid", "field")
+    check(done.returncode == 0 and done.stdout.startswith(b"field@1 converted.db.pre-spatial"), f"convert: {done.returncode} {done.stdout!r} {done.stderr!r}")
+    backup = output / done.stdout.decode().split()[1]
+    check(query(backup, "SELECT sha256 FROM saves WHERE slot = 'grid'") == original, "convert: the backup lacks the original")
+    check(query(converted, "SELECT sha256 FROM saves WHERE slot = 'grid'") == original, "convert: the original changed")
+    check(tool(dotnet, "show", converted, "grid").stdout == GOLDEN, "convert: the original no longer opens")
+    old, new = (json.loads(tool(dotnet, "show", converted, slot).stdout) for slot in ("grid", "field"))
+    kept = ("id", "health", "energy", "experience", "level", "target", "equipment", "inventory")
+    check([[e[k] for k in kept] for e in old["entities"]] == [[e[k] for k in kept] for e in new["entities"]], "convert: something was lost")
+    check([(e["x"] * 10 ** 6 + 500_000, e["y"] * 10 ** 6 + 500_000) for e in old["entities"]] == [(e["x"], e["y"]) for e in new["entities"]],
+          "convert: positions are not the cell centres")
+    again = tool(dotnet, "migrate", converted, "grid", "field")
+    check(again.returncode == 2 and b"Conflict" in again.stderr, "convert: a second migration overwrote the first")
 
     # Arquivo que não é banco: recusado sem alteração.
     garbage = output / "garbage.bin"

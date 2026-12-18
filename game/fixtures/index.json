@@ -387,6 +387,124 @@
       "file": "invalid/v2-equipment-overflow.json",
       "code": "NUMERIC_OVERFLOW",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/field.json"
+    },
+    {
+      "file": "valid/field-idle.json"
+    },
+    {
+      "file": "valid/field-integral-ticks.json"
+    },
+    {
+      "file": "valid/field-longest-segment.json"
+    },
+    {
+      "file": "valid/field-reach-limit.json"
+    },
+    {
+      "file": "valid/field-moving-attack.json"
+    },
+    {
+      "file": "invalid/v3-fractional-x.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-grid-step.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-heading-too-big.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-heading-missing.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-tick-missing.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-other-tick-rate.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-missing-simulation.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-too-many-ticks.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-missing-speed.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-speed-above-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v3-closer-than-the-edge.json",
+      "code": "ENTITY_OUT_OF_BOUNDS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-outside-world.json",
+      "code": "ENTITY_OUT_OF_BOUNDS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-ticks-go-back.json",
+      "code": "INVALID_TICK",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-command-at-the-end.json",
+      "code": "INVALID_TICK",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-one-unit-out-of-range.json",
+      "code": "OUT_OF_RANGE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-attack-too-soon.json",
+      "code": "NOT_READY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-item-too-soon.json",
+      "code": "NOT_READY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-defeated-steers.json",
+      "code": "ENTITY_DEFEATED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-unknown-entity.json",
+      "code": "UNKNOWN_ENTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v3-unknown-formulas.json",
+      "code": "UNKNOWN_FORMULAS",
+      "layer": "semantic"
     }
   ]
 }

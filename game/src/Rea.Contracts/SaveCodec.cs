@@ -207,10 +207,11 @@ public static class SaveCodec
         return new Session(scenario, session.Scenario, session.Rules, new BattleState(tick, random, combatants), events);
     }
 
-    private static Combatant ReadEntity(Rules rules, Combatant initial, HashSet<string> ids, JsonElement item, string path)
+    /// <summary><paramref name="place"/> são os campos de posição do espaço contínuo (0.2.0), lidos por quem chama; nulo é a grade.</summary>
+    internal static Combatant ReadEntity(Rules rules, Combatant initial, HashSet<string> ids, JsonElement item, string path, string[]? place = null)
     {
-        Require(item, path, "id", "kind", "x", "y", "alive", "level", "experience", "reward", "health", "maxHealth", "energy",
-            "maxEnergy", "attack", "defense", "base", "attributes", "target", "equipment", "inventory", "skills");
+        Require(item, path, ["id", "kind", .. place ?? ["x", "y"], "alive", "level", "experience", "reward", "health", "maxHealth", "energy",
+            "maxEnergy", "attack", "defense", "base", "attributes", "target", "equipment", "inventory", "skills"]);
 
         // Identidade, atributos base, habilidades e recompensa nunca mudam durante a simulação.
         Check(Id(item.GetProperty("id"), $"{path}/id") == initial.Id, "entity id");
@@ -232,8 +233,8 @@ public static class SaveCodec
 
         var combatant = initial with
         {
-            X = (int)Integer(item.GetProperty("x"), $"{path}/x", 0, rules.World.Width - 1),
-            Y = (int)Integer(item.GetProperty("y"), $"{path}/y", 0, rules.World.Height - 1),
+            X = place is null ? (int)Integer(item.GetProperty("x"), $"{path}/x", 0, rules.World.Width - 1) : 0,
+            Y = place is null ? (int)Integer(item.GetProperty("y"), $"{path}/y", 0, rules.World.Height - 1) : 0,
             Experience = experience,
             Level = level,
             Target = target,

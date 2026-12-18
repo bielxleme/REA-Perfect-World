@@ -10,6 +10,7 @@ tipo "integer"; um valor gigantesco vira ±inf e falha no tipo e nos limites. Na
 """
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -29,7 +30,8 @@ ROOT = Path(__file__).resolve().parent.parent
 NUMBER = re.compile(r"(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?)([0-9]+))?")
 MAX_DIGITS = 400  # muito além de Int64 (19 dígitos); acima disso o valor só precisa ser "grande demais"
 SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
-           "0.2.0": ("scenario-0.2.schema.json", "result-0.2.schema.json")}
+           "0.2.0": ("scenario-0.2.schema.json", "result-0.2.schema.json"),
+           "0.3.0": ("scenario-0.3.schema.json", "result-0.3.schema.json")}
 
 
 def no_remote(uri):
@@ -101,7 +103,9 @@ def validator(name, references=()):
 
 
 def save_validator():
-    return validator("save-0.1.schema.json", ("scenario-0.2.schema.json", "result-0.2.schema.json"))
+    """Validador de cada versão de rea.save."""
+    return {"0.1.0": validator("save-0.1.schema.json", ("scenario-0.2.schema.json", "result-0.2.schema.json")),
+            "0.2.0": validator("save-0.2.schema.json", ("scenario-0.3.schema.json", "result-0.3.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -131,8 +135,14 @@ def check_save_file(path, schema):
             failures.append(f"{label}: sha256 differs")
             continue
         document = loads(payload.decode("utf-8"))
-        if not schema.is_valid(document):
-            failures.append(f"{label}: does not match rea.save 0.1.0")
+        version = document.get("version") if isinstance(document, dict) else None
+        if version not in schema or not schema[version].is_valid(document):
+            failures.append(f"{label}: does not match rea.save {version}")
+            continue
+        if version == "0.2.0":
+            found, counted = check_spatial_save(document)
+            failures += [f"{label}: {problem}" for problem in found]
+            checks += counted
             continue
         state = document["state"]
         ticks = [event["tick"] for event in document["events"]]
@@ -191,6 +201,126 @@ def check_basic(entity):
     return problems
 
 
+# --- Movimento 0.3.0 (LOTE-045-A), reescrito aqui a partir da especificação (não do C#). ---
+
+UNIT, RATE, MASK = 1_000_000, 30, 2 ** 64 - 1
+# A tabela é recalculada com seno em ponto flutuante: o erro (1e-16) não alcança o arredondamento em 10^6.
+QUARTER = [round(math.sin(math.pi * k / 128) * UNIT) for k in range(65)]
+PLACE = ("x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt")
+
+
+def sine(angle):
+    angle %= 256
+    half = QUARTER[angle % 128] if angle % 128 <= 64 else QUARTER[128 - angle % 128]
+    return half if angle < 128 else -half
+
+
+class Random:
+    """SplitMix64 com rejeição."""
+
+    def __init__(self, state):
+        self.state = state
+
+    def below(self, bound):
+        while True:
+            self.state = (self.state + 0x9E3779B97F4A7C15) & MASK
+            z = self.state
+            z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK
+            z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK
+            z ^= z >> 31
+            if z < MASK - MASK % bound:
+                return z % bound
+
+
+def start_bodies(scenario):
+    return {e["id"]: dict(x=e["x"], y=e["y"], z=0, restX=0, restY=0, heading=0, moving=False, speed=e["speed"], readyAt=0)
+            for e in scenario["entities"]}
+
+
+def replay_motion(scenario, bodies, tick, random, commands, until, events):
+    """Posições, direções, intervalos e gerador no tick ``until``; as mortes vêm dos eventos do resultado."""
+    problems, random = [], Random(random)
+    settings, world = scenario["simulation"], scenario["world"]
+    ranges = {s["id"]: s["range"] for s in scenario["skills"] if s["kind"] == "damage"}
+    deaths, hits = {}, {}
+    for event in events:
+        if event["type"] == "defeated":
+            deaths.setdefault(event["tick"], set()).add(event["entity"])
+        elif event["type"] == "damaged":
+            hits[event["tick"], event["entity"]] = event["target"]
+    pending = list(reversed(commands))
+    while tick < until:
+        while pending and pending[-1]["tick"] == tick:
+            command = pending.pop()
+            kind, name = command["type"], command["entity"]
+            body = bodies[name]
+            if kind == "steer":
+                body.update(heading=command["heading"], moving=True)
+            elif kind == "stop":
+                body["moving"] = False
+            elif kind == "wander":
+                body.update(heading=random.below(256), moving=True)
+            elif kind not in ("target", "target-nearest"):
+                if tick < body["readyAt"]:
+                    problems.append(f"{name} acted at {tick}, before {body['readyAt']}")
+                body["readyAt"] = tick + settings["recovery"]
+                reach = 1 if kind == "attack" else ranges.get(command.get("skill"))
+                if reach is not None:
+                    random.below(1)  # a variação do dano do rea.synthetic.basic tem um só valor
+                    target = bodies[hits[tick + 1, name]]
+                    limit = reach * UNIT + settings["reach"]
+                    if sum((body[axis] - target[axis]) ** 2 for axis in "xyz") > limit ** 2:
+                        problems.append(f"{name} hit out of range at {tick}")
+                    for dead in deaths.get(tick + 1, ()):
+                        bodies[dead]["moving"] = False
+        for body in bodies.values():
+            if body["moving"] and body["speed"]:
+                for axis, rest, angle, side in (("x", "restX", body["heading"] + 64, "width"), ("y", "restY", body["heading"], "height")):
+                    total = body[axis] * RATE * UNIT + body[rest] + body["speed"] * sine(angle)
+                    body[axis], body[rest] = divmod(total, RATE * UNIT)
+                    last = world[side] * UNIT - UNIT // 2
+                    if body[axis] < UNIT // 2 or body[axis] >= last:
+                        body[axis], body[rest] = (UNIT // 2 if body[axis] < last else last), 0
+        tick += 1
+    if pending:
+        problems.append(f"{len(pending)} commands out of order")
+    return problems, random.state
+
+
+def compare_motion(bodies, random, state):
+    problems = [] if str(random) == state["random"] else ["random state differs from the independent replay"]
+    for entity in state["entities"]:
+        found = {key: entity[key] for key in PLACE}
+        if found != bodies[entity["id"]]:
+            problems.append(f"{entity['id']}: {found} differs from the independent replay {bodies[entity['id']]}")
+    return problems
+
+
+def check_field(scenario, result):
+    """Refaz o movimento de um resultado 0.3.0 a partir do cenário."""
+    bodies = start_bodies(scenario)
+    problems, random = replay_motion(scenario, bodies, 0, scenario["seed"], scenario["commands"], scenario["ticks"], result["events"])
+    if result["tick"] != scenario["ticks"]:
+        problems.append("the result stops at another tick")
+    return problems + compare_motion(bodies, random, result)
+
+
+def check_spatial_save(document):
+    """Origem, comandos e estado de um save 0.2.0: a origem reproduzida precisa dar o estado."""
+    origin, state = document["origin"], document["state"]
+    problems, checks = [], 2
+    bodies = {e["id"]: {key: e[key] for key in PLACE} for e in origin["entities"]}
+    if document["segment"] == 0 and (origin["tick"] != 0 or (document["migratedFrom"] is None and bodies != start_bodies(document["scenario"]))):
+        problems.append("the first segment does not start at the scenario")
+    found, random = replay_motion(document["scenario"], bodies, origin["tick"], int(origin["random"]),
+                                  document["commands"], state["tick"], document["events"])
+    problems += found + compare_motion(bodies, random, state)
+    for entity in [*origin["entities"], *state["entities"]]:
+        checks += 1
+        problems += check_basic(entity)
+    return problems, checks
+
+
 def check_result(path, document, results):
     failures, checks = [], 1
     version = document.get("version") if isinstance(document, dict) else None
@@ -204,7 +334,7 @@ def check_result(path, document, results):
     canonical = json.dumps(body, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     if hashlib.sha256(canonical).hexdigest() != document["sha256"]:
         failures.append(f"{path.name}: sha256 differs from the independent computation")
-    if version == "0.2.0":
+    if version != "0.1.0":
         rules = document["rules"]
         if (rules["formulas"], rules["version"]) == ("rea.synthetic.basic", "1.0.0"):
             for entity in document["entities"]:
@@ -222,7 +352,7 @@ def main(arguments):
     arguments = [a for a in arguments if not a.endswith(".db")]
     scenarios = {version: validator(names[0]) for version, names in SCHEMAS.items()}
     results = {version: validator(names[1]) for version, names in SCHEMAS.items()}
-    failures, checks = [], 4
+    failures, checks = [], 2 * len(SCHEMAS)
     for fixture in load(ROOT / "fixtures" / "index.json")["fixtures"]:
         checks += 1
         try:
@@ -242,9 +372,13 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
+        if path in goldens and not found and load(path).get("version") == "0.3.0":
+            checks += 1
+            scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
+            failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]
 
     schema = save_validator()
-    checks += 1
+    checks += len(schema)
     for path in saves:
         found, counted = check_save_file(path, schema)
         failures += found

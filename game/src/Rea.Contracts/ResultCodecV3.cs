@@ -1,0 +1,111 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Rea.Core.Rpg;
+using Rea.Core.Spatial;
+
+namespace Rea.Contracts;
+
+/// <summary>
+/// Escrita canônica de <c>contracts/result-0.3.schema.json</c>: o resultado 0.2.0 com posição, resto, direção,
+/// velocidade e intervalo em inteiros. Não há evento de movimento; a posição está no estado.
+/// </summary>
+public static class ResultCodecV3
+{
+    public const string Version = "0.3.0";
+
+    public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
+    {
+        try
+        {
+            var parsed = ScenarioCodecV3.Parse(scenario);
+            var (rules, state) = Field.Start(parsed);
+            var events = new List<RpgEvent>();
+            state = Field.Run(rules, state, parsed.Commands, parsed.Ticks, events);
+            return (true, Ok(rules, state, events));
+        }
+        catch (ContractViolation violation)
+        {
+            return (false, Rejected(violation.Code, violation.Path));
+        }
+        catch (RpgViolation violation)
+        {
+            return (false, Rejected(ResultCodecV2.Code(violation.Error), violation.Path));
+        }
+    }
+
+    public static byte[] Ok(SpatialRules rules, SpatialState state, IReadOnlyList<RpgEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(events);
+        var hash = Convert.ToHexStringLower(SHA256.HashData(ResultCodecV2.Write(writer =>
+        {
+            writer.WriteStartObject();
+            Body(writer, rules, state, events);
+            writer.WriteEndObject();
+        })));
+
+        return ResultCodecV2.Write(writer =>
+        {
+            ResultCodecV2.Header(writer, "ok", Version);
+            Body(writer, rules, state, events);
+            writer.WriteString("sha256", hash);
+            writer.WriteEndObject();
+        });
+    }
+
+    public static byte[] Rejected(string code, string path) => ResultCodecV2.Rejected(code, path, Version);
+
+    /// <summary>Os campos espaciais de uma entidade, no lugar do <c>x</c>/<c>y</c> da grade.</summary>
+    public static void Place(Utf8JsonWriter writer, Body body)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(body);
+        writer.WriteNumber("x", body.X);
+        writer.WriteNumber("y", body.Y);
+        writer.WriteNumber("z", body.Z);
+        writer.WriteNumber("restX", body.RestX);
+        writer.WriteNumber("restY", body.RestY);
+        writer.WriteNumber("heading", body.Heading);
+        writer.WriteBoolean("moving", body.Moving);
+        writer.WriteNumber("speed", body.Speed);
+        writer.WriteNumber("readyAt", body.ReadyAt);
+    }
+
+    internal static void Entities(Utf8JsonWriter writer, SpatialRules rules, SpatialState state)
+    {
+        writer.WriteString("random", state.Random.ToString(CultureInfo.InvariantCulture));
+        writer.WriteStartArray("entities");
+        for (var i = 0; i < state.Combatants.Count; i++)
+        {
+            var body = state.Bodies[i];
+            ResultCodecV2.Entity(writer, state.Combatants[i], Battle.Derive(rules.Combat, state.Combatants[i], "/entities"), w => Place(w, body));
+        }
+
+        writer.WriteEndArray();
+    }
+
+    internal static void Events(Utf8JsonWriter writer, IReadOnlyList<RpgEvent> events)
+    {
+        writer.WriteStartArray("events");
+        foreach (var item in events)
+        {
+            ResultCodecV2.Event(writer, item);
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private static void Body(Utf8JsonWriter writer, SpatialRules rules, SpatialState state, IReadOnlyList<RpgEvent> events)
+    {
+        writer.WriteNumber("tick", state.Tick);
+        writer.WriteStartObject("rules");
+        writer.WriteString("formulas", rules.Combat.Formulas.Id);
+        writer.WriteString("version", rules.Combat.Formulas.Version);
+        writer.WriteString("status", rules.Combat.Formulas.Status);
+        writer.WriteEndObject();
+        Entities(writer, rules, state);
+        Events(writer, events);
+    }
+}

@@ -95,7 +95,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle"):  # contratos 0.1.0 e 0.2.0
+        for scenario in ("walk", "battle", "field"):  # contratos 0.1.0, 0.2.0 e 0.3.0
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -105,27 +105,37 @@ def main():
             if runs[0].read_bytes() != runs[1].read_bytes():
                 raise SystemExit(f"CI failed: two processes gave different results for {scenario}")
             results += runs
-        for name in ("leaves-world", "v2-not-enough-energy"):
+        for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon"):
             out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
             results.append(rejected)
         saves = temp / "saves"
         step("interruption", [python, "-I", "-B", "tools/test_interruption.py", dotnet, saves])
-        results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db"]
+        results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db", saves / "converted.db"]
         # B5: protocolo do cliente, replay no Headless e, com REA_GODOT, o cliente Godot headless.
         client = temp / "client"
         step("client-end-to-end", [python, "-I", "-B", "tools/test_client.py", dotnet, client])
         results.append(client / "client-result.json")
+        # LOTE-045-A: protocolo 0.3.0, sessão de 15 min em tempo simulado, migração de saves.
+        field = temp / "field"
+        step("spatial-end-to-end", [python, "-I", "-B", "tools/test_spatial.py", dotnet, field])
+        results += [field / "field-result.json", field / "field-saves.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
             robustness = ["--suite", "robustness", "--saves", client / "gui-saves.db", "--expected", client / "gui-recover-expected.json"]
             for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"]), ("robustness", robustness),
                                 ("movement", ["--suite", "movement"])):  # LOTE-044: movimento contínuo e câmera
-                step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
+                step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "res://main.tscn", "--", "--dotnet", dotnet,
                                        "--report", client / f"godot-{name}.json", *extra])
             step("client-godot-check", [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"])
+            persistence = ["--suite", "persistence", "--saves", field / "field-gui.db", "--expected", field / "field-gui-expected.json"]
+            for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"]),
+                                ("spatial", ["--suite", "spatial"]), ("persistence", persistence)):
+                step(f"godot-field-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
+                                             "--report", field / f"godot-field-{name}.json", *extra])
+            step("spatial-godot-check", [python, "-I", "-B", "tools/test_spatial.py", dotnet, field, "--godot"])
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

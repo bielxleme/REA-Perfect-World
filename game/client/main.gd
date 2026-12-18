@@ -49,6 +49,7 @@ var host := ""
 var scenario := ""
 var saves := ""
 var slot := "quick"
+var default_scenario := "res://demo-scenario.json"
 var last_save := {}
 var result_line := ""
 var uncertain: Array[String] = []
@@ -66,7 +67,7 @@ func _ready() -> void:
 	zoom_view = zoom
 	dotnet = options.get("dotnet", OS.get_environment("REA_DOTNET"))
 	host = options.get("host", ProjectSettings.globalize_path("res://").path_join("../src/Rea.ClientHost/bin/Release/net10.0/Rea.ClientHost.dll"))
-	scenario = options.get("scenario", ProjectSettings.globalize_path("res://demo-scenario.json"))
+	scenario = options.get("scenario", ProjectSettings.globalize_path(default_scenario))
 	saves = options.get("saves", OS.get_user_data_dir().path_join("saves.db"))
 	slot = options.get("slot", slot)
 	bridge.timeout_ms = int(options.get("timeout-ms", "5000"))
@@ -75,7 +76,10 @@ func _ready() -> void:
 		_fail("Core indisponível: defina REA_DOTNET e compile a solução (game/README.md).")
 		return
 	if options.has("report"):
-		add_child(Autoplay.new())
+		add_child(_make_autoplay())
+
+func _make_autoplay() -> Node:
+	return Autoplay.new()
 
 func _exit_tree() -> void:
 	bridge.stop()
@@ -442,12 +446,18 @@ func _process(delta: float) -> void:
 	if views.is_empty():
 		return
 	_drive_movement(delta)
+	_move_views(delta)
+	_move_camera(delta)
+
+func _move_views(delta: float) -> void:
 	var cruise := mover.cells_per_second()  # LOTE-044-R1: velocidade visual = cadência, sem folga que cause para-e-anda
 	var turn := minf(1.0, float(_cfg("movement", "turn_speed", 14.0)) * delta)
 	for view in views.values():
 		view["node"].position = Movement.follow(view["node"].position, view["goal"], cruise, delta)
 		if view["pivot"] != null:
 			view["pivot"].rotation.y = lerp_angle(view["pivot"].rotation.y, view["heading"], turn)
+
+func _move_camera(delta: float) -> void:
 	zoom_view = lerpf(zoom_view, zoom, minf(1.0, float(_cfg("camera", "zoom_smoothing", 10.0)) * delta))
 	var offset := _camera_offset()
 	var focus: Vector3 = views[hero_id]["node"].position
@@ -532,9 +542,12 @@ func _build_hud() -> void:
 	log_label.modulate = Color(0.85, 0.85, 0.85)
 	box.add_child(log_label)
 	var help := Label.new()
-	help.text = "WASD/setas mover (segure para andar) · botão direito+mouse gira a câmera · roda zoom\nTab/clique alvo · Espaço atacar · 1-3 habilidades · F equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F2 reconectar   [dados sintéticos]"
+	help.text = _help_text()
 	layer.add_child(help)
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 10)
+
+func _help_text() -> String:
+	return "WASD/setas mover (segure para andar) · botão direito+mouse gira a câmera · roda zoom\nTab/clique alvo · Espaço atacar · 1-3 habilidades · F equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F2 reconectar   [dados sintéticos]"
 
 func status_text() -> String:
 	match bridge.status:

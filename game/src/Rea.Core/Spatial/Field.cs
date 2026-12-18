@@ -1,0 +1,294 @@
+using Rea.Core.Rpg;
+
+namespace Rea.Core.Spatial;
+
+/// <summary>
+/// Integrador do movimento: inteiro, sem seno, raiz ou ponto flutuante em execução. Duas etapas: deslocamento
+/// desejado e resolução contra o mundo (no LOTE-045-A, só as bordas; terreno e colisão entram aqui depois).
+/// </summary>
+public static class Motion
+{
+    public const long Unit = 1_000_000;
+    public const int TickRate = 30;
+    public const int Headings = 256;
+    public const long Divisor = TickRate * Unit;
+    public const long MaxSpeed = 100 * Unit;
+
+    /// <summary>O centro de uma entidade alcança os mesmos extremos da grade antiga: meia célula da borda.</summary>
+    public const long Edge = Unit / 2;
+
+    // ROUND(sen(k·π/128)·10^6), k = 0..64. Os outros quadrantes saem por simetria: opostos se anulam exatamente.
+    private static readonly int[] Quarter =
+    [
+        0, 24_541, 49_068, 73_565, 98_017, 122_411, 146_730, 170_962, 195_090, 219_101, 242_980, 266_713, 290_285,
+        313_682, 336_890, 359_895, 382_683, 405_241, 427_555, 449_611, 471_397, 492_898, 514_103, 534_998, 555_570, 575_808,
+        595_699, 615_232, 634_393, 653_173, 671_559, 689_541, 707_107, 724_247, 740_951, 757_209, 773_010, 788_346, 803_208,
+        817_585, 831_470, 844_854, 857_729, 870_087, 881_921, 893_224, 903_989, 914_210, 923_880, 932_993, 941_544, 949_528,
+        956_940, 963_776, 970_031, 975_702, 980_785, 985_278, 989_177, 992_480, 995_185, 997_290, 998_795, 999_699, 1_000_000,
+    ];
+
+    /// <summary>Um quarto da tabela, para o cliente prever com os mesmos números do Core.</summary>
+    public static IReadOnlyList<int> QuarterSine => Quarter;
+
+    /// <summary>Vetor unitário (×10^6): 0 = +x, 64 = +y, 128 = −x, 192 = −y.</summary>
+    public static (long X, long Y) Direction(int heading)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(heading);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(heading, Headings);
+        return (Sine((heading + 64) % Headings), Sine(heading));
+    }
+
+    /// <summary>Um tick de movimento. Parado, devolve o mesmo corpo.</summary>
+    public static Body Advance(World world, Body body)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(body);
+        if (!body.Moving || body.Speed == 0)
+        {
+            return body;
+        }
+
+        var (ux, uy) = Direction(body.Heading);
+        var (x, restX) = Axis(body.X, body.RestX, checked(body.Speed * ux), world.Width);
+        var (y, restY) = Axis(body.Y, body.RestY, checked(body.Speed * uy), world.Height);
+        return body with { X = x, Y = y, RestX = restX, RestY = restY };
+    }
+
+    private static long Sine(int angle) => angle switch
+    {
+        <= 64 => Quarter[angle],
+        <= 128 => Quarter[128 - angle],
+        <= 192 => -Quarter[angle - 128],
+        _ => -Quarter[256 - angle],
+    };
+
+    /// <summary>
+    /// Posição + resto + impulso, exatos. A divisão arredonda para −∞, então o resto fica em [0, Divisor) e voltar
+    /// pelo mesmo caminho devolve os mesmos números. Na borda, desliza: só o eixo bloqueado para, sem resto.
+    /// </summary>
+    private static (long Position, long Left) Axis(long position, long rest, long push, int side)
+    {
+        var (whole, left) = Math.DivRem(checked(rest + push), Divisor);
+        if (left < 0)
+        {
+            left += Divisor;
+            whole--;
+        }
+
+        position = checked(position + whole);
+        var last = (side * Unit) - Edge;
+        return position < Edge ? (Edge, 0) : position >= last ? (last, 0) : (position, left);
+    }
+}
+
+/// <summary>
+/// Regras espaciais, puras e determinísticas. Em cada tick: comandos na ordem recebida (<see cref="Apply"/>) e
+/// depois o movimento de todos (<see cref="Tick"/>). O combate é o do B2 (<see cref="Battle"/>), com as mesmas
+/// fórmulas; mudam só a distância e o intervalo entre ações, ambos EXPERIMENTAIS.
+/// </summary>
+public static class Field
+{
+    public const int MaxRecovery = 3000;
+    public const long MaxReach = 10 * Motion.Unit;
+
+    public static (SpatialRules Rules, SpatialState State) Start(SpatialScenario scenario, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(scenario);
+        var (recovery, reach) = scenario.Settings;
+        if (recovery is < 0 or > MaxRecovery || reach is < 0 or > MaxReach)
+        {
+            throw Fail(RpgError.InvalidDefinition, "/simulation");
+        }
+
+        if (scenario.Bodies.Count != scenario.Combat.Entities.Count)
+        {
+            throw new ArgumentException("one body per entity is required", nameof(scenario));
+        }
+
+        var (rules, start) = Battle.Start(scenario.Combat with { Commands = [] }, formulas);
+        var bodies = new Dictionary<string, Body>(StringComparer.Ordinal);
+        for (var index = 0; index < scenario.Bodies.Count; index++)
+        {
+            var spec = scenario.Bodies[index];
+            if (!Inside(rules.World, spec.X, spec.Y))
+            {
+                throw Fail(RpgError.EntityOutOfBounds, $"/entities/{index}");
+            }
+
+            if (spec.Speed is < 0 or > Motion.MaxSpeed)
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/entities/{index}/speed");
+            }
+
+            bodies.Add(scenario.Combat.Entities[index].Id, new Body(spec.X, spec.Y, 0, 0, 0, 0, false, spec.Speed, 0));
+        }
+
+        long last = 0;
+        for (var index = 0; index < scenario.Commands.Count; index++)
+        {
+            var tick = scenario.Commands[index].Tick;
+            if (tick < last || tick >= scenario.Ticks)
+            {
+                throw Fail(RpgError.InvalidTick, $"/commands/{index}/tick");
+            }
+
+            last = tick;
+        }
+
+        // X e Y do combatente são da grade; no espaço contínuo só o Body vale, e eles ficam zerados.
+        return (new SpatialRules(rules, scenario.Settings),
+            new SpatialState(0, start.Random, [.. start.Combatants.Select(c => c with { X = 0, Y = 0 })], [.. start.Combatants.Select(c => bodies[c.Id])]));
+    }
+
+    /// <summary>
+    /// Executa de <paramref name="state"/> até o tick <paramref name="until"/>, com os comandos em ordem de tick.
+    /// É a única reprodução: o cenário, o save e cada segmento de uma sessão passam por aqui.
+    /// </summary>
+    public static SpatialState Run(SpatialRules rules, SpatialState state, IReadOnlyList<TimedCommand> commands, long until, List<RpgEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(commands);
+        ArgumentNullException.ThrowIfNull(events);
+        var next = 0;
+        while (state.Tick < until)
+        {
+            for (; next < commands.Count && commands[next].Tick == state.Tick; next++)
+            {
+                (state, var produced) = Apply(rules, state, commands[next].Command, next);
+                events.AddRange(produced);
+            }
+
+            state = Tick(rules, state);
+        }
+
+        return next == commands.Count ? state : throw Fail(RpgError.InvalidTick, $"/commands/{next}/tick");
+    }
+
+    public static bool Inside(World world, long x, long y)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        return x >= Motion.Edge && x <= (world.Width * Motion.Unit) - Motion.Edge
+            && y >= Motion.Edge && y <= (world.Height * Motion.Unit) - Motion.Edge;
+    }
+
+    /// <summary>Distância euclidiana (três eixos) até <paramref name="range"/> metros mais a folga. Exata: compara quadrados.</summary>
+    public static bool Reaches(SimulationSettings settings, Body from, Body to, int range)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var limit = checked((range * Motion.Unit) + settings.Reach);
+        return SquaredDistance(from, to) <= (Int128)limit * limit;
+    }
+
+    public static Int128 SquaredDistance(Body from, Body to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        checked
+        {
+            Int128 dx = (Int128)from.X - to.X, dy = (Int128)from.Y - to.Y, dz = (Int128)from.Z - to.Z;
+            return (dx * dx) + (dy * dy) + (dz * dz);
+        }
+    }
+
+    /// <summary>
+    /// Aplica um comando no tick atual, sem avançar o tempo; recusado, lança e o estado recebido continua valendo.
+    /// Direção, parada, vagar e escolha de alvo são livres. As outras ações esperam o intervalo da entidade, que não
+    /// prende o movimento.
+    /// </summary>
+    public static (SpatialState State, IReadOnlyList<RpgEvent> Events) Apply(SpatialRules rules, SpatialState state, RpgCommand command, int index)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(command);
+        var path = $"/commands/{index}";
+        var at = Find(state, command.EntityId);
+        if (at < 0)
+        {
+            throw Fail(RpgError.UnknownEntity, $"{path}/entity");
+        }
+
+        if (!state.Combatants[at].Alive)
+        {
+            throw Fail(RpgError.EntityDefeated, $"{path}/entity");
+        }
+
+        var body = state.Bodies[at];
+        switch (command)
+        {
+            case Steer steer:
+                return steer.Heading is >= 0 and < Motion.Headings
+                    ? (state with { Bodies = With(state.Bodies, at, body with { Heading = steer.Heading, Moving = true }) }, [])
+                    : throw Fail(RpgError.InvalidStep, $"{path}/heading");
+            case Stop:
+                return (state with { Bodies = With(state.Bodies, at, body with { Moving = false }) }, []);
+            case Roam:
+                var random = new SplitMix64(state.Random);
+                var heading = random.NextBelow(Motion.Headings);
+                return (state with { Random = random.State, Bodies = With(state.Bodies, at, body with { Heading = heading, Moving = true }) }, []);
+            case Walk:
+                throw new ArgumentException("grid steps do not exist in continuous space", nameof(command));
+        }
+
+        var free = command is SelectTarget or SelectNearest;
+        if (!free && state.Tick < body.ReadyAt)
+        {
+            throw Fail(RpgError.NotReady, path);
+        }
+
+        var (after, events) = Battle.Step(rules.Combat, new BattleState(state.Tick, state.Random, state.Combatants), command, index, new Plane(rules.Settings, state));
+        var bodies = free ? state.Bodies : With(state.Bodies, at, body with { ReadyAt = checked(state.Tick + rules.Settings.Recovery) });
+        for (var i = 0; i < bodies.Count; i++)
+        {
+            if (bodies[i].Moving && !after.Combatants[i].Alive)
+            {
+                bodies = With(bodies, i, bodies[i] with { Moving = false });
+            }
+        }
+
+        return (new SpatialState(state.Tick, after.Random, after.Combatants, bodies), events);
+    }
+
+    /// <summary>Fecha o tick: move todos os que andam e avança o contador.</summary>
+    public static SpatialState Tick(SpatialRules rules, SpatialState state)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        var tick = checked(state.Tick + 1);
+        return state.Bodies.Any(b => b.Moving)
+            ? state with { Tick = tick, Bodies = [.. state.Bodies.Select(b => Motion.Advance(rules.Combat.World, b))] }
+            : state with { Tick = tick };
+    }
+
+    /// <summary>Índice da entidade, ou −1.</summary>
+    public static int Find(SpatialState state, string id)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        for (var i = 0; i < state.Combatants.Count; i++)
+        {
+            if (string.Equals(state.Combatants[i].Id, id, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static Body[] With(IReadOnlyList<Body> bodies, int index, Body body)
+    {
+        Body[] copy = [.. bodies];
+        copy[index] = body;
+        return copy;
+    }
+
+    private static RpgViolation Fail(RpgError error, string path) => new(error, path);
+
+    private sealed class Plane(SimulationSettings settings, SpatialState state) : ISpace
+    {
+        public bool Reaches(Combatant from, Combatant to, int range) => Field.Reaches(settings, Of(from), Of(to), range);
+
+        public Int128 Distance(Combatant from, Combatant to) => SquaredDistance(Of(from), Of(to));
+
+        private Body Of(Combatant combatant) => state.Bodies[Find(state, combatant.Id)];
+    }
+}

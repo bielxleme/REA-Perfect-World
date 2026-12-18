@@ -129,13 +129,17 @@ func _run() -> void:
 		return
 	await _frames(10)
 	_verify()
-	if main.options.get("suite", "play") == "robustness":
-		await _robustness()
-	elif main.options.get("suite") == "movement":
-		await _movement()
-	else:
-		await _play()
+	await _suite(main.options.get("suite", "play"))
 	_finish()
+
+func _suite(suite: String) -> void:
+	match suite:
+		"robustness":
+			await _robustness()
+		"movement":
+			await _movement()
+		_:
+			await _play()
 
 func _play() -> void:
 	# Entradas inválidas (sem alvo; sem arma): o Core recusa e nada muda.
@@ -550,6 +554,10 @@ func _movement() -> void:
 	counts["hold_steps"] = hold_steps
 	waits["movement"] = counts
 
+# Campos próprios de outra suíte no relatório.
+func _extra() -> Dictionary:
+	return {}
+
 func _screenshot() -> void:
 	await _frames(6)
 	await RenderingServer.frame_post_draw
@@ -579,6 +587,7 @@ func _finish() -> void:
 		"ipc": {"sent": main.bridge.sent, "refused": main.bridge.refused, "dropped": main.bridge.dropped, "late": main.bridge.late},
 		"video_adapter": RenderingServer.get_video_adapter_name(), "godot": Engine.get_version_info()["string"],
 	}
+	report.merge(_extra())
 	var file := FileAccess.open(main.options["report"], FileAccess.WRITE)
 	file.store_line(JSON.stringify(report))
 	file.close()

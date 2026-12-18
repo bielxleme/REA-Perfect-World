@@ -206,6 +206,10 @@ public enum RpgError
     SlotEmpty,
     InventoryFull,
     NumericOverflow,
+    /// <summary>Só no espaço contínuo (LOTE-045-A): a entidade ainda espera o intervalo entre ações.</summary>
+    NotReady,
+    /// <summary>Só no espaço contínuo: comando fora da ordem dos ticks ou além do fim.</summary>
+    InvalidTick,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

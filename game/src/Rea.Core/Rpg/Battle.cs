@@ -9,6 +9,15 @@ public sealed record Rules(
     IReadOnlyDictionary<string, SkillDefinition> Skills,
     IReadOnlyDictionary<string, ItemDefinition> Items);
 
+/// <summary>Distância usada pelo combate. A grade (Chebyshev) é o padrão; o espaço contínuo traz a sua (LOTE-045-A).</summary>
+public interface ISpace
+{
+    bool Reaches(Combatant from, Combatant to, int range);
+
+    /// <summary>Serve só para ordenar: maior é mais longe.</summary>
+    Int128 Distance(Combatant from, Combatant to);
+}
+
 /// <summary>
 /// Regras B2, puras e determinísticas (LOTE-038, EXPERIMENTAL). Cada comando consome um tick e um
 /// comando recusado recusa o cenário inteiro. <see cref="Step"/> não altera o estado recebido: a
@@ -80,7 +89,8 @@ public static class Battle
         return (rules, new BattleState(0, (ulong)scenario.Seed, [.. combatants.Values]));
     }
 
-    public static (BattleState State, IReadOnlyList<RpgEvent> Events) Step(Rules rules, BattleState state, RpgCommand command, int index)
+    /// <param name="space">Distâncias do espaço contínuo; nulo é a grade, com seus passos.</param>
+    public static (BattleState State, IReadOnlyList<RpgEvent> Events) Step(Rules rules, BattleState state, RpgCommand command, int index, ISpace? space = null)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(state);
@@ -102,7 +112,7 @@ public static class Battle
             throw Fail(RpgError.EntityDefeated, $"{path}/entity");
         }
 
-        var turn = new Turn(rules, all, new SplitMix64(state.Random), checked(state.Tick + 1), path);
+        var turn = new Turn(rules, all, new SplitMix64(state.Random), checked(state.Tick + 1), path, space ?? Grid.Instance);
         turn.Apply(actor, command);
         return (new BattleState(turn.Tick, turn.Random.State, [.. all.Values]), turn.Events);
     }
@@ -243,8 +253,18 @@ public static class Battle
 
     private static RpgViolation Fail(RpgError error, string path) => new(error, path);
 
+    /// <summary>Distância em células (Chebyshev), a dos contratos 0.2.0.</summary>
+    private sealed class Grid : ISpace
+    {
+        public static readonly Grid Instance = new();
+
+        public bool Reaches(Combatant from, Combatant to, int range) => Distance(from, to) <= range;
+
+        public Int128 Distance(Combatant from, Combatant to) => Math.Max(Math.Abs(from.X - to.X), Math.Abs(from.Y - to.Y));
+    }
+
     /// <summary>Um comando aplicado sobre uma cópia do estado.</summary>
-    private sealed class Turn(Rules rules, SortedDictionary<string, Combatant> all, SplitMix64 random, long tick, string path)
+    private sealed class Turn(Rules rules, SortedDictionary<string, Combatant> all, SplitMix64 random, long tick, string path, ISpace space)
     {
         private SplitMix64 _random = random;
 
@@ -336,7 +356,7 @@ public static class Battle
         private string Nearest(Combatant actor) =>
             all.Values
                 .Where(c => c.Alive && c.Kind != actor.Kind)
-                .OrderBy(c => Distance(actor, c))
+                .OrderBy(c => space.Distance(actor, c))
                 .ThenBy(c => c.Id, StringComparer.Ordinal)
                 .Select(c => c.Id)
                 .FirstOrDefault() ?? throw Fail(RpgError.NoTarget, path);
@@ -370,7 +390,7 @@ public static class Battle
                 throw Fail(RpgError.InvalidTarget, path);
             }
 
-            return Distance(actor, target) <= range ? target : throw Fail(RpgError.OutOfRange, path);
+            return space.Reaches(actor, target, range) ? target : throw Fail(RpgError.OutOfRange, path);
         }
 
         private void Spell(Combatant actor, string skillId)
@@ -528,7 +548,5 @@ public static class Battle
             copy.RemoveAt(copy.FindIndex(i => i == itemId));
             return copy;
         }
-
-        private static int Distance(Combatant a, Combatant b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
     }
 }
