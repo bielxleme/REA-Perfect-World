@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.59-lot041-p06 — Aceitação humana do cliente gráfico (P06)
+
+- registro das dez etapas da validação manual P06 do LOTE-041-R4, aprovadas pelo proprietário; evidência humana distinta das automatizadas;
+- ressalvas: P06-08 repetido após o limite de 900 s; P06-07 sem log final apresentado ao Chat;
+- backlog `PROPOSED`: movimentação contínua (B-P06-01) e representação visual do equipamento (B-P06-02);
+- só documentação: código, contratos, contenção, Toolkit, fórmulas e gates preservados; cliente continua experimental e sintético. [Registro](history/LOT-041-P06-ACCEPTANCE.md).
+
 ## v0.1.58-lot041-r4 — Finalização gráfica do LOTE-041: P04 e P05
 
 - P04: canal cliente/host sem bloqueio do quadro (thread por conexão), fila limitada a 4, prazo por requisição, resposta tardia aplicada na tolerância, resultado incerto nunca reenviado, host indisponível tratado e reconexão explícita (F2);

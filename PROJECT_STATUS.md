@@ -1,8 +1,8 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.58-lot041-r4 (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.59-lot041-p06 (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
-**Atualizado em:** 17/12/2026
+**Atualizado em:** 18/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
 ### Cabeçalho histórico (LOTE-020)
@@ -16,9 +16,13 @@
 
 Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores quanto ao TK-03; o histórico é preservado. E01–E12 têm extração e conversão estrutural privada, todas `PARTIAL`; inventário `60.354` registros; `111` fórmulas. O TK-03 não está encerrado. Metodologia híbrida e pesquisa prévia de ferramentas: [GOV-004](governance/GOV-004.md) e [GOV-005](governance/GOV-005.md). Ver [critérios](governance/toolkit/TK-03-CLOSURE-CRITERIA.md) (`APPROVED`) e [próximos lotes](governance/toolkit/TK-03-NEXT-LOTS.md).
 
+## LOTE-041-P06 — aceitação humana do cliente gráfico (18/12/2026, documentação `0.1.59-lot041-p06`)
+
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. O proprietário aprovou as dez etapas da validação manual P06 sobre o checkpoint `e63db84`; avaliação geral satisfatória. Ressalvas: P06-08 repetido após o limite de 900 s; P06-07 sem log final apresentado ao Chat. Backlog `PROPOSED`: movimentação contínua e representação visual do equipamento. O cliente segue experimental e sintético; B6, monetização e gates inalterados. [Registro](history/LOT-041-P06-ACCEPTANCE.md).
+
 ## LOTE-041-R4 — finalização gráfica: P04 e P05 (17/12/2026, documentação `0.1.58-lot041-r4`)
 
-`IMPLEMENTED / VERIFIED_WITH_CAVEATS`. Comunicação cliente/host sem bloqueio e salvar/carregar pela interface com a persistência B3; integração gráfica automatizada aprovada; aceite humano (P06) pendente, com roteiro. [Registro](history/LOT-041-R4-CONSOLIDATION.md).
+`IMPLEMENTED / VERIFIED_WITH_CAVEATS`. Comunicação cliente/host sem bloqueio e salvar/carregar pela interface com a persistência B3; integração gráfica automatizada aprovada; aceite humano (P06) pendente à época, depois registrado no [LOTE-041-P06](history/LOT-041-P06-ACCEPTANCE.md). [Registro](history/LOT-041-R4-CONSOLIDATION.md).
 
 ## LOTE-041-R3 — checkpoint consolidado do LOTE-041 (17/12/2026, documentação `0.1.57-lot041-r3`)
 

@@ -1,6 +1,6 @@
 # LOTE-041-R4 — Comunicação cliente/host sem bloqueio (P04) e persistência pela interface (P05)
 
-**Estado:** `IMPLEMENTED / VERIFIED_WITH_CAVEATS`. Integração gráfica automatizada (Godot headless) aprovada; a aceitação humana da interação continua pendente (P06, seção 8).
+**Estado:** `IMPLEMENTED / VERIFIED_WITH_CAVEATS`. Integração gráfica automatizada (Godot headless) aprovada; a aceitação humana da interação continua pendente (P06, seção 8). *Adendo de 18/12/2026: a aceitação humana foi registrada, com ressalvas, em [LOT-041-P06-ACCEPTANCE](LOT-041-P06-ACCEPTANCE.md); o texto original deste registro é preservado.*
 **Versão documental:** `v0.1.58-lot041-r4` — finalização gráfica do LOTE-041. Base: `35437c88be2d408c5c9489b5ed17cc3515cd1aee` (`v0.1.57-lot041-r3`).
 **Fonte:** SRC-050 — autorização do proprietário (17/12/2026), após a revisão independente do R3 com parecer `CONTINUE_WITH_CAVEATS`, sem impedimento crítico ou alto. A revisão está fora do repositório (SHA-256 `e9bd06aca61e0a3759cc4064f98f91c5587da289d86a41249c67e67da6c56779`); dela se usou só a seção “Cliente gráfico: P04/P05”. Fora do escopo: P06 (só roteiro), contenção, B6 e monetização.
 

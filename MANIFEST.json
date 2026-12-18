@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.58-lot041-r4",
+  "documentationVersion": "0.1.59-lot041-p06",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -395,6 +395,14 @@
       "reviewedOn": "2026-12-17",
       "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: non-blocking client/host channel (bounded queue, per-request deadline, late replies, uncertain results never resent, host unavailability); save/load/recover from the graphical client through the B3 persistence owned by the host; additive rea.client 0.2.0; automated graphical integration; P06 roadmap without human approval.",
       "auditPath": "history/LOT-041-R4-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-051",
+      "kind": "lot-041-p06-owner-human-acceptance-report",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-18",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner approved the ten manual P06 steps of the synthetic experimental client at checkpoint e63db84; P06-08 repeated after the 900 s limit; P06-07 without a final log presented to the Chat; backlog items PROPOSED (continuous movement, visual equipment).",
+      "auditPath": "history/LOT-041-P06-ACCEPTANCE.md"
     }
   ],
   "provenance": {
@@ -749,6 +757,14 @@
       "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
       "evidencePath": "history/LOT-041-R4-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-041-R4-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-041-P06",
+      "scope": "Documentary finalization of the manual P06 acceptance of the graphical client; documentation only, no functional code change",
+      "source": "SRC-051",
+      "status": "LOCAL_CONSOLIDATED / READY_FOR_MANUAL_PUBLICATION",
+      "evidencePath": "history/LOT-041-P06-ACCEPTANCE.md",
+      "checkpointPath": "history/LOT-041-P06-ACCEPTANCE.md"
     }
   ],
   "decisions": [
