@@ -8,8 +8,11 @@ extends Node
 #   simuladas com REA_CLIENT_FAULT (P04): resposta tardia, host travado, fila limitada, fim do processo,
 #   resposta parcial ou fora do protocolo, encerramento ocioso e saída com pedido pendente.
 #   Requer --saves (preparado por tools/test_client.py) e --expected (estado da revisão íntegra).
+# --suite movement (LOTE-044): movimento contínuo (M01), câmera (M02) e robustez (M03): cadência igual em
+#   qualquer FPS, teclas simultâneas, perda de foco, host incerto/indisponível sem fila nem reenvio.
 
 const Bridge := preload("res://bridge.gd")
+const Movement := preload("res://movement.gd")
 const MAX_ACTIONS := 300
 const STALL_MS := 250.0  # um quadro acima disso conta como interface bloqueada
 
@@ -62,9 +65,11 @@ func _tap(key: Key, shift := false) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
-func _send_input(event: InputEvent) -> void:
+func _send_input(event: InputEvent, after: InputEvent = null) -> void:
 	actions += 1
 	Input.parse_input_event(event)
+	if after != null:
+		Input.parse_input_event(after)  # toque: solta a tecla no mesmo quadro (um passo, LOTE-044)
 	await _frames(2)
 	_expect(await _until(_idle), "o Core não respondeu à ação")
 	await _frames(1)
@@ -76,6 +81,12 @@ func _press(key: Key, shift := false) -> void:
 	event.keycode = key
 	event.pressed = true
 	event.shift_pressed = shift
+	if main.MOVES.has(key):  # tecla de movimento: toque = pressionar e soltar
+		var release := InputEventKey.new()
+		release.keycode = key
+		release.pressed = false
+		await _send_input(event, release)
+		return
 	await _send_input(event)
 
 func _click(id: String) -> void:
@@ -120,6 +131,8 @@ func _run() -> void:
 	_verify()
 	if main.options.get("suite", "play") == "robustness":
 		await _robustness()
+	elif main.options.get("suite") == "movement":
+		await _movement()
 	else:
 		await _play()
 	_finish()
@@ -254,9 +267,9 @@ func _robustness() -> void:
 	await _connect("hang@2")
 	shown = _state()
 	mark = frames.size()
-	_tap(KEY_RIGHT)
+	_tap(KEY_TAB)  # pedidos diretos: o movimento contínuo nunca enfileira (testado na suíte movement)
 	for i in Bridge.MAX_QUEUE + 2:
-		_tap(KEY_LEFT)
+		_tap(KEY_TAB)
 	_expect(main.bridge.pending() == 1 + Bridge.MAX_QUEUE and main.bridge.refused == 2, "fila limitada a %d" % Bridge.MAX_QUEUE)
 	_expect(await _until(_status(Bridge.Status.UNCERTAIN), 5000), "travado: incerto no prazo")
 	_expect(main.bridge.dropped == Bridge.MAX_QUEUE and main.bridge.sent == 2, "travado: fila descartada sem envio")
@@ -306,6 +319,184 @@ func _robustness() -> void:
 	main.bridge.timeout_ms = 5000
 	await _connect("")
 
+var hold_steps := 0
+
+func _key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+func _mouse(button: MouseButton, pressed := true) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+func _wait_ms(ms: int) -> void:
+	var until := Time.get_ticks_msec() + ms
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+
+func _cell() -> Vector2i:
+	var hero: Dictionary = main.entity(main.hero_id)
+	return Vector2i(int(hero["x"]), int(hero["y"]))
+
+# Solta todas as teclas e espera o host e a animação assentarem.
+func _settle() -> void:
+	for key in main.held.keys():
+		_key(key, false)
+	await _frames(2)
+	_expect(await _until(_idle), "o Core não respondeu")
+	await _wait_settled()
+
+func _movement() -> void:
+	var step_ms: float = main.mover.step_ms
+	# Lógica pura (sem host): direção relativa à câmera, 8 vias, e cadência independente do FPS.
+	var cases := [[Vector2i(0, -1), 0.0, Vector2i(0, -1)], [Vector2i(0, 1), 0.0, Vector2i(0, 1)], [Vector2i(-1, 0), 0.0, Vector2i(-1, 0)],
+		[Vector2i(1, 0), 0.0, Vector2i(1, 0)], [Vector2i(1, -1), 0.0, Vector2i(1, -1)], [Vector2i(0, -1), PI / 2, Vector2i(-1, 0)],
+		[Vector2i(0, -1), PI / 4, Vector2i(-1, -1)], [Vector2i(0, -1), PI, Vector2i(0, 1)], [Vector2i.ZERO, 1.0, Vector2i.ZERO]]
+	for c in cases:
+		_expect(Movement.direction(c[0], c[1]) == c[2], "direção %s com giro %.2f" % [c[0], c[1]])
+	var counts := {}
+	for dir in [Vector2i(1, 0), Vector2i(1, 1)]:
+		var expected := 10000.0 / step_ms  # células em 10 s, igual para qualquer direção
+		for fps in [20, 30, 60, 144, 240]:
+			var m := Movement.new()
+			m.step_ms = step_ms
+			var n := 0
+			for i in fps * 10:
+				if m.tick(1.0 / fps, dir, true):
+					n += 1
+			var distance := n * Vector2(dir).length()
+			counts["%s@%d" % [dir, fps]] = n
+			_expect(absf(distance - expected) <= 2.5, "cadência %s a %d FPS: %.1f células, esperado %.1f" % [dir, fps, distance, expected])
+	var blocked := Movement.new()
+	blocked.step_ms = step_ms
+	for i in 300:
+		blocked.tick(1.0 / 60.0, Vector2i(1, 0), false)
+	var burst := 0
+	for i in 30:
+		if blocked.tick(1.0 / 60.0, Vector2i(1, 0), true):
+			burst += 1
+	_expect(burst <= 4, "depois de bloqueado não há rajada: %d passos em 0,5 s" % burst)
+	var tap := Movement.new()
+	tap.step_ms = step_ms
+	_expect(tap.tick(0.016, Vector2i(1, 0), true) and not tap.tick(0.016, Vector2i(1, 0), true), "um toque gera um passo na hora")
+	tap.tick(0.016, Vector2i.ZERO, true)
+	_expect(tap.tick(0.016, Vector2i(1, 0), true), "soltar rearma o próximo toque")
+
+	# Com o host: tocar, segurar, soltar.
+	await _press(KEY_R)
+	var base := _cell()
+	var s0: int = main.steps
+	await _press(KEY_RIGHT)
+	_expect(_cell() == base + Vector2i(1, 0) and main.steps == s0 + 1, "um toque = um passo")
+	base = _cell()
+	s0 = main.steps
+	_key(KEY_RIGHT, true)
+	await _wait_ms(800)
+	var during: int = main.steps - s0
+	_key(KEY_RIGHT, false)
+	await _settle()
+	hold_steps = main.steps - s0
+	_expect(hold_steps >= 3 and hold_steps <= 7 and _cell() == base + Vector2i(hold_steps, 0), "segurar repete o passo (%d passos)" % hold_steps)
+	_expect(during <= hold_steps and main.bridge.refused == 0 and main.bridge.dropped == 0, "sem fila nem recusas durante o movimento")
+	await _wait_ms(400)
+	_expect(main.steps - s0 == hold_steps and main.bridge.idle(), "soltar a tecla interrompe o movimento")
+
+	# Teclas simultâneas: diagonal; opostas se anulam; sem vantagem de velocidade.
+	await _press(KEY_R)
+	base = _cell()
+	_key(KEY_D, true)
+	_key(KEY_S, true)
+	await _wait_ms(450)
+	await _settle()
+	var moved := _cell() - base
+	_expect(moved.x == moved.y and moved.x >= 1 and moved.x <= 3, "D+S anda na diagonal: %s" % moved)
+	await _press(KEY_R)
+	s0 = main.steps
+	_key(KEY_A, true)
+	_key(KEY_D, true)
+	await _wait_ms(300)
+	await _settle()
+	_expect(main.steps == s0, "teclas opostas se anulam")
+
+	# Câmera: giro pelo botão direito, zoom limitado e movimento relativo à câmera.
+	await _press(KEY_R)
+	var before: float = main.yaw
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(-196.35, 0.0)
+	Input.parse_input_event(motion)
+	await _frames(2)
+	_expect(is_equal_approx(main.yaw, before), "sem o botão de giro, o mouse não gira a câmera")
+	_mouse(MOUSE_BUTTON_RIGHT)
+	Input.parse_input_event(motion)
+	_mouse(MOUSE_BUTTON_RIGHT, false)
+	await _frames(2)
+	_expect(absf(main.yaw - PI / 2) < 0.02, "botão direito + mouse gira a câmera: %.3f" % main.yaw)
+	var low: float = main._cfg("camera", "zoom_min", 5.0)
+	var high: float = main._cfg("camera", "zoom_max", 16.0)
+	for i in 40:
+		_mouse(MOUSE_BUTTON_WHEEL_UP)
+	await _frames(2)
+	_expect(is_equal_approx(main.zoom, low), "zoom mínimo respeitado")
+	for i in 40:
+		_mouse(MOUSE_BUTTON_WHEEL_DOWN)
+	await _frames(2)
+	_expect(is_equal_approx(main.zoom, high), "zoom máximo respeitado")
+	base = _cell()
+	await _press(KEY_UP)  # "frente" com a câmera girada 90°: o personagem anda para -x
+	_expect(_cell() == base + Vector2i(-1, 0), "movimento coerente com a câmera: %s" % (_cell() - base))
+	var hero_node: Node3D = main.views[main.hero_id]["node"]
+	_expect(await _until(func(): return main.camera.position.distance_to(hero_node.position + main._camera_offset()) < 0.1, 8000), "a câmera acompanha o personagem")
+	_expect(main.camera.position.x > hero_node.position.x + 3.0, "a câmera ficou do lado girado")
+	main.yaw = 0.0
+
+	# Perda de foco: nada mais é gerado, mesmo sem o evento de soltar a tecla.
+	await _press(KEY_R)
+	s0 = main.steps
+	_key(KEY_RIGHT, true)
+	await _wait_ms(300)
+	main.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_expect(main.held.is_empty(), "perda de foco solta as teclas")
+	await _settle()
+	var after: int = main.steps
+	await _wait_ms(400)
+	_expect(main.steps == after and after > s0, "perda de foco interrompe a geração de passos")
+
+	# Host que trava no meio do movimento: um pedido em voo, nada na fila, nada reenviado, teclas soltas.
+	main.bridge.timeout_ms = 1500
+	main.bridge.grace_ms = 4000
+	await _connect("hang@3")
+	s0 = main.steps
+	_key(KEY_RIGHT, true)
+	_expect(await _until(func(): return main.bridge.sent == 3, 5000), "o terceiro passo chegou ao host")
+	await _wait_ms(300)
+	_expect(main.bridge.pending() == 1 and main.bridge.refused == 0, "host travado: um pedido em voo e nenhuma fila")
+	_expect(await _until(_status(Bridge.Status.UNCERTAIN), 5000), "host travado: resultado incerto")
+	_expect(main.held.is_empty() and main.steps == s0 + 2, "incerto: movimento interrompido")
+	await _wait_ms(500)
+	_expect(main.bridge.sent == 3 and main.bridge.refused == 0 and main.bridge.dropped == 0, "incerto: nada enviado nem reenviado")
+	_expect(await _until(_status(Bridge.Status.UNAVAILABLE), 10000), "host travado: indisponível")
+	_key(KEY_DOWN, true)  # com o host indisponível, segurar a tecla não gera nada
+	await _wait_ms(400)
+	_key(KEY_DOWN, false)
+	_expect(main.bridge.sent == 3 and main.bridge.refused == 0, "indisponível: nenhum pedido gerado")
+	main.bridge.timeout_ms = 5000
+	main.bridge.grace_ms = 10000
+	await _connect("")
+
+	# Um passo recusado pelo Core (fora do mundo) não é repetido a cada intervalo.
+	await _press(KEY_R)
+	var r0: int = main.rejections.size()
+	_key(KEY_LEFT, true)
+	await _wait_ms(900)
+	await _settle()
+	_expect(main.rejections.size() == r0 + 1 and _cell().x == 0, "passo recusado não é repetido: %d recusas" % (main.rejections.size() - r0))
+	counts["hold_steps"] = hold_steps
+	waits["movement"] = counts
+
 func _screenshot() -> void:
 	await _frames(6)
 	await RenderingServer.frame_post_draw
@@ -331,7 +522,7 @@ func _finish() -> void:
 		"frames": sorted.size(), "frame_ms_average": total / maxi(1, sorted.size()),
 		"frame_ms_p95": sorted[int(sorted.size() * 0.95)] if not sorted.is_empty() else 0.0,
 		"frame_ms_max": sorted[-1] if not sorted.is_empty() else 0.0,
-		"waits": waits,
+		"waits": waits, "steps": main.steps, "hold_steps": hold_steps,
 		"ipc": {"sent": main.bridge.sent, "refused": main.bridge.refused, "dropped": main.bridge.dropped, "late": main.bridge.late},
 		"video_adapter": RenderingServer.get_video_adapter_name(), "godot": Engine.get_version_info()["string"],
 	}

@@ -358,6 +358,19 @@ def robustness(dotnet, out):
     savetool(dotnet, "resume", gui, "fresh")
 
 
+def movement(dotnet, out):
+    """Execução movement do Godot (LOTE-044): cadência, câmera, foco e host indisponível, sem quadro bloqueado."""
+    report = out / "godot-movement.json"
+    summary = json.loads(report.read_text(encoding="utf-8"))
+    print("godot movement", json.dumps(summary))
+    check(summary["suite"] == "movement" and summary["mismatches"] == [] and summary["checks"] > 40, "movement run failed")
+    check(3 <= summary["hold_steps"] <= 7, f"held key gave {summary['hold_steps']} steps in 800 ms")
+    check(summary["ipc"]["refused"] == 0 and summary["ipc"]["late"] == 0, "movement flooded or mistimed the IPC")
+    reply = Path(str(report) + ".result").read_bytes().strip()
+    check(not list(VALIDATOR.iter_errors(json.loads(reply))), "movement result schema")
+    replay(dotnet, reply, out, "movement")
+
+
 def godot(dotnet, out):
     """Confere os relatórios das execuções do Godot, feitas pela CI direto no Job Object."""
     results = []
@@ -374,6 +387,7 @@ def godot(dotnet, out):
         results.append(reply)
     check(raw_result(results[0]) == raw_result(results[1]), "appearance or a second run changed the Core result")
     robustness(dotnet, out)
+    movement(dotnet, out)
 
 
 def main():

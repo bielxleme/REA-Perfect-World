@@ -7,11 +7,12 @@ extends Node3D
 
 const Bridge := preload("res://bridge.gd")
 const Autoplay := preload("res://autoplay.gd")
+const Movement := preload("res://movement.gd")
+# Teclas de movimento -> entrada (x direita, y trás), relativa à câmera (LOTE-044). Ajustes em controls.json.
 const MOVES := {
 	KEY_W: Vector2i(0, -1), KEY_UP: Vector2i(0, -1), KEY_S: Vector2i(0, 1), KEY_DOWN: Vector2i(0, 1),
 	KEY_A: Vector2i(-1, 0), KEY_LEFT: Vector2i(-1, 0), KEY_D: Vector2i(1, 0), KEY_RIGHT: Vector2i(1, 0),
 }
-const WALK_SPEED := 6.0
 
 var options := {}
 var state := {}
@@ -29,7 +30,18 @@ var info: Label
 var log_label: Label
 var messages: Array[String] = []
 var appearance := {}
-var zoom := 9.0
+var zoom := 9.0          # alvo do zoom; zoom_view o alcança suavemente
+var zoom_view := 9.0
+var yaw := 0.0           # giro da câmera em torno do personagem (rad)
+var rotating := false
+var controls := {}
+var mover := Movement.new()
+var held := {}           # teclas de movimento seguradas
+var tap_input := Vector2i.ZERO
+var tap_pending := false  # toque rápido: um passo mesmo que a tecla seja solta antes do próximo quadro
+var blocked := Vector2i.ZERO  # direção recusada pelo Core: não é repetida enquanto a direção não mudar
+var last_step := Vector2i.ZERO
+var steps := 0           # passos pedidos ao Core pelo movimento contínuo (evidência dos testes)
 var status_label: Label
 var dotnet := ""
 var host := ""
@@ -46,6 +58,10 @@ func _ready() -> void:
 		options[args[i].trim_prefix("--")] = args[i + 1]
 	_build_hud()
 	appearance = _read_json(options.get("appearance", "res://appearance.json"))
+	controls = _read_json(options.get("controls", "res://controls.json"))
+	mover.step_ms = float(_cfg("movement", "step_ms", 180.0))
+	zoom = float(_cfg("camera", "zoom", zoom))
+	zoom_view = zoom
 	dotnet = options.get("dotnet", OS.get_environment("REA_DOTNET"))
 	host = options.get("host", ProjectSettings.globalize_path("res://").path_join("../src/Rea.ClientHost/bin/Release/net10.0/Rea.ClientHost.dll"))
 	scenario = options.get("scenario", ProjectSettings.globalize_path("res://demo-scenario.json"))
@@ -65,6 +81,7 @@ func _exit_tree() -> void:
 # Inicia um host novo (sessão no estado inicial) e pede o estado. Usado no início e pela tecla F2.
 func reconnect(fault := "") -> bool:
 	uncertain.clear()
+	stop_movement()
 	if not bridge.start(dotnet, PackedStringArray([host, scenario, saves]), fault):
 		return false
 	return send({"op": "state"}, "connect")
@@ -72,17 +89,35 @@ func reconnect(fault := "") -> bool:
 func idle() -> bool:
 	return bridge.idle()
 
+func _cfg(section: String, key: String, fallback: Variant) -> Variant:
+	return controls.get(section, {}).get(key, fallback)
+
+# Para de gerar passos e descarta o que ainda não foi enviado (foco perdido, host incerto ou indisponível).
+func stop_movement() -> void:
+	held.clear()
+	tap_pending = false
+	blocked = Vector2i.ZERO
+	mover.release()
+	rotating = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		stop_movement()
+
 func _on_outcome(outcome: Dictionary) -> void:
 	match outcome["kind"]:
 		"reply":
 			_on_reply(outcome["tag"], outcome["reply"], outcome["late"])
 		"uncertain":
+			stop_movement()
 			last_error = "UNCERTAIN"
 			uncertain.append(outcome["tag"])
 			_note("Core sem resposta: resultado de %s incerto; não será reenviado" % outcome["tag"])
 		"dropped":
+			stop_movement()
 			_note("descartado sem envio: " + outcome["tag"])
 		"unavailable":
+			stop_movement()
 			_note("Core indisponível: %s (F2 reconecta)" % outcome["reason"])
 			if views.is_empty():
 				_fail("Core indisponível: " + outcome["reason"])
@@ -92,6 +127,8 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		_note("resposta tardia do Core aplicada (%s)" % tag)
 	if not reply["ok"]:
 		last_error = reply["error"]["code"]
+		if tag == "move":
+			blocked = last_step  # o Core recusou: a mesma direção não é repetida a cada passo
 		rejections.append(last_error)
 		_note("recusado: " + last_error)
 		if views.is_empty():
@@ -159,11 +196,29 @@ func entity(id: Variant) -> Dictionary:
 func _unhandled_input(event: InputEvent) -> void:
 	if broken or views.is_empty():
 		return
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
+	# Câmera (M02): botão de rotação segurado gira em torno do personagem; a roda aproxima e afasta.
+	var rotate_button := MOUSE_BUTTON_LEFT if _cfg("camera", "rotate_button", "right") == "left" else MOUSE_BUTTON_RIGHT
+	if event is InputEventMouseButton:
+		if event.button_index == rotate_button:
+			rotating = event.pressed
+		elif event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_pick(event.position)
-		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			zoom = clampf(zoom + (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0), 5.0, 16.0)
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			zoom = clampf(zoom + float(_cfg("camera", "zoom_step", 1.0)) * (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0),
+				float(_cfg("camera", "zoom_min", 5.0)), float(_cfg("camera", "zoom_max", 16.0)))
+		return
+	if event is InputEventMouseMotion:
+		if rotating:
+			yaw = wrapf(yaw - event.relative.x * float(_cfg("camera", "yaw_per_pixel", 0.008)), -PI, PI)
+		return
+	# Movimento (M01): segurar a tecla repete o passo; soltar interrompe. Nada é enfileirado aqui.
+	if event is InputEventKey and MOVES.has(event.keycode) and not event.echo:
+		if event.pressed:
+			held[event.keycode] = true
+			tap_input = _held_input()
+			tap_pending = true
+		else:
+			held.erase(event.keycode)
 		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -178,8 +233,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		load_slot()
 	elif key == KEY_F8:
 		load_slot(true)
-	elif MOVES.has(key):
-		command("move", {"dx": MOVES[key].x, "dy": MOVES[key].y})
 	elif key == KEY_TAB:
 		command("target-nearest")
 	elif key == KEY_SPACE:
@@ -200,6 +253,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		send({"op": "restart"}, "restart")
 	elif key == KEY_ESCAPE:
 		get_tree().quit()
+
+func _held_input() -> Vector2i:
+	var input := Vector2i.ZERO
+	for key in held:
+		input += MOVES[key]
+	return Vector2i(clampi(input.x, -1, 1), clampi(input.y, -1, 1))
+
+# Gera, no máximo, um passo por vez: só com o host livre. Sem fila de movimentos a descartar.
+func _drive_movement(delta: float) -> void:
+	var input := _held_input()
+	if input == Vector2i.ZERO and tap_pending:
+		input = tap_input
+	var dir := Movement.direction(input, yaw)
+	if dir != blocked:
+		blocked = Vector2i.ZERO
+	var hero := entity(hero_id)
+	var can_send: bool = not broken and not hero_id.is_empty() and bridge.idle() and not hero.is_empty() and hero["alive"] and dir != blocked
+	if mover.tick(delta, dir, can_send):
+		tap_pending = false
+		last_step = dir
+		if command("move", {"dx": dir.x, "dy": dir.y}):
+			steps += 1
+		else:
+			stop_movement()
+	elif dir == Vector2i.ZERO:
+		tap_pending = false
 
 func _pick(screen: Vector2) -> void:
 	var hit: Variant = Plane(Vector3.UP, 0.5).intersects_ray(camera.project_ray_origin(screen), camera.project_ray_normal(screen))
@@ -261,8 +340,22 @@ func _make_view(e: Dictionary) -> Dictionary:
 	tag.font_size = 40
 	tag.pixel_size = 0.006
 	node.add_child(tag)
+	# Orientação (M01): só o personagem tem pivô com um "nariz" que aponta para onde ele anda.
+	var pivot: Node3D = null
+	if e["kind"] == "character":
+		pivot = Node3D.new()
+		var nose := MeshInstance3D.new()
+		var nose_mesh := BoxMesh.new()
+		nose_mesh.size = Vector3(0.16, 0.16, 0.3)
+		nose.mesh = nose_mesh
+		nose.material_override = _material(color.lightened(0.6))
+		nose.position = Vector3(0, body.position.y + 0.15, 0.34)
+		pivot.add_child(nose)
+		pivot.rotation.y = PI
+		node.add_child(pivot)
 	add_child(node)
-	return {"node": node, "body": body, "tag": tag, "color": color, "rest": body.position, "goal": cell_position(e)}
+	return {"node": node, "body": body, "tag": tag, "color": color, "rest": body.position, "goal": cell_position(e),
+		"pivot": pivot, "heading": PI}
 
 func _apply(events: Array) -> void:
 	for e in state["entities"]:
@@ -271,6 +364,9 @@ func _apply(events: Array) -> void:
 		if e["kind"] == "character" and hero_id.is_empty():
 			hero_id = e["id"]
 		var view: Dictionary = views[e["id"]]
+		var moved: Vector3 = cell_position(e) - view["goal"]
+		if view["pivot"] != null and moved.length() > 0.1 and moved.length() < 1.6:  # um passo; carregar um save não gira
+			view["heading"] = atan2(moved.x, moved.z)
 		view["goal"] = cell_position(e)
 		view["node"].visible = e["alive"]
 		view["tag"].text = "%s  %s/%s" % [e["id"], e["health"], e["maxHealth"]]
@@ -339,17 +435,26 @@ func _process(delta: float) -> void:
 		status_label.text = status_text()
 	if views.is_empty():
 		return
+	_drive_movement(delta)
+	var walk_speed := float(_cfg("movement", "visual_speed", 7.5))
+	var turn := minf(1.0, float(_cfg("movement", "turn_speed", 14.0)) * delta)
 	for view in views.values():
-		view["node"].position = view["node"].position.move_toward(view["goal"], WALK_SPEED * delta)
-	var offset := Vector3(0, zoom * 0.85, zoom * 0.7)
+		view["node"].position = view["node"].position.move_toward(view["goal"], walk_speed * delta)
+		if view["pivot"] != null:
+			view["pivot"].rotation.y = lerp_angle(view["pivot"].rotation.y, view["heading"], turn)
+	zoom_view = lerpf(zoom_view, zoom, minf(1.0, float(_cfg("camera", "zoom_smoothing", 10.0)) * delta))
+	var offset := _camera_offset()
 	var focus: Vector3 = views[hero_id]["node"].position
-	camera.position = camera.position.lerp(focus + offset, minf(1.0, 8.0 * delta))
+	camera.position = camera.position.lerp(focus + offset, minf(1.0, float(_cfg("camera", "follow_smoothing", 8.0)) * delta))
 	camera.look_at(camera.position - offset)
 	var target: Variant = entity(hero_id).get("target")
 	var marked := entity(target)
 	ring.visible = not marked.is_empty() and marked["alive"]
 	if ring.visible:
 		ring.position = views[target]["node"].position + Vector3(0, 0.05, 0)
+
+func _camera_offset() -> Vector3:
+	return Vector3(0, zoom_view * float(_cfg("camera", "height_ratio", 0.85)), zoom_view * float(_cfg("camera", "distance_ratio", 0.7))).rotated(Vector3.UP, yaw)
 
 func _build_world(width: int, height: int) -> void:
 	var light := DirectionalLight3D.new()
@@ -384,7 +489,7 @@ func _build_world(width: int, height: int) -> void:
 	camera.fov = 50.0
 	add_child(camera)
 	camera.current = true
-	camera.position = Vector3(1.5, zoom * 0.85, 1.5 + zoom * 0.7)
+	camera.position = Vector3(1.5, 0.0, 1.5) + _camera_offset()
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -421,7 +526,7 @@ func _build_hud() -> void:
 	log_label.modulate = Color(0.85, 0.85, 0.85)
 	box.add_child(log_label)
 	var help := Label.new()
-	help.text = "WASD/setas mover · Tab/clique alvo · Espaço atacar · 1-3 habilidades\nF equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F2 reconectar   [dados sintéticos]"
+	help.text = "WASD/setas mover (segure para andar) · botão direito+mouse gira a câmera · roda zoom\nTab/clique alvo · Espaço atacar · 1-3 habilidades · F equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F2 reconectar   [dados sintéticos]"
 	layer.add_child(help)
 	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 10)
 

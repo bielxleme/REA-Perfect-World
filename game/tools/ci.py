@@ -121,7 +121,8 @@ def main():
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
             robustness = ["--suite", "robustness", "--saves", client / "gui-saves.db", "--expected", client / "gui-recover-expected.json"]
-            for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"]), ("robustness", robustness)):
+            for name, extra in (("first", []), ("second", ["--appearance", client / "other-appearance.json"]), ("robustness", robustness),
+                                ("movement", ["--suite", "movement"])):  # LOTE-044: movimento contínuo e câmera
                 step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
                                        "--report", client / f"godot-{name}.json", *extra])
             step("client-godot-check", [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"])

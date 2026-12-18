@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.62-lot044 — Movimento contínuo e câmera
+
+- cliente Godot: WASD/setas com movimento contínuo e cadência por tempo (independente de FPS), sem vantagem na diagonal, relativo à câmera; câmera em terceira pessoa com seguimento suave, giro pelo botão direito e zoom com limites; configuração em `client/controls.json`;
+- sem fila nem reenvio; foco perdido, host incerto/indisponível e F2 descartam o movimento; Core, contratos e `rea.client 0.2.0` inalterados;
+- nova suíte `--suite movement` integrada à CI (232 verificações); aceitação humana `PENDING`. [Registro](history/LOT-044-CONSOLIDATION.md).
+
 ## v0.1.61-lot043 — Estratégia híbrida de desenvolvimento
 
 - separadas Frente A (investigação e validação autorizada) e Frente B (RPG próprio progressivo sobre B1–B5);

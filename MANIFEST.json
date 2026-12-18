@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.61-lot043",
+  "documentationVersion": "0.1.62-lot044",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -420,6 +420,14 @@
       "sha256": "C4857452B5BAB127EDA7002AD8A5E15E63101A79FA9EFD6F7BD14CBAB8DD04A9",
       "result": "CONTEXTUAL_RECOVERY / DOCUMENTATION_ONLY: ten monetization and offline-first stages, formalized as REQ-MON-001 through REQ-MON-014 without implementation authorization.",
       "auditPath": "history/LOT-042-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-054",
+      "kind": "lot-044-owner-authorization-continuous-movement-camera",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-18",
+      "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: continuous grid movement and third-person camera in the synthetic graphical client; Core and contracts unchanged; human acceptance PENDING.",
+      "auditPath": "history/LOT-044-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -798,6 +806,14 @@
       "status": "LOCAL_CONSOLIDATED / NOT_AUTHORIZED_TO_IMPLEMENT",
       "evidencePath": "history/LOT-043-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-043-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-044",
+      "scope": "Front B first playable evolution: continuous movement and third-person camera in the synthetic graphical client",
+      "source": "SRC-054",
+      "status": "LOCAL_CONSOLIDATED / VERIFIED_WITH_CAVEATS / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-044-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-044-CONSOLIDATION.md"
     }
   ],
   "decisions": [
