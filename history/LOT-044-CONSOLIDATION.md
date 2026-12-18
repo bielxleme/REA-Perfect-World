@@ -1,6 +1,6 @@
 # LOTE-044 — Movimento contínuo e câmera (Frente B)
 
-**Estado:** `IMPLEMENTED / VERIFIED_WITH_CAVEATS` · aceitação humana `PENDING`
+**Estado:** `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Versão:** `v0.1.62-lot044`
 **Base:** `v0.1.61-lot043`, commit `dc03f5f85f159460ce9f7e4c3c48fba65312a2c7`.
 **Fonte:** `SRC-054`, autorização explícita do proprietário. Primeira evolução jogável da Frente B (DEC-026/027; estratégia do LOTE-043), com conteúdo original/sintético.
@@ -29,7 +29,13 @@
 - Não testado em máquina com tela, gamepad ou taxa de quadros variável real; o teste de FPS usa limite de taxa no próprio cliente.
 - Fora do escopo: terreno definitivo, colisão avançada, B6, monetização, multiplayer, Frente A.
 
-## Roteiro curto de validação humana (pendente)
+## Aceitação humana final registrada
+
+O proprietário confirmou MH01–MH09 e aprovou a fluidez visual resultante do R1. A revalidação reproduzível do R1 passou, e a suíte `movement` registrou **2.399 verificações, 0 divergências**. Esta é evidência de aceite humano e de execução previamente realizada; esta consolidação não reexecuta a CI.
+
+Permanece uma ressalva explícita: a alternância rápida entre direções WASD ainda é percebida como um pouco lenta. Portanto, a responsividade estrutural **não** é declarada plenamente resolvida.
+
+## Roteiro curto de validação humana (histórico concluído)
 
 1. Abrir o jogo com o comando de `game/README.md` (perfil Econômico).
 2. Segurar **D**: o herói anda de forma contínua; soltar: para na célula atual.
@@ -39,6 +45,18 @@
 6. Trocar de janela (Alt+Tab) segurando uma tecla: o herói para.
 7. Conferir que Tab/clique (alvo), Espaço (ataque), F5/F9/F8 e Esc continuam funcionando.
 8. Registrar a impressão (cadência, câmera, conforto) como aceite ou ajustes em `client/controls.json`.
+
+O roteiro acima foi concluído nas etapas MH01–MH09; não constitui autorização para nova alteração funcional.
+
+## Continuidade aprovada: LOTE-045
+
+`LOTE-045` fica registrado como `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`, destinado a tratar a responsividade estrutural sem reabrir o aceite do LOTE-044. O escopo aprovado é dividido em:
+
+1. **A — Movimentação espacial livre.**
+2. **B — Terreno, gravidade e colisões.**
+3. **C — Primeiro cenário experimental original.**
+
+As três frentes exigem autorização própria de implementação. O LOTE-044/R1 não antecipa terreno, colisões, cenário, B6, monetização, multiplayer, Frente A ou gates.
 
 ## Preservações
 

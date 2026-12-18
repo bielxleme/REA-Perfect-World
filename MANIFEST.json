@@ -426,7 +426,7 @@
       "kind": "lot-044-owner-authorization-continuous-movement-camera",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-18",
-      "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: continuous grid movement and third-person camera in the synthetic graphical client; Core and contracts unchanged; human acceptance PENDING.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: continuous grid movement and third-person camera in the synthetic graphical client; Core and contracts unchanged; MH01–MH09 and visual fluidity accepted, with the rapid WASD-switching caveat preserved.",
       "auditPath": "history/LOT-044-CONSOLIDATION.md"
     },
     {
@@ -434,7 +434,7 @@
       "kind": "lot-044-r1-owner-authorization-movement-fluidity",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-18",
-      "result": "IMPLEMENTED / TESTS_BLOCKED: client-only fluidity fix; Core and contracts unchanged; tests blocked by host RAM; human acceptance PENDING.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: client-only fluidity fix; Core and contracts unchanged; reproducible CI PASS and movement suite 2,399 checks / 0 divergences recorded; rapid WASD switching remains slightly slow and is not declared fully resolved.",
       "auditPath": "history/LOT-044-R1-FLUIDITY.md"
     }
   ],
@@ -819,9 +819,17 @@
       "id": "LOT-044",
       "scope": "Front B first playable evolution: continuous movement and third-person camera in the synthetic graphical client",
       "source": "SRC-054",
-      "status": "LOCAL_CONSOLIDATED / VERIFIED_WITH_CAVEATS / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-044-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-044-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-044-R1",
+      "scope": "Documentary closure of client-only movement-fluidity refinement and recorded human acceptance",
+      "source": "SRC-055",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
+      "evidencePath": "history/LOT-044-R1-FLUIDITY.md",
+      "checkpointPath": "history/LOT-044-R1-FLUIDITY.md"
     }
   ],
   "decisions": [

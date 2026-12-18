@@ -221,7 +221,7 @@
 - [Estratégia híbrida de desenvolvimento — LOTE-043](governance/roadmap/LOT-043-HYBRID-DEVELOPMENT-STRATEGY.md)
 - [Consolidação LOTE-043](history/LOT-043-CONSOLIDATION.md)
 - [Consolidação LOTE-044 (movimento contínuo e câmera; roteiro de validação humana)](history/LOT-044-CONSOLIDATION.md)
-- [LOTE-044-R1 (fluidez e resposta direcional do movimento; testes bloqueados por RAM)](history/LOT-044-R1-FLUIDITY.md)
+- [LOTE-044-R1 (fluidez e resposta direcional; aceite humano e CI registrados com ressalva de WASD)](history/LOT-044-R1-FLUIDITY.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)

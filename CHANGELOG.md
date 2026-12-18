@@ -1,9 +1,10 @@
 # Changelog
 
-## Não lançado — LOTE-044-R1: fluidez do movimento
+## v0.1.62-lot044 — Encerramento documental R1: fluidez do movimento
 
 - cliente Godot: velocidade visual derivada da cadência, pedido do passo com antecedência (latência do IPC medida), dívida de tempo sem preço por direção; `visual_speed` removido de `controls.json`; Core e contratos inalterados;
-- suíte `movement` ampliada, **não executada** (RAM abaixo do piso do perfil Econômico); sem push, tag `v0.1.62-lot044` intacta. [Registro](history/LOT-044-R1-FLUIDITY.md).
+- bloqueio inicial de RAM preservado como histórico; revalidação posterior `CI --reproducible` `PASS` e suíte `movement` com 2.399 verificações, 0 divergências; MH01–MH09 e fluidez visual aprovadas pelo proprietário;
+- estado final `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`: alternância rápida WASD ainda um pouco lenta; responsividade estrutural segue para o LOTE-045, `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT` (A movimento espacial livre; B terreno/gravidade/colisões; C cenário experimental original). [Registro](history/LOT-044-R1-FLUIDITY.md).
 
 ## v0.1.62-lot044 — Movimento contínuo e câmera
 

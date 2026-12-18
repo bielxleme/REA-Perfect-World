@@ -1,12 +1,16 @@
 # LOTE-044-R1 — Fluidez e resposta direcional do movimento
 
-**Estado:** `IMPLEMENTED / TESTS_BLOCKED (RAM do host abaixo do piso do perfil Econômico)` · nova aceitação humana `PENDING`
+**Estado:** `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.62-lot044` (tag existente, não movida), commit `ada0046`. Sem push.
 **Fonte:** `SRC-055`, autorização do proprietário (18/12/2026), após as validações MH01–MH09.
 
 ## Validação humana registrada
 
 MH01–MH09 **aprovadas**, com ressalva: movimento visual entrecortado, pequenos saltos e baixa responsividade em mudanças rápidas de direção. O estado "aprovado" das nove etapas não é alterado; a ressalva é o objeto deste lote.
+
+Após a correção R1, o proprietário aprovou a fluidez visual. A execução previamente realizada de `CI --reproducible` registrou `PASS`; a suíte `movement` registrou **2.399 verificações e 0 divergências**. Esta consolidação apenas registra essas evidências, sem repetir CI ou testes.
+
+**Ressalva remanescente:** a alternância rápida entre WASD continua um pouco lenta. Ela não invalida o aceite com ressalvas, mas impede declarar a responsividade plenamente resolvida.
 
 ## Causa (análise do código, não medição em tela)
 
@@ -26,9 +30,13 @@ Combinação de três fatores, nenhum deles na grade em si:
 ## Testes
 
 - Suíte `movement` ampliada: toque rápido não vence a cadência; simulação de IPC (10, 40 e 70 ms) a 60 FPS com troca de direção a cada 2 s, exigindo ≤ 6 % de quadros parado, resposta a troca ≤ 1,5 passo e seguidor que nunca ultrapassa o destino.
-- **Não executados.** O perfil Econômico exige 2.048 MiB livres para começar; o host tinha 0,7–1,0 GiB (navegador, WebView e VM). Foram feitas 12 tentativas em ~6 min, todas `BLOCKED` (exit 75), sem flexibilizar a contenção. Resultados, contagem de verificações e CI completa: `PENDING` até haver RAM livre.
+- **Bloqueio histórico recuperado.** O perfil Econômico exigiu 2.048 MiB livres e 12 tentativas iniciais ficaram `BLOCKED` (exit 75), sem flexibilizar a contenção. Posteriormente, a revalidação `CI --reproducible` foi aprovada e a suíte `movement` alcançou 2.399 verificações, 0 divergências. O bloqueio histórico permanece registrado, mas não é mais o estado final do R1.
 - A análise acima vem da leitura do código e não de medição; a confirmação é a nova validação humana.
 
 ## Para testar de novo
 
 Comando de execução em `game/README.md`; segurar D, depois alternar D/S/A rapidamente (diagonais incluídas) e girar a câmera.
+
+## Encaminhamento aprovado para LOTE-045
+
+`PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`. A responsividade estrutural passa a ser tratada em três frentes: **A** movimentação espacial livre; **B** terreno, gravidade e colisões; **C** primeiro cenário experimental original. Este R1 não declara a responsividade resolvida nem autoriza qualquer implementação dessas frentes.

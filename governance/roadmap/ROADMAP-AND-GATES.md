@@ -9,6 +9,8 @@
 
 **Ordem recomendada da Frente B:** movimento/câmera → terreno/colisão/cenário original → personagens/criaturas/combate → habilidades/equipamentos/progressão → NPCs/missões/drops → primeira região jogável completa.
 
+> **Atualização LOTE-044-R1 (`SRC-055`, documental):** MH01–MH09 e a fluidez visual foram aceitas; CI reproduzível e suíte `movement` foram aprovadas, com a ressalva de alternância rápida WASD ainda um pouco lenta. A responsividade estrutural não é declarada resolvida. O `LOTE-045` permanece `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`: A movimento espacial livre; B terreno, gravidade e colisões; C primeiro cenário experimental original. Não altera gates, Frente A, B6 ou autorização de implementação.
+
 ## 1. Sequência após o LOTE-035
 
 ```

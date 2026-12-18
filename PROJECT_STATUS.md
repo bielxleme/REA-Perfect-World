@@ -26,11 +26,11 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-044-R1 — fluidez do movimento (18/12/2026)
 
-`IMPLEMENTED / TESTS_BLOCKED`. MH01–MH09 aprovadas com ressalva de fluidez e responsividade; causa: velocidade visual acima da cadência, latência do IPC e preço por direção. Correção só no cliente; testes pendentes por RAM; nova aceitação humana `PENDING`. [Registro](history/LOT-044-R1-FLUIDITY.md).
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. MH01–MH09 e a fluidez visual foram aprovadas; `CI --reproducible` do R1 passou e a suíte `movement` registrou 2.399 verificações, 0 divergências. A alternância rápida WASD ainda é um pouco lenta; responsividade plena permanece pendente para o `LOTE-045` (`PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`): A movimentação espacial livre, B terreno/gravidade/colisões, C primeiro cenário experimental original. [Registro](history/LOT-044-R1-FLUIDITY.md).
 
 ## LOTE-044 — movimento contínuo e câmera (18/12/2026, documentação `0.1.62-lot044`)
 
-`IMPLEMENTED / VERIFIED_WITH_CAVEATS`; aceitação humana `PENDING`. Primeira entrega jogável da Frente B: movimento contínuo (passo em grade, cadência por tempo, sem fila), câmera em terceira pessoa com giro e zoom, configuração em `game/client/controls.json`. Core, contratos e `rea.client 0.2.0` inalterados; suíte `movement` na CI; terreno, colisão avançada, B6, monetização, multiplayer e Frente A seguem fora de escopo. [Registro e roteiro de validação](history/LOT-044-CONSOLIDATION.md).
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Primeira entrega jogável da Frente B: movimento contínuo (passo em grade, cadência por tempo, sem fila), câmera em terceira pessoa com giro e zoom, configuração em `game/client/controls.json`. Core, contratos e `rea.client 0.2.0` inalterados; aceite MH01–MH09 e fluidez visual registrados. Terreno, colisão avançada, B6, monetização, multiplayer e Frente A seguem fora de escopo; a ressalva de alternância rápida WASD é encaminhada ao LOTE-045. [Registro](history/LOT-044-CONSOLIDATION.md).
 
 ## LOTE-041-P06 — aceitação humana do cliente gráfico (18/12/2026, documentação `0.1.59-lot041-p06`)
 
