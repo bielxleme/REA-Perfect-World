@@ -26,7 +26,7 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-045-A — movimentação espacial livre (18/12/2026, documentação `0.1.63-lot045a`)
 
-`AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Core em ticks fixos e inteiros, fora da grade; contratos `rea.scenario`/`rea.result`/`rea.client 0.3.0` e `rea.save 0.2.0` novos, com os anteriores preservados; migração explícita de saves para outro slot, com backup; cliente com previsão só do próprio movimento. Intervalo de 1 s e alcance euclidiano seguem `EXPERIMENTAL`. A ressalva de alternância rápida WASD depende da validação humana. 045-B e 045-C não autorizados. [Registro](history/LOT-045-A-CONSOLIDATION.md).
+`HUMAN_ACCEPTANCE_RECORDED / AUTOMATED_VALIDATION_PASSED`. O proprietário registrou aceite geral: “Agora ficou excelente, sem observações adicionais”. Core em ticks fixos e inteiros, fora da grade; contratos `rea.scenario`/`rea.result`/`rea.client 0.3.0` e `rea.save 0.2.0` novos, com os anteriores preservados; migração explícita de saves para outro slot, com backup; cliente com previsão só do próprio movimento. Não há resultados individuais adicionais para MA01–MA09. Intervalo de 1 s e alcance euclidiano seguem `EXPERIMENTAL`; 045-B e 045-C não autorizados. [Registro](history/LOT-045-A-CONSOLIDATION.md).
 
 ## LOTE-044-R1 — fluidez do movimento (18/12/2026)
 

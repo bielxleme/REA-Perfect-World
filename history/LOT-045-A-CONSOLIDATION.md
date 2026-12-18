@@ -1,6 +1,6 @@
 # LOTE-045-A — Movimentação espacial livre (Frente B)
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / AUTOMATED_VALIDATION_PASSED`
 **Versão:** `v0.1.63-lot045a`
 **Base:** `v0.1.62-lot044`, commit `dbfc312e15d83a23a862d8d98f6d18b3ebf11b4d`.
 **Fonte:** `SRC-056`, aprovação explícita das decisões 1–5 com oito ajustes obrigatórios (18/12/2026). Conteúdo original e sintético; nada aqui é dado, regra ou constante do Perfect World.
@@ -73,7 +73,13 @@ Nenhuma dependência nova; Godot `4.7.2` padrão, sem Godot .NET.
 - A migração recusa um slot cuja revisão mais nova está estragada: recupere-o antes no cliente de grade (F8, F5). O histórico antigo fica só no save original.
 - Altura, terreno, colisão entre corpos, perseguição e cenário novo não fazem parte deste lote (045-B e 045-C, `NOT_AUTHORIZED_TO_IMPLEMENT`).
 
-## Roteiro de validação humana (`PENDING`)
+## Validação humana geral registrada
+
+O proprietário declarou: **“Agora ficou excelente, sem observações adicionais”.** O aceite é geral para o LOTE-045-A e encerra a pendência humana deste lote.
+
+Não foram fornecidos resultados individuais, medições novas ou evidências por item para MA01–MA09. Portanto, este registro não atribui aprovação, valores ou comportamento específico a cada etapa do roteiro; as evidências automatizadas e suas limitações permanecem as já documentadas acima.
+
+## Roteiro de validação humana (histórico concluído)
 
 Abrir como em `game/README.md`. O perfil Econômico encerra o jogo em 900 s; salve (F5) antes.
 
@@ -86,7 +92,7 @@ Abrir como em `game/README.md`. O perfil Econômico encerra o jogo em 900 s; sal
 7. **MA07 — Combate.** Tab ou clique escolhe o alvo. Espaço perto: ataca e pode andar enquanto espera; apertar de novo em menos de 1 s mostra `NOT_READY`.
 8. **MA08 — Saves.** F5, ande, F9: volta ao ponto salvo. Com um save antigo em `quick` e o slot `field` ainda vazio, F7 o converte; o original continua abrindo no cliente de grade.
 9. **MA09 — Latência.** Compare os dois números da linha de estado: "resposta visual" e "Core".
-10. Registre a impressão de cada item como aceite ou ajuste.
+10. Registrar a impressão de cada item como aceite ou ajuste, quando houver evidência individual disponível.
 
 ## Preservações
 

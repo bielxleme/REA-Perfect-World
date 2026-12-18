@@ -442,7 +442,7 @@
       "kind": "lot-045-a-owner-authorization-free-spatial-movement",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-18",
-      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: fixed-tick integer spatial Core, versioned contracts, explicit save migration and predicted client movement; earlier contracts and saves preserved; combat interval and Euclidean range remain EXPERIMENTAL.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / AUTOMATED_VALIDATION_PASSED: general owner acceptance recorded without individual MA01–MA09 results or new measurements; fixed-tick integer spatial Core, versioned contracts, explicit save migration and predicted client movement; earlier contracts and saves preserved; combat interval and Euclidean range remain EXPERIMENTAL.",
       "auditPath": "history/LOT-045-A-CONSOLIDATION.md"
     }
   ],
@@ -843,7 +843,7 @@
       "id": "LOT-045-A",
       "scope": "Front B free spatial movement: fixed-tick Core, rea.scenario/result/client 0.3.0, rea.save 0.2.0 with explicit migration, predicted client",
       "source": "SRC-056",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / AUTOMATED_VALIDATION_PASSED",
       "evidencePath": "history/LOT-045-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-045-A-CONSOLIDATION.md"
     }

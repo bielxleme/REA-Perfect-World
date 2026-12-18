@@ -5,7 +5,7 @@
 - Core: espaço contínuo em inteiros e ticks fixos (30/s, 256 direções, resto exato), sem relógio; combate do B2 com intervalo de 1 s e alcance euclidiano `EXPERIMENTAL`; fórmulas inalteradas;
 - contratos novos `rea.scenario`/`rea.result`/`rea.client 0.3.0` e `rea.save 0.2.0`; os anteriores, seus resultados e saves preservados; migração explícita para outro slot (F7 ou `Rea.SaveTool migrate`), com backup conferido e transação; segmentos de 15 min;
 - cliente: movimento livre com previsão da posição do próprio personagem, um pedido em trânsito, sem reenvio; latências visual e do Core medidas à parte; cliente de grade mantido em `main.tscn`;
-- validação automatizada aprovada; aceitação humana `PENDING`. [Registro](history/LOT-045-A-CONSOLIDATION.md).
+- validação automatizada aprovada; aceite humano geral registrado como “Agora ficou excelente, sem observações adicionais”, sem inventar resultados individuais para MA01–MA09; limitações e regras `EXPERIMENTAL` preservadas. [Registro](history/LOT-045-A-CONSOLIDATION.md).
 
 ## v0.1.62-lot044 — Encerramento documental R1: fluidez do movimento
 
