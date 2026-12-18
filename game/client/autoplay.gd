@@ -384,7 +384,60 @@ func _movement() -> void:
 	tap.step_ms = step_ms
 	_expect(tap.tick(0.016, Vector2i(1, 0), true) and not tap.tick(0.016, Vector2i(1, 0), true), "um toque gera um passo na hora")
 	tap.tick(0.016, Vector2i.ZERO, true)
-	_expect(tap.tick(0.016, Vector2i(1, 0), true), "soltar rearma o próximo toque")
+	_expect(not tap.tick(0.016, Vector2i(1, 0), true), "soltar não perdoa a dívida: toques rápidos não vencem a cadência")
+	for i in 20:
+		tap.tick(0.016, Vector2i.ZERO, true)  # 320 ms soltado > um passo
+	_expect(tap.tick(0.016, Vector2i(1, 0), true), "passada a cadência, o próximo toque sai na hora")
+
+	# LOTE-044-R1: fluidez. Simula o IPC (resposta após `latency` ms) e o seguidor visual a 60 FPS.
+	var flow := {}
+	for latency in [10.0, 40.0, 70.0]:
+		var m := Movement.new()
+		m.step_ms = step_ms
+		m.latency_ms = latency
+		var pos := Vector3(0.5, 0, 0.5)
+		var goal := pos
+		var reply_at := -1.0
+		var busy := false
+		var idle_frames := 0
+		var frames := 0
+		var cells := 0
+		var changes := []  # espera até o primeiro passo na nova direção
+		var dirs := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1)]
+		var now := 0.0
+		var dir_index := 0
+		var change_at := -1.0
+		for f in 60 * 12:
+			now += 1000.0 / 60.0
+			if f > 0 and f % 120 == 0:  # troca de direção a cada 2 s, no meio do movimento
+				dir_index = (dir_index + 1) % dirs.size()
+				change_at = now
+			var dir: Vector2i = dirs[dir_index]
+			if busy and now >= reply_at:
+				busy = false
+			if m.tick(1.0 / 60.0, dir, not busy):
+				busy = true
+				reply_at = now + latency
+				goal += Vector3(dir.x, 0, dir.y)
+				cells += 1
+				if change_at >= 0.0:
+					changes.append(now - change_at)
+					change_at = -1.0
+			var before := pos
+			pos = Movement.follow(pos, goal, m.cells_per_second(), 1.0 / 60.0)
+			_expect(pos.distance_to(goal) <= before.distance_to(goal) + 0.0001, "o seguidor nunca se afasta nem ultrapassa o destino")
+			if f > 30:
+				frames += 1
+				if pos.is_equal_approx(goal):
+					idle_frames += 1
+		var worst := 0.0
+		for c in changes:
+			worst = maxf(worst, c)
+		var rest := float(idle_frames) / frames
+		flow["lat%d" % int(latency)] = {"idle_ratio": snappedf(rest, 0.001), "worst_turn_ms": snappedf(worst, 0.1), "cells": cells}
+		_expect(rest <= 0.06, "fluidez com IPC de %d ms: parado em %.1f%% dos quadros" % [latency, rest * 100.0])
+		_expect(worst <= step_ms * 1.5 + 20.0, "resposta à troca de direção com IPC de %d ms: %.0f ms" % [latency, worst])
+	counts["flow"] = flow
 
 	# Com o host: tocar, segurar, soltar.
 	await _press(KEY_R)

@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançado — LOTE-044-R1: fluidez do movimento
+
+- cliente Godot: velocidade visual derivada da cadência, pedido do passo com antecedência (latência do IPC medida), dívida de tempo sem preço por direção; `visual_speed` removido de `controls.json`; Core e contratos inalterados;
+- suíte `movement` ampliada, **não executada** (RAM abaixo do piso do perfil Econômico); sem push, tag `v0.1.62-lot044` intacta. [Registro](history/LOT-044-R1-FLUIDITY.md).
+
 ## v0.1.62-lot044 — Movimento contínuo e câmera
 
 - cliente Godot: WASD/setas com movimento contínuo e cadência por tempo (independente de FPS), sem vantagem na diagonal, relativo à câmera; câmera em terceira pessoa com seguimento suave, giro pelo botão direito e zoom com limites; configuração em `client/controls.json`;

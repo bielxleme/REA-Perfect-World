@@ -428,6 +428,14 @@
       "reviewedOn": "2026-12-18",
       "result": "IMPLEMENTED / VERIFIED_WITH_CAVEATS: continuous grid movement and third-person camera in the synthetic graphical client; Core and contracts unchanged; human acceptance PENDING.",
       "auditPath": "history/LOT-044-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-055",
+      "kind": "lot-044-r1-owner-authorization-movement-fluidity",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-18",
+      "result": "IMPLEMENTED / TESTS_BLOCKED: client-only fluidity fix; Core and contracts unchanged; tests blocked by host RAM; human acceptance PENDING.",
+      "auditPath": "history/LOT-044-R1-FLUIDITY.md"
     }
   ],
   "provenance": {

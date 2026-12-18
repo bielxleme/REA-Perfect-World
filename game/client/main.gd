@@ -38,6 +38,7 @@ var controls := {}
 var mover := Movement.new()
 var held := {}           # teclas de movimento seguradas
 var tap_input := Vector2i.ZERO
+var move_sent_ms := 0   # instante do último passo pedido (mede a latência do IPC)
 var tap_pending := false  # toque rápido: um passo mesmo que a tecla seja solta antes do próximo quadro
 var blocked := Vector2i.ZERO  # direção recusada pelo Core: não é repetida enquanto a direção não mudar
 var last_step := Vector2i.ZERO
@@ -60,6 +61,7 @@ func _ready() -> void:
 	appearance = _read_json(options.get("appearance", "res://appearance.json"))
 	controls = _read_json(options.get("controls", "res://controls.json"))
 	mover.step_ms = float(_cfg("movement", "step_ms", 180.0))
+	mover.max_lead = float(_cfg("movement", "max_lead", 0.35))
 	zoom = float(_cfg("camera", "zoom", zoom))
 	zoom_view = zoom
 	dotnet = options.get("dotnet", OS.get_environment("REA_DOTNET"))
@@ -123,6 +125,9 @@ func _on_outcome(outcome: Dictionary) -> void:
 				_fail("Core indisponível: " + outcome["reason"])
 
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
+	if tag == "move" and not late and move_sent_ms > 0:
+		mover.note_latency(float(Time.get_ticks_msec() - move_sent_ms))  # mede o IPC para antecipar o próximo pedido
+		move_sent_ms = 0
 	if late:
 		_note("resposta tardia do Core aplicada (%s)" % tag)
 	if not reply["ok"]:
@@ -275,6 +280,7 @@ func _drive_movement(delta: float) -> void:
 		last_step = dir
 		if command("move", {"dx": dir.x, "dy": dir.y}):
 			steps += 1
+			move_sent_ms = Time.get_ticks_msec()
 		else:
 			stop_movement()
 	elif dir == Vector2i.ZERO:
@@ -436,10 +442,10 @@ func _process(delta: float) -> void:
 	if views.is_empty():
 		return
 	_drive_movement(delta)
-	var walk_speed := float(_cfg("movement", "visual_speed", 7.5))
+	var cruise := mover.cells_per_second()  # LOTE-044-R1: velocidade visual = cadência, sem folga que cause para-e-anda
 	var turn := minf(1.0, float(_cfg("movement", "turn_speed", 14.0)) * delta)
 	for view in views.values():
-		view["node"].position = view["node"].position.move_toward(view["goal"], walk_speed * delta)
+		view["node"].position = Movement.follow(view["node"].position, view["goal"], cruise, delta)
 		if view["pivot"] != null:
 			view["pivot"].rotation.y = lerp_angle(view["pivot"].rotation.y, view["heading"], turn)
 	zoom_view = lerpf(zoom_view, zoom, minf(1.0, float(_cfg("camera", "zoom_smoothing", 10.0)) * delta))

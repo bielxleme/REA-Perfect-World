@@ -1,5 +1,5 @@
 {
-  "movement": { "step_ms": 180, "visual_speed": 7.5, "turn_speed": 14.0 },
+  "movement": { "step_ms": 180, "max_lead": 0.35, "turn_speed": 14.0 },
   "camera": {
     "rotate_button": "right",
     "yaw_per_pixel": 0.008,

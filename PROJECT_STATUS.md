@@ -24,6 +24,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
 
+## LOTE-044-R1 — fluidez do movimento (18/12/2026)
+
+`IMPLEMENTED / TESTS_BLOCKED`. MH01–MH09 aprovadas com ressalva de fluidez e responsividade; causa: velocidade visual acima da cadência, latência do IPC e preço por direção. Correção só no cliente; testes pendentes por RAM; nova aceitação humana `PENDING`. [Registro](history/LOT-044-R1-FLUIDITY.md).
+
 ## LOTE-044 — movimento contínuo e câmera (18/12/2026, documentação `0.1.62-lot044`)
 
 `IMPLEMENTED / VERIFIED_WITH_CAVEATS`; aceitação humana `PENDING`. Primeira entrega jogável da Frente B: movimento contínuo (passo em grade, cadência por tempo, sem fila), câmera em terceira pessoa com giro e zoom, configuração em `game/client/controls.json`. Core, contratos e `rea.client 0.2.0` inalterados; suíte `movement` na CI; terreno, colisão avançada, B6, monetização, multiplayer e Frente A seguem fora de escopo. [Registro e roteiro de validação](history/LOT-044-CONSOLIDATION.md).
