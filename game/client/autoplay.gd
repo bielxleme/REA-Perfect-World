@@ -296,8 +296,14 @@ func _robustness() -> void:
 
 	# Host encerra sem pedido pendente: detectado sem nada incerto.
 	await _connect("exit-after@2")
-	await _press(KEY_RIGHT)
+	# Sem esperar o canal ficar livre: o fim do processo pode ser visto no mesmo quadro da resposta.
+	shown = _state()
+	_tap(KEY_RIGHT)
+	_key(KEY_RIGHT, false)  # toque: um passo só
 	_expect(await _until(_status(Bridge.Status.UNAVAILABLE), 5000) and main.uncertain.is_empty(), "encerramento ocioso detectado")
+	await _wait_settled()
+	_verify()
+	_expect(_state() != shown, "a resposta anterior ao encerramento foi aplicada")
 
 	# F2: sessão nova no estado inicial; o slot "fresh" já existe e esta sessão não o conhece.
 	main.bridge.timeout_ms = 5000

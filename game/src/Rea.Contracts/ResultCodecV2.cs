@@ -110,6 +110,9 @@ public static class ResultCodecV2
         RpgError.UnknownAttack => "UNKNOWN_ATTACK", // só no contrato 0.6.0
         RpgError.AttackNotKnown => "ATTACK_NOT_KNOWN", // só no contrato 0.6.0
         RpgError.NoLineOfSight => "NO_LINE_OF_SIGHT", // só no contrato 0.6.0
+        RpgError.UnknownAbility => "UNKNOWN_ABILITY", // só no contrato 0.7.0
+        RpgError.AbilityNotKnown => "ABILITY_NOT_KNOWN", // só no contrato 0.7.0
+        RpgError.OnCooldown => "ON_COOLDOWN", // só no contrato 0.7.0
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -233,6 +236,28 @@ public static class ResultCodecV2
                 writer.WriteString("stage", e.Stage);
                 writer.WriteNumber("until", e.Until);
                 OptionalString(writer, "reason", e.Reason);
+                break;
+            case Invoked e:
+                Head(writer, "ability", e);
+                writer.WriteString("target", e.TargetId);
+                writer.WriteString("ability", e.AbilityId);
+                writer.WriteString("stage", e.Stage);
+                writer.WriteNumber("until", e.Until);
+                OptionalString(writer, "reason", e.Reason);
+                break;
+            case Affected e:
+                Head(writer, "affected", e);
+                writer.WriteString("target", e.TargetId);
+                writer.WriteString("ability", e.AbilityId);
+                writer.WriteNumber("index", e.Index);
+                writer.WriteString("effect", e.Kind.ToString().ToLowerInvariant());
+                writer.WriteNumber("stacks", e.Stacks);
+                writer.WriteNumber("until", e.Until);
+                break;
+            case Faded e:
+                Head(writer, "faded", e);
+                writer.WriteString("ability", e.AbilityId);
+                writer.WriteNumber("index", e.Index);
                 break;
             case Disengaged e:
                 Head(writer, "disengaged", e);

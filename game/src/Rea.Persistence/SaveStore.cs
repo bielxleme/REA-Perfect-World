@@ -136,6 +136,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-combat",
             (payload, source) => SpatialMigration.ToCombat(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionBehaviour);
 
+    /// <summary>
+    /// Leva um save com ciclo de ataque (0.5.0, LOTE-047-A) para outro slot, no mesmo cenário com habilidades
+    /// (<paramref name="target"/>, 0.7.0), com backup antes; o original não é alterado.
+    /// </summary>
+    public Migrated MigrateToAbilities(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-abilities",
+            (payload, source) => SpatialMigration.ToAbilities(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionCombat);
+
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string sourceVersion)
     {

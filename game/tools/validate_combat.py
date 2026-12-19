@@ -21,24 +21,40 @@ class Fighting(Autonomy):
         super().__init__(scenario, bodies, alive, random, minds, targets)
         self.profiles = {a["id"]: a for a in scenario["attacks"]}
         self.armed = {e["id"]: e["attacks"] for e in scenario["entities"]}
-        self.fighters = {name: fresh_fighter() for name in self.ids} if fighters is None else {
+        self.fighters = {name: self.blank() for name in self.ids} if fighters is None else {
             name: dict(f, order=None if f["order"] is None else dict(f["order"])) for name, f in fighters.items()}
         self.swings, self.struck = [], []
 
+    # Pontos que validate_abilities (LOTE-047-B) troca.
+
+    def blank(self, life=0, order=None, old=None):
+        return fresh_fighter(life, order)
+
+    def record(self, *stage):
+        self.swings.append(stage)
+
+    def basic_hit(self, tick, name, target):
+        self.random.below(1)  # a variação do dano do rea.synthetic.basic tem um só valor
+        if self.config[name]:
+            self.events.append((tick + 1, "damaged", name, target))
+        else:
+            self.struck.append((tick + 1, name, target))
+        self.after_hit(tick, name, target)
+
     def swing(self, tick, name, stage, until, reason):
         f = self.fighters[name]
-        self.swings.append((tick + 1, "swung", name, f["target"], f["attack"], stage, until, reason))
+        self.record(tick + 1, "swung", name, f["target"], f["attack"], stage, until, reason)
 
     def kill(self, tick, by):
         fallen = super().kill(tick, by)
         for name in fallen:
-            self.fighters[name] = fresh_fighter(self.fighters[name]["life"])
+            self.fighters[name] = self.blank(self.fighters[name]["life"])
         return fallen
 
     def rise(self, tick, name):
         super().rise(tick, name)
         if name in self.alive:
-            self.fighters[name] = fresh_fighter(self.fighters[name]["life"] + 1)
+            self.fighters[name] = self.blank(self.fighters[name]["life"] + 1)
 
     def act(self, tick, index, name):
         if name not in self.alive or self.fighters[name]["stage"] == "none":
@@ -57,30 +73,31 @@ class Fighting(Autonomy):
     def can_hit(self, a, b, distance):
         return squared(a, b) <= distance ** 2 and line_of_sight(self.terrain, a, b)
 
+    def miss(self, name, target, life, distance):
+        body, prey = self.bodies[name], self.bodies[target]
+        return ("respawned" if self.fighters[target]["life"] != life
+                else "defeated" if target not in self.alive or self.kind[target] == self.kind[name]
+                else "range" if squared(body, prey) > distance ** 2
+                else "sight" if not line_of_sight(self.terrain, body, prey) else None)
+
     def resolve(self, tick):
         for name in self.ids:
             f = self.fighters[name]
             if f["stage"] == "none" or tick < f["until"]:
                 continue
             if f["stage"] == "recovery":
-                self.fighters[name] = fresh_fighter(f["life"], f["order"])
+                self.fighters[name] = self.blank(f["life"], f["order"], f)
+                continue
+            if f.get("ability"):
+                self.land(tick, name)
                 continue
             profile, target = self.profiles[f["attack"]], f["target"]
-            body, prey = self.bodies[name], self.bodies[target]
-            miss = ("respawned" if self.fighters[target]["life"] != f["targetLife"]
-                    else "defeated" if target not in self.alive or self.kind[target] == self.kind[name]
-                    else "range" if squared(body, prey) > profile["range"] ** 2
-                    else "sight" if not line_of_sight(self.terrain, body, prey) else None)
+            miss = self.miss(name, target, f["targetLife"], profile["range"])
             until = tick + profile["recovery"]
             self.swing(tick, name, "miss" if miss else "impact", until, miss)
             f.update(stage="recovery", until=until)
             if miss is None:
-                self.random.below(1)  # a variação do dano do rea.synthetic.basic tem um só valor
-                if self.config[name]:
-                    self.events.append((tick + 1, "damaged", name, target))
-                else:
-                    self.struck.append((tick + 1, name, target))
-                self.after_hit(tick, name, target)
+                self.basic_hit(tick, name, target)
 
     # --- ordens do jogador ---
 
@@ -97,7 +114,7 @@ class Fighting(Autonomy):
         return problems
 
     def release(self, tick, name, reason):
-        self.swings.append((tick + 1, "disengaged", name, self.fighters[name]["order"]["target"], None, None, None, reason))
+        self.record(tick + 1, "disengaged", name, self.fighters[name]["order"]["target"], None, None, None, reason)
         self.fighters[name]["order"] = None
         self.bodies[name]["moving"] = False
 
@@ -105,7 +122,7 @@ class Fighting(Autonomy):
         f = self.fighters[name]
         if f["stage"] == "windup":
             self.swing(tick, name, "cancelled", tick, reason)
-            self.fighters[name] = fresh_fighter(f["life"], f["order"])
+            self.fighters[name] = self.blank(f["life"], f["order"], f)
         if self.fighters[name]["order"]:
             self.release(tick, name, reason)
 
@@ -118,6 +135,9 @@ class Fighting(Autonomy):
         for index, name in enumerate(self.ids):
             if self.fighters[name]["order"]:
                 self.follow(tick, index, name)
+
+    def distance(self, order):
+        return self.profiles[order["attack"]]["range"]
 
     def follow(self, tick, index, name):
         f, body = self.fighters[name], self.bodies[name]
@@ -134,9 +154,12 @@ class Fighting(Autonomy):
         if f["stage"] != "none":
             body["moving"] = False
             return
-        distance = self.profiles[order["attack"]]["range"]
+        distance = self.distance(order)
         closing = (body["moving"] or prey["moving"]) and order["stalls"] == 0 and squared(body, prey) > (distance - min(distance // 3, SLACK)) ** 2
         if not closing and self.can_hit(body, prey, distance):
+            if order.get("ability"):  # LOTE-047-B
+                self.start(tick, name, target)
+                return
             order.update(wayX=-1, wayY=-1, lastX=body["x"], lastY=body["y"], stalls=0)
             body.update(moving=False, heading=toward(prey["x"] - body["x"], prey["y"] - body["y"]))
             if tick >= body["readyAt"]:

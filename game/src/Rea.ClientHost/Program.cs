@@ -627,6 +627,25 @@ internal sealed class Session
                 writer.WriteString("until", Text(s.Until));
                 writer.WriteString("reason", s.Reason);
                 break;
+            case Invoked v:
+                writer.WriteString("target", v.TargetId);
+                writer.WriteString("ability", v.AbilityId);
+                writer.WriteString("stage", v.Stage);
+                writer.WriteString("until", Text(v.Until));
+                writer.WriteString("reason", v.Reason);
+                break;
+            case Affected a:
+                writer.WriteString("target", a.TargetId);
+                writer.WriteString("ability", a.AbilityId);
+                writer.WriteNumber("index", a.Index);
+                writer.WriteString("effect", a.Kind.ToString().ToLowerInvariant());
+                writer.WriteNumber("stacks", a.Stacks);
+                writer.WriteString("until", Text(a.Until));
+                break;
+            case Faded f:
+                writer.WriteString("ability", f.AbilityId);
+                writer.WriteNumber("index", f.Index);
+                break;
             case Disengaged o:
                 writer.WriteString("target", o.TargetId);
                 writer.WriteString("reason", o.Reason);

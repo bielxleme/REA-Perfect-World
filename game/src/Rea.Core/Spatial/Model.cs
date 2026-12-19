@@ -32,7 +32,7 @@ public sealed record Physics(long Gravity, long JumpSpeed, long MaxFall, long St
 /// <summary><see cref="Terrain"/> e <see cref="Physics"/> só existem nos cenários 0.4.0; sem eles vale o LOTE-045-A, inalterado.</summary>
 /// <remarks><see cref="Armory"/> (LOTE-047-A) só existe no 0.6.0: com ele, o ataque tem fases (<c>Combat.cs</c>).</remarks>
 public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null, Autonomy? Autonomy = null,
-    Armory? Armory = null);
+    Armory? Armory = null, Repertoire? Repertoire = null);
 
 /// <summary>
 /// Posição e intenção de uma entidade. <see cref="RestX"/> e <see cref="RestY"/> guardam a fração de unidade ainda
@@ -77,7 +77,10 @@ public sealed record Jump(string EntityId) : RpgCommand(EntityId);
 /// <summary>LOTE-047-A (só no 0.6.0): ordem de atacar o alvo escolhido com <see cref="AttackId"/>, aproximando-se se preciso.</summary>
 public sealed record Engage(string EntityId, string AttackId) : RpgCommand(EntityId);
 
-/// <summary>LOTE-047-A (só no 0.6.0): desiste da ordem e da preparação. Sem nada a cancelar, não faz nada.</summary>
+/// <summary>LOTE-047-B (só no 0.7.0): usar a habilidade uma vez, aproximando-se do alvo escolhido se preciso.</summary>
+public sealed record Invoke(string EntityId, string AbilityId) : RpgCommand(EntityId);
+
+/// <summary>LOTE-047-A (a partir do 0.6.0): desiste da ordem e da preparação. Sem nada a cancelar, não faz nada.</summary>
 public sealed record Cancel(string EntityId) : RpgCommand(EntityId);
 
 /// <summary><see cref="Combat"/> traz catálogo, mundo e entidades; seus comandos e coordenadas não são usados.</summary>
@@ -91,4 +94,6 @@ public sealed record SpatialScenario(
     Physics? Physics = null,
     IReadOnlyList<Behaviour?>? Behaviours = null,
     IReadOnlyList<AttackProfile>? Attacks = null,
-    IReadOnlyList<IReadOnlyList<string>>? Armed = null);
+    IReadOnlyList<IReadOnlyList<string>>? Armed = null,
+    AbilityCatalog? Abilities = null,
+    IReadOnlyList<IReadOnlyList<string>>? Learned = null);

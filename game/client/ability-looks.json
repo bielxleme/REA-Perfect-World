@@ -1,0 +1,18 @@
+{
+  "_note": "Apresentação das habilidades (LOTE-047-B, EXPERIMENTAL). Não é contrato do Core: só diz como desenhar os identificadores `visual` e `animation` do catálogo. shape: burst | bolt | ring | rise | shell | hex | drip (ability_fx.gd). animations: pose do humanoide (melee | ranged | cast | slam | channel).",
+  "visuals": {
+    "power-strike": { "shape": "burst", "color": [1.0, 0.65, 0.2] },
+    "energy-burst": { "shape": "bolt", "color": [0.35, 0.75, 1.0] },
+    "shock-wave": { "shape": "ring", "color": [0.95, 0.85, 0.5] },
+    "recovery": { "shape": "rise", "color": [0.4, 1.0, 0.5] },
+    "fortify": { "shape": "shell", "color": [0.95, 0.8, 0.3] },
+    "weaken": { "shape": "hex", "color": [0.7, 0.35, 0.95] },
+    "lasting-wound": { "shape": "drip", "color": [0.9, 0.15, 0.2] }
+  },
+  "animations": {
+    "strike": "melee",
+    "cast": "cast",
+    "slam": "slam",
+    "channel": "channel"
+  }
+}

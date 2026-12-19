@@ -4,7 +4,8 @@ extends RefCounted
 # Contrato do modelo (qualquer outro modelo pode substituir este sem tocar nas mecânicas; ver region.gd `model_script`):
 #   build(parent: Node3D, look: Dictionary) -> Node3D     monta o modelo sob `parent` e devolve a raiz (`root`)
 #   drive(input: Dictionary, delta: float) -> void        input = {grounded: bool, speed: m/s, vz: m/s}; chamado por quadro
-#       LOTE-047-A, opcionais: attack_u (0..1, 0,5 = impacto; -1 = sem ataque) e attack_style ("melee" | "ranged")
+#       LOTE-047-A, opcionais: attack_u (0..1, 0,5 = impacto; -1 = sem ataque) e attack_style ("melee" | "ranged";
+#       LOTE-047-B: "cast" | "slam" | "channel")
 #   react() -> void                                        opcional: recuo ao sofrer dano (LOTE-047-A)
 #   attachment(name: String) -> Node3D                     ponto de associação (arma, equipamento, cosmético) ou null
 #   set_alpha(alpha: float) -> void                        transparência (a câmera encosta no personagem)
@@ -282,6 +283,9 @@ static func curve(u: float, points: Array) -> float:
 # tronco torcido e corta na diagonal. À distância: o braço esquerdo aponta, o direito puxa e solta. Começa e termina na pose normal.
 func _attack(blended: Dictionary) -> void:
 	var hold := curve(attack_u, [[0.0, 0.0], [0.2, 1.0], [0.65, 1.0], [1.0, 0.0]])
+	if attack_style in ["cast", "slam", "channel"]:
+		_gesture(blended, hold)
+		return
 	if attack_style == "ranged":
 		var pull := curve(attack_u, [[0.0, 0.0], [0.15, 0.0], [0.45, 1.0], [0.52, 0.0], [1.0, 0.0]])
 		blended["shoulder_l"] = blended["shoulder_l"].lerp(Vector3(-1.5, 0.0, 0.05), hold)
@@ -298,6 +302,27 @@ func _attack(blended: Dictionary) -> void:
 	blended["shoulder_l"] += Vector3(0.35, 0.0, 0.25) * hold
 	blended["spine"] += Vector3(curve(attack_u, [[0.0, 0.0], [0.3, -0.12], [0.5, 0.3], [1.0, 0.0]]),
 		curve(attack_u, [[0.0, 0.0], [0.3, -0.5], [0.5, 0.45], [1.0, 0.0]]), 0.0)
+
+# Gestos das habilidades (LOTE-047-B), provisórios. cast: junta as mãos e as estende no impacto. slam: ergue os braços e desce
+# agachando. channel: braços abertos, erguidos até o impacto.
+func _gesture(blended: Dictionary, hold: float) -> void:
+	var strike := curve(attack_u, [[0.0, 0.0], [0.42, 0.0], [0.5, 1.0], [0.7, 1.0], [1.0, 0.0]])
+	for side in ["l", "r"]:
+		var out := 1.0 if side == "l" else -1.0
+		var arm := Vector3(-0.9 - 0.65 * strike, 0.0, -0.25 * out)
+		var bend := -1.5 * (1.0 - strike) - 0.1
+		if attack_style == "slam":
+			arm = Vector3(-2.7 + 1.9 * strike, 0.0, 0.2 * out)
+			bend = -0.5 * (1.0 - strike) - 0.1
+			blended["hip_" + side] += Vector3(-0.7 * strike, 0, 0)
+			blended["knee_" + side] += Vector3(1.2 * strike, 0, 0)
+		elif attack_style == "channel":
+			arm = Vector3(-0.5 - 0.5 * strike, 0.0, (0.9 + 0.9 * strike) * out)
+			bend = -0.7 * (1.0 - strike) - 0.15
+		blended["shoulder_" + side] = blended["shoulder_" + side].lerp(arm, hold)
+		blended["elbow_" + side] = blended["elbow_" + side].lerp(Vector3(bend, 0, 0), hold)
+	var lean := 0.35 if attack_style == "slam" else 0.12 if attack_style == "cast" else -0.1
+	blended["spine"] += Vector3(lean * strike, 0, 0)
 
 # Mistura as poses pelos pesos e aplica nas juntas; o quadril desce para a perna mais estendida tocar o chão.
 func _apply_pose(_delta: float) -> void:

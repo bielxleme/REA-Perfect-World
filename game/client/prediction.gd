@@ -113,7 +113,7 @@ func step(wanted: int, actions: Array[Dictionary], id: String) -> bool:
 
 # O Core conduz agora, ou vai conduzir assim que as ações dadas (ou já previstas) chegarem a ele.
 func driven_or_pending(actions: Array) -> bool:
-	return driven or actions.any(func(c): return c["type"] == "attack")
+	return driven or actions.any(func(c): return c["type"] in ["attack", "ability"])
 
 static func _ordered(hero: Dictionary) -> bool:
 	return hero.get("fighter") is Dictionary and hero["fighter"]["order"] != null
@@ -125,6 +125,9 @@ func _hand_over(entry: Dictionary, next: Dictionary) -> void:
 			driven = true
 			_loose = true
 			next["moving"] = false
+		elif c["type"] == "ability":   # LOTE-047-B: anda, para ou só conjura, como o Core decidir
+			driven = true
+			_loose = true
 		elif c["type"] in ["stop", "steer", "jump", "cancel"]:
 			if driven and c["type"] != "steer":
 				next["moving"] = false

@@ -49,6 +49,28 @@ ATTACKS = {"sword": ("melee", 8, 12, 30, 1.6), "shot": ("ranged", 14, 12, 36, 8.
            "slam": ("melee", 12, 12, 30, 1.8), "smash": ("melee", 15, 15, 30, 2.0)}
 ARMED = {"hero": ["sword", "shot"], "slime-a": ["slam"], "slime-b": ["slam"], "golem": ["smash"]}
 
+
+
+# LOTE-047-B, EXPERIMENTAL: sete habilidades originais de demonstração (nomes e valores provisórios). Tempos em ticks, distâncias em metros.
+def ability(name, title, text, cost, cast, recovery, cooldown, effects, target="enemy", reach=0.0, radius=0.0, level=1, animation="cast", learned=True):
+    return {"id": name, "name": title, "description": text, "level": level, "learned": learned, "cost": cost, "cast": cast, "recovery": recovery,
+            "cooldown": cooldown, "target": target, "range": reach, "radius": radius, "effects": effects, "animation": animation, "visual": name}
+
+
+ABILITIES = [
+    ability("power-strike", "Golpe potente", "Um golpe corpo a corpo carregado.", 3, 12, 12, 120, [{"kind": "damage", "power": 220}], reach=1.8, animation="strike"),
+    ability("energy-burst", "Rajada de energia", "Conjura uma rajada contra um alvo distante.", 4, 36, 12, 90, [{"kind": "damage", "power": 180}], reach=9.0),
+    ability("shock-wave", "Onda de impacto", "Atinge todos os inimigos em volta.", 5, 15, 15, 240, [{"kind": "damage", "power": 130}], "self", radius=3.5, animation="slam"),
+    ability("recovery", "Recuperação", "Conjura uma cura em si.", 5, 30, 10, 300, [{"kind": "heal", "power": 400}], "self", animation="channel"),
+    ability("fortify", "Fortificação", "Mais ataque e defesa por um tempo.", 4, 0, 8, 600,
+            [{"kind": "buff", "stat": "attack", "power": 25, "duration": 450, "stacks": 1},
+             {"kind": "buff", "stat": "defense", "power": 200, "duration": 450, "stacks": 1}], "self", animation="channel"),
+    ability("weaken", "Enfraquecimento", "Reduz o ataque do alvo. Acumula até duas vezes.", 3, 12, 10, 150,
+            [{"kind": "debuff", "stat": "attack", "power": 30, "duration": 360, "stacks": 2}], reach=8.0),
+    ability("lasting-wound", "Ferida persistente", "Fere o alvo aos poucos. Acumula até três vezes.", 4, 10, 10, 90,
+            [{"kind": "dot", "power": 40, "duration": 180, "period": 30, "stacks": 3}], reach=1.8, level=2, animation="strike"),
+]
+
 # Caminhos (m). Cada um é suavizado por Catmull-Rom; a altura do terreno é achatada ao longo deles.
 PATHS = {
     "trilha-do-prado": [(12.5, 40.2), (17, 39.2), (23, 37.5), (29, 35), (33, 30), (32, 24), (31, 17), (33.5, 13.2), (37, 13.2), (41, 13.2), (46, 13.2)],
@@ -513,6 +535,21 @@ def fighting(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+def catalog(table=ABILITIES):
+    """O bloco abilities do 0.7.0 a partir da tabela em metros."""
+    return {"id": "valley", "version": "0.1.0", "entries": [json.loads(json.dumps({**a, "range": q(a["range"]), "radius": q(a["radius"])})) for a in table]}
+
+
+def casting(document):
+    """O cenário 0.7.0: o 0.6.0 com o catálogo de habilidades e o que cada um aprendeu. A migração confere que o resto é igual."""
+    copy = json.loads(fighting(document))
+    copy["version"] = "0.7.0"
+    copy["abilities"] = catalog()
+    for e in copy["entities"]:
+        e["abilities"] = [a["id"] for a in ABILITIES] if e["kind"] == "character" else []
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -530,7 +567,8 @@ def main():
     if "--check" in sys.argv:
         same = (CLIENT / "region-scenario.json").read_bytes() == scenario.encode() and (CLIENT / "region-art.json").read_bytes() == art.encode() \
             and (CLIENT / "region-behavior-scenario.json").read_bytes() == behaving(document).encode() \
-            and (CLIENT / "region-combat-scenario.json").read_bytes() == fighting(document).encode()
+            and (CLIENT / "region-combat-scenario.json").read_bytes() == fighting(document).encode() \
+            and (CLIENT / "region-abilities-scenario.json").read_bytes() == casting(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -538,6 +576,7 @@ def main():
     (CLIENT / "region-scenario.json").write_text(scenario, encoding="utf-8", newline="\n")
     (CLIENT / "region-art.json").write_text(art, encoding="utf-8", newline="\n")
     (CLIENT / "region-behavior-scenario.json").write_text(behaving(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-abilities-scenario.json").write_text(casting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

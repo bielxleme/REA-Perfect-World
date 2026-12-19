@@ -1,0 +1,739 @@
+{
+  "contract": "rea.scenario",
+  "version": "0.7.0",
+  "synthetic": true,
+  "seed": 20261217,
+  "world": {
+    "width": 8,
+    "height": 8
+  },
+  "rules": {
+    "formulas": "rea.synthetic.basic",
+    "version": "1.0.0"
+  },
+  "skills": [
+    {
+      "id": "strike",
+      "kind": "damage",
+      "power": 150,
+      "cost": 5,
+      "range": 1
+    },
+    {
+      "id": "bolt",
+      "kind": "damage",
+      "power": 900,
+      "cost": 8,
+      "range": 4
+    },
+    {
+      "id": "mend",
+      "kind": "heal",
+      "power": 100,
+      "cost": 6,
+      "range": 0
+    }
+  ],
+  "items": [
+    {
+      "id": "short-blade",
+      "slot": "weapon",
+      "level": 1,
+      "effects": {
+        "attack": 6,
+        "strength": 1
+      }
+    },
+    {
+      "id": "padded-vest",
+      "slot": "armor",
+      "level": 1,
+      "effects": {
+        "defense": 4,
+        "vitality": 2
+      }
+    },
+    {
+      "id": "lucky-charm",
+      "slot": "accessory",
+      "level": 2,
+      "effects": {
+        "agility": 2,
+        "intellect": 2
+      }
+    },
+    {
+      "id": "tonic",
+      "slot": "consumable",
+      "level": 1,
+      "effects": {
+        "health": 40,
+        "energy": 10
+      }
+    }
+  ],
+  "simulation": {
+    "tickRate": 30,
+    "unit": 1000000,
+    "recovery": 30,
+    "reach": 500000
+  },
+  "entities": [
+    {
+      "id": "hero",
+      "kind": "character",
+      "x": 1500000,
+      "y": 1500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 5,
+        "vitality": 120,
+        "agility": 3,
+        "intellect": 60
+      },
+      "skills": [
+        "strike",
+        "bolt",
+        "mend"
+      ],
+      "inventory": [
+        "short-blade",
+        "padded-vest",
+        "lucky-charm",
+        "tonic",
+        "tonic"
+      ],
+      "speed": 5555556,
+      "attacks": [
+        "slash",
+        "shot"
+      ],
+      "abilities": [
+        "power-strike",
+        "energy-burst",
+        "shock-wave",
+        "recovery",
+        "fortify",
+        "weaken",
+        "lasting-wound",
+        "rime"
+      ]
+    },
+    {
+      "id": "slime-a",
+      "kind": "creature",
+      "x": 2500000,
+      "y": 2500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 2,
+        "vitality": 20,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": [],
+      "reward": "120",
+      "speed": 1500000,
+      "behavior": {
+        "profile": "aggressive",
+        "perception": 6000000,
+        "attackRange": 1500000,
+        "patrol": 1000000,
+        "leash": 8000000,
+        "respawn": 150
+      },
+      "attacks": [
+        "bump"
+      ],
+      "abilities": []
+    },
+    {
+      "id": "slime-b",
+      "kind": "creature",
+      "x": 6500000,
+      "y": 6500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 3,
+        "vitality": 30,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": [],
+      "reward": "700",
+      "speed": 1500000,
+      "behavior": {
+        "profile": "reactive",
+        "perception": 6000000,
+        "attackRange": 1500000,
+        "patrol": 1000000,
+        "leash": 8000000,
+        "respawn": 150
+      },
+      "attacks": [
+        "bump"
+      ],
+      "abilities": []
+    },
+    {
+      "id": "friend",
+      "kind": "character",
+      "x": 1500000,
+      "y": 2500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 5,
+        "vitality": 120,
+        "agility": 3,
+        "intellect": 3
+      },
+      "skills": [
+        "strike",
+        "bolt",
+        "mend"
+      ],
+      "inventory": [
+        "short-blade",
+        "padded-vest",
+        "lucky-charm",
+        "tonic",
+        "tonic"
+      ],
+      "speed": 5555556,
+      "attacks": [
+        "slash",
+        "shot"
+      ],
+      "abilities": []
+    }
+  ],
+  "ticks": 900,
+  "commands": [
+    {
+      "tick": 0,
+      "type": "equip",
+      "entity": "hero",
+      "item": "short-blade"
+    },
+    {
+      "tick": 0,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "fortify"
+    },
+    {
+      "tick": 0,
+      "type": "ability",
+      "entity": "friend",
+      "ability": "rally"
+    },
+    {
+      "tick": 5,
+      "type": "target",
+      "entity": "hero",
+      "target": "slime-a"
+    },
+    {
+      "tick": 5,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "energy-burst"
+    },
+    {
+      "tick": 5,
+      "type": "attack",
+      "entity": "hero",
+      "attack": "slash"
+    },
+    {
+      "tick": 70,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "weaken"
+    },
+    {
+      "tick": 100,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "rally"
+    },
+    {
+      "tick": 130,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "power-strike"
+    },
+    {
+      "tick": 150,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "rime"
+    },
+    {
+      "tick": 200,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "shock-wave"
+    },
+    {
+      "tick": 250,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "weaken"
+    },
+    {
+      "tick": 280,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "recovery"
+    },
+    {
+      "tick": 290,
+      "type": "steer",
+      "entity": "hero",
+      "heading": 0
+    },
+    {
+      "tick": 298,
+      "type": "stop",
+      "entity": "hero"
+    },
+    {
+      "tick": 299,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "recovery"
+    },
+    {
+      "tick": 335,
+      "type": "cancel",
+      "entity": "hero"
+    },
+    {
+      "tick": 336,
+      "type": "ability",
+      "entity": "friend",
+      "ability": "rally"
+    },
+    {
+      "tick": 340,
+      "type": "target",
+      "entity": "hero",
+      "target": "slime-b"
+    },
+    {
+      "tick": 341,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "energy-burst"
+    },
+    {
+      "tick": 420,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "rime"
+    },
+    {
+      "tick": 430,
+      "type": "attack",
+      "entity": "hero",
+      "attack": "shot"
+    },
+    {
+      "tick": 479,
+      "type": "target",
+      "entity": "hero",
+      "target": "slime-a"
+    },
+    {
+      "tick": 480,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "lasting-wound"
+    },
+    {
+      "tick": 600,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "lasting-wound"
+    },
+    {
+      "tick": 601,
+      "type": "attack",
+      "entity": "hero",
+      "attack": "slash"
+    },
+    {
+      "tick": 700,
+      "type": "cancel",
+      "entity": "hero"
+    },
+    {
+      "tick": 715,
+      "type": "cast",
+      "entity": "hero",
+      "skill": "mend"
+    },
+    {
+      "tick": 734,
+      "type": "target",
+      "entity": "hero",
+      "target": "slime-b"
+    },
+    {
+      "tick": 735,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "rime"
+    },
+    {
+      "tick": 800,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "fortify"
+    },
+    {
+      "tick": 801,
+      "type": "ability",
+      "entity": "hero",
+      "ability": "shock-wave"
+    },
+    {
+      "tick": 805,
+      "type": "jump",
+      "entity": "hero"
+    }
+  ],
+  "terrain": {
+    "id": "fixture-yard",
+    "version": "0.1.0",
+    "base": 0,
+    "surfaces": [
+      {
+        "x0": 1000000,
+        "y0": 5000000,
+        "x1": 2000000,
+        "y1": 6000000,
+        "axis": "none",
+        "h0": 250000,
+        "h1": 250000
+      },
+      {
+        "x0": 0,
+        "y0": 6500000,
+        "x1": 1000000,
+        "y1": 7500000,
+        "axis": "none",
+        "h0": 800000,
+        "h1": 800000
+      },
+      {
+        "x0": 3000000,
+        "y0": 0,
+        "x1": 5000000,
+        "y1": 3000000,
+        "axis": "x",
+        "h0": 0,
+        "h1": 600000
+      },
+      {
+        "x0": 5000000,
+        "y0": 0,
+        "x1": 8000000,
+        "y1": 3000000,
+        "axis": "none",
+        "h0": 600000,
+        "h1": 600000
+      },
+      {
+        "x0": 3000000,
+        "y0": 4000000,
+        "x1": 3500000,
+        "y1": 8000000,
+        "axis": "none",
+        "h0": 3000000,
+        "h1": 3000000
+      },
+      {
+        "x0": 6000000,
+        "y0": 4000000,
+        "x1": 7500000,
+        "y1": 5000000,
+        "axis": "y",
+        "h0": 0,
+        "h1": 3000000
+      }
+    ]
+  },
+  "physics": {
+    "gravity": 27778,
+    "jumpSpeed": 247000,
+    "maxFall": 400000,
+    "stepUp": 300000,
+    "stepDown": 300000,
+    "radius": 300000,
+    "maxGradient": 1000
+  },
+  "attacks": [
+    {
+      "id": "slash",
+      "style": "melee",
+      "windup": 8,
+      "recovery": 10,
+      "interval": 30,
+      "range": 1600000
+    },
+    {
+      "id": "shot",
+      "style": "ranged",
+      "windup": 14,
+      "recovery": 12,
+      "interval": 36,
+      "range": 8000000
+    },
+    {
+      "id": "bump",
+      "style": "melee",
+      "windup": 12,
+      "recovery": 12,
+      "interval": 30,
+      "range": 1800000
+    }
+  ],
+  "abilities": {
+    "id": "valley",
+    "version": "0.1.0",
+    "entries": [
+      {
+        "id": "power-strike",
+        "name": "Golpe potente",
+        "description": "Um golpe corpo a corpo carregado.",
+        "level": 1,
+        "learned": true,
+        "cost": 3,
+        "cast": 12,
+        "recovery": 12,
+        "cooldown": 120,
+        "target": "enemy",
+        "range": 1800000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 220
+          }
+        ],
+        "animation": "strike",
+        "visual": "power-strike"
+      },
+      {
+        "id": "energy-burst",
+        "name": "Rajada de energia",
+        "description": "Conjura uma rajada contra um alvo distante.",
+        "level": 1,
+        "learned": true,
+        "cost": 4,
+        "cast": 36,
+        "recovery": 12,
+        "cooldown": 90,
+        "target": "enemy",
+        "range": 9000000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 180
+          }
+        ],
+        "animation": "cast",
+        "visual": "energy-burst"
+      },
+      {
+        "id": "shock-wave",
+        "name": "Onda de impacto",
+        "description": "Atinge todos os inimigos em volta.",
+        "level": 1,
+        "learned": true,
+        "cost": 5,
+        "cast": 15,
+        "recovery": 15,
+        "cooldown": 240,
+        "target": "self",
+        "range": 0,
+        "radius": 3500000,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 130
+          }
+        ],
+        "animation": "slam",
+        "visual": "shock-wave"
+      },
+      {
+        "id": "recovery",
+        "name": "Recupera\u00e7\u00e3o",
+        "description": "Conjura uma cura em si.",
+        "level": 1,
+        "learned": true,
+        "cost": 5,
+        "cast": 30,
+        "recovery": 10,
+        "cooldown": 300,
+        "target": "self",
+        "range": 1000000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "heal",
+            "power": 400
+          }
+        ],
+        "animation": "channel",
+        "visual": "recovery"
+      },
+      {
+        "id": "fortify",
+        "name": "Fortifica\u00e7\u00e3o",
+        "description": "Mais ataque e defesa por um tempo.",
+        "level": 1,
+        "learned": true,
+        "cost": 4,
+        "cast": 0,
+        "recovery": 8,
+        "cooldown": 600,
+        "target": "self",
+        "range": 0,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "buff",
+            "stat": "attack",
+            "power": 25,
+            "duration": 450,
+            "stacks": 1
+          },
+          {
+            "kind": "buff",
+            "stat": "defense",
+            "power": 200,
+            "duration": 450,
+            "stacks": 1
+          }
+        ],
+        "animation": "channel",
+        "visual": "fortify"
+      },
+      {
+        "id": "weaken",
+        "name": "Enfraquecimento",
+        "description": "Reduz o ataque do alvo. Acumula at\u00e9 duas vezes.",
+        "level": 1,
+        "learned": true,
+        "cost": 3,
+        "cast": 12,
+        "recovery": 10,
+        "cooldown": 150,
+        "target": "enemy",
+        "range": 8000000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "debuff",
+            "stat": "attack",
+            "power": 30,
+            "duration": 360,
+            "stacks": 2
+          }
+        ],
+        "animation": "cast",
+        "visual": "weaken"
+      },
+      {
+        "id": "lasting-wound",
+        "name": "Ferida persistente",
+        "description": "Fere o alvo aos poucos. Acumula at\u00e9 tr\u00eas vezes.",
+        "level": 2,
+        "learned": true,
+        "cost": 4,
+        "cast": 10,
+        "recovery": 10,
+        "cooldown": 90,
+        "target": "enemy",
+        "range": 1800000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "dot",
+            "power": 40,
+            "duration": 180,
+            "period": 30,
+            "stacks": 3
+          }
+        ],
+        "animation": "strike",
+        "visual": "lasting-wound"
+      },
+      {
+        "id": "rime",
+        "name": "Geada",
+        "description": "\u00c1rea em volta do alvo, com enfraquecimento de defesa.",
+        "level": 1,
+        "learned": true,
+        "cost": 2,
+        "cast": 9,
+        "recovery": 6,
+        "cooldown": 60,
+        "target": "enemy",
+        "range": 8000000,
+        "radius": 4000000,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 60
+          },
+          {
+            "kind": "debuff",
+            "stat": "defense",
+            "power": 50,
+            "duration": 90,
+            "stacks": 3
+          }
+        ],
+        "animation": "cast",
+        "visual": "rime"
+      },
+      {
+        "id": "rally",
+        "name": "Brado",
+        "description": "Cura e fortalece quem est\u00e1 perto.",
+        "level": 1,
+        "learned": false,
+        "cost": 1,
+        "cast": 0,
+        "recovery": 6,
+        "cooldown": 0,
+        "target": "self",
+        "range": 0,
+        "radius": 15000000,
+        "effects": [
+          {
+            "kind": "heal",
+            "power": 100
+          },
+          {
+            "kind": "buff",
+            "stat": "attack",
+            "power": 10,
+            "duration": 60,
+            "stacks": 10
+          }
+        ],
+        "animation": "cast",
+        "visual": "rally"
+      }
+    ]
+  }
+}

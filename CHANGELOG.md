@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.70-lot047b — Sistema de habilidades
+
+- Core: habilidades definidas por configuração num catálogo versionado (`abilities`), com efeitos de tipos conhecidos (dano, cura, buff, debuff e dano periódico), em alvo ou em área; preparação, impacto e recuperação do 047-A; nível, aprendizado, energia, recarga, alvo, alcance e linha de visão conferidos no pedido e de novo no impacto; custo e recarga cobrados uma única vez, só no impacto; renovação e acumulação limitadas; fórmulas de combate e progressão inalteradas; parâmetros `EXPERIMENTAL`;
+- contratos novos: cenário, resultado e protocolo `0.7.0`, save `0.6.0` (com conjuração, recargas e efeitos em andamento); migração explícita `0.5.0` → `0.6.0` com cópia de segurança; versões anteriores preservadas;
+- Vale: sete habilidades de demonstração (`region-abilities-scenario.json`, padrão de `region.tscn`); cliente com barra (teclas `1` a `7` e clique), custo, recarga, conjuração, efeitos ativos e um desenho simples por habilidade, todos substituíveis;
+- validação: testes do Core e de saves, `test_abilities.py`, replay independente que recalcula tudo em Python (inclusive com comandos aleatórios, que revelaram um defeito, já corrigido) e suíte Godot `abilities`; intermitência de `godot-robustness` explicada (corrida no próprio teste) e corrigida com autorização; GOV-005: nada baixado ou instalado; estado `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. [Registro](history/LOT-047-B-CONSOLIDATION.md).
+
 ## v0.1.69-lot047a — Arquitetura de combate
 
 - Core: ciclo de ataque único para personagens e criaturas, em ticks (preparação, impacto, recuperação e intervalo), com perfis corpo a corpo e à distância em catálogo; ordem de ataque do jogador com aproximação pela navegação existente, cancelamento e prioridade do movimento manual; alcance, linha de visão e vida do alvo conferidos de novo no impacto; ataques e habilidades do jogador deixam de atravessar obstáculos; fórmulas de dano, defesa, XP e progressão inalteradas; parâmetros `EXPERIMENTAL`;

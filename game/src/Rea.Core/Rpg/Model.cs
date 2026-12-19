@@ -105,7 +105,9 @@ public sealed record Combatant(
     Equipment Equipment,
     IReadOnlyList<string> Inventory,
     IReadOnlyList<string> Skills,
-    BigInteger Reward)
+    BigInteger Reward,
+    IReadOnlyList<string>? Abilities = null,
+    IReadOnlyList<ActiveEffect>? Effects = null)
 {
     public bool Alive => Health > 0;
 }
@@ -145,6 +147,16 @@ public sealed record Unequip(string EntityId, Slot Slot) : RpgCommand(EntityId);
 
 public sealed record UseItem(string EntityId, string ItemId) : RpgCommand(EntityId);
 
+// LOTE-047-B: passos internos do Core, com o alvo já decidido e validado por quem chama (Spatial). Nenhum contrato os lê.
+
+/// <summary>Um golpe em <see cref="TargetId"/> com as fórmulas do B2; <see cref="Attack"/> substitui o ataque atual de quem golpeia.</summary>
+internal sealed record Burst(string EntityId, string TargetId, string? SkillId, long Power, long? Attack = null) : RpgCommand(EntityId);
+
+/// <summary>A cura do B2 em <see cref="TargetId"/>, com os atributos de <see cref="RpgCommand.EntityId"/>.</summary>
+internal sealed record Restore(string EntityId, string TargetId, string SkillId, long Power) : RpgCommand(EntityId);
+
+internal sealed record Pay(string EntityId, string SkillId, long Cost) : RpgCommand(EntityId);
+
 public abstract record RpgEvent(long Tick, string EntityId);
 
 public sealed record Walked(long Tick, string EntityId, int X, int Y) : RpgEvent(Tick, EntityId);
@@ -170,6 +182,18 @@ public sealed record Swung(long Tick, string EntityId, string TargetId, string A
 
 /// <summary>LOTE-047-A: a ordem de ataque do jogador acabou, e por quê.</summary>
 public sealed record Disengaged(long Tick, string EntityId, string TargetId, string Reason) : RpgEvent(Tick, EntityId);
+
+/// <summary>
+/// LOTE-047-B: uma fase de uma habilidade, com os mesmos nomes e prazos de <see cref="Swung"/>. Sobre si mesmo, o alvo é
+/// quem a usa.
+/// </summary>
+public sealed record Invoked(long Tick, string EntityId, string TargetId, string AbilityId, string Stage, long Until, string? Reason) : RpgEvent(Tick, EntityId);
+
+/// <summary>LOTE-047-B: um efeito temporário foi aplicado ou renovado em <see cref="TargetId"/>, com os acúmulos que ficaram.</summary>
+public sealed record Affected(long Tick, string EntityId, string TargetId, string AbilityId, int Index, EffectKind Kind, int Stacks, long Until) : RpgEvent(Tick, EntityId);
+
+/// <summary>LOTE-047-B: um efeito temporário de <see cref="EntityId"/> chegou ao fim do prazo.</summary>
+public sealed record Faded(long Tick, string EntityId, string AbilityId, int Index) : RpgEvent(Tick, EntityId);
 
 public sealed record Gained(long Tick, string EntityId, BigInteger Amount, BigInteger Total) : RpgEvent(Tick, EntityId);
 
@@ -232,6 +256,12 @@ public enum RpgError
     AttackNotKnown,
     /// <summary>Só no contrato 0.6.0: o terreno está entre a habilidade e o alvo.</summary>
     NoLineOfSight,
+    /// <summary>Só no contrato 0.7.0 (LOTE-047-B): a entidade cita uma habilidade que o catálogo não tem.</summary>
+    UnknownAbility,
+    /// <summary>Só no contrato 0.7.0: a entidade não aprendeu a habilidade.</summary>
+    AbilityNotKnown,
+    /// <summary>Só no contrato 0.7.0: a habilidade ainda está em recarga.</summary>
+    OnCooldown,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

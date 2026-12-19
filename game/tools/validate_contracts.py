@@ -34,7 +34,8 @@ SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
            "0.3.0": ("scenario-0.3.schema.json", "result-0.3.schema.json"),
            "0.4.0": ("scenario-0.4.schema.json", "result-0.4.schema.json"),
            "0.5.0": ("scenario-0.5.schema.json", "result-0.5.schema.json"),
-           "0.6.0": ("scenario-0.6.schema.json", "result-0.6.schema.json")}
+           "0.6.0": ("scenario-0.6.schema.json", "result-0.6.schema.json"),
+           "0.7.0": ("scenario-0.7.schema.json", "result-0.7.schema.json")}
 
 
 def no_remote(uri):
@@ -111,7 +112,8 @@ def save_validator():
             "0.2.0": validator("save-0.2.schema.json", ("scenario-0.3.schema.json", "result-0.3.schema.json")),
             "0.3.0": validator("save-0.3.schema.json", ("scenario-0.4.schema.json", "result-0.4.schema.json")),
             "0.4.0": validator("save-0.4.schema.json", ("scenario-0.5.schema.json", "result-0.5.schema.json")),
-            "0.5.0": validator("save-0.5.schema.json", ("scenario-0.6.schema.json", "result-0.6.schema.json"))}
+            "0.5.0": validator("save-0.5.schema.json", ("scenario-0.6.schema.json", "result-0.6.schema.json")),
+            "0.6.0": validator("save-0.6.schema.json", ("scenario-0.7.schema.json", "result-0.7.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -145,7 +147,7 @@ def check_save_file(path, schema):
         if version not in schema or not schema[version].is_valid(document):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
-        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0"):
+        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0"):
             found, counted = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
             checks += counted
@@ -198,7 +200,8 @@ def check_basic(entity):
     if entity["maxEnergy"] != 20 + 5 * a["intellect"] + 2 * (level - 1):
         problems.append(f"{entity['id']}: maxEnergy differs from 20 + 5*INT + 2*(L-1)")
     base_attack = 2 * a["strength"] + a["agility"] + (level - 1)
-    if entity["attack"] < base_attack or entity["defense"] < a["vitality"] + a["agility"]:
+    # Com efeitos temporários (LOTE-047-B), quem confere ataque e defesa é o replay de validate_abilities.
+    if not entity.get("effects") and (entity["attack"] < base_attack or entity["defense"] < a["vitality"] + a["agility"]):
         problems.append(f"{entity['id']}: attack or defense below the formula without equipment")
     if not 0 <= entity["health"] <= entity["maxHealth"] or not 0 <= entity["energy"] <= entity["maxEnergy"]:
         problems.append(f"{entity['id']}: resource outside [0, max]")
@@ -374,8 +377,12 @@ def step_physics(scenario, bodies, alive, name):
 
 def autonomy_of(scenario, bodies, random, state=None):
     """LOTE-046-C: o comportamento das criaturas de um cenário 0.5.0 ou 0.6.0, do início ou de uma origem gravada; senão, None.
-    LOTE-047-A: no 0.6.0 (``attacks``), com as fases de ataque e as ordens."""
+    LOTE-047-A: no 0.6.0 (``attacks``), com as fases de ataque e as ordens. LOTE-047-B: no 0.7.0 (``abilities``), tudo."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    if "abilities" in scenario:
+        import validate_abilities
+        alive = set(bodies) if state is None else {e["id"] for e in state["entities"] if e["alive"]}
+        return validate_abilities.Casting(scenario, bodies, alive, Random(random), state)
     if "attacks" in scenario:
         import validate_combat
         if state is None:
@@ -413,6 +420,9 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events, alive
     while tick < until:
         while pending and pending[-1]["tick"] == tick:
             command = pending.pop()
+            if hasattr(auto, "command"):  # LOTE-047-B
+                problems += auto.command(tick, command)
+                continue
             kind, name = command["type"], command["entity"]
             body = bodies[name]
             if combat and kind in MANUAL:
@@ -455,6 +465,8 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events, alive
                         for dead in deaths.get(tick + 1, ()):
                             bodies[dead]["moving"] = False
                             alive.discard(dead)
+        if hasattr(auto, "expire"):
+            auto.expire(tick)
         if combat:
             combat.resolve(tick)
         if auto:
@@ -517,6 +529,8 @@ def check_spatial_save(document):
             problems.append("the first segment does not start with the initial minds")
         if getattr(initial, "fighters", None) != getattr(auto, "fighters", None):
             problems.append("the first segment does not start without attacks")
+        if getattr(initial, "sheet", None) != getattr(auto, "sheet", None):
+            problems.append("the first segment does not start with the initial resources and abilities")
     found, random = replay_motion(document["scenario"], bodies, origin["tick"], int(origin["random"]),
                                   document["commands"], state["tick"], document["events"],
                                   {e["id"] for e in origin["entities"] if e["alive"]}, auto)
@@ -580,7 +594,7 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
-        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0"):
+        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0"):
             checks += 1
             scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
             failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]

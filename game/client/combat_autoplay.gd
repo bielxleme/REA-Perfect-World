@@ -1,7 +1,7 @@
 extends "res://behaviour_autoplay.gd"
 # Verificação do ciclo de ataque no cliente (LOTE-047-A). Os ticks são chamados aqui (main.manual), sem relógio.
 #
-# --suite combat (cenário padrão da região, 0.6.0; requer --saves): ordem de golpe com aproximação conduzida pelo Core, pose
+# --suite combat (--scenario region-combat-scenario.json, 0.6.0; requer --saves): ordem de golpe com aproximação conduzida pelo Core, pose
 #   articulada no lugar do deslocamento provisório, dano no quadro do impacto, cancelamento por tecla e por movimento, tecla
 #   segurada, tiro com traço, salvar e carregar durante a preparação, derrota e reação ao golpe de uma criatura.
 

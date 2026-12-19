@@ -29,17 +29,29 @@ public enum Stage
 /// Intenção do jogador: atacar <see cref="Target"/> (na vida <see cref="Life"/>) até cancelar ou o alvo deixar de valer.
 /// <see cref="WayX"/>: próximo ponto da rota (−1 = nenhum). <see cref="LastX"/> e <see cref="Stalls"/> detectam travamento.
 /// </summary>
-public sealed record Order(string Attack, string Target, long Life, long WayX, long WayY, long LastX, long LastY, int Stalls);
+/// <remarks>
+/// LOTE-047-B: <see cref="Ability"/> é uma habilidade pendente, que sai uma vez só; depois dela a ordem continua com
+/// <see cref="Attack"/>, se houver. Uma habilidade sobre si mesmo, sem ataque ordenado, tem o próprio como alvo.
+/// </remarks>
+public sealed record Order(string? Attack, string Target, long Life, long WayX, long WayY, long LastX, long LastY, int Stalls, string? Ability = null);
+
+/// <summary>LOTE-047-B: a habilidade volta a poder ser usada no tick <see cref="Until"/>.</summary>
+public sealed record Cooldown(string Ability, long Until);
 
 /// <summary>
 /// Estado de combate de uma entidade, salvo com o resto. <see cref="Life"/> conta os ressurgimentos: um golpe preparado
 /// contra uma vida não vale para a seguinte. <see cref="Until"/>: tick do impacto, ou do fim da recuperação.
 /// </summary>
-public sealed record Fighter(long Life, Stage Stage, string? Attack, string? Target, long TargetLife, long Until, Order? Order)
+/// <remarks>
+/// LOTE-047-B: numa habilidade em andamento, <see cref="Ability"/> no lugar de <see cref="Attack"/>. <see cref="Cooldowns"/>: as
+/// recargas em curso, por id.
+/// </remarks>
+public sealed record Fighter(long Life, Stage Stage, string? Attack, string? Target, long TargetLife, long Until, Order? Order,
+    string? Ability = null, IReadOnlyList<Cooldown>? Cooldowns = null)
 {
     public static readonly Fighter Fresh = new(0, Stage.None, null, null, 0, 0, null);
 
-    public Fighter Idle() => Fresh with { Life = Life, Order = Order };
+    public Fighter Idle() => Fresh with { Life = Life, Order = Order, Cooldowns = Cooldowns };
 }
 
 /// <summary>Catálogo de ataques e os de cada entidade, na ordem do estado. O primeiro é o que uma criatura usa.</summary>
@@ -122,8 +134,8 @@ public static class Combat
                 continue;
             }
 
-            state = fighter.Stage == Stage.Windup
-                ? Impact(rules, state, i, fighter, events)
+            state = fighter.Stage == Stage.Windup && fighter.Ability is not null ? Abilities.Land(rules, state, i, events)
+                : fighter.Stage == Stage.Windup ? Impact(rules, state, i, fighter, events)
                 : state with { Fighters = With(state.Fighters, i, fighter.Idle()) };
         }
 
@@ -135,31 +147,33 @@ public static class Combat
         var profile = rules.Armory!.Profiles[fighter.Attack!];
         var target = Field.Find(state, fighter.Target!);
         var (actor, victim) = (state.Combatants[i], state.Combatants[target]);
-        var miss = state.Fighters![target].Life != fighter.TargetLife ? "respawned"
-            : !Eligible(actor, victim) ? "defeated"
-            : !Within(state.Bodies[i], state.Bodies[target], profile.Range) ? "range"
-            : !Navigation.LineOfSight(rules.Terrain!, state.Bodies[i], state.Bodies[target]) ? "sight" : null;
+        var miss = Miss(rules, state, i, target, fighter.TargetLife, profile.Range);
         var until = checked(state.Tick + profile.Recovery);
         events.Add(new Swung(state.Tick + 1, actor.Id, victim.Id, profile.Id, miss is null ? "impact" : "miss", until, miss));
-        state = state with { Fighters = With(state.Fighters, i, fighter with { Stage = Stage.Recovery, Until = until }) };
-        if (miss is not null)
-        {
-            return state;
-        }
+        state = state with { Fighters = With(state.Fighters!, i, fighter with { Stage = Stage.Recovery, Until = until }) };
 
         // O golpe é o ataque básico do B2, contra o alvo deste ataque (que pode já não ser o selecionado).
-        Combatant[] before = [.. state.Combatants];
-        before[i] = actor with { Target = victim.Id };
-        var (after, produced) = Battle.Step(rules.Combat, new BattleState(state.Tick, state.Random, before), new Attack(actor.Id), 0, Checked.Instance);
-        Combatant[] combatants = [.. after.Combatants];
-        combatants[i] = combatants[i] with { Target = actor.Target };
-        Body[] bodies = [.. state.Bodies.Select((b, j) => b.Moving && !combatants[j].Alive ? b with { Moving = false } : b)];
-        (state, var observed) = Behaviours.Observe(rules, state with { Random = after.Random, Combatants = combatants, Bodies = bodies }, produced);
+        return miss is null ? Act(rules, state, new Burst(actor.Id, victim.Id, null, Battle.AttackPower), events) : state;
+    }
+
+    /// <summary>Por que um golpe preparado contra aquela vida do alvo não acerta agora; nulo se acerta.</summary>
+    internal static string? Miss(SpatialRules rules, SpatialState state, int i, int target, long life, long range) =>
+        state.Fighters![target].Life != life ? "respawned"
+            : !Eligible(state.Combatants[i], state.Combatants[target]) ? "defeated"
+            : !Within(state.Bodies[i], state.Bodies[target], range) ? "range"
+            : !Navigation.LineOfSight(rules.Terrain!, state.Bodies[i], state.Bodies[target]) ? "sight" : null;
+
+    /// <summary>Um passo do B2 já validado, com a reação das criaturas e o que a queda de alguém encerra.</summary>
+    internal static SpatialState Act(SpatialRules rules, SpatialState state, RpgCommand step, List<RpgEvent> events)
+    {
+        var (after, produced) = Battle.Step(rules.Combat, new BattleState(state.Tick, state.Random, state.Combatants), step, 0);
+        Body[] bodies = [.. state.Bodies.Select((b, j) => b.Moving && !after.Combatants[j].Alive ? b with { Moving = false } : b)];
+        (state, var observed) = Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, produced);
         events.AddRange(observed);
         return Settle(state);
     }
 
-    /// <summary>Quem caiu larga o golpe e a ordem; a contagem de vidas fica.</summary>
+    /// <summary>Quem caiu larga o golpe, a ordem e as recargas; a contagem de vidas fica.</summary>
     internal static SpatialState Settle(SpatialState state)
     {
         if (state.Fighters is not { } fighters)
@@ -169,13 +183,14 @@ public static class Combat
 
         for (var i = 0; i < fighters.Count; i++)
         {
-            if (!state.Combatants[i].Alive && (fighters[i].Stage != Stage.None || fighters[i].Order is not null))
+            if (!state.Combatants[i].Alive && (fighters[i].Stage != Stage.None || fighters[i].Order is not null || fighters[i].Cooldowns is { Count: > 0 }))
             {
                 fighters = With(fighters, i, Fighter.Fresh with { Life = fighters[i].Life });
             }
         }
 
-        return state with { Fighters = fighters };
+        state = state with { Fighters = fighters };
+        return state.Combatants[0].Effects is null ? state : Abilities.Settle(state);
     }
 
     /// <summary>
@@ -189,6 +204,23 @@ public static class Combat
             throw new RpgViolation(RpgError.AttackNotKnown, $"{path}/attack");
         }
 
+        var target = Prey(state, at, path);
+        var (name, body) = (state.Combatants[target].Id, state.Bodies[at]);
+        var (fighter, life) = (state.Fighters![at], state.Fighters[target].Life);
+        var old = fighter.Order;
+        if (old is not null && old.Attack == attack && old.Target == name && old.Life == life)
+        {
+            return state;
+        }
+
+        // Uma habilidade pendente sai antes do ataque, se ainda vale para ele.
+        var pending = old?.Ability is { } ability && (rules.Repertoire!.Abilities[ability].Aim == Aim.Self || (old.Target == name && old.Life == life)) ? ability : null;
+        return state with { Fighters = With(state.Fighters, at, fighter with { Order = new Order(attack, name, life, -1, -1, body.X, body.Y, 0, pending) }) };
+    }
+
+    /// <summary>O alvo selecionado, se uma ordem contra ele pode ser aceita.</summary>
+    internal static int Prey(SpatialState state, int at, string path)
+    {
         var actor = state.Combatants[at];
         var target = Field.Find(state, actor.Target ?? throw new RpgViolation(RpgError.NoTarget, path));
         if (!Eligible(actor, state.Combatants[target]))
@@ -196,19 +228,7 @@ public static class Combat
             throw new RpgViolation(RpgError.InvalidTarget, path);
         }
 
-        var body = state.Bodies[at];
-        if (!Within(body, state.Bodies[target], PursuitLimit))
-        {
-            throw new RpgViolation(RpgError.OutOfRange, path);
-        }
-
-        var (fighter, life) = (state.Fighters![at], state.Fighters[target].Life);
-        if (fighter.Order is { } old && old.Attack == attack && old.Target == actor.Target && old.Life == life)
-        {
-            return state;
-        }
-
-        return state with { Fighters = With(state.Fighters, at, fighter with { Order = new Order(attack, actor.Target, life, -1, -1, body.X, body.Y, 0) }) };
+        return Within(state.Bodies[at], state.Bodies[target], PursuitLimit) ? target : throw new RpgViolation(RpgError.OutOfRange, path);
     }
 
     /// <summary>
@@ -226,7 +246,9 @@ public static class Combat
         var (fighter, id) = (fighters[at], state.Combatants[at].Id);
         if (fighter.Stage == Stage.Windup)
         {
-            events.Add(new Swung(state.Tick + 1, id, fighter.Target!, fighter.Attack!, "cancelled", state.Tick, reason));
+            events.Add(fighter.Ability is { } ability
+                ? new Invoked(state.Tick + 1, id, fighter.Target!, ability, "cancelled", state.Tick, reason)
+                : new Swung(state.Tick + 1, id, fighter.Target!, fighter.Attack!, "cancelled", state.Tick, reason));
             fighter = fighter.Idle();
             state = state with { Fighters = With(fighters, at, fighter) };
         }
@@ -255,6 +277,14 @@ public static class Combat
     {
         var (fighter, body, now) = (state.Fighters![i], state.Bodies[i], state.Tick);
         var order = fighter.Order!;
+        var ability = order.Ability is { } pending ? rules.Repertoire!.Abilities[pending] : null;
+        if (ability?.Aim == Aim.Self)
+        {
+            return !body.Grounded ? state
+                : fighter.Stage == Stage.None ? Abilities.Begin(rules, state, i, ability, i, events)
+                : body.Moving ? state with { Bodies = With(state.Bodies, i, body with { Moving = false }) } : state;
+        }
+
         var target = Field.Find(state, order.Target);
         if (state.Fighters[target].Life != order.Life || !Eligible(state.Combatants[i], state.Combatants[target]))
         {
@@ -277,18 +307,23 @@ public static class Combat
             return body.Moving ? state with { Bodies = With(state.Bodies, i, body with { Moving = false }) } : state;
         }
 
-        var profile = rules.Armory!.Profiles[order.Attack];
+        var range = ability?.Range ?? rules.Armory!.Profiles[order.Attack!].Range;
         // Com alguém andando, entra no alcance com folga, para o alvo não sair dele na preparação; travado, golpeia de onde está.
-        var closing = (body.Moving || prey.Moving) && order.Stalls == 0 && !Within(body, prey, profile.Range - Math.Min(profile.Range / 3, Slack));
-        if (!closing && CanHit(rules, body, prey, profile.Range))
+        var closing = (body.Moving || prey.Moving) && order.Stalls == 0 && !Within(body, prey, range - Math.Min(range / 3, Slack));
+        if (!closing && CanHit(rules, body, prey, range))
         {
+            if (ability is not null)
+            {
+                return Abilities.Begin(rules, state, i, ability, target, events);
+            }
+
             Body[] bodies = [.. state.Bodies];
             Fighter[] fighters = [.. state.Fighters];
             fighters[i] = fighter with { Order = order with { WayX = -1, WayY = -1, LastX = body.X, LastY = body.Y, Stalls = 0 } };
             bodies[i] = body with { Moving = false, Heading = Behaviours.Toward(prey.X - body.X, prey.Y - body.Y) };
             if (now >= body.ReadyAt)
             {
-                Begin(profile, [.. state.Combatants], bodies, fighters, i, target, now, events);
+                Begin(rules.Armory!.Profiles[order.Attack!], [.. state.Combatants], bodies, fighters, i, target, now, events);
             }
 
             return state with { Bodies = bodies, Fighters = fighters };
@@ -307,7 +342,7 @@ public static class Combat
         if (think || order.WayX < 0 || Behaviours.Arrived(body, order.WayX, order.WayY))
         {
             var others = Behaviours.Others(state.Combatants, state.Bodies, i, target);
-            if (Navigation.Next(rules, others, body.X, body.Y, prey.X, prey.Y, (x, y) => CanHit(rules, Behaviours.Standing(rules, body, x, y), prey, profile.Range),
+            if (Navigation.Next(rules, others, body.X, body.Y, prey.X, prey.Y, (x, y) => CanHit(rules, Behaviours.Standing(rules, body, x, y), prey, range),
                 0, 0, 0, SearchLimit) is not { } way)
             {
                 return Release(state, i, "unreachable", events);
@@ -334,20 +369,10 @@ public static class Combat
         };
     }
 
-    private static T[] With<T>(IReadOnlyList<T> list, int index, T value)
+    internal static T[] With<T>(IReadOnlyList<T> list, int index, T value)
     {
         T[] copy = [.. list];
         copy[index] = value;
         return copy;
-    }
-
-    /// <summary>O impacto já conferiu alcance e visão.</summary>
-    private sealed class Checked : ISpace
-    {
-        public static readonly Checked Instance = new();
-
-        public bool Reaches(Combatant from, Combatant to, int range) => true;
-
-        public Int128 Distance(Combatant from, Combatant to) => 0;
     }
 }

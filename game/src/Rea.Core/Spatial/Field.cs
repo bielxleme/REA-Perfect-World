@@ -167,7 +167,8 @@ public static class Field
         Body[] ordered = [.. start.Combatants.Select(c => bodies[c.Id])];
         var (autonomy, minds) = scenario.Behaviours is null ? (null, null) : Autonomous(scenario, combatants, ordered);
         var armory = scenario.Attacks is null ? null : Arm(scenario, combatants);
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory),
+        var repertoire = scenario.Abilities is null ? null : Abilities.Load(scenario, combatants);
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)]));
     }
 
@@ -348,6 +349,10 @@ public static class Field
                     : throw Fail(RpgError.NotGrounded, path);
             case Engage engage when rules.Armory is not null:
                 return (Combat.Engage(rules, state, at, engage.AttackId, path), []);
+            case Invoke invoke when rules.Repertoire is not null:
+                return (Abilities.Invoke(rules, state, at, invoke.AbilityId, path), []);
+            case Invoke:
+                throw new ArgumentException("abilities need the 0.7.0 repertoire", nameof(command));
             case Cancel when rules.Armory is not null:
                 return Combat.Interrupt(state, at, "cancelled");
             case Engage or Cancel:
@@ -361,7 +366,7 @@ public static class Field
         }
 
         var free = command is SelectTarget or SelectNearest;
-        if (!free && state.Tick < body.ReadyAt)
+        if (!free && (state.Tick < body.ReadyAt || state.Fighters?[at] is { Stage: Stage.Windup, Ability: not null }))
         {
             throw Fail(RpgError.NotReady, path);
         }
@@ -402,6 +407,11 @@ public static class Field
     public static SpatialState Advance(SpatialRules rules, SpatialState state, List<RpgEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
+        if (rules.Repertoire is not null)
+        {
+            state = Abilities.Tick(rules, state, events); // LOTE-047-B: efeitos temporários e recargas, antes dos impactos
+        }
+
         if (rules.Armory is not null)
         {
             state = Combat.Resolve(rules, state, events);

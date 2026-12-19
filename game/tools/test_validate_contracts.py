@@ -17,6 +17,43 @@ import validate_contracts as v  # noqa: E402
 INT64_MAX = 2 ** 63 - 1
 
 
+class AbilityReplayTests(unittest.TestCase):
+    """LOTE-047-B: o replay independente do 0.7.0 acusa qualquer custo, dano, prazo ou evento que não devia estar lá."""
+
+    def problems(self, edit=lambda d: None):
+        path = v.ROOT / "fixtures" / "valid" / "abilities-fight.result.json"
+        document = v.load(path)
+        edit(document)
+        return v.check_field(v.load(path.with_name("abilities-fight.json")), document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def event(kind, **fields):
+            def edit(document):
+                next(e for e in document["events"] if e["type"] == kind).update(fields)
+            return edit
+
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        for name, edit in {
+            "health": lambda d: hero(d).update(health=1),
+            "energy": lambda d: hero(d).update(energy=hero(d)["energy"] + 1),
+            "cooldown": lambda d: hero(d)["fighter"]["cooldowns"][0].update(until=d["tick"] + 1),
+            "effect": lambda d: hero(d)["effects"].pop(),
+            "learned": lambda d: hero(d)["abilities"].pop(),
+            "cost": event("spent", cost=9),
+            "damage": event("damaged", amount=1),
+            "stacks": event("affected", stacks=2),
+            "twice": lambda d: d["events"].insert(0, dict(d["events"][0])),
+            "missing": lambda d: d["events"].remove(next(e for e in d["events"] if e["type"] == "faded")),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

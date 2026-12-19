@@ -23,8 +23,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-047-A: o 0.5.0 mais <c>fighter</c> em cada entidade e os eventos <c>swung</c> e <c>disengaged</c>.</summary>
     public const string VersionCombat = "0.6.0";
 
+    /// <summary>LOTE-047-B: o 0.6.0 mais <c>abilities</c> e <c>effects</c> em cada entidade, recargas e três eventos.</summary>
+    public const string VersionAbilities = "0.7.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -70,7 +73,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionCombat, ScenarioCodecV3.MaxBytes) ? VersionCombat
+        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionAbilities, ScenarioCodecV3.MaxBytes) ? VersionAbilities
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionCombat, ScenarioCodecV3.MaxBytes) ? VersionCombat
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionBehaviour, ScenarioCodecV3.MaxBytes) ? VersionBehaviour
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionPhysics, ScenarioCodecV3.MaxBytes) ? VersionPhysics : Version;
 
@@ -117,6 +121,8 @@ public static class ResultCodecV3
             return;
         }
 
+        // LOTE-047-B: no 0.7.0 entram a habilidade em andamento, a pendente e as recargas; o 0.6.0 sai como sempre.
+        var gifted = state.Combatants[index].Effects is not null;
         var fighter = fighters[index];
         writer.WriteStartObject("fighter");
         writer.WriteNumber("life", fighter.Life);
@@ -136,6 +142,11 @@ public static class ResultCodecV3
             writer.WriteNumber("lastX", order.LastX);
             writer.WriteNumber("lastY", order.LastY);
             writer.WriteNumber("stalls", order.Stalls);
+            if (gifted)
+            {
+                writer.WriteString("ability", order.Ability);
+            }
+
             writer.WriteEndObject();
         }
         else
@@ -143,7 +154,57 @@ public static class ResultCodecV3
             writer.WriteNull("order");
         }
 
+        if (gifted)
+        {
+            writer.WriteString("ability", fighter.Ability);
+            writer.WriteStartArray("cooldowns");
+            foreach (var cooldown in fighter.Cooldowns ?? [])
+            {
+                writer.WriteStartObject();
+                writer.WriteString("ability", cooldown.Ability);
+                writer.WriteNumber("until", cooldown.Until);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
         writer.WriteEndObject();
+    }
+
+    /// <summary>LOTE-047-B: o que a entidade aprendeu e os efeitos temporários em vigor sobre ela, no 0.7.0.</summary>
+    public static void Gifts(Utf8JsonWriter writer, SpatialState state, int index)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(state);
+        var combatant = state.Combatants[index];
+        if (combatant.Effects is not { } effects)
+        {
+            return;
+        }
+
+        writer.WriteStartArray("abilities");
+        foreach (var ability in combatant.Abilities!)
+        {
+            writer.WriteStringValue(ability);
+        }
+
+        writer.WriteEndArray();
+        writer.WriteStartArray("effects");
+        foreach (var effect in effects)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("ability", effect.Ability);
+            writer.WriteNumber("index", effect.Index);
+            writer.WriteString("source", effect.Source);
+            writer.WriteNumber("stacks", effect.Stacks);
+            writer.WriteNumber("attack", effect.Attack);
+            writer.WriteNumber("next", effect.Next);
+            writer.WriteNumber("until", effect.Until);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
     }
 
     /// <summary>Os campos espaciais de uma entidade, no lugar do <c>x</c>/<c>y</c> da grade.</summary>
@@ -179,6 +240,7 @@ public static class ResultCodecV3
                 Place(w, body, rules.Physics is not null);
                 Mind(w, rules, state, index);
                 Fighter(w, state, index);
+                Gifts(w, state, index);
             });
         }
 

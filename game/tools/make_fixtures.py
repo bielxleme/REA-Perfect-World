@@ -97,6 +97,7 @@ def main():
     v4(add)
     v5(add)
     v6(add)
+    v7(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -494,6 +495,83 @@ def v6(add):
     add("v6-cast-through-a-wall", fighting(walled, [at(0, "target", target="slime-a"), at(1, "cast", skill="bolt")], 10), "NO_LINE_OF_SIGHT", "semantic")
     add("v6-attack-not-known", fighting(commands=[at(0, "target", target="slime-a"), at(1, "attack", attack="bump")], ticks=10),
         "ATTACK_NOT_KNOWN", "semantic")
+
+
+def casting(edit=lambda d: None, commands=None, ticks=900):
+    """LOTE-047-B: o pátio do 0.6.0 com habilidades, e um companheiro ao lado do herói (para as áreas benéficas)."""
+    import make_region
+    extra = [  # combinações que o Vale não usa: área em volta do alvo, dois efeitos, área benéfica e uso sem aprender
+        make_region.ability("rime", "Geada", "Área em volta do alvo, com enfraquecimento de defesa.", 2, 9, 6, 60,
+                            [{"kind": "damage", "power": 60}, {"kind": "debuff", "stat": "defense", "power": 50, "duration": 90, "stacks": 3}], reach=8.0, radius=4.0),
+        make_region.ability("rally", "Brado", "Cura e fortalece quem está perto.", 1, 0, 6, 0,
+                            [{"kind": "heal", "power": 100}, {"kind": "buff", "stat": "attack", "power": 10, "duration": 60, "stacks": 10}],
+                            "self", radius=15.0, learned=False)]
+
+    def change(document):
+        document["version"] = "0.7.0"
+        document["abilities"] = make_region.catalog(make_region.ABILITIES + extra)
+        hero = document["entities"][0]
+        friend = json.loads(json.dumps(hero))
+        friend.update(id="friend", x=hero["x"], y=hero["y"] + M)
+        hero["attributes"].update(intellect=60)  # energia para o roteiro inteiro
+        document["entities"].append(friend)
+        for entity in document["entities"]:
+            entity["abilities"] = []
+        hero["abilities"] = [a["id"] for a in make_region.ABILITIES] + ["rime"]
+        document.update(ticks=ticks, commands=script)
+        edit(document)
+
+    def use(tick, ability, **more):
+        return at(tick, "ability", ability=ability, **more)
+
+    script = commands if commands is not None else [
+        at(0, "equip", item="short-blade"), use(0, "fortify"), use(0, "rally", entity="friend"), at(5, "target", target="slime-a"), use(5, "energy-burst"), at(5, "attack", attack="slash"),
+        use(70, "weaken"), use(100, "rally"), use(130, "power-strike"), use(150, "rime"), use(200, "shock-wave"), use(250, "weaken"),
+        use(280, "recovery"), at(290, "steer", heading=0), at(298, "stop"), use(299, "recovery"), at(335, "cancel"), use(336, "rally", entity="friend"),
+        at(340, "target", target="slime-b"), use(341, "energy-burst"), use(420, "rime"), at(430, "attack", attack="shot"), at(479, "target", target="slime-a"), use(480, "lasting-wound"),
+        use(600, "lasting-wound"), at(601, "attack", attack="slash"), at(700, "cancel"), at(715, "cast", skill="mend"), at(734, "target", target="slime-b"), use(735, "rime"), use(800, "fortify"), use(801, "shock-wave"), at(805, "jump")]
+    return fighting(change)
+
+
+def v7(add):
+    import make_region
+    add("abilities-fight", casting())
+
+    def entry(index, **values):
+        return lambda d: d["abilities"]["entries"][index].update(values)
+
+    def effect(index, **values):
+        return lambda d: d["abilities"]["entries"][index]["effects"][0].update(values)
+
+    for name, edit in {
+        "v7-no-abilities": lambda d: d.pop("abilities"),
+        "v7-entity-without-abilities": lambda d: d["entities"][1].pop("abilities"),
+        "v7-catalog-version": lambda d: d["abilities"].update(version="0.2.0"),
+        "v7-unknown-effect": effect(0, kind="script"),
+        "v7-effect-with-code": effect(0, run="print(1)"),
+        "v7-dot-without-period": lambda d: d["abilities"]["entries"][6]["effects"][0].pop("period"),
+        "v7-too-many-stacks": effect(6, stacks=11),
+        "v7-recovery-zero": entry(0, recovery=0),
+        "v7-enemy-without-range": entry(0, range=0),
+        "v7-self-with-range": entry(3, range=1_000_000),
+        "v7-harmful-on-self": entry(2, radius=0),
+        "v7-name-with-control-character": entry(0, name="a\nb"),
+        "v7-ability-without-id": lambda d: d["commands"][1].pop("ability"),
+    }.items():
+        add(name, casting(edit), "SCHEMA", "schema")
+    add("v7-uneven-period", casting(effect(6, period=35)), "SCHEMA", "semantic")
+    add("v7-duplicate-ability", casting(entry(1, id="power-strike")), "INVALID_DEFINITION", "semantic")
+    add("v7-unknown-learned", casting(lambda d: d["entities"][0].update(abilities=["fireball"])), "UNKNOWN_ABILITY", "semantic")
+    first = [at(0, "target", target="slime-a")]
+    for name, code, script, edit in (
+        ("v7-not-learned", "ABILITY_NOT_KNOWN", [*first, at(1, "ability", ability="rime")], lambda d: d["entities"][0].update(abilities=["weaken"])),
+        ("v7-level-too-low", "LEVEL_TOO_LOW", [*first, at(1, "ability", ability="lasting-wound")], lambda d: None),
+        ("v7-not-enough-energy", "NOT_ENOUGH_ENERGY", [at(0, "ability", ability="recovery")], lambda d: d["abilities"]["entries"][3].update(cost=10_000)),
+        ("v7-on-cooldown", "ON_COOLDOWN", [at(0, "ability", ability="fortify"), at(20, "ability", ability="fortify")], lambda d: None),
+        ("v7-no-target", "NO_TARGET", [at(0, "ability", ability="weaken")], lambda d: None),
+        ("v7-same-ability-while-casting", "NOT_READY", [at(0, "ability", ability="recovery"), at(5, "ability", ability="recovery")], lambda d: None),
+    ):
+        add(name, casting(edit, script, 30), code, "semantic")
 
 
 def demo():

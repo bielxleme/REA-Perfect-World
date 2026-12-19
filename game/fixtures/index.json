@@ -689,6 +689,119 @@
       "file": "invalid/v6-attack-not-known.json",
       "code": "ATTACK_NOT_KNOWN",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/abilities-fight.json"
+    },
+    {
+      "file": "invalid/v7-no-abilities.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-entity-without-abilities.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-catalog-version.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-unknown-effect.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-effect-with-code.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-dot-without-period.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-too-many-stacks.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-recovery-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-enemy-without-range.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-self-with-range.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-harmful-on-self.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-name-with-control-character.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-ability-without-id.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v7-uneven-period.json",
+      "code": "SCHEMA",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-duplicate-ability.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-unknown-learned.json",
+      "code": "UNKNOWN_ABILITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-not-learned.json",
+      "code": "ABILITY_NOT_KNOWN",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-level-too-low.json",
+      "code": "LEVEL_TOO_LOW",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-not-enough-energy.json",
+      "code": "NOT_ENOUGH_ENERGY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-on-cooldown.json",
+      "code": "ON_COOLDOWN",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-no-target.json",
+      "code": "NO_TARGET",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v7-same-ability-while-casting.json",
+      "code": "NOT_READY",
+      "layer": "semantic"
     }
   ]
 }

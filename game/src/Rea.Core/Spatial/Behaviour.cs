@@ -153,6 +153,9 @@ public static class Behaviours
                 case Damaged hit:
                     turn.Provoke(Field.Find(state, hit.TargetId), Field.Find(state, hit.EntityId));
                     break;
+                case Affected { Kind: EffectKind.Debuff or EffectKind.Dot } curse: // LOTE-047-B: enfraquecer ou ferir também provoca
+                    turn.Provoke(Field.Find(state, curse.TargetId), Field.Find(state, curse.EntityId));
+                    break;
                 case Defeated death:
                     turn.Fall(Field.Find(state, death.EntityId));
                     break;

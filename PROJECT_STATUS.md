@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.69-lot047a (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.70-lot047b (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 19/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-047-B — sistema de habilidades (19/12/2026, documentação `0.1.70-lot047b`)
+
+`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Habilidades por configuração, decididas só no Game Core, com efeitos de tipos conhecidos; sete habilidades de demonstração no Vale e barra no cliente. Contratos `0.7.0` e save `0.6.0` novos, anteriores preservados; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. a intermitência de `godot-robustness` teve a causa identificada (corrida no teste) e foi corrigida, com autorização do proprietário. [Registro](history/LOT-047-B-CONSOLIDATION.md).
 
 ## LOTE-047-A — arquitetura de combate (19/12/2026, documentação `0.1.69-lot047a`)
 

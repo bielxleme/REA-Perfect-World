@@ -2,12 +2,12 @@ extends "res://terrain.gd"
 # Cliente da região explorável (LOTE-045-C, EXPERIMENTAL): o mesmo cliente do terreno (previsão, câmera, salto, combate,
 # saves) sobre o cenário "Vale dos Primeiros Passos". LOTE-046-C: por padrão region-behavior-scenario.json (0.5.0, com o
 # comportamento das criaturas decidido no Core); LOTE-047-A: o padrão passou a region-combat-scenario.json (0.6.0, ciclo de
-# ataque). Os cenários 0.4.0 e 0.5.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
+# ataque); LOTE-047-B: region-abilities-scenario.json (0.7.0, habilidades). Os cenários 0.4.0 a 0.6.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://combat_autoplay.gd")      # estende behaviour, creature, humanoid e region_autoplay; acrescenta combat
+const RegionAutoplay := preload("res://abilities_autoplay.gd")   # estende combat, behaviour, creature, humanoid e region_autoplay
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
 const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
 	"defeated": "derrotada", "respawn": "ressurgindo"}
@@ -52,7 +52,7 @@ const ORDER_SLACK := 500_000       # a mesma folga do Core (Combat.Slack)
 const STAGE_NAMES := {"windup": "preparando", "recovery": "recuperando"}
 const END_NAMES := {"unreachable": "alvo inalcançável: ordem encerrada", "cancelled": "ataque cancelado"}
 
-var combat := false                # o cenário tem ciclo de ataque (0.6.0)
+var combat := false                # o cenário tem ciclo de ataque (0.6.0 em diante)
 var profiles := {}                 # id -> perfil do catálogo
 var since_reply := 0.0             # s desde a última resposta, para interpolar a fase
 var latched := Vector2i.ZERO       # teclas que já estavam seguradas ao ordenar: esperam a ordem acabar ou uma mudança
@@ -60,13 +60,31 @@ var ranged_key: Key = KEY_Q
 var cancel_key: Key = KEY_X
 var combat_stats := {"windup": 0, "impact": 0, "miss": 0, "cancelled": 0, "tracers": 0, "reactions": 0, "late_max": 0.0}
 
+# LOTE-047-B (EXPERIMENTAL): barra, gestos e efeitos das habilidades. O catálogo e os prazos vêm do Core; os identificadores
+# `visual` e `animation` viram formas e poses por ability-looks.json. Barra e efeitos são trocáveis.
+const CODE_NAMES := {"ON_COOLDOWN": "em recarga", "NOT_ENOUGH_ENERGY": "sem energia", "LEVEL_TOO_LOW": "nível insuficiente",
+	"ABILITY_NOT_KNOWN": "habilidade não aprendida", "NO_TARGET": "sem alvo", "INVALID_TARGET": "alvo inválido", "OUT_OF_RANGE": "alvo longe demais", "NOT_READY": "ainda não"}
+const FAIL_NAMES := {"range": "fora do alcance", "sight": "sem visão", "defeated": "alvo caído", "respawned": "alvo ressurgido",
+	"energy": "sem energia", "cooldown": "em recarga", "level": "nível insuficiente", "learning": "não aprendida"}
+const BAR_KEYS := 7
+const BAR_LIFT := 92               # px: a barra fica acima do texto de ajuda
+
+var bar_script: Script = preload("res://ability_bar.gd")
+var fx_script: Script = preload("res://ability_fx.gd")
+var gifted := false                # o cenário tem habilidades (0.7.0)
+var gifts := {}                    # id -> entrada do catálogo
+var gestures := {}                 # `animation` -> pose do modelo
+var ability_bar: Control
+var fx: RefCounted
+var ability_stats := {"windup": 0, "impact": 0, "miss": 0, "cancelled": 0, "affected": 0, "faded": 0, "pressed": 0, "late_max": 0.0}
+
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
 var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-combat-scenario.json"
+	default_scenario = "res://region-abilities-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -79,8 +97,14 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	combat = bridge.version == "0.6.0"
-	if combat:   # LOTE-047-A: save próprio; F7 migra o "valley"
+	gifted = bridge.version == "0.7.0"
+	combat = gifted or bridge.version == "0.6.0"
+	if gifted:   # LOTE-047-B: save próprio; F7 migra o "combat"
+		if not options.has("slot"):
+			slot = "abilities"
+		if not options.has("legacy-slot"):
+			legacy_slot = "combat"
+	elif combat:   # LOTE-047-A: save próprio; F7 migra o "valley"
 		if not options.has("slot"):
 			slot = "combat"
 		if not options.has("legacy-slot"):
@@ -106,15 +130,34 @@ func command(type: String, extra := {}) -> bool:
 	if combat and type == "attack" and not extra.has("attack"):
 		extra = {"attack": attack_of("melee")}
 	var taken := super(type, extra)
-	if taken and combat and type == "attack":
+	if taken and combat and (type == "attack" or (type == "ability" and _seems_ready(extra["ability"]))):
 		latched = _held_input()
 	return taken
+
+# As teclas 1 a 7, e o clique no botão, pedem a habilidade; aceitar, aproximar e conjurar é com o Core.
+func use_ability(id: String) -> bool:
+	ability_stats["pressed"] += 1
+	return command("ability", {"ability": id})
+
+# Só decide se a tecla de movimento segurada cede a vez: um pedido que o Core deve recusar não interrompe a caminhada.
+func _seems_ready(id: String) -> bool:
+	if ability_bar == null or not gifts.has(id) or (gifts[id]["target"] == "enemy" and entity(hero_id)["target"] == null):
+		return false
+	return ability_bar.blocked(id, entity(hero_id), _now()).is_empty()
+
+# O tick a desenhar agora, interpolado entre os estados confirmados.
+func _now() -> float:
+	return float(state["tick"]) + minf(since_reply * TICKS_PER_SECOND, MAX_AHEAD)
+
+func _casting() -> bool:
+	var fighter: Variant = entity(hero_id).get("fighter")
+	return fighter is Dictionary and fighter["stage"] == "windup" and fighter.get("ability") != null
 
 # Manual vence automático: qualquer tecla de movimento nova interrompe a ordem. As que já estavam seguradas voltam a valer
 # quando a ordem termina.
 func _heading() -> int:
 	if latched != Vector2i.ZERO:
-		if _held_input() == latched and predictor.driven_or_pending(actions):
+		if _held_input() == latched and (predictor.driven_or_pending(actions) or _casting()):
 			return Prediction.STOPPED
 		latched = Vector2i.ZERO
 	return super()
@@ -127,6 +170,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == cancel_key:
 			command("cancel")
 			return
+		if gifted and event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			var index: int = event.keycode - KEY_1
+			if index < gifts.size() and index < BAR_KEYS:
+				use_ability(gifts.keys()[index])
+			return
 	super(event)
 
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
@@ -134,6 +182,8 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		since_reply = 0.0
 		for profile in reply["state"].get("attacks", []):
 			profiles[profile["id"]] = profile
+		if gifted and gifts.is_empty() and reply["state"].has("abilities"):
+			_install_abilities(reply["state"]["abilities"])
 		predictor.goal = _order_goal(reply["state"])
 		if tag != "advance":
 			latched = Vector2i.ZERO
@@ -142,12 +192,34 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 				view.erase("cast_u")
 	super(tag, reply, late)
 
+func _install_abilities(list: Array) -> void:
+	for entry in list:
+		gifts[entry["id"]] = entry
+	var looks := _read_json(str(options.get("ability-looks", ProjectSettings.globalize_path("res://ability-looks.json"))))
+	gestures = looks.get("animations", {})
+	fx = fx_script.new()
+	fx.build(self, looks.get("visuals", {}))
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	ability_bar = bar_script.new()
+	ability_bar.setup(list.slice(0, BAR_KEYS))
+	ability_bar.chosen.connect(use_ability)
+	layer.add_child(ability_bar)
+	ability_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	ability_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	ability_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ability_bar.offset_top -= BAR_LIFT
+	ability_bar.offset_bottom -= BAR_LIFT
+
 # Onde a aproximação do Core deve parar: só para a previsão não passar do ponto.
 func _order_goal(snapshot: Dictionary) -> Dictionary:
 	for e in snapshot["entities"]:
 		if e["kind"] != "character" or e["fighter"]["order"] == null:
 			continue
-		var reach := int(profiles[e["fighter"]["order"]["attack"]]["range"])
+		var order: Dictionary = e["fighter"]["order"]
+		if order["target"] == e["id"]:
+			continue   # uma habilidade em si: não anda
+		var reach := int(gifts[order["ability"]]["range"] if order.get("ability") != null else profiles[order["attack"]]["range"])
 		for prey in snapshot["entities"]:
 			if prey["id"] == e["fighter"]["order"]["target"]:
 				@warning_ignore("integer_division")
@@ -159,9 +231,9 @@ func _swing(view: Dictionary, e: Dictionary, delta: float) -> float:
 	var u: float = view.get("swing_u", -1.0)
 	var fighter: Dictionary = e["fighter"]
 	if e["alive"] and fighter["stage"] != "none":
-		var profile: Dictionary = profiles[fighter["attack"]]
-		var span := float(profile[fighter["stage"]])
-		var now := float(state["tick"]) + minf(since_reply * TICKS_PER_SECOND, MAX_AHEAD)
+		var profile: Dictionary = profiles[fighter["attack"]] if fighter.get("ability") == null else _gesture(gifts[fighter["ability"]])
+		var span := maxf(float(profile[fighter["stage"]]), 1.0)
+		var now := _now()
 		var part := clampf(1.0 - (float(fighter["until"]) - now) / span, 0.0, 1.0)
 		view["swing_style"] = profile["style"]
 		view.erase("cast_u")
@@ -181,6 +253,57 @@ func _swing(view: Dictionary, e: Dictionary, delta: float) -> float:
 			return view["cast_u"]
 		view.erase("cast_u")
 	return view["swing_u"]
+
+# Uma habilidade no formato que o gesto do ataque usa.
+func _gesture(entry: Dictionary) -> Dictionary:
+	return {"windup": entry["cast"], "recovery": entry["recovery"], "style": gestures.get(entry["animation"], "cast")}
+
+# Eventos das habilidades (LOTE-047-B): o desenho do impacto sai no quadro em que o Core o informou, nunca antes.
+func _ability_event(event: Dictionary) -> void:
+	var entry: Dictionary = gifts[event["ability"]]
+	match event["type"]:
+		"invoked":
+			ability_stats[event["stage"]] += 1
+			var view: Dictionary = views[event["entity"]]
+			if event["stage"] in ["impact", "miss"]:
+				if int(entry["cast"]) > 0:
+					ability_stats["late_max"] = maxf(ability_stats["late_max"], STRIKE_U - view.get("swing_u", 0.0))
+				view["swing_u"] = STRIKE_U
+				view["swing_style"] = _gesture(entry)["style"]
+				fx.play(entry["visual"], view["node"].position, views[event["target"]]["node"].position,
+					float(entry["radius"]) / Prediction.UNIT, event["stage"] == "impact")
+			if event["stage"] == "impact":
+				_note("%s usa %s" % [event["entity"], entry["name"]])
+			elif event["stage"] == "miss":
+				_note("%s falhou (%s): sem custo" % [entry["name"], FAIL_NAMES.get(event["reason"], event["reason"])])
+			elif event["stage"] == "cancelled":
+				_note("%s interrompida: sem custo" % entry["name"])
+		"affected":
+			ability_stats["affected"] += 1
+			_float(event["target"], entry["name"] + (" ×%d" % int(event["stacks"]) if int(event["stacks"]) > 1 else ""), Color(0.85, 0.8, 1.0))
+		"faded":
+			ability_stats["faded"] += 1
+			_note("%s: acaba %s" % [event["entity"], entry["name"]])
+
+# O que acompanha o estado a cada quadro: barra, brilho da conjuração e efeitos ativos.
+func _draw_abilities() -> void:
+	if ability_bar == null or state.is_empty():
+		return
+	var hero := entity(hero_id)
+	if hero.is_empty():
+		return
+	ability_bar.refresh(hero, entity(hero["target"]) if hero["target"] != null else {}, _now())
+	for e in state["entities"]:
+		var view: Dictionary = views[e["id"]]
+		var active := {}
+		for effect in e["effects"]:
+			active[effect["ability"]] = gifts[effect["ability"]]["visual"]
+		fx.auras(view, active)
+		var fighter: Dictionary = e["fighter"]
+		if fighter["stage"] == "windup" and fighter["ability"] != null:
+			fx.charge(view, gifts[fighter["ability"]]["visual"], clampf(view.get("swing_u", 0.0) / STRIKE_U, 0.0, 1.0))
+		else:
+			fx.charge(view, "", -1.0)
 
 # Eventos do ciclo: rumo, traço do tiro, erro e fim da ordem. Só apresentação.
 func _combat_event(event: Dictionary) -> void:
@@ -234,18 +357,25 @@ func _update_hud() -> void:
 	super()
 	var fighter: Variant = entity(hero_id).get("fighter")
 	if fighter is Dictionary:
+		if fighter["stage"] != "none" and fighter.get("ability") != null:
+			info.text += "\nHabilidade: %s (%s)" % [gifts[fighter["ability"]]["name"], STAGE_NAMES[fighter["stage"]]]
+			return
 		var text: String = STAGE_NAMES.get(fighter["stage"], "aproximando ou esperando" if fighter["order"] != null else "parado")
 		info.text += "\nAtaque: " + text
 
 # No Vale o save que o F7 converte não é o da grade: o texto herdado diz só "anterior".
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
-	if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", "")) == "0.6.0":
+	if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", "")) in ["0.6.0", "0.7.0"]:
+		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) == "0.7.0":
+			text = text.replace("1-3 habilidades", "1-7 habilidades")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
 	return text
 
 func _note(text: String) -> void:
+	if gifted and text.begins_with("recusado: "):
+		text = "recusado: " + CODE_NAMES.get(text.trim_prefix("recusado: "), text.trim_prefix("recusado: "))
 	super(text.replace("save da grade", "save anterior"))
 
 # O céu, a luz e o piso vêm do tema, depois que o terreno chega (ver _build_terrain).
@@ -308,6 +438,7 @@ func _move_views(delta: float) -> void:
 		views[hero_id]["heading"] = atan2(cos(angle), sin(angle))
 	super(delta)
 	_animate(delta)
+	_draw_abilities()
 	_update_corpses(delta)
 
 # Entrada da animação: o que o Core disse (chão, velocidade vertical) e a velocidade visual atual do personagem desenhado.
@@ -444,10 +575,12 @@ func _event(event: Dictionary) -> void:
 	match event["type"]:
 		"swung", "disengaged":
 			_combat_event(event)
+		"invoked", "affected", "faded":
+			_ability_event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])
 			var target: Variant = views.get(event["target"])
-			if combat and event["skill"] != null and attacker != null:   # habilidade: imediata no Core, só um gesto aqui
+			if combat and event["skill"] != null and not gifts.has(event["skill"]) and attacker != null:   # habilidade: imediata no Core, só um gesto aqui
 				attacker["cast_u"] = 0.3
 				attacker["swing_style"] = "melee" if attacker["goal"].distance_to(target["goal"]) < 2.5 else "ranged"
 			if not combat and attacker != null and attacker.has("creature") and attacker.get("model") != null:

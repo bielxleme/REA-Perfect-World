@@ -144,8 +144,8 @@ public static class Battle
             attributes,
             Numeric.ToInt64(formulas.MaxHealth(level, attributes), path),
             Numeric.ToInt64(formulas.MaxEnergy(level, attributes), path),
-            Numeric.ToInt64(formulas.Attack(level, attributes, attack), path),
-            Numeric.ToInt64(formulas.Defense(level, attributes, defense), path));
+            Numeric.ToInt64(Modifiers.Apply(formulas.Attack(level, attributes, attack), combatant.Effects, Stat.Attack), path),
+            Numeric.ToInt64(Modifiers.Apply(formulas.Defense(level, attributes, defense), combatant.Effects, Stat.Defense), path));
     }
 
     private static Dictionary<string, SkillDefinition> LoadSkills(IReadOnlyList<SkillDefinition> skills)
@@ -311,6 +311,15 @@ public static class Battle
                 case UseItem use:
                     Consume(actor, use.ItemId);
                     break;
+                case Burst burst:
+                    Hit(actor, all[burst.TargetId], burst.Power, burst.SkillId, burst.Attack);
+                    break;
+                case Restore restore:
+                    Mend(actor, restore.TargetId, restore.Power, restore.SkillId);
+                    break;
+                case Pay pay:
+                    Spend(actor, pay.SkillId, pay.Cost);
+                    break;
                 default:
                     throw new ArgumentException($"unsupported command {command.GetType().Name}", nameof(command));
             }
@@ -419,28 +428,40 @@ public static class Battle
 
             // O alvo é validado antes de gastar energia.
             var victim = skill.Kind == SkillKind.Damage ? Victim(actor, skill.Range) : null;
-            actor = actor with { Energy = actor.Energy - skill.Cost };
-            all[actor.Id] = actor;
-            Events.Add(new Spent(Tick, actor.Id, skill.Id, skill.Cost, actor.Energy));
+            actor = Spend(actor, skill.Id, skill.Cost);
             if (victim is not null)
             {
                 Hit(actor, victim, skill.Power, skill.Id);
                 return;
             }
 
-            var derived = Derive(rules, actor, path);
-            var amount = Numeric.ToInt64(rules.Formulas.Heal(actor.Level, derived.Attributes, skill.Power), path);
-            var health = (long)BigInteger.Min(derived.MaxHealth, (BigInteger)actor.Health + amount);
-            all[actor.Id] = actor with { Health = health };
-            Events.Add(new Healed(Tick, actor.Id, skill.Id, amount, health));
+            Mend(actor, actor.Id, skill.Power, skill.Id);
         }
 
-        private void Hit(Combatant actor, Combatant victim, long power, string? skillId)
+        private Combatant Spend(Combatant actor, string skillId, long cost)
         {
-            var attacker = Derive(rules, actor, path);
+            actor = actor with { Energy = actor.Energy - cost };
+            all[actor.Id] = actor;
+            Events.Add(new Spent(Tick, actor.Id, skillId, cost, actor.Energy));
+            return actor;
+        }
+
+        /// <summary>Cura com os atributos de quem usa, até a vida máxima de quem recebe.</summary>
+        private void Mend(Combatant actor, string patientId, long power, string skillId)
+        {
+            var patient = all[patientId];
+            var amount = Numeric.ToInt64(rules.Formulas.Heal(actor.Level, Derive(rules, actor, path).Attributes, power), path);
+            var health = (long)BigInteger.Min(Derive(rules, patient, path).MaxHealth, (BigInteger)patient.Health + amount);
+            all[patientId] = patient with { Health = health };
+            Events.Add(new Healed(Tick, patientId, skillId, amount, health));
+        }
+
+        private void Hit(Combatant actor, Combatant victim, long power, string? skillId, long? attack = null)
+        {
+            var attacker = attack ?? Derive(rules, actor, path).Attack;
             var defender = Derive(rules, victim, path);
             var roll = _random.NextBelow(rules.Formulas.RollRange);
-            var damage = Numeric.ToInt64(rules.Formulas.Damage(attacker.Attack, defender.Defense, power, roll), path);
+            var damage = Numeric.ToInt64(rules.Formulas.Damage(attacker, defender.Defense, power, roll), path);
             if (damage < 1)
             {
                 throw new InvalidOperationException($"formula set {rules.Formulas.Id} {rules.Formulas.Version} produced damage below 1");
