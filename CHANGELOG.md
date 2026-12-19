@@ -5,7 +5,7 @@
 - Core: máquina de estados determinística (repouso, patrulha, perseguição, ataque, retorno, derrota, ressurgimento) e navegação própria (linha de visão e A* inteiro com limite de nós); perfis `passive`, `reactive` e `aggressive`; parâmetros por criatura `EXPERIMENTAL`; fórmulas de combate, XP e recompensas inalteradas;
 - contratos novos: cenário e resultado `0.5.0`, save `0.4.0`, protocolo `0.5.0`; migração explícita `0.3.0` → `0.4.0` com cópia de segurança; versões anteriores preservadas;
 - Vale: `slime-a` passivo, `slime-b` reativo, `golem` agressivo (`region-behavior-scenario.json`, padrão de `region.tscn`); o cliente só mostra perfil e estado e reaproveita as animações;
-- validação: testes do Core e de saves, `test_behaviour.py`, validador independente em Python e suíte Godot `behaviour`; GOV-005: nada baixado ou instalado; aceite humano `PENDING`. [Registro](history/LOT-046-C-CONSOLIDATION.md).
+- validação: testes do Core e de saves, `test_behaviour.py`, validador independente em Python e suíte Godot `behaviour`; GOV-005: nada baixado ou instalado; aceite humano `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. A derrota concede somente XP, sem drops visíveis, comportamento compatível com o escopo sem sistema de drops implementado; sem resultados individuais adicionais para BA01–BA13. [Registro](history/LOT-046-C-CONSOLIDATION.md).
 
 ## LOTE-046-B-R1 — refinamento pontual das animações de criaturas (sobre `75a4523`)
 

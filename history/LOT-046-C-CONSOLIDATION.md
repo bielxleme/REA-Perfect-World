@@ -1,6 +1,6 @@
 # LOTE-046-C — Comportamento autônomo das criaturas
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.67-lot046b` (`9973bc3d906d781945d3df39bde262e3e34288e7`). Tag desta entrega: `v0.1.68-lot046c`. Sem push.
 **Fonte:** `SRC-064`, autorização do proprietário (19/12/2026).
 **Parâmetros comportamentais:** `EXPERIMENTAL`.
@@ -83,7 +83,13 @@ Números no fechamento abaixo.
 9. Os tempos medidos são desta máquina; sem medição de GPU.
 10. Pendências anteriores seguem: sincronização animação/dano, queda do golem em terreno irregular, intermitência em `godot-robustness`.
 
-## Roteiro de aceitação humana (`PENDING`)
+## Aceitação humana registrada
+
+O parecer humano geral foi satisfatório. O proprietário observou que a derrota das criaturas concede somente XP, sem drops visíveis. Esse comportamento é compatível com o escopo autorizado: fórmulas de XP e recompensas existentes foram preservadas, enquanto o sistema de drops não foi implementado.
+
+Não foram fornecidos resultados individuais, novas medições ou evidências específicas para BA01–BA13. Este encerramento não atribui aprovação individual ao roteiro, não implementa drops e não altera as limitações ou pendências anteriores.
+
+## Roteiro de aceitação humana (histórico concluído)
 
 Execução: `godot --path game/client res://region.tscn` (com `REA_DOTNET` definido e a solução compilada, como em `game/README.md`).
 
@@ -102,6 +108,8 @@ Execução: `godot --path game/client res://region.tscn` (com `REA_DOTNET` defin
 | BA11 | Fechar o jogo, abrir e carregar | Os temporizadores continuam de onde pararam |
 | BA12 | Com um save antigo do Vale, pressionar F7 | Migra para o slot `valley`; o save `region` permanece |
 | BA13 | Avaliação geral | Observações livres sobre ritmo, alcances e tempos |
+
+O roteiro permanece como referência do aceite realizado, sem resultados individualizados registrados.
 
 ## Pendências futuras preservadas
 

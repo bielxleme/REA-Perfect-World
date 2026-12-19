@@ -506,7 +506,7 @@
       "kind": "lot-046-c-owner-authorization-autonomous-creature-behaviour",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-19",
-      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: deterministic configurable creature behaviour decided only in the Game Core (passive, reactive, aggressive); scenario/result/client protocol 0.5.0 and save 0.4.0 with explicit backed-up migration; behaviour parameters EXPERIMENTAL; combat, XP and reward formulas unchanged; nothing downloaded or installed (GOV-005).",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: general satisfactory owner acceptance recorded without individual BA01–BA13 results. Creature defeat grants XP only and no visible drops, consistent with the authorized scope because no drop system was implemented. Deterministic configurable creature behaviour remains experimental; prior limitations and pending items preserved.",
       "auditPath": "history/LOT-046-C-CONSOLIDATION.md"
     }
   ],
@@ -963,7 +963,7 @@
       "id": "LOT-046-C",
       "scope": "Front B autonomous creature behaviour: deterministic state machine and integer navigation in the Game Core, three configurable profiles, versioned scenario/result/save/client contracts, backed-up migration, Valley integration",
       "source": "SRC-064",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-046-C-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-046-C-CONSOLIDATION.md"
     }

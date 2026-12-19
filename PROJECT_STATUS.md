@@ -26,7 +26,7 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-046-C — comportamento autônomo das criaturas (19/12/2026, documentação `0.1.68-lot046c`)
 
-`AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Comportamento determinístico e configurável decidido no Game Core (`SRC-064`), com três perfis no Vale; cenário/resultado/protocolo `0.5.0`, save `0.4.0` e migração com backup; parâmetros `EXPERIMENTAL`. Combate, XP e recompensas inalterados. Os ataques do jogador ainda não consideram obstáculos. Pendências do 046-B preservadas, inclusive `godot-robustness` (`UNVERIFIED / CAUSE_UNKNOWN`). Registro: [LOT-046-C](history/LOT-046-C-CONSOLIDATION.md).
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Parecer humano geral satisfatório. Comportamento determinístico e configurável decidido no Game Core (`SRC-064`), com três perfis no Vale; cenário/resultado/protocolo `0.5.0`, save `0.4.0` e migração com backup; parâmetros `EXPERIMENTAL`. A derrota concede somente XP, sem drops visíveis, como previsto: drops não foram implementados. Não há resultados individuais adicionais para BA01–BA13. Os ataques do jogador ainda não consideram obstáculos; pendências do 046-B permanecem, inclusive `godot-robustness` (`UNVERIFIED / CAUSE_UNKNOWN`). [Registro](history/LOT-046-C-CONSOLIDATION.md).
 
 ## LOTE-046-B — arquitetura visual de criaturas (19/12/2026, documentação `0.1.67-lot046b`)
 
