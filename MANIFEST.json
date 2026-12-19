@@ -450,7 +450,7 @@
       "kind": "lot-045-b-owner-authorization-terrain-gravity-collisions",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-18",
-      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: versioned integer terrain, deterministic gravity, jump and collisions in the fixed-tick Core, contracts 0.4.0 and save 0.3.0 with explicit migration; physical parameters remain EXPERIMENTAL; living entities block but are not platforms.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: terrain, gravity, jump, collisions and movement accepted as satisfactory; character transparency works; camera still approaches excessively in certain geometries, accepted without a new refinement now. Versioned integer terrain, deterministic gravity, jump and collisions in the fixed-tick Core; physical parameters remain EXPERIMENTAL.",
       "auditPath": "history/LOT-045-B-CONSOLIDATION.md"
     },
     {
@@ -466,7 +466,7 @@
       "kind": "lot-045-b-r2-owner-authorization-camera-visual-refinement",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-18",
-      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_VALIDATION_PENDING: automatic camera lift approved; client-only progressive character transparency, name size limit and hiding, safe alternative camera positions and anti-oscillation hysteresis; Core, contracts, saves and physics unchanged.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: character transparency works; residual camera proximity in certain geometries accepted without a new refinement now. R2 results are directed camera tests, not a repeated full CI; Core, contracts, saves and physics unchanged.",
       "auditPath": "history/LOT-045-B-R2-CAMERA-VISUAL.md"
     }
   ],
@@ -875,7 +875,7 @@
       "id": "LOT-045-B",
       "scope": "Front B terrain, gravity and collisions: versioned integer terrain, deterministic jump, collisions with terrain and between entities, rea.scenario/result/client 0.4.0, rea.save 0.3.0 with explicit migration, terrain client with SpringArm3D camera",
       "source": "SRC-057",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-045-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-045-B-CONSOLIDATION.md"
     },
@@ -883,7 +883,7 @@
       "id": "LOT-045-B-R1",
       "scope": "Client-only camera refinement of the terrain client: probe smaller than the body clearance, per-frame direct cast, swept pivot, pitch lift before shortening, immediate shortening and smooth recovery; no minimum distance through walls",
       "source": "SRC-058",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-045-B-R1-CAMERA.md",
       "checkpointPath": "history/LOT-045-B-R1-CAMERA.md"
     },
@@ -891,7 +891,7 @@
       "id": "LOT-045-B-R2",
       "scope": "Client-only visual camera refinement: progressive character transparency, name size limit and hiding at short distances, cost-ordered safe alternative camera positions (extra pitch and small lateral offset) with hysteresis against oscillation; no minimum distance through walls",
       "source": "SRC-059",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_VALIDATION_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-045-B-R2-CAMERA-VISUAL.md",
       "checkpointPath": "history/LOT-045-B-R2-CAMERA-VISUAL.md"
     }

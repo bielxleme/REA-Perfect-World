@@ -1,6 +1,6 @@
 # LOTE-045-B-R2 — Refinamento visual da câmera: transparência, nome e posições alternativas
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_VALIDATION_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.64-lot045b` (tag existente, **não movida**), sobre o R1 (`bfcfdb6`). Sem push.
 **Fonte:** `SRC-059`, autorização do proprietário (18/12/2026), restrita a refinamento visual pontual.
 
@@ -27,6 +27,12 @@ A elevação automática da câmera (R1) foi **aprovada**. Dois problemas restan
 - Correção de teste: uma posição de teste do R2 era inalcançável (a 0,1 m da plataforma, abaixo do raio de 0,3 m); foi trocada. Com o R2, a câmera atrás de uma parede alta a 0,6 m já acha caminho livre por inclinação e desvio, então a recuperação passou a ser testada no beco sem saída.
 - **Não executado:** `CI --reproducible`, testes C# e suítes `movement`/`spatial` (arquivos exercitados por elas não foram tocados).
 
+## Aceitação humana final
+
+O proprietário confirmou que a transparência do personagem funciona. Terreno, gravidade, salto, colisões e movimentação permanecem satisfatórios. A câmera ainda se aproxima excessivamente em determinadas geometrias; a limitação visual foi aceita sem novo refinamento autorizado neste momento.
+
+Não foram informadas medições novas ou resultados individuais do roteiro humano. Os resultados desta seção continuam limitados aos testes direcionados listados acima; `CI --reproducible` completa não foi repetida no R2.
+
 ## Limites
 
-Constantes de transparência e nome são do cliente (não regra) e estão em `terrain.gd`. O desvio lateral de até 30° é temporário; se incomodar na prática, é a primeira coisa a reduzir. Validação humana do R2 pendente.
+Constantes de transparência e nome são do cliente (não regra) e estão em `terrain.gd`. O desvio lateral de até 30° é temporário; se incomodar na prática, é a primeira coisa a reduzir. O refinamento futuro da aproximação da câmera fica em `BACKLOG-045B-CAM-001`, prioridade baixa, `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`.

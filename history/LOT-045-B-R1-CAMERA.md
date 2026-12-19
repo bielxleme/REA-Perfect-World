@@ -1,6 +1,6 @@
 # LOTE-045-B-R1 — Refinamento da câmera do terreno
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.64-lot045b` (tag existente, **não movida**), commit `3503476`. Sem push.
 **Fonte:** `SRC-058`, autorização do proprietário (18/12/2026), restrita ao refinamento da câmera.
 
@@ -41,3 +41,7 @@ Comando em `game/README.md`: encostar em paredes, caixas e na plataforma e girar
 ## Limites
 
 Com parede alta colada e a câmera atrás dela, a câmera fica muito perto por necessidade geométrica; se isso ainda incomodar, a opção seguinte é esmaecer o personagem sob uma distância mínima, que **não** foi feita aqui. `PROPOSED`, não autorizada.
+
+## Encerramento documental após R2
+
+O parecer humano final considera satisfatórios terreno, gravidade, salto, colisões e movimentação; confirma que a transparência do personagem funciona. A câmera ainda pode se aproximar excessivamente em determinadas geometrias. O proprietário aceita a limitação visual e não autoriza novo refinamento neste momento. Este resultado mantém a ressalva e não apresenta R1 como CI completa: suas verificações são direcionadas, conforme a seção **Testes**.

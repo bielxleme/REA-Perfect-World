@@ -1,6 +1,6 @@
 # LOTE-045-B — Terreno, gravidade e colisões (Frente B)
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT` (aceite humano e ressalva da câmera registrados em [LOTE-045-B-R1](LOT-045-B-R1-CAMERA.md); o texto abaixo é o original e a câmera descrita em D45B-09 foi refinada pelo R1: o `SpringArm3D` foi substituído por consulta direta equivalente)
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (aceite humano e ressalva da câmera registrados em [LOTE-045-B-R1](LOT-045-B-R1-CAMERA.md); o texto abaixo é o original e a câmera descrita em D45B-09 foi refinada pelo R1: o `SpringArm3D` foi substituído por consulta direta equivalente)
 **Versão:** `v0.1.64-lot045b`
 **Base:** `v0.1.63-lot045a`, commit `b6d4b1061068bdf5775a5b96b39ee9dc6fd36667`.
 **Fonte:** `SRC-057`, autorização do proprietário (18/12/2026) e a retomada que decide: *entidades vivas bloqueiam a passagem, mas não servem de plataforma de apoio nesta etapa; pontes, cavernas e sobreposições verticais ficam adiadas*. Conteúdo original e sintético; nada aqui é dado, regra ou constante do Perfect World.
@@ -60,9 +60,9 @@ Resultado da execução final de `python -B game/tools/ci.py --reproducible`: ve
 - O corpo é um quadrado de lado `2·radius` para altura e uma coluna para entidades; não há inclinação do personagem.
 - A câmera usa o motor de física do Godot apenas para consulta visual; o resultado não volta ao Core.
 - Valores de física são `EXPERIMENTAL`; ajuste fino depende da validação humana.
-- Aceitação humana: `PENDING`.
+- Aceitação humana final: terreno, gravidade, salto, colisões e movimentação considerados satisfatórios; transparência do personagem funciona. A câmera ainda se aproxima excessivamente em certas geometrias, limitação visual aceita pelo proprietário sem novo refinamento neste momento. Não há resultados individuais adicionais para MB01–MB09.
 
-## Roteiro de validação humana
+## Roteiro de validação humana (histórico concluído)
 
 Abrir como em `game/README.md` (a cena inicial é a do terreno; o perfil Econômico encerra o jogo em 900 s; salve com F5 antes).
 
@@ -75,7 +75,13 @@ Abrir como em `game/README.md` (a cena inicial é a do terreno; o perfil Econôm
 7. **MB07 — Câmera.** Gire e aproxime com a roda perto da parede: a câmera encurta em vez de atravessar; ao sair, volta; rotação, acompanhamento e zoom como antes.
 8. **MB08 — Saves.** Salte e salve no ar (F5); ande; F9 volta ao instante salvo, ainda no ar, e o salto termina. Com um save do 045-A em `field`, F7 o migra para `terrain`; o original continua abrindo em `field.tscn`.
 9. **MB09 — Responsividade.** Compare "resposta visual" e "Core" na linha de estado e alterne WASD: deve continuar como no 045-A.
-10. Registrar a impressão de cada item como aceite ou ajuste.
+10. Registrar a impressão de cada item como aceite ou ajuste, quando houver evidência individual disponível.
+
+## Encerramento R1/R2 e backlog
+
+Os testes de `R1` e `R2` são validações direcionadas ao cliente/câmera; não substituem nem foram apresentados como nova execução da CI completa registrada para o lote original. O proprietário aceitou a limitação residual da câmera e decidiu não investir em refinamentos adicionais agora.
+
+`BACKLOG-045B-CAM-001` — investigar refinamento visual de câmera em geometrias que ainda a aproximam excessivamente. Prioridade baixa; `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. Não bloqueia o encerramento do LOTE-045-B nem autoriza o LOTE-045-C.
 
 ## Preservações
 

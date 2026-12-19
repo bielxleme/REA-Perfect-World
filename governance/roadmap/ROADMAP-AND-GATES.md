@@ -13,11 +13,11 @@
 
 > **Atualização LOTE-045-A (`SRC-056`):** a movimentação espacial livre foi autorizada e implementada com dados sintéticos; aceite humano geral registrado, sem resultados individuais adicionais de MA01–MA09. Regras e limites `EXPERIMENTAL` permanecem. `LOTE-045-B` (terreno, gravidade e colisões) e `LOTE-045-C` (primeiro cenário original) seguem `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`. Gates, Frente A e B6 inalterados. [Registro](../../history/LOT-045-A-CONSOLIDATION.md).
 
-> **Atualização LOTE-045-B-R2 (`SRC-059`):** refinamento visual da câmera concluído só no cliente; validação humana pendente; `LOTE-045-C` segue `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+> **Atualização LOTE-045-B-R2 (`SRC-059`):** refinamento visual da câmera concluído só no cliente; transparência aprovada. A aproximação ainda excessiva em certas geometrias foi aceita como limitação visual, sem novo refinamento autorizado agora; `BACKLOG-045B-CAM-001` é baixa prioridade. `LOTE-045-C` segue `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
 
-> **Atualização LOTE-045-B-R1 (`SRC-058`):** aceite humano do 045-B registrado com ressalva de câmera; refinamento só de cliente concluído, nova validação humana da câmera pendente; `LOTE-045-C` continua `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+> **Atualização LOTE-045-B-R1 (`SRC-058`):** aceite humano do 045-B registrado com ressalva de câmera; refinamento só de cliente concluído. A limitação residual foi aceita após R2; `LOTE-045-C` continua `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`.
 
-> **Atualização LOTE-045-B (`SRC-057`):** terreno, gravidade e colisões foram autorizados e implementados com dados sintéticos e parâmetros `EXPERIMENTAL`, com aceitação humana `PENDING`. `LOTE-045-C` (primeiro cenário original) segue `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`; pontes, cavernas e sobreposições verticais ficam adiadas. Gates, Frente A e B6 inalterados. [Registro](../../history/LOT-045-B-CONSOLIDATION.md).
+> **Atualização LOTE-045-B (`SRC-057`):** terreno, gravidade, salto, colisões e movimentação foram aceitos com ressalva visual de câmera, em dados sintéticos e parâmetros `EXPERIMENTAL`. `LOTE-045-C` (primeiro cenário original) segue `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`; pontes, cavernas e sobreposições verticais ficam adiadas. Gates, Frente A e B6 inalterados. [Registro](../../history/LOT-045-B-CONSOLIDATION.md).
 
 ## 1. Sequência após o LOTE-035
 

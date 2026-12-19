@@ -3,7 +3,7 @@
 ## v0.1.64-lot045b (R2, tag não movida) — Refinamento visual da câmera
 
 - elevação automática aprovada; só cliente (`terrain.gd`): personagem com transparência progressiva perto da câmera, nome limitado em tamanho e oculto a curta distância, posições alternativas (inclinação e desvio lateral ≤ 30°) ordenadas por custo e histerese contra oscilação; sem distância mínima, colisões ligadas, nada visto através de paredes; Core, contratos, saves e física inalterados;
-- suíte `terrain` 3.341 verificações e `terrain-persistence` 83, 0 divergências; CI completa não repetida; validação humana pendente. [Registro](history/LOT-045-B-R2-CAMERA-VISUAL.md).
+- suíte `terrain` 3.341 verificações e `terrain-persistence` 83, 0 divergências; testes direcionados, sem repetir CI completa; aceite humano registrado com ressalva da aproximação em certas geometrias, aceita sem novo refinamento agora. [Registro](history/LOT-045-B-R2-CAMERA-VISUAL.md).
 
 ## v0.1.64-lot045b (R1, tag não movida) — Refinamento da câmera do terreno
 
@@ -16,7 +16,7 @@
 - Core: terreno versionado (`rea.terrain 0.1.0`, superfícies planas e em rampa em inteiros), gravidade e salto determinísticos, colisão com o terreno e entre entidades vivas em sub-passos com bisseção inteira (sem atravessar, com deslizamento); entidades vivas bloqueiam e não servem de apoio; parâmetros físicos `EXPERIMENTAL`; fórmulas e combate inalterados;
 - contratos novos `rea.scenario`/`rea.result`/`rea.client 0.4.0` e `rea.save 0.3.0`; os anteriores, seus resultados e saves preservados; migração explícita do espaço plano (save 0.2.0) para o terreno em outro slot (F7), com backup conferido;
 - cliente: área experimental original, tecla de salto configurável (`E`), previsão com a mesma geometria do Core, câmera com `SpringArm3D`; cliente do 045-A mantido em `field.tscn`;
-- validação automatizada aprovada; aceitação humana `PENDING`. [Registro](history/LOT-045-B-CONSOLIDATION.md).
+- aceite humano final `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`: terreno, gravidade, salto, colisões e movimentação satisfatórios; transparência aprovada; aproximação excessiva em certas geometrias aceita como limitação visual. `BACKLOG-045B-CAM-001` permanece baixa prioridade; a CI completa é a evidência original do lote, não repetida pelos testes direcionados R1/R2. [Registro](history/LOT-045-B-CONSOLIDATION.md).
 
 ## v0.1.63-lot045a — Movimentação espacial livre
 
