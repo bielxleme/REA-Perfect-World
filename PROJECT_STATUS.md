@@ -26,7 +26,7 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-047-A — arquitetura de combate (19/12/2026, documentação `0.1.69-lot047a`)
 
-`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Ciclo de ataque único e determinístico no Game Core (`SRC-065`), com preparação, impacto e recuperação, perfis corpo a corpo e à distância, ordem do jogador com aproximação e cancelamento, e linha de visão também para ataques e habilidades do jogador; cenário/resultado/protocolo `0.6.0`, save `0.5.0` e migração com backup; parâmetros `EXPERIMENTAL`. Fórmulas de dano, defesa, XP e progressão inalteradas. LOTE-047-B (habilidades) não iniciado; `godot-robustness` permanece `UNVERIFIED / CAUSE_UNKNOWN`. [Registro](history/LOT-047-A-CONSOLIDATION.md).
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Ataque corpo a corpo, ataque contínuo, cancelamento por movimento e reposicionamento por linha de visão foram aprovados. Ataque à distância funciona, mas mantém feixe no centro do peito e movimento simples das mãos; `BACKLOG-047A-RANGED-VISUAL-001` fica para armas/animações futuras. Ciclo determinístico e contratos 0.6.0/0.5.0 preservados; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. LOTE-047-B não iniciado; `godot-robustness` permanece `UNVERIFIED / CAUSE_UNKNOWN`. [Registro](history/LOT-047-A-CONSOLIDATION.md).
 
 ## LOTE-046-C — comportamento autônomo das criaturas (19/12/2026, documentação `0.1.68-lot046c`)
 

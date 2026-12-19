@@ -1,6 +1,6 @@
 # LOTE-047-A — Arquitetura de combate
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.68-lot046c` (`64f51baf65fc8c594f75e4b702a043041fcfcf9a`). Tag desta entrega: `v0.1.69-lot047a`. Sem push.
 **Fonte:** `SRC-065`, autorização do proprietário (19/12/2026).
 **Parâmetros de combate:** `EXPERIMENTAL`. Não são balanceamento definitivo.
@@ -92,7 +92,13 @@ O validador independente (`validate_combat.py`) refaz o ciclo, as ordens e a apr
 9. Os tempos medidos são desta máquina; sem medição de GPU.
 10. Permanecem as limitações do 046-C não citadas aqui.
 
-## Roteiro de aceitação humana
+## Aceitação humana registrada
+
+O proprietário considerou satisfatórias a animação de ataque corpo a corpo, o ataque contínuo e o cancelamento do ataque automático pela movimentação. O reposicionamento automático para obter linha de visão e atacar atrás de obstáculos foi considerado ótimo. O ataque à distância é funcional, mas sua representação visual permanece provisória: o feixe parte do centro do peito e as mãos têm movimentação simples.
+
+A limitação visual do ataque à distância foi aceita para aprimoramento futuro associado a armas e às animações correspondentes. Não foram fornecidos resultados individuais, novas medições ou evidências específicas para CB01–CB12; este encerramento não atribui aprovação individual ao roteiro.
+
+## Roteiro de aceitação humana (histórico concluído)
 
 Execução: `godot --path game/client res://region.tscn` (com `REA_DOTNET` definido e a solução compilada, como em `game/README.md`).
 
@@ -109,14 +115,17 @@ Execução: `godot --path game/client res://region.tscn` (com `REA_DOTNET` defin
 | CB09 | Afastar-se durante a preparação de uma criatura | O golpe erra e aparece “errou” |
 | CB10 | Salvar (F5) no meio de um golpe, seguir e carregar (F9) | Volta ao golpe armado; o dano ocorre uma vez |
 | CB11 | Com um save antigo do Vale, pressionar F7 | Migra para o slot `combat`; o save `valley` permanece |
+
+O roteiro permanece como referência do aceite realizado, sem resultados individualizados registrados.
 | CB12 | Avaliação geral | Observações livres sobre ritmo, alcances, teclas e leitura dos ataques |
 
 ## Pendências
 
-- `BACKLOG-046B-ANIM-001` — sincronização entre animação e dano: implementada neste lote para os ataques básicos do cenário `0.6.0`; `HUMAN_ACCEPTANCE_PENDING`.
+- `BACKLOG-046B-ANIM-001` — sincronização entre animação e dano: implementada neste lote para os ataques básicos do cenário `0.6.0`; `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` no escopo básico.
 - `BACKLOG-046B-GOLEM-001` — queda do golem em terreno irregular. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`.
 - `BACKLOG-046B-CORE-COMM-001` — intermitência de comunicação com o Core em `godot-robustness`. `UNVERIFIED / CAUSE_UNKNOWN`.
 - `BACKLOG-045B-CAM-001` — não implementado.
+- `BACKLOG-047A-RANGED-VISUAL-001` — aprimorar origem do feixe e animações de mãos do ataque à distância, associado a armas e animações futuras. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`.
 - LOTE-047-B (sistema de habilidades) — não iniciado.
 
 ## Fechamento da validação

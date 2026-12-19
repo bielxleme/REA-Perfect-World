@@ -514,7 +514,7 @@
       "kind": "lot-047-a-owner-authorization-combat-architecture",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-19",
-      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: reusable deterministic attack cycle (windup, impact, recovery) shared by characters and creatures, melee and ranged experimental profiles, player orders with approach and cancellation, line of sight for player attacks and skills. Damage, defense, XP and progression formulas preserved; no new skill system, drops, equipment, classes or projectile physics.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: melee animation, continuous attacks, cancellation by movement and automatic repositioning for line of sight accepted. Ranged attack is functional but retains a chest-origin beam and simple hand movement, deferred to future weapons and animations. No individual CB01–CB12 results recorded; godot-robustness remains UNVERIFIED / CAUSE_UNKNOWN.",
       "auditPath": "history/LOT-047-A-CONSOLIDATION.md"
     }
   ],
@@ -979,7 +979,7 @@
       "id": "LOT-047-A",
       "scope": "Front B combat architecture: one deterministic attack cycle in the Game Core for characters and creatures, configurable melee and ranged profiles, player orders with approach and cancellation, line of sight and target revalidation at impact, versioned contracts and backed-up save migration, client animation driven by authoritative stages",
       "source": "SRC-065",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-047-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-047-A-CONSOLIDATION.md"
     }
