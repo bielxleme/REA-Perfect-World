@@ -519,6 +519,9 @@
       "file": "valid/terrain-jump-box.json"
     },
     {
+      "file": "valid/region-walk.json"
+    },
+    {
       "file": "valid/terrain-fast.json"
     },
     {

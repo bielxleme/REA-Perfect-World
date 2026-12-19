@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.65-lot045c — Primeira região explorável
+
+- cliente: região original `first-steps-valley` (56 × 56 m; bacia, colinas, mesa com rampa, três trilhas, acolhimento com fogueira, árvores, rochas, céu, luz e sombras) em `res://region.tscn`, sobre o mesmo Core; cenário experimental anterior (`terrain.tscn`) preservado como cena principal para regressões;
+- geometria visual separada das regras: gerador determinístico (`make_region.py`, semente 45), cenário `rea.scenario 0.4.0` com 241 superfícies, manifesto de apresentação não contratual e tema visual substituível (`region_art.gd`); desenho, colisão da câmera e terreno do Core comparados em 3.000 pontos (diferença 0,0);
+- tudo procedural e original, sem downloads, binários ou dependências (GOV-005); contratos, saves, Core e física inalterados;
+- `CI --reproducible` PASS; suíte `region` 2.145 verificações, 0 divergências; protocolo `test_region.py` 1.578; fixture dourada `region-walk` conferida pelo validador independente; aceite humano pendente. [Registro](history/LOT-045-C-CONSOLIDATION.md).
+
 ## v0.1.64-lot045b (R2, tag não movida) — Refinamento visual da câmera
 
 - elevação automática aprovada; só cliente (`terrain.gd`): personagem com transparência progressiva perto da câmera, nome limitado em tamanho e oculto a curta distância, posições alternativas (inclinação e desvio lateral ≤ 30°) ordenadas por custo e histerese contra oscilação; sem distância mínima, colisões ligadas, nada visto através de paredes; Core, contratos, saves e física inalterados;

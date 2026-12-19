@@ -473,6 +473,23 @@ func _camera_offset() -> Vector3:
 	return Vector3(0, zoom_view * float(_cfg("camera", "height_ratio", 0.85)), zoom_view * float(_cfg("camera", "distance_ratio", 0.7))).rotated(Vector3.UP, yaw)
 
 func _build_world(width: int, height: int) -> void:
+	_build_scenery(width, height)
+	ring = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.42
+	torus.outer_radius = 0.5
+	ring.mesh = torus
+	ring.material_override = _material(Color.YELLOW)
+	ring.visible = false
+	add_child(ring)
+	camera = Camera3D.new()
+	camera.fov = 50.0
+	add_child(camera)
+	camera.current = true
+	camera.position = Vector3(1.5, 0.0, 1.5) + _camera_offset()
+
+# Luz, céu e piso. Um cenário (LOTE-045-C) o substitui sem tocar no resto: o Core não sabe nada disto.
+func _build_scenery(width: int, height: int) -> void:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-55, 35, 0)
 	add_child(light)
@@ -493,19 +510,6 @@ func _build_world(width: int, height: int) -> void:
 			cell.material_override = shades[(x + y) % 2]
 			cell.position = Vector3(x + 0.5, -0.05, y + 0.5)
 			add_child(cell)
-	ring = MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.42
-	torus.outer_radius = 0.5
-	ring.mesh = torus
-	ring.material_override = _material(Color.YELLOW)
-	ring.visible = false
-	add_child(ring)
-	camera = Camera3D.new()
-	camera.fov = 50.0
-	add_child(camera)
-	camera.current = true
-	camera.position = Vector3(1.5, 0.0, 1.5) + _camera_offset()
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()

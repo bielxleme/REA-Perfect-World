@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.64-lot045b",
+  "documentationVersion": "0.1.65-lot045c",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -468,6 +468,14 @@
       "reviewedOn": "2026-12-18",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: character transparency works; residual camera proximity in certain geometries accepted without a new refinement now. R2 results are directed camera tests, not a repeated full CI; Core, contracts, saves and physics unchanged.",
       "auditPath": "history/LOT-045-B-R2-CAMERA-VISUAL.md"
+    },
+    {
+      "id": "SRC-060",
+      "kind": "lot-045-c-owner-authorization-first-explorable-region",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-19",
+      "result": "AUTHORIZATION_RECORDED / HUMAN_ACCEPTANCE_PENDING: original procedural region on the LOT-045-B baseline; Godot native resources only, no downloads or dependencies (GOV-005); visual geometry separated from Core rules; previous experimental scenario preserved; Core, contracts, saves and physics unchanged; BACKLOG-045B-CAM-001 not implemented.",
+      "auditPath": "history/LOT-045-C-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -894,6 +902,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-045-B-R2-CAMERA-VISUAL.md",
       "checkpointPath": "history/LOT-045-B-R2-CAMERA-VISUAL.md"
+    },
+    {
+      "id": "LOT-045-C",
+      "scope": "Front B first explorable region: deterministic procedural original scenario (241 surfaces, rea.scenario 0.4.0), non-contractual presentation manifest, replaceable visual theme, region client alongside the preserved experimental terrain client",
+      "source": "SRC-060",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-045-C-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-045-C-CONSOLIDATION.md"
     }
   ],
   "decisions": [

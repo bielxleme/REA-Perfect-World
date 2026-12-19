@@ -95,7 +95,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field", "terrain-field"):  # contratos 0.1.0, 0.2.0, 0.3.0 e 0.4.0
+        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk"):  # contratos 0.1.0, 0.2.0, 0.3.0 e 0.4.0 (e a região do 045-C)
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -125,6 +125,10 @@ def main():
         terrain = temp / "terrain"
         step("terrain-end-to-end", [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain])
         results += [terrain / "terrain-result.json", terrain / "terrain-saves.db", terrain / "terrain-migration.db"]
+        # LOTE-045-C: a região explorável (gerador determinístico conferido, caminhos andados no Core, saves, replay).
+        region = temp / "region"
+        step("region-end-to-end", [python, "-I", "-B", "tools/test_region.py", dotnet, region])
+        results += [region / "region-result.json", region / "region-saves.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -147,6 +151,14 @@ def main():
                 step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "--", "--dotnet", dotnet,
                                        "--report", terrain / f"godot-{name}.json", *extra])
             step("terrain-godot-check", [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain, "--godot"])
+            # LOTE-045-C: o cliente da região (res://region.tscn): desenho = terreno do Core = colisão da câmera, orçamento,
+            # percurso, câmera, salto, 10.000 ticks contra o Core; saves pela interface no slot da região.
+            region_gui = ["--suite", "region-persistence", "--saves", region / "region-gui.db"]
+            for name, extra in (("region", ["--suite", "region", "--scenario", region / "region-static-scenario.json", "--static", "1"]),
+                                ("region-persistence", region_gui)):
+                step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                       "--report", region / f"godot-{name}.json", *extra])
+            step("region-godot-check", [python, "-I", "-B", "tools/test_region.py", dotnet, region, "--godot"])
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

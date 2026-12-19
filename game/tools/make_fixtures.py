@@ -365,6 +365,15 @@ def alone(x, y, commands, ticks, **more):
     return edit
 
 
+def walk(add):
+    """LOTE-045-C: um percurso a pé pela região (241 superfícies), conferido pelo validador independente."""
+    import make_region
+    document = json.loads((ROOT.parent / "client" / "region-scenario.json").read_text(encoding="utf-8"))
+    commands, ticks = make_region.walk_commands(document)
+    document.update(commands=commands, ticks=ticks)
+    add("region-walk", json.dumps(document, indent=2) + "\n")
+
+
 def v4(add):
     base = json.loads(field())["commands"]
     jumps = [at(100, "jump"), at(140, "jump"), at(262, "jump")]
@@ -372,6 +381,7 @@ def v4(add):
     add("terrain-idle", terrained(lambda d: d.update(ticks=0, commands=[])))
     add("terrain-ramp", terrained(alone(3.0, 1.5, [at(0, "steer", heading=0)], 120)))
     add("terrain-jump-box", terrained(alone(0.5, 5.5, [at(0, "steer", heading=64), at(2, "jump")], 60)))
+    walk(add)
     add("terrain-fast", terrained(alone(1.5, 6.0, [at(0, "steer", heading=0)], 30)).replace('"speed": 5555556', '"speed": 100000000', 1))
 
     for name, edit in {
