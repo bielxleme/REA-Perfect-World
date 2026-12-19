@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.64-lot045b (R1, tag não movida) — Refinamento da câmera do terreno
+
+- aceite humano do LOTE-045-B registrado com ressalva: terreno, movimentação, gravidade, salto e colisões aprovados; câmera próxima/colada a paredes e objetos;
+- somente cliente (`terrain.gd`): esfera de prova menor que a folga do personagem, consulta direta no quadro, pivô varrido, subida de inclinação antes de encurtar, encurtar imediato e recuperação suave; sem distância mínima e sem desligar colisões; Core, contratos, saves e física inalterados;
+- suíte `terrain` 276 verificações e `terrain-persistence` 83, 0 divergências; CI completa não repetida. [Registro](history/LOT-045-B-R1-CAMERA.md).
+
 ## v0.1.64-lot045b — Terreno, gravidade e colisões
 
 - Core: terreno versionado (`rea.terrain 0.1.0`, superfícies planas e em rampa em inteiros), gravidade e salto determinísticos, colisão com o terreno e entre entidades vivas em sub-passos com bisseção inteira (sem atravessar, com deslizamento); entidades vivas bloqueiam e não servem de apoio; parâmetros físicos `EXPERIMENTAL`; fórmulas e combate inalterados;

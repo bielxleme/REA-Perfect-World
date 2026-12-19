@@ -1,6 +1,6 @@
 # LOTE-045-B — Terreno, gravidade e colisões (Frente B)
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT` (aceite humano e ressalva da câmera registrados em [LOTE-045-B-R1](LOT-045-B-R1-CAMERA.md); o texto abaixo é o original e a câmera descrita em D45B-09 foi refinada pelo R1: o `SpringArm3D` foi substituído por consulta direta equivalente)
 **Versão:** `v0.1.64-lot045b`
 **Base:** `v0.1.63-lot045a`, commit `b6d4b1061068bdf5775a5b96b39ee9dc6fd36667`.
 **Fonte:** `SRC-057`, autorização do proprietário (18/12/2026) e a retomada que decide: *entidades vivas bloqueiam a passagem, mas não servem de plataforma de apoio nesta etapa; pontes, cavernas e sobreposições verticais ficam adiadas*. Conteúdo original e sintético; nada aqui é dado, regra ou constante do Perfect World.

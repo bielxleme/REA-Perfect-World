@@ -28,6 +28,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 `AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Terreno versionado, gravidade, salto e colisões no Core em ticks fixos e inteiros; contratos `rea.scenario`/`rea.result`/`rea.client 0.4.0` e `rea.save 0.3.0` novos, com os anteriores preservados e migração explícita do espaço plano para o terreno; cliente com área experimental original, salto e câmera que não atravessa obstáculos. Todos os parâmetros físicos seguem `EXPERIMENTAL`. Entidades vivas bloqueiam, mas não servem de apoio; pontes, cavernas e sobreposições verticais adiadas. 045-C, arte definitiva, voo, natação, monetização, multiplayer e B6 não autorizados. [Registro](history/LOT-045-B-CONSOLIDATION.md).
 
+## LOTE-045-B-R1 — câmera do terreno (18/12/2026, tag `v0.1.64-lot045b` não movida)
+
+`HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT / AUTOMATED_VALIDATION_PASSED`. O proprietário aprovou terreno, movimentação, gravidade, salto e colisões do LOTE-045-B, com ressalva da câmera perto de paredes e objetos. Refinamento só no cliente; Core, contratos, saves e física inalterados; suítes `terrain` (276) e `terrain-persistence` (83) sem divergências; CI completa não repetida; nova validação humana da câmera pendente. [Registro](history/LOT-045-B-R1-CAMERA.md).
+
 ## LOTE-045-A — movimentação espacial livre (18/12/2026, documentação `0.1.63-lot045a`)
 
 `HUMAN_ACCEPTANCE_RECORDED / AUTOMATED_VALIDATION_PASSED`. O proprietário registrou aceite geral: “Agora ficou excelente, sem observações adicionais”. Core em ticks fixos e inteiros, fora da grade; contratos `rea.scenario`/`rea.result`/`rea.client 0.3.0` e `rea.save 0.2.0` novos, com os anteriores preservados; migração explícita de saves para outro slot, com backup; cliente com previsão só do próprio movimento. Não há resultados individuais adicionais para MA01–MA09. Intervalo de 1 s e alcance euclidiano seguem `EXPERIMENTAL`; 045-B e 045-C não autorizados. [Registro](history/LOT-045-A-CONSOLIDATION.md).

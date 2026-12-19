@@ -130,28 +130,109 @@ func _geometry() -> void:
 	terrain_extra["surfaces"] = surfaces
 	terrain_extra["pieces"] = holder.get_child_count()
 
-# A câmera não atravessa o terreno (SpringArm3D), e continua acompanhando, girando e dando zoom.
+# Câmera (LOTE-045-B-R1): o quadro da câmera é avançado aqui em passos fixos de 1/60 s (o _process fica desligado), então
+# o resultado não depende do FPS da máquina.
+const CAMERA_DT := 1.0 / 60.0
+
+func _camera_frames(count: int) -> void:
+	for i in count:
+		main._move_camera(CAMERA_DT)
+
+# A câmera está fora do terreno e o personagem está à vista, a mais de (near) metros.
+func _camera_ok(label: String, near: float) -> bool:
+	var at: Vector3 = main.camera.global_position
+	var query := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.05
+	query.shape = sphere
+	query.collision_mask = main.TERRAIN_LAYER
+	query.transform = Transform3D(Basis.IDENTITY, at)
+	var inside: bool = not main.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+	var hero: Vector3 = main.predictor.position() + Vector3(0, main.CAMERA_LIFT, 0)
+	var seen: bool = not main.camera.is_position_behind(hero) and main.get_viewport().get_visible_rect().has_point(main.camera.unproject_position(hero))
+	var distance := at.distance_to(hero)
+	var ok := not inside and seen and distance >= near
+	_expect(ok, "%s: dentro=%s à vista=%s distância=%.2f (mín. %.2f) %s" % [label, str(inside), str(seen), distance, near, str(main.camera_report)])
+	return ok
+
+# A câmera não atravessa o terreno, não cola no personagem, sobe quando o braço normal fica curto, recupera a distância sem
+# salto, e continua acompanhando, girando e dando zoom.
 func _camera() -> void:
-	var hero: String = main.hero_id
 	await _until(_idle)
-	_place_hero(Vector3(7.4, 0.0, 8.0))  # ao lado da parede (x 8 a 8,3; y 6,5 a 9,5)
+	main.set_process(false)
+	_place_hero(Vector3(7.4, 0.0, 8.0))  # a 0,6 m da parede (x 8 a 8,3; y 6,5 a 9,5)
 	main.yaw = PI / 2.0   # a câmera fica a leste do personagem, atrás da parede
-	await _frames(40)
-	var blocked_arm: float = main.arm.get_hit_length()
-	_expect(blocked_arm < main.arm.spring_length - 0.5, "a câmera encosta na parede: %.2f de %.2f" % [blocked_arm, main.arm.spring_length])
-	_expect(main.camera.global_position.x < 8.0, "a câmera ficou do lado do personagem: x=%.2f" % main.camera.global_position.x)
-	_place_hero(Vector3(9.0, 0.0, 3.0))  # campo aberto, câmera a oeste
+	var open_hero := Vector3(9.0, 0.0, 3.0)
+	await _frames(2)
+	_camera_frames(90)
+	var report: Dictionary = main.camera_report
+	_expect(report["length"] >= 2.0, "atrás da parede o braço não colapsa: %.2f de %.2f" % [report["length"], report["want"]])
+	_expect(report["pitch"] > report["base"] + deg_to_rad(10.0), "a câmera sobe para ver o personagem: %.1f° (normal %.1f°)" % [rad_to_deg(report["pitch"]), rad_to_deg(report["base"])])
+	_camera_ok("atrás da parede", 2.0)
+	var blocked: float = report["length"]
+	# Encostado (0,3 m) em todas as paredes e caixas e girando a câmera em volta: nunca dentro do terreno, sempre à vista.
+	var worst := 99.0
+	var spots := [Vector3(7.7, 0.0, 8.0), Vector3(7.7, 0.0, 6.2), Vector3(2.0, 0.0, 2.0), Vector3(8.3, 0.0, 9.8)]
+	for spot in spots:
+		_place_hero(spot)
+		for step in 40:
+			main.yaw = wrapf(main.yaw + 0.16, -PI, PI)   # ~9° por quadro, mais rápido do que a mão gira
+			_camera_frames(1)
+			_camera_ok("giro em %s" % str(spot), 0.05)
+			worst = minf(worst, main.camera.global_position.distance_to(main.predictor.position() + Vector3(0, main.CAMERA_LIFT, 0)))
+	terrain_extra["camera_closest"] = snappedf(worst, 0.01)
+	# Beco sem saída: parede alta a 0,3 m e a câmera atrás dela. Não há distância que caiba; a câmera vai para cima do
+	# personagem e para perto (sem atravessar), e o personagem segue à vista.
+	_place_hero(Vector3(8.6, 0.0, 8.0))
 	main.yaw = -PI / 2.0
-	await _frames(40)
-	_expect(absf(main.arm.get_hit_length() - main.arm.spring_length) < 0.01, "sem obstáculo, o braço fica inteiro: %.3f de %.3f, câmera %s, foco %s" % [main.arm.get_hit_length(), main.arm.spring_length, str(main.camera.global_position), str(main.focus_view)])
+	_camera_frames(120)
+	report = main.camera_report
+	_expect(rad_to_deg(report["pitch"]) > 70.0 and report["length"] > 0.4, "beco sem saída: sobe e se mantém à vista: %s" % str(report))
+	_camera_ok("beco sem saída", 0.4)
+	# Campo aberto, câmera a oeste: braço inteiro, ângulo normal, rotação preservada.
+	_place_hero(open_hero)
+	main.yaw = -PI / 2.0
+	_camera_frames(240)
+	report = main.camera_report
+	_expect(absf(report["length"] - report["want"]) < 0.01 and absf(report["pitch"] - report["base"]) < 0.002, "sem obstáculo, o braço e o ângulo ficam normais: %s" % str(report))
 	_expect(main.camera.global_position.x < 8.0 and main.camera.global_position.x > 2.0, "rotação preservada")
+	# Recuperação: sai de trás da parede para o aberto, sem salto de um quadro e sem demora.
+	_place_hero(Vector3(7.4, 0.0, 8.0))
+	main.yaw = PI / 2.0
+	_camera_frames(90)
+	var shrunk: float = main.camera_report["length"]
+	main.yaw = -PI / 2.0
+	var before: float = shrunk
+	var biggest := 0.0
+	var frames := 0
+	var back := false
+	for i in 120:
+		_camera_frames(1)
+		var now: float = main.camera_report["length"]
+		biggest = maxf(biggest, now - before)
+		before = now
+		if not back and now >= main.camera_report["want"] - 0.05:
+			back = true
+			frames = i + 1
+	_expect(biggest < main.camera_report["want"] * 0.2, "recuperação suave: maior passo por quadro %.2f de %.2f" % [biggest, main.camera_report["want"]])
+	_expect(back and frames <= 60, "recuperação sem atraso excessivo: %d quadros" % frames)
+	# Sem a parede no caminho de novo: encurta na hora, nunca atravessa.
+	main.yaw = PI / 2.0
+	_camera_frames(1)
+	_expect(main.camera_report["length"] <= main.camera_report["reach"] + 0.0001, "encurta no mesmo quadro")
+	_camera_ok("ao voltar para trás da parede", 0.3)
+	# Zoom preservado.
+	_place_hero(open_hero)
+	main.yaw = -PI / 2.0
 	var far: float = main.zoom
 	main.zoom = main._cfg("camera", "zoom_min", 5.0)
-	await _frames(60)
-	_expect(main.arm.spring_length < far * 1.2 and main.arm.spring_length > 0.0, "zoom preservado")
+	_camera_frames(120)
+	_expect(main.camera_report["want"] < far * 1.2 and main.camera_report["length"] > 0.0 and absf(main.camera_report["length"] - main.camera_report["want"]) < 0.01, "zoom preservado")
 	main.zoom = far
 	main.yaw = 0.0
-	terrain_extra["camera_hit"] = blocked_arm
+	main.set_process(true)
+	terrain_extra["camera_hit"] = snappedf(blocked, 0.01)
+	terrain_extra["camera_recovery_frames"] = frames
 	main.send({"op": "restart"}, "restart")
 	await _sync()
 
@@ -162,6 +243,8 @@ func _place_hero(world: Vector3) -> void:
 	main.predictor.body["z"] = int(world.y * 1e6)
 	main.before = main.predictor.position()
 	main.error = Vector3.ZERO
+	main.views[main.hero_id]["node"].position = main.before
+	main.seen_y = main.before.y
 	main.focus_view = main.before + Vector3(0, main.CAMERA_LIFT, 0)
 
 # A tecla de saltar (E) não é a do ataque (Espaço): o salto sobe, o segundo no ar é recusado pelo Core e o intervalo do combate fica.

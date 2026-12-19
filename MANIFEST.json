@@ -452,6 +452,14 @@
       "reviewedOn": "2026-12-18",
       "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: versioned integer terrain, deterministic gravity, jump and collisions in the fixed-tick Core, contracts 0.4.0 and save 0.3.0 with explicit migration; physical parameters remain EXPERIMENTAL; living entities block but are not platforms.",
       "auditPath": "history/LOT-045-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-058",
+      "kind": "lot-045-b-r1-owner-authorization-camera-refinement",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-18",
+      "result": "HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT: terrain, movement, gravity, jump and collisions of LOT-045-B approved; camera too close or glued near walls and objects; client-only camera refinement; Core, contracts, saves and physics unchanged; images cited were not available to the agent, so the diagnosis comes from code.",
+      "auditPath": "history/LOT-045-B-R1-CAMERA.md"
     }
   ],
   "provenance": {
@@ -862,6 +870,14 @@
       "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
       "evidencePath": "history/LOT-045-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-045-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-045-B-R1",
+      "scope": "Client-only camera refinement of the terrain client: probe smaller than the body clearance, per-frame direct cast, swept pivot, pitch lift before shortening, immediate shortening and smooth recovery; no minimum distance through walls",
+      "source": "SRC-058",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT",
+      "evidencePath": "history/LOT-045-B-R1-CAMERA.md",
+      "checkpointPath": "history/LOT-045-B-R1-CAMERA.md"
     }
   ],
   "decisions": [

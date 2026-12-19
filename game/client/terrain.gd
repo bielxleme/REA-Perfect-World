@@ -3,16 +3,32 @@ extends "res://field.gd"
 # continua a autoridade, com ticks fixos e inteiros; a tela só prevê a posição do próprio personagem, agora com altura.
 # A geometria vem do Core (state.terrain, a mesma do cenário): este script a desenha e a repete na previsão
 # (prediction.gd), sem usar a física do Godot para decidir nada. Os corpos de colisão abaixo existem só para a câmera
-# (SpringArm3D, recurso nativo) não atravessar o terreno.
+# (camada própria) não atravessar o terreno; o personagem e as criaturas não são corpos nessa camada, então nada precisa
+# ser excluído da consulta.
 
 const TerrainAutoplay := preload("res://terrain_autoplay.gd")
 const TERRAIN_LAYER := 2           # camada 2: só a câmera a consulta
 const CAMERA_LIFT := 0.7           # a câmera mira o tronco, não os pés
 const FOLLOW_Y := 25.0             # suavização visual dos degraus (m/s de constante de tempo inversa)
+# Câmera (LOTE-045-B-R1). A esfera de prova é menor que o raio do personagem (0,3 m): encostado numa parede, o pivô nunca
+# nasce dentro do obstáculo (com 0,35 m o lançamento já começava em penetração e o braço colapsava sobre o personagem).
+const PROBE_RADIUS := 0.2
+const PROBE_MARGIN := 0.08         # folga que a câmera mantém do obstáculo
+const COMFORT := 0.85              # fração do braço que já basta para o ângulo normal
+const LIFTS := [0.0, 12.0, 24.0, 36.0, 48.0, 60.0]   # graus a mais de inclinação tentados, do menor para o maior
+const MAX_PITCH := 80.0            # graus; acima disso a câmera ficaria sobre a cabeça do personagem
+const PITCH_RISE := 12.0           # 1/s: subir sai do caminho depressa
+const PITCH_FALL := 3.5            # 1/s: voltar ao ângulo normal é calmo
+const LENGTH_GROW := 8.0           # 1/s: recuperar a distância; encurtar é imediato, para nunca atravessar
 
 var terrain := {}
 var physics := {}
-var arm: SpringArm3D
+var probe := SphereShape3D.new()
+var query := PhysicsShapeQueryParameters3D.new()
+var pitch_view := 0.0              # inclinação desenhada (rad) e distância desenhada, suavizadas
+var length_view := 0.0
+var last_want := 0.0
+var camera_report := {}            # último quadro da câmera, para os testes e o diagnóstico
 var jump_key: Key = KEY_E
 var focus_view := Vector3.ZERO
 var seen_y := 0.0
@@ -71,17 +87,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_world(width: int, height: int) -> void:
 	super(width, height)
 	_build_terrain()
-	arm = SpringArm3D.new()
-	arm.collision_mask = TERRAIN_LAYER
-	var probe := SphereShape3D.new()
-	probe.radius = 0.35
-	arm.shape = probe
-	arm.margin = 0.05
-	add_child(arm)
-	remove_child(camera)
-	arm.add_child(camera)
-	camera.position = Vector3.ZERO
+	probe.radius = PROBE_RADIUS
+	query.shape = probe
+	query.collision_mask = TERRAIN_LAYER
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
 	focus_view = Vector3(1.5, CAMERA_LIFT, 1.5)
+	var offset := _camera_offset()
+	length_view = offset.length()
+	last_want = length_view
+	pitch_view = asin(offset.y / length_view)
 
 # --- Desenho do terreno: a mesma lista de superfícies do Core. x do Core = x, y do Core = z, altura = y do Godot. ---
 
@@ -157,15 +172,62 @@ func _terrain_color(s: Dictionary, high: float) -> Color:
 		return Color(0.36, 0.4, 0.5)
 	return Color(0.42 + 0.07 * high, 0.4 + 0.05 * high, 0.3 + 0.03 * high)
 
-# --- Câmera: acompanha suavemente, gira e dá zoom como antes; o SpringArm3D a puxa para perto se algo ficar no caminho. ---
+# --- Câmera (LOTE-045-B-R1): acompanha suavemente, gira e dá zoom como antes. Contra obstáculos: ---
+# 1. o pivô (personagem + CAMERA_LIFT, suavizado) é varrido a partir do personagem, para o atraso do acompanhamento
+#    nunca o levar para dentro de uma quina;
+# 2. a esfera de prova varre o braço no quadro atual (consulta direta, sem esperar o passo de física);
+# 3. se o braço normal ficar curto, a câmera sobe (mais inclinação) até achar um ângulo livre, em vez de colar no personagem;
+# 4. encurtar é imediato (nunca atravessa); recuperar a distância é suave. Sem distância mínima: se nada couber, encurta.
+
+# Distância livre de (from) em (direction) até (length), com a folga; (length) inteiro se nada está no caminho.
+func _reach(from: Vector3, direction: Vector3, length: float) -> float:
+	if length <= 0.0001:
+		return 0.0
+	query.transform = Transform3D(Basis.IDENTITY, from)
+	query.motion = direction * length
+	var found := get_world_3d().direct_space_state.cast_motion(query)
+	if found.size() < 2 or found[0] >= 1.0:
+		return length
+	return maxf(0.0, found[0] * length - PROBE_MARGIN)
+
+# Direção do personagem para a câmera, na inclinação (pitch, rad) e no giro atuais.
+func _arm_direction(pitch: float) -> Vector3:
+	return Vector3(0.0, sin(pitch), cos(pitch)).rotated(Vector3.UP, yaw)
 
 func _move_camera(delta: float) -> void:
 	zoom_view = lerpf(zoom_view, zoom, minf(1.0, float(_cfg("camera", "zoom_smoothing", 10.0)) * delta))
 	var offset := _camera_offset()
+	var want := offset.length()
+	var base := asin(offset.y / want)
 	var focus: Vector3 = views[hero_id]["node"].position + Vector3(0.0, CAMERA_LIFT, 0.0)
 	focus_view = focus_view.lerp(focus, minf(1.0, float(_cfg("camera", "follow_smoothing", 8.0)) * delta))
-	arm.spring_length = offset.length()
-	arm.look_at_from_position(focus_view, focus_view - offset)
+	var lag := focus_view - focus
+	var pivot := focus + lag.normalized() * _reach(focus, lag.normalized(), lag.length()) if lag.length() > 0.0001 else focus
+	var best := base
+	var best_reach := -1.0
+	for lift in LIFTS:
+		var pitch := maxf(base, minf(base + deg_to_rad(lift), deg_to_rad(MAX_PITCH)))
+		var reach := _reach(pivot, _arm_direction(pitch), want)
+		if reach >= want * COMFORT:
+			best = pitch
+			best_reach = reach
+			break
+		if reach > best_reach + 0.01:
+			best = pitch
+			best_reach = reach
+	# Quanto mais curto o braço no quadro anterior, mais depressa a câmera sobe (um giro rápido não a deixa colada).
+	var squeeze := 1.0 - clampf(length_view / want, 0.0, 1.0)
+	pitch_view = lerpf(pitch_view, best, 1.0 - exp(-(PITCH_RISE * (1.0 + 3.0 * squeeze) if best > pitch_view else PITCH_FALL) * delta))
+	var direction := _arm_direction(pitch_view)
+	var reach_now := _reach(pivot, direction, want)
+	if reach_now < length_view or length_view >= last_want - 0.02:
+		length_view = reach_now   # encurta na hora, ou acompanha o zoom quando estava inteiro
+	else:
+		length_view = lerpf(length_view, reach_now, 1.0 - exp(-LENGTH_GROW * delta))
+	last_want = want
+	var at := pivot + direction * length_view
+	camera.look_at_from_position(at, at - direction)   # olha na direção do pivô; não degenera com o braço em zero
+	camera_report = {"pivot": pivot, "want": want, "reach": reach_now, "length": length_view, "pitch": pitch_view, "base": base, "target": best}
 	var target: Variant = entity(hero_id).get("target")
 	var marked := entity(target)
 	ring.visible = not marked.is_empty() and marked["alive"]
