@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.64-lot045b (R2, tag não movida) — Refinamento visual da câmera
+
+- elevação automática aprovada; só cliente (`terrain.gd`): personagem com transparência progressiva perto da câmera, nome limitado em tamanho e oculto a curta distância, posições alternativas (inclinação e desvio lateral ≤ 30°) ordenadas por custo e histerese contra oscilação; sem distância mínima, colisões ligadas, nada visto através de paredes; Core, contratos, saves e física inalterados;
+- suíte `terrain` 3.341 verificações e `terrain-persistence` 83, 0 divergências; CI completa não repetida; validação humana pendente. [Registro](history/LOT-045-B-R2-CAMERA-VISUAL.md).
+
 ## v0.1.64-lot045b (R1, tag não movida) — Refinamento da câmera do terreno
 
 - aceite humano do LOTE-045-B registrado com ressalva: terreno, movimentação, gravidade, salto e colisões aprovados; câmera próxima/colada a paredes e objetos;

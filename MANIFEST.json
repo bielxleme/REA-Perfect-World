@@ -460,6 +460,14 @@
       "reviewedOn": "2026-12-18",
       "result": "HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT: terrain, movement, gravity, jump and collisions of LOT-045-B approved; camera too close or glued near walls and objects; client-only camera refinement; Core, contracts, saves and physics unchanged; images cited were not available to the agent, so the diagnosis comes from code.",
       "auditPath": "history/LOT-045-B-R1-CAMERA.md"
+    },
+    {
+      "id": "SRC-059",
+      "kind": "lot-045-b-r2-owner-authorization-camera-visual-refinement",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-18",
+      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_VALIDATION_PENDING: automatic camera lift approved; client-only progressive character transparency, name size limit and hiding, safe alternative camera positions and anti-oscillation hysteresis; Core, contracts, saves and physics unchanged.",
+      "auditPath": "history/LOT-045-B-R2-CAMERA-VISUAL.md"
     }
   ],
   "provenance": {
@@ -878,6 +886,14 @@
       "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED_WITH_CAVEAT",
       "evidencePath": "history/LOT-045-B-R1-CAMERA.md",
       "checkpointPath": "history/LOT-045-B-R1-CAMERA.md"
+    },
+    {
+      "id": "LOT-045-B-R2",
+      "scope": "Client-only visual camera refinement: progressive character transparency, name size limit and hiding at short distances, cost-ordered safe alternative camera positions (extra pitch and small lateral offset) with hysteresis against oscillation; no minimum distance through walls",
+      "source": "SRC-059",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_VALIDATION_PENDING",
+      "evidencePath": "history/LOT-045-B-R2-CAMERA-VISUAL.md",
+      "checkpointPath": "history/LOT-045-B-R2-CAMERA-VISUAL.md"
     }
   ],
   "decisions": [

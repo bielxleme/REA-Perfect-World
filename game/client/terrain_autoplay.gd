@@ -138,6 +138,18 @@ func _camera_frames(count: int) -> void:
 	for i in count:
 		main._move_camera(CAMERA_DT)
 
+# O personagem fica mais transparente quanto mais perto a câmera, e o nome nunca aparece maior na tela do que à distância
+# de referência (pixel_size / distância), nem a menos de TAG_HIDE.
+func _visual_ok(label: String) -> void:
+	var eye: Vector3 = main.camera.global_position
+	var view: Dictionary = main.views[main.hero_id]
+	var tag: Label3D = view["tag"]
+	var d := eye.distance_to(tag.global_position)
+	_expect(tag.pixel_size / maxf(d, 0.01) <= main.TAG_PIXEL / main.TAG_REF * 1.001 or d >= main.TAG_REF, "%s: nome ampliado (distância %.2f)" % [label, d])
+	_expect(d >= main.TAG_HIDE or not tag.visible or tag.modulate.a < 0.02, "%s: nome visível a %.2f m" % [label, d])
+	var close: float = eye.distance_to(main.camera_report["pivot"])
+	_expect(close > main.FADE_FAR or main.hero_alpha <= 1.0 and view["body"].material_override.albedo_color.a <= 1.0, "%s: alfa" % label)
+
 # A câmera está fora do terreno e o personagem está à vista, a mais de (near) metros.
 func _camera_ok(label: String, near: float) -> bool:
 	var at: Vector3 = main.camera.global_position
@@ -169,7 +181,6 @@ func _camera() -> void:
 	_expect(report["length"] >= 2.0, "atrás da parede o braço não colapsa: %.2f de %.2f" % [report["length"], report["want"]])
 	_expect(report["pitch"] > report["base"] + deg_to_rad(10.0), "a câmera sobe para ver o personagem: %.1f° (normal %.1f°)" % [rad_to_deg(report["pitch"]), rad_to_deg(report["base"])])
 	_camera_ok("atrás da parede", 2.0)
-	var blocked: float = report["length"]
 	# Encostado (0,3 m) em todas as paredes e caixas e girando a câmera em volta: nunca dentro do terreno, sempre à vista.
 	var worst := 99.0
 	var spots := [Vector3(7.7, 0.0, 8.0), Vector3(7.7, 0.0, 6.2), Vector3(2.0, 0.0, 2.0), Vector3(8.3, 0.0, 9.8)]
@@ -179,6 +190,7 @@ func _camera() -> void:
 			main.yaw = wrapf(main.yaw + 0.16, -PI, PI)   # ~9° por quadro, mais rápido do que a mão gira
 			_camera_frames(1)
 			_camera_ok("giro em %s" % str(spot), 0.05)
+			_visual_ok("giro em %s" % str(spot))
 			worst = minf(worst, main.camera.global_position.distance_to(main.predictor.position() + Vector3(0, main.CAMERA_LIFT, 0)))
 	terrain_extra["camera_closest"] = snappedf(worst, 0.01)
 	# Beco sem saída: parede alta a 0,3 m e a câmera atrás dela. Não há distância que caiba; a câmera vai para cima do
@@ -189,19 +201,54 @@ func _camera() -> void:
 	report = main.camera_report
 	_expect(rad_to_deg(report["pitch"]) > 70.0 and report["length"] > 0.4, "beco sem saída: sobe e se mantém à vista: %s" % str(report))
 	_camera_ok("beco sem saída", 0.4)
+	_expect(main.hero_alpha < 0.5 and main.views[main.hero_id]["body"].material_override.albedo_color.a < 0.5, "beco sem saída: personagem transparente: %.2f" % main.hero_alpha)
+	_expect(not main.views[main.hero_id]["tag"].visible, "beco sem saída: nome oculto")
+	_visual_ok("beco sem saída")
+	# Oscilação: parado, a câmera não troca de posição nem treme; girando devagar em volta de quinas, troca pouco.
+	var jitter := 0.0
+	var spots2 := [Vector3(8.8, 0.0, 6.4), Vector3(7.7, 0.0, 9.6), Vector3(5.0, 0.0, 5.0), Vector3(8.6, 0.0, 8.0)]
+	var lap_switches := 0
+	for spot in spots2:
+		_place_hero(spot)
+		for k in 16:
+			main.yaw = wrapf(k * TAU / 16.0, -PI, PI)
+			_camera_frames(120)
+			var low := 99.0
+			var high := -99.0
+			var before_switches: int = main.switches
+			for i in 180:
+				_camera_frames(1)
+				low = minf(low, main.camera_report["length"])
+				high = maxf(high, main.camera_report["length"])
+			jitter = maxf(jitter, high - low)
+			_expect(main.switches == before_switches, "parado, sem trocar de posição: %s giro %d" % [str(spot), k])
+		_camera_frames(120)
+		var before_lap: int = main.switches
+		for i in 628:   # uma volta a 0,6 rad/s
+			main.yaw = wrapf(main.yaw + 0.01, -PI, PI)
+			_camera_frames(1)
+			_camera_ok("volta lenta em %s" % str(spot), 0.05)
+		lap_switches = maxi(lap_switches, main.switches - before_lap)
+	_expect(jitter < 0.01, "parado, a distância não treme: %.4f" % jitter)
+	_expect(lap_switches <= 16, "trocas em uma volta lenta: %d" % lap_switches)
+	terrain_extra["camera_jitter"] = snappedf(jitter, 0.0001)
+	terrain_extra["camera_lap_switches"] = lap_switches
 	# Campo aberto, câmera a oeste: braço inteiro, ângulo normal, rotação preservada.
 	_place_hero(open_hero)
 	main.yaw = -PI / 2.0
 	_camera_frames(240)
 	report = main.camera_report
-	_expect(absf(report["length"] - report["want"]) < 0.01 and absf(report["pitch"] - report["base"]) < 0.002, "sem obstáculo, o braço e o ângulo ficam normais: %s" % str(report))
+	_expect(absf(report["length"] - report["want"]) < 0.01 and absf(report["pitch"] - report["base"]) < 0.002 and absf(report["turn"]) < 0.002, "sem obstáculo, o braço e o ângulo ficam normais: %s" % str(report))
+	_expect(main.hero_alpha > 0.999 and main.views[main.hero_id]["tag"].visible and is_equal_approx(main.views[main.hero_id]["tag"].pixel_size, main.TAG_PIXEL), "longe da parede, personagem opaco e nome normal")
 	_expect(main.camera.global_position.x < 8.0 and main.camera.global_position.x > 2.0, "rotação preservada")
 	# Recuperação: sai de trás da parede para o aberto, sem salto de um quadro e sem demora.
-	_place_hero(Vector3(7.4, 0.0, 8.0))
-	main.yaw = PI / 2.0
+	_place_hero(Vector3(8.6, 0.0, 8.0))   # beco: parede alta a oeste
+	main.yaw = -PI / 2.0
 	_camera_frames(90)
 	var shrunk: float = main.camera_report["length"]
-	main.yaw = -PI / 2.0
+	var shrunk_dead_end := shrunk
+	_expect(shrunk < 2.0, "o braço está curto antes de recuperar: %.2f" % shrunk)
+	main.yaw = PI / 2.0
 	var before: float = shrunk
 	var biggest := 0.0
 	var frames := 0
@@ -217,10 +264,10 @@ func _camera() -> void:
 	_expect(biggest < main.camera_report["want"] * 0.2, "recuperação suave: maior passo por quadro %.2f de %.2f" % [biggest, main.camera_report["want"]])
 	_expect(back and frames <= 60, "recuperação sem atraso excessivo: %d quadros" % frames)
 	# Sem a parede no caminho de novo: encurta na hora, nunca atravessa.
-	main.yaw = PI / 2.0
+	main.yaw = -PI / 2.0
 	_camera_frames(1)
 	_expect(main.camera_report["length"] <= main.camera_report["reach"] + 0.0001, "encurta no mesmo quadro")
-	_camera_ok("ao voltar para trás da parede", 0.3)
+	_camera_ok("ao voltar para trás da parede", 0.02)
 	# Zoom preservado.
 	_place_hero(open_hero)
 	main.yaw = -PI / 2.0
@@ -231,7 +278,7 @@ func _camera() -> void:
 	main.zoom = far
 	main.yaw = 0.0
 	main.set_process(true)
-	terrain_extra["camera_hit"] = snappedf(blocked, 0.01)
+	terrain_extra["camera_hit"] = snappedf(shrunk_dead_end, 0.01)
 	terrain_extra["camera_recovery_frames"] = frames
 	main.send({"op": "restart"}, "restart")
 	await _sync()

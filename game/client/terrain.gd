@@ -19,6 +19,17 @@ const LIFTS := [0.0, 12.0, 24.0, 36.0, 48.0, 60.0]   # graus a mais de inclinaç
 const MAX_PITCH := 80.0            # graus; acima disso a câmera ficaria sobre a cabeça do personagem
 const PITCH_RISE := 12.0           # 1/s: subir sai do caminho depressa
 const PITCH_FALL := 3.5            # 1/s: voltar ao ângulo normal é calmo
+const YAWS := [0.0, 15.0, -15.0, 30.0, -30.0]   # graus de desvio lateral tentados (LOTE-045-B-R2); o movimento segue o giro do jogador
+const COST_YAW := 0.8              # custo por grau de desvio, em relação a 1 por grau de inclinação extra
+const DWELL := 0.5                 # s: tempo mínimo antes de voltar a um ângulo mais barato (evita oscilar)
+const FADE_FAR := 3.0              # m: de câmera a personagem, opaco acima disso
+const FADE_NEAR := 0.8             # m: transparência mínima abaixo disso
+const FADE_MIN := 0.12
+const FADE_RATE := 20.0            # 1/s
+const TAG_PIXEL := 0.006           # tamanho do nome (m por pixel) à distância normal
+const TAG_REF := 5.0               # m: abaixo disso o nome encolhe junto, e não cresce na tela
+const TAG_SHOW := 3.2              # m: nome inteiro acima disso
+const TAG_HIDE := 1.8              # m: nome oculto abaixo disso
 const LENGTH_GROW := 8.0           # 1/s: recuperar a distância; encurtar é imediato, para nunca atravessar
 
 var terrain := {}
@@ -29,6 +40,12 @@ var pitch_view := 0.0              # inclinação desenhada (rad) e distância d
 var length_view := 0.0
 var last_want := 0.0
 var camera_report := {}            # último quadro da câmera, para os testes e o diagnóstico
+var candidates: Array = []         # {lift (graus), yaw (graus), cost}, do mais barato ao mais caro
+var chosen := 0
+var dwell := 0.0
+var switches := 0                  # trocas de candidato: o teste de oscilação conta
+var yaw_view := 0.0                # desvio lateral desenhado (rad)
+var hero_alpha := 1.0
 var jump_key: Key = KEY_E
 var focus_view := Vector3.ZERO
 var seen_y := 0.0
@@ -93,6 +110,14 @@ func _build_world(width: int, height: int) -> void:
 	query.collide_with_bodies = true
 	query.collide_with_areas = false
 	focus_view = Vector3(1.5, CAMERA_LIFT, 1.5)
+	candidates.clear()
+	for lift in LIFTS:
+		for turn in YAWS:
+			candidates.append({"lift": lift, "yaw": turn, "cost": lift + COST_YAW * absf(turn)})
+	for i in candidates.size():
+		candidates[i]["order"] = i
+	candidates.sort_custom(func(a, b): return a["cost"] < b["cost"] or (a["cost"] == b["cost"] and a["order"] < b["order"]))
+	chosen = 0
 	var offset := _camera_offset()
 	length_view = offset.length()
 	last_want = length_view
@@ -191,8 +216,11 @@ func _reach(from: Vector3, direction: Vector3, length: float) -> float:
 	return maxf(0.0, found[0] * length - PROBE_MARGIN)
 
 # Direção do personagem para a câmera, na inclinação (pitch, rad) e no giro atuais.
-func _arm_direction(pitch: float) -> Vector3:
-	return Vector3(0.0, sin(pitch), cos(pitch)).rotated(Vector3.UP, yaw)
+func _arm_direction(pitch: float, turn := 0.0) -> Vector3:
+	return Vector3(0.0, sin(pitch), cos(pitch)).rotated(Vector3.UP, yaw + turn)
+
+func _candidate_pitch(base: float, c: Dictionary) -> float:
+	return maxf(base, minf(base + deg_to_rad(c["lift"]), deg_to_rad(MAX_PITCH)))
 
 func _move_camera(delta: float) -> void:
 	zoom_view = lerpf(zoom_view, zoom, minf(1.0, float(_cfg("camera", "zoom_smoothing", 10.0)) * delta))
@@ -203,22 +231,41 @@ func _move_camera(delta: float) -> void:
 	focus_view = focus_view.lerp(focus, minf(1.0, float(_cfg("camera", "follow_smoothing", 8.0)) * delta))
 	var lag := focus_view - focus
 	var pivot := focus + lag.normalized() * _reach(focus, lag.normalized(), lag.length()) if lag.length() > 0.0001 else focus
-	var best := base
+	# Posições alternativas seguras, das mais baratas (o ângulo normal) às mais caras (mais inclinação e desvio lateral).
+	# Fica no escolhido enquanto ele serve; só volta a um mais barato se este estiver claramente livre por DWELL segundos.
+	dwell += delta
+	var reaches: Array[float] = []
+	var first_ok := -1
+	var best_i := 0
 	var best_reach := -1.0
-	for lift in LIFTS:
-		var pitch := maxf(base, minf(base + deg_to_rad(lift), deg_to_rad(MAX_PITCH)))
-		var reach := _reach(pivot, _arm_direction(pitch), want)
-		if reach >= want * COMFORT:
-			best = pitch
-			best_reach = reach
-			break
-		if reach > best_reach + 0.01:
-			best = pitch
-			best_reach = reach
+	for i in candidates.size():
+		var c: Dictionary = candidates[i]
+		var r := _reach(pivot, _arm_direction(_candidate_pitch(base, c), deg_to_rad(c["yaw"])), want)
+		reaches.append(r)
+		if first_ok < 0 and r >= want * COMFORT:
+			first_ok = i
+		if r > best_reach + 0.01:
+			best_i = i
+			best_reach = r
+	var wanted := first_ok if first_ok >= 0 else best_i
+	if wanted != chosen:
+		var gain := reaches[wanted] - reaches[chosen]
+		var cheaper := wanted < chosen
+		var stays := reaches[chosen] >= want * (COMFORT - 0.05)
+		if gain > 0.25 or (cheaper and dwell >= DWELL and reaches[wanted] >= want * (COMFORT + 0.08)) or (not cheaper and not stays and gain > 0.05):
+			chosen = wanted
+			dwell = 0.0
+			switches += 1
+	var pick: Dictionary = candidates[chosen]
+	var best := _candidate_pitch(base, pick)
+	var best_turn := deg_to_rad(pick["yaw"])
 	# Quanto mais curto o braço no quadro anterior, mais depressa a câmera sobe (um giro rápido não a deixa colada).
 	var squeeze := 1.0 - clampf(length_view / want, 0.0, 1.0)
-	pitch_view = lerpf(pitch_view, best, 1.0 - exp(-(PITCH_RISE * (1.0 + 3.0 * squeeze) if best > pitch_view else PITCH_FALL) * delta))
-	var direction := _arm_direction(pitch_view)
+	var rise := 1.0 - exp(-PITCH_RISE * (1.0 + 3.0 * squeeze) * delta)
+	var fall := 1.0 - exp(-PITCH_FALL * delta)
+	pitch_view = lerpf(pitch_view, best, rise if best > pitch_view else fall)
+	yaw_view = lerpf(yaw_view, best_turn, rise if absf(best_turn) > absf(yaw_view) else fall)
+	var direction := _arm_direction(pitch_view, yaw_view)
 	var reach_now := _reach(pivot, direction, want)
 	if reach_now < length_view or length_view >= last_want - 0.02:
 		length_view = reach_now   # encurta na hora, ou acompanha o zoom quando estava inteiro
@@ -227,12 +274,34 @@ func _move_camera(delta: float) -> void:
 	last_want = want
 	var at := pivot + direction * length_view
 	camera.look_at_from_position(at, at - direction)   # olha na direção do pivô; não degenera com o braço em zero
-	camera_report = {"pivot": pivot, "want": want, "reach": reach_now, "length": length_view, "pitch": pitch_view, "base": base, "target": best}
+	camera_report = {"pivot": pivot, "want": want, "reach": reach_now, "length": length_view, "pitch": pitch_view, "base": base, "target": best, "turn": yaw_view, "chosen": chosen}
+	_fade_views(at, pivot, delta)
 	var target: Variant = entity(hero_id).get("target")
 	var marked := entity(target)
 	ring.visible = not marked.is_empty() and marked["alive"]
 	if ring.visible:
 		ring.position = views[target]["node"].position + Vector3(0, 0.05, 0)
+
+# Perto da câmera, o próprio personagem fica transparente (progressivamente) e os nomes encolhem junto com a distância e
+# somem: nada disso mostra o que está atrás de uma parede, pois o terreno não é afetado.
+func _fade_views(eye: Vector3, pivot: Vector3, delta: float) -> void:
+	var near := smoothstep(FADE_NEAR, FADE_FAR, eye.distance_to(pivot))
+	hero_alpha = lerpf(hero_alpha, lerpf(FADE_MIN, 1.0, near), 1.0 - exp(-FADE_RATE * delta))
+	var hero: Dictionary = views[hero_id]
+	_fade(hero["body"].material_override, hero["color"], hero_alpha)
+	if hero["pivot"] != null:
+		_fade(hero["pivot"].get_child(0).material_override, hero["color"].lightened(0.6), hero_alpha)
+	for view in views.values():
+		var tag: Label3D = view["tag"]
+		var d := eye.distance_to(tag.global_position)
+		tag.pixel_size = TAG_PIXEL * minf(1.0, d / TAG_REF)
+		var shown := smoothstep(TAG_HIDE, TAG_SHOW, d)
+		tag.modulate.a = shown
+		tag.visible = shown > 0.02
+
+func _fade(material: StandardMaterial3D, color: Color, alpha: float) -> void:
+	material.albedo_color = Color(color, alpha)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if alpha < 0.999 else BaseMaterial3D.TRANSPARENCY_DISABLED
 
 # O degrau de até 0,3 m aparece como subida suave, não como salto; no ar, a trajetória é desenhada como é.
 func _move_views(delta: float) -> void:
