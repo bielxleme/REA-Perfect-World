@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.66-lot046a",
+  "documentationVersion": "0.1.67-lot046b",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -484,6 +484,14 @@
       "reviewedOn": "2026-12-19",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: walking accepted with a stylistic toy-like caveat; movement during collisions accepted as perfect; jump accepted as excellent; appearance and animations accepted for the experimental phase. No individual HA01–HA11 results or new measurements recorded. Attack and skill visuals remain provisional and belong to their respective future lots; Quaternius remains recommended but no download or adoption is authorized.",
       "auditPath": "history/LOT-046-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-062",
+      "kind": "lot-046-b-owner-authorization-creature-visual-architecture",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-19",
+      "result": "Owner authorization of LOT-046-B on baseline v0.1.66-lot046a (d4a30a4): reusable creature visual architecture (amorphous, quadruped, humanoid categories), experimental idle/locomotion/attack/hurt/defeat animations, configuration variations, integration with the existing Valley creatures; presentation separated from mechanics; original content only; no downloads; no perception, chase, patrol, return or respawn (LOT-046-C); Core, contracts, saves, balance and earlier scenarios unchanged; BACKLOG-045B-CAM-001 not implemented. Human acceptance pending.",
+      "auditPath": "history/LOT-046-B-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -926,6 +934,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-046-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-046-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-046-B",
+      "scope": "Front B creature visual architecture: shared animation base, amorphous, quadruped and humanoid categories, configuration variations, integration with the Valley creatures, presentation-only reaction to authoritative Core events",
+      "source": "SRC-062",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-046-B-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-046-B-CONSOLIDATION.md"
     }
   ],
   "decisions": [

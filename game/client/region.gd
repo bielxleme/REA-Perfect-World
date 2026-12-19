@@ -5,7 +5,7 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://humanoid_autoplay.gd")   # estende region_autoplay.gd (suítes region*) e acrescenta humanoid
+const RegionAutoplay := preload("res://creature_autoplay.gd")   # estende humanoid_autoplay.gd e region_autoplay.gd; acrescenta creatures
 const Humanoid := preload("res://humanoid.gd")
 const TICKS_PER_SECOND := 30.0     # a mesma cadência do Core, para converter vz (unidades por tick) em m/s
 const MODEL_TAG_HEIGHT := 2.05     # o nome fica acima da cabeça do humanoide
@@ -15,6 +15,22 @@ const SPEED_SMOOTHING := 18.0      # 1/s: suavização da velocidade visual medi
 # Core entregou (chão, velocidade vertical) e o quanto o personagem desenhado andou; não move nada, não colide e não decide combate.
 var model_script: Script = Humanoid
 var model_stats := {"frames": 0, "states": {}, "min_clearance": 99.0, "max_speed": 0.0, "swaps": 0}
+
+# LOTE-046-B (EXPERIMENTAL): as criaturas ganham modelos por categoria (amorfa, quadrúpede, humanoide), escolhidos e variados só
+# por creature-looks.json (por id). Reagem aos eventos do Core (ataque, dano, derrota) e à velocidade visual; nada além disso.
+const CREATURE_CATEGORIES := {
+	"amorph": preload("res://creature_amorph.gd"),
+	"quadruped": preload("res://creature_quadruped.gd"),
+	"humanoid": preload("res://creature_humanoid.gd"),
+}
+const CORPSE_HOLD := 1.6           # s: o corpo derrotado fica no chão antes de sumir
+const CORPSE_FADE := 0.6           # s: e some em transparência
+
+var creature_scripts: Dictionary = CREATURE_CATEGORIES.duplicate()   # categoria -> script; substituível
+var creature_looks := {}
+var corpses: Array = []
+var creature_stats := {"installed": 0, "attack": 0, "hurt": 0, "defeat": 0, "corpses": 0, "revived": 0}
+var _looks_loaded := false
 
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
@@ -52,6 +68,8 @@ func _make_autoplay() -> Node:
 func _dress(view: Dictionary, e: Dictionary) -> void:
 	if e["kind"] == "character":
 		_install_model(view)
+	elif e["kind"] == "creature":
+		_install_creature(view, e)
 
 # Monta (ou refaz) o modelo de uma vista. As formas sintéticas ficam escondidas, não removidas: o resto do cliente as usa.
 func _install_model(view: Dictionary) -> void:
@@ -75,17 +93,21 @@ func swap_model(script: Script) -> void:
 	model_script = script
 	model_stats["swaps"] += 1
 	for view in views.values():
-		if view.get("model") != null:
+		if view.get("model") != null and not view.has("creature"):
 			_install_model(view)
 
 func _move_views(delta: float) -> void:
 	super(delta)
 	_animate(delta)
+	_update_corpses(delta)
 
 # Entrada da animação: o que o Core disse (chão, velocidade vertical) e a velocidade visual atual do personagem desenhado.
 func _animate(delta: float) -> void:
 	for id in views:
 		var view: Dictionary = views[id]
+		if view.has("creature"):
+			_animate_creature(id, view, delta)
+			continue
 		var model: Variant = view.get("model")
 		if model == null:
 			continue
@@ -112,6 +134,123 @@ func _animate(delta: float) -> void:
 			model.root.rotation.y = view["pivot"].rotation.y
 		if id == hero_id:
 			_record(model, view)
+
+# --- As criaturas (LOTE-046-B) ---
+
+func _looks() -> Dictionary:
+	if not _looks_loaded:
+		_looks_loaded = true
+		creature_looks = _read_json(str(options.get("looks", ProjectSettings.globalize_path("res://creature-looks.json"))))
+	return creature_looks
+
+# A aparência de uma criatura: por id, senão pela espécie, senão amorfa. Só dados; nenhuma regra.
+func look_for(id: String, kind: String) -> Dictionary:
+	var looks := _looks()
+	return looks.get("by_id", {}).get(id, looks.get("by_kind", {}).get(kind, {"category": "amorph"}))
+
+func _install_creature(view: Dictionary, e: Dictionary) -> void:
+	var look := look_for(e["id"], e["kind"])
+	var category: String = look.get("category", "amorph")
+	var script: Script = creature_scripts.get(category, creature_scripts["amorph"])
+	var old: Variant = view.get("model")
+	if old != null and old.root != null and old.root.get_parent() != null:
+		old.root.get_parent().remove_child(old.root)
+		old.root.queue_free()
+	var model: Variant = script.new()
+	model.build(view["node"], look)
+	view["model"] = model
+	view["creature"] = category
+	view["model_last"] = null
+	view["model_speed"] = 0.0
+	var toward := Vector3.ZERO
+	if views.has(hero_id):
+		toward = views[hero_id]["node"].position - view["node"].position
+	view["model_yaw"] = atan2(toward.x, toward.z) if toward.length() > 0.1 else PI
+	view["model_yaw_goal"] = view["model_yaw"]
+	model.root.rotation.y = view["model_yaw"]
+	view["body"].visible = false
+	var height: Variant = model.get("tag_height")
+	view["tag"].position.y = (float(height) if height != null else 1.2) * model.root.scale.y
+	creature_stats["installed"] += 1
+
+# Muda a aparência de uma criatura em tempo de execução, só por configuração (o modelo é refeito; o Core nem fica sabendo).
+func set_creature_look(id: String, look: Dictionary) -> void:
+	_looks()
+	if not creature_looks.has("by_id"):
+		creature_looks["by_id"] = {}
+	creature_looks["by_id"][id] = look
+	if views.has(id):
+		_install_creature(views[id], entity(id))
+
+func _animate_creature(id: String, view: Dictionary, delta: float) -> void:
+	var model: Variant = view.get("model")
+	var e := entity(id)
+	if model == null:   # depois de uma derrota, quando o Core a devolve viva (reiniciar), volta com um modelo novo
+		if not e.is_empty() and e["alive"]:
+			_install_creature(view, e)
+			creature_stats["revived"] += 1
+		return
+	var at: Vector3 = view["node"].position
+	var last: Variant = view.get("model_last")
+	var raw := 0.0
+	if last != null and delta > 0.0:
+		var moved := Vector2(at.x - last.x, at.z - last.z)
+		raw = moved.length() / delta if moved.length() < 1.5 else 0.0
+		if moved.length() > 0.004 and moved.length() < 1.5:
+			view["model_yaw_goal"] = atan2(moved.x, moved.y)
+	view["model_last"] = at
+	view["model_speed"] = lerpf(view["model_speed"], raw, 1.0 - exp(-SPEED_SMOOTHING * delta))
+	view["model_yaw"] = lerp_angle(view["model_yaw"], view["model_yaw_goal"], 1.0 - exp(-10.0 * delta))
+	model.root.rotation.y = view["model_yaw"]
+	model.drive({"speed": view["model_speed"]}, delta)
+
+# Cada evento do Core, antes do tratamento de sempre: as criaturas reagem; nada do que acontece aqui volta para o Core.
+func _event(event: Dictionary) -> void:
+	match event["type"]:
+		"damaged":
+			var attacker: Variant = views.get(event["entity"])
+			var target: Variant = views.get(event["target"])
+			if attacker != null and attacker.has("creature") and attacker.get("model") != null:
+				attacker["model"].trigger("attack")
+				creature_stats["attack"] += 1
+				if target != null:
+					var to: Vector3 = target["goal"] - attacker["goal"]
+					if to.length() > 0.01:
+						attacker["model_yaw_goal"] = atan2(to.x, to.z)
+			if target != null and target.has("creature") and target.get("model") != null:
+				target["model"].trigger("hurt")
+				creature_stats["hurt"] += 1
+		"defeated":
+			var view: Variant = views.get(event["entity"])
+			if view != null and view.has("creature"):
+				_spawn_corpse(view)
+
+# A derrota: o nó da criatura some (o Core a deu como morta), mas o modelo continua numa peça à parte até terminar de cair.
+func _spawn_corpse(view: Dictionary) -> void:
+	var model: Variant = view.get("model")
+	if model == null:
+		return
+	var holder := Node3D.new()
+	holder.name = "Fallen"
+	add_child(holder)
+	holder.position = view["node"].position
+	model.root.reparent(holder, true)
+	model.trigger("defeat")
+	view["model"] = null
+	corpses.append({"model": model, "holder": holder, "age": 0.0})
+	creature_stats["defeat"] += 1
+	creature_stats["corpses"] += 1
+
+func _update_corpses(delta: float) -> void:
+	for i in range(corpses.size() - 1, -1, -1):
+		var c: Dictionary = corpses[i]
+		c["age"] += delta
+		c["model"].drive({"speed": 0.0}, delta)
+		if c["age"] > CORPSE_HOLD:
+			c["model"].set_alpha(clampf(1.0 - (c["age"] - CORPSE_HOLD) / CORPSE_FADE, 0.0, 1.0))
+		if c["age"] > CORPSE_HOLD + CORPSE_FADE:
+			c["holder"].queue_free()
+			corpses.remove_at(i)
 
 func _record(model: Variant, view: Dictionary) -> void:
 	model_stats["frames"] += 1

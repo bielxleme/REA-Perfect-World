@@ -1,0 +1,29 @@
+{
+  "_note": "Apresentação das criaturas (LOTE-046-B, EXPERIMENTAL). Não é contrato do Core: só diz como desenhar cada criatura, por id; ids, atributos e regras vêm do cenário. category: amorph | quadruped | humanoid. scale: [x, y, z]. palette: nomes de cor da categoria. params: proporções da categoria.",
+  "by_kind": {
+    "creature": { "category": "amorph" }
+  },
+  "by_id": {
+    "slime-a": {
+      "category": "amorph",
+      "scale": [1.0, 1.0, 1.0],
+      "palette": { "body": [0.45, 0.85, 0.35], "spot": [0.28, 0.62, 0.24] },
+      "params": { "hop": 1.0 }
+    },
+    "slime-b": {
+      "category": "amorph",
+      "scale": [1.15, 1.15, 1.15],
+      "palette": { "body": [0.38, 0.55, 0.92], "spot": [0.24, 0.34, 0.7], "shine": [0.85, 0.9, 1.0] },
+      "params": { "hop": 1.4, "stiffness": 110.0 }
+    },
+    "golem": {
+      "category": "humanoid",
+      "scale": [1.25, 1.35, 1.25],
+      "palette": {
+        "skin": [0.52, 0.48, 0.43], "hair": [0.28, 0.42, 0.2], "tunic": [0.42, 0.4, 0.36],
+        "trousers": [0.38, 0.35, 0.31], "boots": [0.28, 0.26, 0.23], "belt": [0.5, 0.4, 0.2]
+      },
+      "params": { "head": 1.25, "arms": 1.3 }
+    }
+  }
+}

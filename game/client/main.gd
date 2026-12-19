@@ -387,6 +387,7 @@ func _apply(events: Array) -> void:
 		view["node"].visible = e["alive"]
 		view["tag"].text = "%s  %s/%s" % [e["id"], e["health"], e["maxHealth"]]
 	for event in events:
+		_event(event)
 		match event["type"]:
 			"damaged":
 				_flash(event["target"], "-" + event["amount"], Color.ORANGE_RED)
@@ -403,6 +404,10 @@ func _apply(events: Array) -> void:
 				_flash(event["entity"], "NÍVEL " + event["level"], Color.GOLD)
 				_note("%s chega ao nível %s" % [event["entity"], event["level"]])
 	_update_hud()
+
+# Gancho de apresentação (LOTE-046-B): cada evento do Core, antes do resto do tratamento. Aqui, nada muda.
+func _event(_incoming: Dictionary) -> void:
+	pass
 
 func _flash(id: String, text: String, color: Color) -> void:
 	var view: Dictionary = views[id]

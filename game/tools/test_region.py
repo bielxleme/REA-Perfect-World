@@ -184,12 +184,21 @@ def static_scenario(out):
             entity["speed"] = 0
     path = out / "region-static-scenario.json"
     path.write_text(json.dumps(document), encoding="utf-8")
+    # LOTE-046-B: o mesmo cenário com a slime-a a 0,85 m do herói, no rumo da trilha (livre de obstáculos), para uma luta de verdade.
+    hero = next(e for e in document["entities"] if e["id"] == "hero")
+    slime = next(e for e in document["entities"] if e["id"] == "slime-a")
+    first = json.loads(ART.read_text(encoding="utf-8"))["paths"][0]["points"][1]
+    dx, dy = first[0] - hero["x"] / 1e6, first[1] - hero["y"] / 1e6
+    length = math.hypot(dx, dy)
+    slime["x"] = hero["x"] + round(0.85 * dx / length * 1e6)
+    slime["y"] = hero["y"] + round(0.85 * dy / length * 1e6)
+    (out / "region-fight-scenario.json").write_text(json.dumps(document), encoding="utf-8")
     return path
 
 
 def godot(out):
     """5. O cliente jogou a região (headless) e conferiu desenho, colisão e percurso contra o Core."""
-    for name in ("region", "humanoid", "region-persistence"):
+    for name in ("region", "humanoid", "creatures", "region-persistence"):
         report = out / f"godot-{name}.json"
         summary = json.loads(report.read_text(encoding="utf-8"))
         print("godot", name, json.dumps(summary)[:700])
@@ -207,6 +216,15 @@ def godot(out):
         if name in ("region", "humanoid"):   # LOTE-046-A: o personagem animado durante o jogo
             model = summary["humanoid"]
             check(model["frames"] > 0 and model["min_clearance"] >= -0.02, f"{name}: the character's soles went under the ground: {model}")
+        if name == "creatures":   # LOTE-046-B: as criaturas animadas
+            extra = summary["creatures"]
+            check(summary["checks"] > 150 and summary["terrain"]["random_ticks"] >= 3000 and summary["terrain"]["random_divergences"] == 0, "creatures suite ran too little")
+            check(extra["categories"] == {"slime-a": "amorph", "slime-b": "amorph", "golem": "humanoid"}, f"categories: {extra['categories']}")
+            check(all(t <= 2500 for t in extra["triangles"].values()) and set(extra["triangles"]) == {"amorph", "quadruped", "humanoid"}, f"creature budget: {extra['triangles']}")
+            check(all(v <= 0.6 for v in extra["pose_step_worst"].values()), f"creature smoothness: {extra['pose_step_worst']}")
+            check(extra["crowd"]["count"] >= 48 and extra["crowd"]["ms_per_frame"] <= 12.0, f"crowd: {extra['crowd']}")
+            stats = extra["stats"]
+            check(stats["hurt"] >= 4 and stats["defeat"] >= 2 and stats["corpses"] >= 2 and extra["fight_attacks"] >= 1, f"creature events: {stats}")
         if name == "humanoid":
             model = summary["humanoid"]
             check(summary["checks"] > 100 and summary["terrain"]["random_ticks"] >= 3000 and summary["terrain"]["random_divergences"] == 0, "humanoid suite ran too little")

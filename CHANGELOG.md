@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.67-lot046b — Arquitetura visual de criaturas
+
+- cliente: arquitetura reutilizável de criaturas com base comum (`creature_base.gd`: repouso, locomoção, ataque, reação ao dano, derrota e transições suaves) e três categorias — amorfa (corpo deformável por molas), quadrúpede (corpo articulado e quatro patas) e humanoide (compõe o `humanoid.gd` do LOTE-046-A sem alterá-lo); variações por configuração (`creature-looks.json`: escala, cores, proporções) sem duplicar a lógica de animação;
+- integração no Vale dos Primeiros Passos: `slime-a` e `slime-b` amorfas, `golem` humanoide; IDs, atributos, recompensas, colisões, seleção e regras de combate inalterados; o corpo derrotado cai numa peça de apresentação, some e é liberado; o quadrúpede é provado por configuração (nenhuma criatura do Vale é quadrúpede);
+- só apresentação: as animações reagem ao estado e aos eventos `damaged`/`defeated` do Core (gancho `_event` em `main.gd`); nenhuma decide deslocamento, dano ou resultado; sem percepção, perseguição, patrulha, retorno ou respawn (LOTE-046-C); Core, contratos, saves, balanceamento, cenários anteriores, Toolkit e Frente A inalterados; `BACKLOG-045B-CAM-001` não implementado;
+- GOV-005: reaproveita a pesquisa do LOTE-046-A; nada baixado ou instalado; conteúdo original procedural; suíte `creatures` nova (luta real contra o Core, salvar/reiniciar/carregar, 48 criaturas simultâneas); aceite humano pendente. [Registro](history/LOT-046-B-CONSOLIDATION.md).
+
 ## v0.1.66-lot046a — Personagem humanoide animado
 
 - cliente: humanoide original e articulado (`humanoid.gd`: cabeça, tronco, braços, pernas, vestimenta inicial, 17 juntas, pontos de associação para armas, equipamentos e cosméticos futuros) com animações de repouso, caminhada, corrida, salto, queda e pouso, em transições suaves; integrado ao Vale dos Primeiros Passos (`region.tscn`); cenários anteriores preservados;
