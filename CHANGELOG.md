@@ -4,14 +4,14 @@
 
 - slimes: ataque num só movimento (avanço e alongamento pela mesma curva, seguido de recuperação suave; o avanço genérico do cliente não se soma ao deles) e reação ao dano um pouco mais visível (achatamento e recuo), com o realce vermelho preservado;
 - golem: a derrota tomba para trás girando sobre os calcanhares, acompanha a inclinação do terreno atrás e apoia cabeça e calcanhares;
-- só apresentação: Core, contratos, saves, posições, colisões, atributos e combate inalterados; animações aprovadas preservadas; sem ragdoll, dependências ou downloads; documentação permanece em `0.1.67-lot046b`, tag não movida, sem push; novo aceite humano pendente. [Registro](history/LOT-046-B-CONSOLIDATION.md).
+- só apresentação: Core, contratos, saves, posições, colisões, atributos e combate inalterados; animações aprovadas preservadas; sem ragdoll, dependências ou downloads; aceite final `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Permanecem pendentes a sincronização animação/dano, a queda do golem em terreno irregular e a intermitência de comunicação Core em `godot-robustness` (`UNVERIFIED / CAUSE_UNKNOWN`). [Registro](history/LOT-046-B-CONSOLIDATION.md).
 
 ## v0.1.67-lot046b — Arquitetura visual de criaturas
 
 - cliente: arquitetura reutilizável de criaturas com base comum (`creature_base.gd`: repouso, locomoção, ataque, reação ao dano, derrota e transições suaves) e três categorias — amorfa (corpo deformável por molas), quadrúpede (corpo articulado e quatro patas) e humanoide (compõe o `humanoid.gd` do LOTE-046-A sem alterá-lo); variações por configuração (`creature-looks.json`: escala, cores, proporções) sem duplicar a lógica de animação;
 - integração no Vale dos Primeiros Passos: `slime-a` e `slime-b` amorfas, `golem` humanoide; IDs, atributos, recompensas, colisões, seleção e regras de combate inalterados; o corpo derrotado cai numa peça de apresentação, some e é liberado; o quadrúpede é provado por configuração (nenhuma criatura do Vale é quadrúpede);
 - só apresentação: as animações reagem ao estado e aos eventos `damaged`/`defeated` do Core (gancho `_event` em `main.gd`); nenhuma decide deslocamento, dano ou resultado; sem percepção, perseguição, patrulha, retorno ou respawn (LOTE-046-C); Core, contratos, saves, balanceamento, cenários anteriores, Toolkit e Frente A inalterados; `BACKLOG-045B-CAM-001` não implementado;
-- GOV-005: reaproveita a pesquisa do LOTE-046-A; nada baixado ou instalado; conteúdo original procedural; suíte `creatures` nova (luta real contra o Core, salvar/reiniciar/carregar, 48 criaturas simultâneas); aceite humano pendente. [Registro](history/LOT-046-B-CONSOLIDATION.md).
+- GOV-005: reaproveita a pesquisa do LOTE-046-A; nada baixado ou instalado; conteúdo original procedural; suíte `creatures` nova (luta real contra o Core, salvar/reiniciar/carregar, 48 criaturas simultâneas); aceite humano final com ressalvas, sem resultados individuais CA01–CA12. [Registro](history/LOT-046-B-CONSOLIDATION.md).
 
 ## v0.1.66-lot046a — Personagem humanoide animado
 

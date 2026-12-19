@@ -490,7 +490,7 @@
       "kind": "lot-046-b-owner-authorization-creature-visual-architecture",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-19",
-      "result": "Owner authorization of LOT-046-B on baseline v0.1.66-lot046a (d4a30a4): reusable creature visual architecture (amorphous, quadruped, humanoid categories), experimental idle/locomotion/attack/hurt/defeat animations, configuration variations, integration with the existing Valley creatures; presentation separated from mechanics; original content only; no downloads; no perception, chase, patrol, return or respawn (LOT-046-C); Core, contracts, saves, balance and earlier scenarios unchanged; BACKLOG-045B-CAM-001 not implemented. Human acceptance pending.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: general final acceptance recorded without individual CA01–CA12 results. Reusable creature visual architecture and the R1 adjustments preserved. Pending: animation/damage synchronization, golem fall on irregular terrain, and intermittent godot-robustness Core communication failure (UNVERIFIED / CAUSE_UNKNOWN, not resolved).",
       "auditPath": "history/LOT-046-B-CONSOLIDATION.md"
     },
     {
@@ -498,7 +498,7 @@
       "kind": "lot-046-b-r1-owner-authorization-creature-animation-refinement",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-19",
-      "result": "Owner review of 75a4523 and authorization of three visual-only adjustments: single synchronized slime attack with smooth recovery, slightly more perceptible slime hurt reaction keeping the red flash, natural backwards golem fall pivoting near the feet with coherent ground contact. Approved animations and reusable architecture preserved; no authoritative positions, collisions, attributes, combat, Core, contracts or saves changes; no ragdoll or dependencies; local commit, tag not moved, no push; LOT-046-C not started. Human acceptance of the adjustments pending.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: initial review and three visual-only R1 adjustments preserved; final owner acceptance recorded without individual CA01–CA12 results. No authoritative positions, collisions, attributes, combat, Core, contracts or saves changes. The intermittent godot-robustness Core communication failure remains UNVERIFIED / CAUSE_UNKNOWN and is not resolved.",
       "auditPath": "history/LOT-046-B-CONSOLIDATION.md"
     }
   ],
@@ -947,7 +947,7 @@
       "id": "LOT-046-B",
       "scope": "Front B creature visual architecture: shared animation base, amorphous, quadruped and humanoid categories, configuration variations, integration with the Valley creatures, presentation-only reaction to authoritative Core events",
       "source": "SRC-062",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-046-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-046-B-CONSOLIDATION.md"
     }

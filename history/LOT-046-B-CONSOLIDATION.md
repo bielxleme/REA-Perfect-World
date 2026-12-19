@@ -1,6 +1,6 @@
 # LOTE-046-B — Arquitetura visual de criaturas
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.66-lot046a` (`d4a30a401579df609609d8921fe7d7d29fa6c3bf`). Tag desta entrega: `v0.1.67-lot046b`. Sem push.
 **Fonte:** `SRC-062`, autorização do proprietário (19/12/2026).
 
@@ -53,7 +53,13 @@ Suíte nova `creatures` (Godot, no Vale): configuração por id; isolamento do c
 7. Os tempos de quadro vêm do relógio do motor em modo headless; sem medição de GPU na CI. Capturas locais de revisão não são versionadas.
 8. Copas das árvores seguem sem colisão de câmera (`BACKLOG-045B-CAM-001`).
 
-## Roteiro de aceitação humana (pendente)
+## Aceitação humana final registrada
+
+Após os ajustes do R1, o proprietário declarou: **“Agora sim ficou ótimo.”** O aceite final abrange a arquitetura visual e os refinamentos autorizados, preservando o parecer inicial e os ajustes descritos em **Refinamento R1**.
+
+Não foram fornecidos resultados individuais, novas medições ou evidências específicas para CA01–CA12. Este encerramento não atribui aprovação individual ao roteiro e não transforma as limitações abaixo em itens resolvidos.
+
+## Roteiro de aceitação humana (histórico concluído)
 
 Execução: `godot --path game/client res://region.tscn`.
 
@@ -72,7 +78,7 @@ Execução: `godot --path game/client res://region.tscn`.
 | CA11 | Abrir `res://terrain.tscn` | Cenário anterior intacto, com as formas antigas |
 | CA12 | Avaliação visual | Observações livres do proprietário |
 
-Nenhum resultado humano foi registrado: o aceite permanece `PENDING`.
+O roteiro permanece como referência do aceite realizado, sem resultados individualizados registrados.
 
 ## Fechamento da validação
 
@@ -126,9 +132,15 @@ Execuções anteriores: a primeira, `BLOCKED` pelo erro de tipo descrito acima. 
 
 ### Limitações
 
-1. Aceite humano dos três ajustes pendente.
+1. Sincronização entre animação e aplicação do dano permanece pendente: o auge do ataque do slime ocorre cerca de 0,25 s depois do número de dano (antes, o avanço chegava em 0,08 s).
 2. No plano, o desvio dos tornozelos durante a queda fica em cerca de 0,14 m (o tornozelo gira em torno do calcanhar).
 3. O apoio usa a inclinação média atrás do corpo, não o terreno ponto a ponto: em degraus, pedras ou objetos pode haver folga ou interpenetração. Os braços não são ajustados ao terreno.
 4. A escala não uniforme do golem deforma levemente o corpo nos ângulos intermediários.
 5. Se o golem cair de encosta acima ou contra um obstáculo, o desenho não considera o obstáculo.
-6. O auge do ataque do slime ocorre cerca de 0,25 s depois do número de dano (antes, o avanço chegava em 0,08 s).
+6. A falha intermitente de comunicação com o Core em `godot-robustness` permanece `UNVERIFIED / CAUSE_UNKNOWN`: ocorreu uma vez na segunda execução do R1 e não reapareceu na primeira ou terceira, sem mudança de código. Não é declarada resolvida.
+
+## Pendências futuras preservadas
+
+- `BACKLOG-046B-ANIM-001` — sincronização entre animação e aplicação do dano. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`.
+- `BACKLOG-046B-GOLEM-001` — queda do golem em terreno irregular, degraus e obstáculos. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`.
+- `BACKLOG-046B-CORE-COMM-001` — investigar a falha intermitente de comunicação com o Core em `godot-robustness`; causa `UNKNOWN`, não resolvida. `UNVERIFIED / NOT_AUTHORIZED_TO_IMPLEMENT`.

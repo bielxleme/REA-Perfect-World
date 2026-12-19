@@ -26,9 +26,9 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-046-B — arquitetura visual de criaturas (19/12/2026, documentação `0.1.67-lot046b`)
 
-`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Base comum de animação e três categorias (amorfa, quadrúpede, humanoide) com variações por configuração, integradas às criaturas do Vale (slimes amorfos, golem humanoide) sem tocar IDs, atributos, recompensas, colisões, seleção ou combate. Apresentação apenas: reage ao estado e aos eventos do Core. Sem percepção, perseguição, patrulha, retorno ou respawn (LOTE-046-C). Nada baixado ou instalado. Registro: [LOT-046-B](history/LOT-046-B-CONSOLIDATION.md).
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Após R1, o proprietário declarou “Agora sim ficou ótimo.” Base comum de animação e três categorias com variações por configuração permanecem somente de apresentação, sem tocar IDs, atributos, recompensas, colisões, seleção ou combate. Pendências: sincronização animação/dano, queda do golem em terreno irregular e falha intermitente `godot-robustness` de comunicação com o Core (`UNVERIFIED / CAUSE_UNKNOWN`, não resolvida). LOTE-046-C não iniciado. Registro: [LOT-046-B](history/LOT-046-B-CONSOLIDATION.md).
 
-**Refinamento R1 (`SRC-063`, sobre `75a4523`):** parecer humano registrado; ataque e reação ao dano dos slimes e derrota do golem ajustados, só no desenho; novo aceite dos três ajustes `PENDING`. LOTE-046-C não iniciado.
+**Refinamento R1 (`SRC-063`, sobre `75a4523`):** parecer humano inicial preservado; ataque e reação ao dano dos slimes e derrota do golem ajustados, só no desenho; aceite final registrado com ressalvas e pendências explícitas. LOTE-046-C não iniciado.
 
 ## LOTE-046-A — personagem humanoide animado (19/12/2026, documentação `0.1.66-lot046a`)
 
