@@ -66,6 +66,8 @@ func _creatures() -> void:
 	_config()
 	_creature_isolation()
 	_categories()
+	_amorph_attack_and_hurt()
+	_golem_fall()
 	_variations()
 	_crowd()
 	await _in_vale()
@@ -185,6 +187,76 @@ func _first_mesh(node: Node) -> MeshInstance3D:
 		stack.append_array(n.get_children())
 	return null
 
+# --- Refinamento do LOTE-046-B: ataque e dano do slime, queda do golem ---
+
+func _amorph_attack_and_hurt() -> void:
+	var made := _make(Amorph, {})
+	var model: Variant = made[1]
+	_hsettle(model, {"speed": 0.0}, 60)
+	var rest_z: float = model.blob.position.z
+	var rest_stretch: float = model.blob.scale.z
+	model.trigger("attack")
+	var advance: Array = []
+	var stretch: Array = []
+	for i in 40:
+		model.drive({"speed": 0.0}, FRAME)
+		advance.append(model.blob.position.z - rest_z)
+		stretch.append(model.blob.scale.z - rest_stretch)
+	var peak: float = advance.max()
+	var at := advance.find(peak)
+	_expect(peak > 0.25 and absi(stretch.find(stretch.max()) - at) <= 1, "slime: avanço e alongamento chegam ao auge juntos (quadros %d e %d)" % [at, stretch.find(stretch.max())])
+	var single := true
+	for i in range(1, advance.size()):
+		single = single and (advance[i] >= advance[i - 1] - 0.001 if i <= at else advance[i] <= advance[i - 1] + 0.001)
+	_expect(single and absf(advance[advance.size() - 1]) < 0.01, "slime: um só avanço, seguido de recuperação até o lugar")
+	_hsettle(model, {"speed": 0.0}, 60)
+	model.trigger("hurt")
+	var squash := 0.0
+	var recoil := 0.0
+	for i in 30:
+		model.drive({"speed": 0.0}, FRAME)
+		squash = minf(squash, model.s)
+		recoil = minf(recoil, model.blob.position.z - rest_z)
+	_expect(squash < -0.25 and squash > -0.55, "slime: achata de forma perceptível e discreta: %.3f" % squash)
+	_expect(recoil < -0.15 and recoil > -0.25, "slime: recua um pouco: %.3f" % recoil)
+	creature_extra["amorph"] = {"attack_advance": peak, "hurt_squash": squash, "hurt_recoil": recoil}
+	made[0].queue_free()
+
+func _golem_fall() -> void:
+	var look: Dictionary = main._read_json("res://creature-looks.json")["by_id"]["golem"]
+	var report := {}
+	for slope in [0.0, 0.14, -0.12]:
+		var made := _make(CreatureHumanoid, look)
+		var model: Variant = made[1]
+		var input := {"speed": 0.0, "ground_slope": slope}
+		_hsettle(model, input, 60)
+		var feet: Vector3 = _local(model, "ankle_l")
+		model.trigger("defeat")
+		var forward := 0.0
+		var slide := 0.0
+		var buried := 0.0
+		var local_slope: float = slope * model.root.scale.z / model.root.scale.y
+		for i in 60:
+			model.drive(input, FRAME)
+			var now: Vector3 = _local(model, "ankle_l")
+			forward = maxf(forward, now.z - feet.z)
+			slide = maxf(slide, Vector2(now.x - feet.x, now.z - feet.z).length())
+			buried = maxf(buried, model.sink(local_slope))
+		var head: Vector3 = _local(model, "head")
+		var clearance: float = head.y + local_slope * head.z
+		_expect(forward <= 0.02 and slide <= 0.2, "golem (inclinação %.2f): os pés ficam onde estavam (à frente %.3f, desvio %.3f)" % [slope, forward, slide])
+		_expect(head.z < -1.2 and clearance >= 0.0 and clearance < 0.45, "golem (inclinação %.2f): deita para trás sobre o terreno (cabeça %.2f atrás, %.2f acima)" % [slope, -head.z, clearance])
+		_expect(buried <= 0.06, "golem (inclinação %.2f): não atravessa o chão: %.3f" % [slope, buried])
+		var ankle: Vector3 = _local(model, "ankle_l")
+		var heel: float = ankle.y + local_slope * ankle.z
+		_expect(heel > 0.04 and heel < 0.13, "golem (inclinação %.2f): os calcanhares terminam apoiados (tornozelo a %.3f do chão)" % [slope, heel])
+		report[str(slope)] = {"feet_slide": slide, "head_clearance": clearance, "buried": buried, "ankle_height": heel}
+		made[0].queue_free()
+	creature_extra["golem_fall"] = report
+
+func _local(model: Variant, joint: String) -> Vector3:
+	return model.root.to_local(model.inner.joints[joint].global_position)
+
 # --- Variações por configuração, sem código novo ---
 
 func _variations() -> void:
@@ -251,11 +323,19 @@ func _in_vale() -> void:
 	var slime: Variant = main.views["slime-a"]["model"]
 	main._event({"type": "damaged", "entity": "golem", "target": main.hero_id, "amount": "1"})
 	_expect(golem.attack_u >= 0.0 and golem.state_name() == "attack", "o golem ataca quando o Core diz que atacou")
+	for id in ["slime-a", "golem"]:
+		var drawn: Node3D = main.views[id]["model"].root
+		main._lunge(id, main.hero_id)
+		await _frames(5)
+		_expect((drawn.position.length() < 0.001) == (id == "slime-a"), id + ": avanço genérico só onde o modelo não tem o próprio")
+		await _frames(20)
 	main._event({"type": "damaged", "entity": main.hero_id, "target": "slime-a", "amount": "1"})
 	_expect(slime.hurt_u >= 0.0 and slime.state_name() == "hurt", "o slime reage quando o Core diz que levou dano")
 	main._event({"type": "damaged", "entity": main.hero_id, "target": "golem", "amount": "1"})
 	await _frames(4)
 	_expect(golem.hurt_u >= 0.0 or golem.state_name() in ["attack", "hurt"], "o golem reage ao dano")
+	var slope: float = main.ground_slope_behind(main.views["golem"]["node"].position, golem.root.rotation.y)
+	_expect(is_finite(slope) and absf(slope) <= main.SLOPE_LIMIT, "inclinação do terreno atrás do golem: %.3f" % slope)
 	var corpses: int = main.creature_stats["corpses"]
 	main._event({"type": "defeated", "entity": "slime-b"})
 	_expect(main.corpses.size() == 1 and main.views["slime-b"]["model"] == null, "a derrota separa o corpo da criatura")

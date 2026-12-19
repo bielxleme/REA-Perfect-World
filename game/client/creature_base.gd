@@ -38,6 +38,7 @@ var clock := 0.0
 var speed_now := 0.0
 var tag_height := 1.2                     # m, sem a escala: onde o nome fica
 var alpha := 1.0
+var ground_slope := 0.0                   # subida do terreno (m por m) atrás da criatura; só para apoiar o desenho da queda
 var flash_color := Color.WHITE
 var flash_amount := 0.0
 var _mesh_cache := {}
@@ -108,6 +109,7 @@ func _on_hurt() -> void:
 func drive(input: Dictionary, delta: float) -> void:
 	delta = clampf(delta, 0.0, 0.1)
 	speed_now = maxf(0.0, float(input.get("speed", 0.0)))
+	ground_slope = float(input.get("ground_slope", ground_slope))
 	var ease := 1.0 - exp(-BLEND_RATE * delta)
 	weights["move"] = lerpf(weights["move"], smoothstep(MOVE_FROM, MOVE_FULL, speed_now), ease)
 	weights["idle"] = 1.0 - weights["move"]
@@ -129,6 +131,10 @@ func drive(input: Dictionary, delta: float) -> void:
 	clock += delta
 	phase = fmod(phase + TAU * minf(speed_now, 6.0) / _stride() * delta, TAU * 8.0)
 	_step(delta)
+
+# Verdadeiro se a pose de ataque já contém o avanço: o cliente então não soma o avanço genérico (main.gd, `_lunge`).
+func own_lunge() -> bool:
+	return false
 
 func state_name() -> String:
 	if defeat > 0.5:

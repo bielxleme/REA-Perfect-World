@@ -1,5 +1,11 @@
 # Changelog
 
+## LOTE-046-B-R1 — refinamento pontual das animações de criaturas (sobre `75a4523`)
+
+- slimes: ataque num só movimento (avanço e alongamento pela mesma curva, seguido de recuperação suave; o avanço genérico do cliente não se soma ao deles) e reação ao dano um pouco mais visível (achatamento e recuo), com o realce vermelho preservado;
+- golem: a derrota tomba para trás girando sobre os calcanhares, acompanha a inclinação do terreno atrás e apoia cabeça e calcanhares;
+- só apresentação: Core, contratos, saves, posições, colisões, atributos e combate inalterados; animações aprovadas preservadas; sem ragdoll, dependências ou downloads; documentação permanece em `0.1.67-lot046b`, tag não movida, sem push; novo aceite humano pendente. [Registro](history/LOT-046-B-CONSOLIDATION.md).
+
 ## v0.1.67-lot046b — Arquitetura visual de criaturas
 
 - cliente: arquitetura reutilizável de criaturas com base comum (`creature_base.gd`: repouso, locomoção, ataque, reação ao dano, derrota e transições suaves) e três categorias — amorfa (corpo deformável por molas), quadrúpede (corpo articulado e quatro patas) e humanoide (compõe o `humanoid.gd` do LOTE-046-A sem alterá-lo); variações por configuração (`creature-looks.json`: escala, cores, proporções) sem duplicar a lógica de animação;

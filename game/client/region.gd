@@ -25,6 +25,8 @@ const CREATURE_CATEGORIES := {
 }
 const CORPSE_HOLD := 1.6           # s: o corpo derrotado fica no chão antes de sumir
 const CORPSE_FADE := 0.6           # s: e some em transparência
+const SLOPE_SAMPLES := [0.8, 1.6, 2.4]   # m atrás do corpo derrotado onde se mede a altura do terreno
+const SLOPE_LIMIT := 0.35
 
 var creature_scripts: Dictionary = CREATURE_CATEGORIES.duplicate()   # categoria -> script; substituível
 var creature_looks := {}
@@ -237,15 +239,26 @@ func _spawn_corpse(view: Dictionary) -> void:
 	model.root.reparent(holder, true)
 	model.trigger("defeat")
 	view["model"] = null
-	corpses.append({"model": model, "holder": holder, "age": 0.0})
+	corpses.append({"model": model, "holder": holder, "age": 0.0, "slope": ground_slope_behind(holder.position, model.root.rotation.y)})
 	creature_stats["defeat"] += 1
 	creature_stats["corpses"] += 1
+
+# Inclinação do terreno desenhado atrás de quem olha para `yaw` (a maior das amostras, para o corpo não atravessar o chão).
+# Só lê a altura; não move nem decide nada.
+func ground_slope_behind(at: Vector3, yaw: float) -> float:
+	var back := Vector2(-sin(yaw), -cos(yaw))
+	var here: float = art.height(at.x, at.z, false)
+	var slope := -INF
+	for distance: float in SLOPE_SAMPLES:
+		var p := Vector2(at.x, at.z) + back * distance
+		slope = maxf(slope, (art.height(p.x, p.y, false) - here) / distance)
+	return clampf(slope, -SLOPE_LIMIT, SLOPE_LIMIT)
 
 func _update_corpses(delta: float) -> void:
 	for i in range(corpses.size() - 1, -1, -1):
 		var c: Dictionary = corpses[i]
 		c["age"] += delta
-		c["model"].drive({"speed": 0.0}, delta)
+		c["model"].drive({"speed": 0.0, "ground_slope": c["slope"]}, delta)
 		if c["age"] > CORPSE_HOLD:
 			c["model"].set_alpha(clampf(1.0 - (c["age"] - CORPSE_HOLD) / CORPSE_FADE, 0.0, 1.0))
 		if c["age"] > CORPSE_HOLD + CORPSE_FADE:

@@ -89,3 +89,46 @@ Nenhum resultado humano foi registrado: o aceite permanece `PENDING`.
 | `validate-docs.mjs` | 884 |
 
 Orçamentos por categoria: amorfa 1.008, quadrúpede 1.464, humanoide 2.100 triângulos (limite 2.500); maior passo de pose entre quadros a 60 FPS: amorfa 0,22, quadrúpede 0,26, humanoide 0,51 (limite 0,6). Capturas locais de revisão (repouso, locomoção, ataque, dano e derrota das quatro aparências) foram vistas e não são versionadas.
+
+## Refinamento R1 — parecer humano e ajustes (19/12/2026)
+
+**Fonte:** `SRC-063`. **Base:** `75a4523`. **Estado:** `AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING` para os três ajustes. As seções acima descrevem a entrega original e ficam como registro.
+
+### Parecer humano recebido sobre `75a4523`
+
+| Item | Parecer |
+|---|---|
+| Movimentação e derrota dos slimes | Aprovadas |
+| Ataque dos slimes | Avanço, retorno e alongamento separados; movimento pouco natural |
+| Dano nos slimes | Realce vermelho funciona; reação corporal pouco perceptível |
+| Movimentação, ataque e reação ao dano do golem | Aprovados |
+| Derrota do golem | Parece girar sobre o próprio centro, com as pernas indo para a frente e escorregando |
+
+### Ajustes
+
+1. **Ataque do slime.** A causa era a soma de dois movimentos: o avanço genérico do cliente (`_lunge`, ida e volta em 0,2 s) terminava antes de o corpo esticar. Agora uma única curva move e estica o corpo (encolhe, avança esticando, volta suavemente). Um modelo cuja pose já contém o avanço declara `own_lunge()`, e o cliente não soma o genérico; o golem continua com o avanço de antes.
+2. **Dano no slime.** Achatamento e impulso um pouco maiores e um recuo curto. O realce vermelho não mudou.
+3. **Derrota do golem.** O modelo inteiro gira para trás sobre os calcanhares, acelerando. O ângulo final considera a inclinação do terreno atrás (lida da altura desenhada, limitada a 0,35) e o tamanho da cabeça, para cabeça e calcanhares apoiarem. O modelo só é levantado se algo entraria no chão.
+
+A queda do golem vale para a categoria humanoide de criatura; o protagonista (`humanoid.gd`) não mudou. A categoria quadrúpede não mudou.
+
+### Testes
+
+- Suíte `creatures`: verificações novas para o auge simultâneo de avanço e alongamento, avanço único com recuperação, medida da reação ao dano, avanço genérico só no golem, e queda do golem no plano e em inclinações +0,14 e −0,12 (pés não deslizam para a frente, cabeça vai para trás, calcanhares apoiados, nada atravessa o chão).
+- Capturas laterais quadro a quadro conferidas localmente, não versionadas; mostraram calcanhares suspensos na primeira versão, o que foi corrigido.
+- A primeira execução da CI deste refinamento terminou em `BLOCKED` (900 s) por um erro de tipo introduzido em `region.gd`, que impedia o script de carregar; corrigido antes da execução final.
+
+### Fechamento da validação do R1
+
+`python -B game/tools/ci.py --reproducible` (perfil Econômico): **PASS** na terceira execução, com compilação idêntica em dois diretórios. Suítes Godot: `creatures` 327 (antes 308), `humanoid` 156, `region` 2.147, `region-persistence` 44, `terrain` / `terrain-persistence` 3.341 / 83, todas sem divergência; protocolo da região 1.578; contratos 432/432; simlab 72/72 e 644/644.
+
+Execuções anteriores: a primeira, `BLOCKED` pelo erro de tipo descrito acima. A segunda falhou em `godot-robustness` com 1 divergência (“o Core não respondeu à ação”), numa suíte da cena `main.tscn`, sem modelos de criatura; a etapa passou na primeira e na terceira execuções sem mudança de código. Tratada como intermitência, com causa não investigada.
+
+### Limitações
+
+1. Aceite humano dos três ajustes pendente.
+2. No plano, o desvio dos tornozelos durante a queda fica em cerca de 0,14 m (o tornozelo gira em torno do calcanhar).
+3. O apoio usa a inclinação média atrás do corpo, não o terreno ponto a ponto: em degraus, pedras ou objetos pode haver folga ou interpenetração. Os braços não são ajustados ao terreno.
+4. A escala não uniforme do golem deforma levemente o corpo nos ângulos intermediários.
+5. Se o golem cair de encosta acima ou contra um obstáculo, o desenho não considera o obstáculo.
+6. O auge do ataque do slime ocorre cerca de 0,25 s depois do número de dano (antes, o avanço chegava em 0,08 s).

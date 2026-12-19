@@ -28,6 +28,8 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Base comum de animação e três categorias (amorfa, quadrúpede, humanoide) com variações por configuração, integradas às criaturas do Vale (slimes amorfos, golem humanoide) sem tocar IDs, atributos, recompensas, colisões, seleção ou combate. Apresentação apenas: reage ao estado e aos eventos do Core. Sem percepção, perseguição, patrulha, retorno ou respawn (LOTE-046-C). Nada baixado ou instalado. Registro: [LOT-046-B](history/LOT-046-B-CONSOLIDATION.md).
 
+**Refinamento R1 (`SRC-063`, sobre `75a4523`):** parecer humano registrado; ataque e reação ao dano dos slimes e derrota do golem ajustados, só no desenho; novo aceite dos três ajustes `PENDING`. LOTE-046-C não iniciado.
+
 ## LOTE-046-A — personagem humanoide animado (19/12/2026, documentação `0.1.66-lot046a`)
 
 `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Caminhada satisfatória, embora semelhante à movimentação de brinquedos; colisões em movimento consideradas perfeitas e salto ótimo. Aparência e animações aceitas para a fase experimental. Ataques e habilidades mantêm deslocamento visual provisório, reservado aos respectivos lotes. Não há resultados individuais adicionais para HA01–HA11. Quaternius continua recomendado como candidato, sem download ou adoção autorizados. Core, contratos, saves, física, Toolkit e Frente A inalterados. [Registro](history/LOT-046-A-CONSOLIDATION.md).

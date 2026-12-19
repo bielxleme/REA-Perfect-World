@@ -432,8 +432,11 @@ func _flash(id: String, text: String, color: Color) -> void:
 func _lunge(from: String, to: String) -> void:
 	var body: Node3D = views[from]["body"]
 	var rest: Vector3 = views[from]["rest"]
-	if views[from].get("model") != null:   # o modelo substitui o corpo sintético; o avanço é o mesmo
-		body = views[from]["model"].root
+	var model: Variant = views[from].get("model")
+	if model != null and model.has_method("own_lunge") and model.own_lunge():
+		return   # o avanço já faz parte da pose de ataque do modelo (slimes)
+	if model != null:   # o modelo substitui o corpo sintético; o avanço é o mesmo
+		body = model.root
 		rest = Vector3.ZERO
 	var direction: Vector3 = (views[to]["goal"] - views[from]["goal"]).limit_length(0.35)
 	var tween := body.create_tween()
