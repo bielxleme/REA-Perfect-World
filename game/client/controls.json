@@ -17,6 +17,8 @@
     "distance_ratio": 0.7
   },
   "keys": {
-    "jump": "E"
+    "jump": "E",
+    "ranged": "Q",
+    "cancel": "X"
   }
 }

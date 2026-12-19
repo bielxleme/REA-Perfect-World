@@ -128,6 +128,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-behavior",
             (payload, source) => SpatialMigration.ToBehaviour(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionPhysics);
 
+    /// <summary>
+    /// LOTE-047-A: migração explícita de um save 0.4.0 (comportamento) para o mesmo cenário com ciclo de ataque
+    /// (<paramref name="target"/> é o 0.6.0). Mesmas garantias das anteriores; o backup se chama <c>pre-combat</c>.
+    /// </summary>
+    public Migrated MigrateToCombat(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-combat",
+            (payload, source) => SpatialMigration.ToCombat(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionBehaviour);
+
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string sourceVersion)
     {
@@ -384,7 +392,7 @@ public sealed class SaveStore
 
     private static void RefuseOtherFormat(SqliteConnection connection, SqliteTransaction transaction, string slot, bool spatial, byte[]? next = null)
     {
-        // LOTE-045-B e 046-C: cada slot guarda uma só versão espacial (plano, terreno ou comportamento).
+        // LOTE-045-B, 046-C e 047-A: cada slot guarda uma só versão espacial (plano, terreno, comportamento ou combate).
         if (next is not null && Read(connection, transaction, slot, 1) is [var held] && Hash(held.Payload) == held.Hash
             && SaveCodecV2.Declared(held.Payload) is { } kept && SaveCodecV2.Declared(next) is { } coming && kept != coming)
         {

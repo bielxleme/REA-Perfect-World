@@ -16,6 +16,12 @@ public interface ISpace
 
     /// <summary>Serve só para ordenar: maior é mais longe.</summary>
     Int128 Distance(Combatant from, Combatant to);
+
+    /// <summary>Nada entre os dois. Só o contrato 0.6.0 (LOTE-047-A) confere; antes dele, sempre verdadeiro.</summary>
+    bool Sees(Combatant from, Combatant to) => true;
+
+    /// <summary>O alvo é do tipo que este pode atacar. Só o 0.6.0 confere.</summary>
+    bool Allows(Combatant from, Combatant to) => true;
 }
 
 /// <summary>
@@ -368,7 +374,7 @@ public static class Battle
                 throw Fail(RpgError.UnknownEntity, $"{path}/target");
             }
 
-            if (chosen.Id == actor.Id || !chosen.Alive)
+            if (chosen.Id == actor.Id || !chosen.Alive || !space.Allows(actor, chosen))
             {
                 throw Fail(RpgError.InvalidTarget, $"{path}/target");
             }
@@ -385,12 +391,17 @@ public static class Battle
             }
 
             var target = all[actor.Target];
-            if (!target.Alive)
+            if (!target.Alive || !space.Allows(actor, target))
             {
                 throw Fail(RpgError.InvalidTarget, path);
             }
 
-            return space.Reaches(actor, target, range) ? target : throw Fail(RpgError.OutOfRange, path);
+            if (!space.Reaches(actor, target, range))
+            {
+                throw Fail(RpgError.OutOfRange, path);
+            }
+
+            return space.Sees(actor, target) ? target : throw Fail(RpgError.NoLineOfSight, path);
         }
 
         private void Spell(Combatant actor, string skillId)

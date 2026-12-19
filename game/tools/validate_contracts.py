@@ -33,7 +33,8 @@ SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
            "0.2.0": ("scenario-0.2.schema.json", "result-0.2.schema.json"),
            "0.3.0": ("scenario-0.3.schema.json", "result-0.3.schema.json"),
            "0.4.0": ("scenario-0.4.schema.json", "result-0.4.schema.json"),
-           "0.5.0": ("scenario-0.5.schema.json", "result-0.5.schema.json")}
+           "0.5.0": ("scenario-0.5.schema.json", "result-0.5.schema.json"),
+           "0.6.0": ("scenario-0.6.schema.json", "result-0.6.schema.json")}
 
 
 def no_remote(uri):
@@ -109,7 +110,8 @@ def save_validator():
     return {"0.1.0": validator("save-0.1.schema.json", ("scenario-0.2.schema.json", "result-0.2.schema.json")),
             "0.2.0": validator("save-0.2.schema.json", ("scenario-0.3.schema.json", "result-0.3.schema.json")),
             "0.3.0": validator("save-0.3.schema.json", ("scenario-0.4.schema.json", "result-0.4.schema.json")),
-            "0.4.0": validator("save-0.4.schema.json", ("scenario-0.5.schema.json", "result-0.5.schema.json"))}
+            "0.4.0": validator("save-0.4.schema.json", ("scenario-0.5.schema.json", "result-0.5.schema.json")),
+            "0.5.0": validator("save-0.5.schema.json", ("scenario-0.6.schema.json", "result-0.6.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -143,7 +145,7 @@ def check_save_file(path, schema):
         if version not in schema or not schema[version].is_valid(document):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
-        if version in ("0.2.0", "0.3.0", "0.4.0"):
+        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0"):
             found, counted = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
             checks += counted
@@ -213,6 +215,8 @@ QUARTER = [round(math.sin(math.pi * k / 128) * UNIT) for k in range(65)]
 PLACE = ("x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt")
 PLACE_PHYSICS = (*PLACE, "vz", "grounded")
 SUB_STEP = 250_000  # LOTE-045-B: maior avanço horizontal avaliado de uma vez
+# LOTE-047-A: o que interrompe uma ordem de ataque, e o motivo que fica no evento.
+MANUAL = {"steer": "moved", "wander": "moved", "stop": "stopped", "jump": "jumped", "cancel": "cancelled"}
 
 
 def sine(angle):
@@ -369,10 +373,17 @@ def step_physics(scenario, bodies, alive, name):
 
 
 def autonomy_of(scenario, bodies, random, state=None):
-    """LOTE-046-C: o comportamento das criaturas de um cenário 0.5.0, do início ou de uma origem gravada; senão, None."""
+    """LOTE-046-C: o comportamento das criaturas de um cenário 0.5.0 ou 0.6.0, do início ou de uma origem gravada; senão, None.
+    LOTE-047-A: no 0.6.0 (``attacks``), com as fases de ataque e as ordens."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    if "attacks" in scenario:
+        import validate_combat
+        if state is None:
+            return validate_combat.Fighting(scenario, bodies, set(bodies), Random(random))
+        return validate_combat.Fighting(scenario, bodies, {e["id"] for e in state["entities"] if e["alive"]}, Random(random),
+                                        *({e["id"]: e[key] for e in state["entities"]} for key in ("mind", "target", "fighter")))
     if not any("behavior" in e for e in scenario["entities"]):
         return None
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     import validate_behaviour
     if state is None:
         return validate_behaviour.Autonomy(scenario, bodies, set(bodies), Random(random))
@@ -398,12 +409,21 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events, alive
     pending = list(reversed(commands))
     physics = scenario.get("physics")
     alive = set(bodies) if alive is None else alive
+    combat = auto if "attacks" in scenario else None
     while tick < until:
         while pending and pending[-1]["tick"] == tick:
             command = pending.pop()
             kind, name = command["type"], command["entity"]
             body = bodies[name]
-            if kind == "steer":
+            if combat and kind in MANUAL:
+                combat.interrupt(tick, name, MANUAL[kind])
+            if combat and kind == "attack":
+                problems += combat.order(tick, name, command["attack"])
+            elif combat and kind == "cancel":
+                pass  # já interrompido acima
+            elif combat and kind in ("target", "target-nearest"):
+                combat.retarget(tick, name, command.get("target") or (chosen.get((tick + 1, name)) or combat.targets[name]))
+            elif kind == "steer":
                 body.update(heading=command["heading"], moving=True)
             elif kind == "stop":
                 body["moving"] = False
@@ -427,14 +447,20 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events, alive
                     limit = reach * UNIT + settings["reach"]
                     if sum((body[axis] - target[axis]) ** 2 for axis in "xyz") > limit ** 2:
                         problems.append(f"{name} hit out of range at {tick}")
+                    if combat and not combat.can_hit(body, target, limit):
+                        problems.append(f"{name} cast without sight at {tick}")
                     if auto:
                         auto.after_hit(tick, name, hits[tick + 1, name])
                     else:
                         for dead in deaths.get(tick + 1, ()):
                             bodies[dead]["moving"] = False
                             alive.discard(dead)
+        if combat:
+            combat.resolve(tick)
         if auto:
             auto.think(tick)
+        if combat:
+            combat.pursue(tick)
         if physics:
             for name in bodies:
                 step_physics(scenario, bodies, alive, name)
@@ -489,6 +515,8 @@ def check_spatial_save(document):
         initial = autonomy_of(document["scenario"], start_bodies(document["scenario"]), int(origin["random"]))
         if initial.minds != auto.minds:
             problems.append("the first segment does not start with the initial minds")
+        if getattr(initial, "fighters", None) != getattr(auto, "fighters", None):
+            problems.append("the first segment does not start without attacks")
     found, random = replay_motion(document["scenario"], bodies, origin["tick"], int(origin["random"]),
                                   document["commands"], state["tick"], document["events"],
                                   {e["id"] for e in origin["entities"] if e["alive"]}, auto)
@@ -552,7 +580,7 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
-        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0"):
+        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0"):
             checks += 1
             scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
             failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]

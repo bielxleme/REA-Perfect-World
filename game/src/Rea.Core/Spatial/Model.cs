@@ -30,7 +30,9 @@ public sealed record Terrain(string Id, string Version, long Base, IReadOnlyList
 public sealed record Physics(long Gravity, long JumpSpeed, long MaxFall, long StepUp, long StepDown, long Radius, long MaxGradient);
 
 /// <summary><see cref="Terrain"/> e <see cref="Physics"/> só existem nos cenários 0.4.0; sem eles vale o LOTE-045-A, inalterado.</summary>
-public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null, Autonomy? Autonomy = null);
+/// <remarks><see cref="Armory"/> (LOTE-047-A) só existe no 0.6.0: com ele, o ataque tem fases (<c>Combat.cs</c>).</remarks>
+public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null, Autonomy? Autonomy = null,
+    Armory? Armory = null);
 
 /// <summary>
 /// Posição e intenção de uma entidade. <see cref="RestX"/> e <see cref="RestY"/> guardam a fração de unidade ainda
@@ -52,9 +54,11 @@ public sealed record Body(
 
 /// <summary>
 /// Estado completo entre dois ticks; <see cref="Bodies"/> segue a ordem de <see cref="Combatants"/>. <see cref="Minds"/>
-/// (LOTE-046-C, só no 0.5.0) segue a mesma ordem, com nulo em quem não tem comportamento.
+/// (LOTE-046-C, só a partir do 0.5.0) segue a mesma ordem, com nulo em quem não tem comportamento; <see cref="Fighters"/>
+/// (LOTE-047-A, só no 0.6.0) também, com um para cada entidade.
 /// </summary>
-public sealed record SpatialState(long Tick, ulong Random, IReadOnlyList<Combatant> Combatants, IReadOnlyList<Body> Bodies, IReadOnlyList<Mind?>? Minds = null);
+public sealed record SpatialState(long Tick, ulong Random, IReadOnlyList<Combatant> Combatants, IReadOnlyList<Body> Bodies, IReadOnlyList<Mind?>? Minds = null,
+    IReadOnlyList<Fighter>? Fighters = null);
 
 /// <summary>Posição inicial e velocidade (unidades por segundo) de uma entidade do cenário.</summary>
 public sealed record BodySpec(long X, long Y, long Speed);
@@ -70,6 +74,12 @@ public sealed record Stop(string EntityId) : RpgCommand(EntityId);
 /// <summary>LOTE-045-B: salta se estiver no chão. Não depende do intervalo entre ações, então não conflita com o combate.</summary>
 public sealed record Jump(string EntityId) : RpgCommand(EntityId);
 
+/// <summary>LOTE-047-A (só no 0.6.0): ordem de atacar o alvo escolhido com <see cref="AttackId"/>, aproximando-se se preciso.</summary>
+public sealed record Engage(string EntityId, string AttackId) : RpgCommand(EntityId);
+
+/// <summary>LOTE-047-A (só no 0.6.0): desiste da ordem e da preparação. Sem nada a cancelar, não faz nada.</summary>
+public sealed record Cancel(string EntityId) : RpgCommand(EntityId);
+
 /// <summary><see cref="Combat"/> traz catálogo, mundo e entidades; seus comandos e coordenadas não são usados.</summary>
 public sealed record SpatialScenario(
     RpgScenario Combat,
@@ -79,4 +89,6 @@ public sealed record SpatialScenario(
     IReadOnlyList<TimedCommand> Commands,
     Terrain? Terrain = null,
     Physics? Physics = null,
-    IReadOnlyList<Behaviour?>? Behaviours = null);
+    IReadOnlyList<Behaviour?>? Behaviours = null,
+    IReadOnlyList<AttackProfile>? Attacks = null,
+    IReadOnlyList<IReadOnlyList<string>>? Armed = null);

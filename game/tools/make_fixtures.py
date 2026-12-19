@@ -96,6 +96,7 @@ def main():
     v3(add)
     v4(add)
     v5(add)
+    v6(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -440,6 +441,59 @@ def v5(add):
     add("v5-patrol-beyond-the-leash", behaving(lambda d: d["entities"][1]["behavior"].update(patrol=9 * M)), "SCHEMA", "semantic")
     add("v5-command-to-a-creature", behaving(lambda d: d.update(ticks=1, commands=[{"tick": 0, "type": "stop", "entity": "slime-a"}])),
         "INVALID_DEFINITION", "semantic")
+
+
+def fighting(edit=lambda d: None, commands=None, ticks=900):
+    """LOTE-047-A: o mesmo pátio com ciclo de ataque. O herói tem um golpe e um tiro; as criaturas, uma pancada."""
+    def change(document):
+        document["version"] = "0.6.0"
+        document["attacks"] = [
+            {"id": "slash", "style": "melee", "windup": 8, "recovery": 10, "interval": 30, "range": 1_600_000},
+            {"id": "shot", "style": "ranged", "windup": 14, "recovery": 12, "interval": 36, "range": 8 * M},
+            {"id": "bump", "style": "melee", "windup": 12, "recovery": 12, "interval": 30, "range": 1_800_000}]
+        for index, entity in enumerate(document["entities"]):
+            entity["attacks"] = ["slash", "shot"] if index == 0 else ["bump"]
+        document.update(ticks=ticks, commands=script)
+        document["entities"][1]["attributes"]["vitality"] = 20  # aguenta até a segunda ordem
+        document["entities"][0]["attributes"]["vitality"] = 120  # e o herói, até o fim do roteiro
+        edit(document)
+
+    # Aproximação com golpe, cancelamento, tiro, movimento manual por cima da ordem, troca de alvo e habilidade.
+    script = commands if commands is not None else [
+        at(0, "target", target="slime-a"), at(0, "attack", attack="slash"), at(40, "cancel"), at(75, "cast", skill="bolt"), at(110, "attack", attack="shot"),
+        at(150, "steer", heading=0), at(170, "attack", attack="slash"), at(230, "target", target="slime-b"), at(231, "attack", attack="shot"),
+        at(300, "jump"), at(331, "attack", attack="slash"), at(340, "target", target="slime-a"), at(341, "attack", attack="slash")]
+    return behaving(change)
+
+
+def v6(add):
+    add("combat-fight", fighting())
+    for name, edit in {
+        "v6-no-attacks": lambda d: d.pop("attacks"),
+        "v6-entity-without-attacks": lambda d: d["entities"][0].pop("attacks"),
+        "v6-windup-zero": lambda d: d["attacks"][0].update(windup=0),
+        "v6-unknown-style": lambda d: d["attacks"][0].update(style="magic"),
+        "v6-attack-without-a-profile": lambda d: d["commands"][1].pop("attack"),
+    }.items():
+        add(name, fighting(edit), "SCHEMA", "schema")
+    for name, code, edit in (
+        ("v6-interval-shorter-than-the-attack", "SCHEMA", lambda d: d["attacks"][0].update(interval=17)),
+        ("v6-unknown-attack", "UNKNOWN_ATTACK", lambda d: d["entities"][0].update(attacks=["kick"])),
+        ("v6-duplicate-attack", "INVALID_DEFINITION", lambda d: d["attacks"][1].update(id="slash")),
+        ("v6-creature-range-beyond-its-attack", "INVALID_DEFINITION", lambda d: d["entities"][1]["behavior"].update(attackRange=1_900_000)),
+    ):
+        add(name, fighting(edit), code, "semantic")
+    wall = {"surfaces": [surface(3, 0, 3.4, 8, 3.0)], "id": "fixture-wall", "version": "0.1.0", "base": 0}
+
+    def walled(document):
+        document["terrain"] = wall
+        document["entities"][0].update(x=round(2.6 * M), y=4 * M)
+        document["entities"][1].update(x=round(3.8 * M), y=4 * M)
+        document["entities"][2].update(x=7 * M, y=7 * M)
+
+    add("v6-cast-through-a-wall", fighting(walled, [at(0, "target", target="slime-a"), at(1, "cast", skill="bolt")], 10), "NO_LINE_OF_SIGHT", "semantic")
+    add("v6-attack-not-known", fighting(commands=[at(0, "target", target="slime-a"), at(1, "attack", attack="bump")], ticks=10),
+        "ATTACK_NOT_KNOWN", "semantic")
 
 
 def demo():

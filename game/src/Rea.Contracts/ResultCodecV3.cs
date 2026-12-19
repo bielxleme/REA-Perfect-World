@@ -20,8 +20,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-046-C: o 0.4.0 mais <c>mind</c> em cada entidade e o evento <c>respawned</c>.</summary>
     public const string VersionBehaviour = "0.5.0";
 
+    /// <summary>LOTE-047-A: o 0.5.0 mais <c>fighter</c> em cada entidade e os eventos <c>swung</c> e <c>disengaged</c>.</summary>
+    public const string VersionCombat = "0.6.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -67,7 +70,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionBehaviour, ScenarioCodecV3.MaxBytes) ? VersionBehaviour
+        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionCombat, ScenarioCodecV3.MaxBytes) ? VersionCombat
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionBehaviour, ScenarioCodecV3.MaxBytes) ? VersionBehaviour
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionPhysics, ScenarioCodecV3.MaxBytes) ? VersionPhysics : Version;
 
     /// <summary>LOTE-046-C: o comportamento de uma entidade no 0.5.0 (nulo para quem não tem).</summary>
@@ -103,6 +107,45 @@ public static class ResultCodecV3
         writer.WriteEndObject();
     }
 
+    /// <summary>LOTE-047-A: o combate de uma entidade no 0.6.0: vida, golpe em andamento e ordem.</summary>
+    public static void Fighter(Utf8JsonWriter writer, SpatialState state, int index)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(state);
+        if (state.Fighters is not { } fighters)
+        {
+            return;
+        }
+
+        var fighter = fighters[index];
+        writer.WriteStartObject("fighter");
+        writer.WriteNumber("life", fighter.Life);
+        writer.WriteString("stage", fighter.Stage.ToString().ToLowerInvariant());
+        writer.WriteString("attack", fighter.Attack);
+        writer.WriteString("target", fighter.Target);
+        writer.WriteNumber("targetLife", fighter.TargetLife);
+        writer.WriteNumber("until", fighter.Until);
+        if (fighter.Order is { } order)
+        {
+            writer.WriteStartObject("order");
+            writer.WriteString("attack", order.Attack);
+            writer.WriteString("target", order.Target);
+            writer.WriteNumber("life", order.Life);
+            writer.WriteNumber("wayX", order.WayX);
+            writer.WriteNumber("wayY", order.WayY);
+            writer.WriteNumber("lastX", order.LastX);
+            writer.WriteNumber("lastY", order.LastY);
+            writer.WriteNumber("stalls", order.Stalls);
+            writer.WriteEndObject();
+        }
+        else
+        {
+            writer.WriteNull("order");
+        }
+
+        writer.WriteEndObject();
+    }
+
     /// <summary>Os campos espaciais de uma entidade, no lugar do <c>x</c>/<c>y</c> da grade.</summary>
     public static void Place(Utf8JsonWriter writer, Body body, bool physics = false)
     {
@@ -135,6 +178,7 @@ public static class ResultCodecV3
             {
                 Place(w, body, rules.Physics is not null);
                 Mind(w, rules, state, index);
+                Fighter(w, state, index);
             });
         }
 

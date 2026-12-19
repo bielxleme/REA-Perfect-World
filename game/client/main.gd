@@ -409,7 +409,8 @@ func _apply(events: Array) -> void:
 func _event(_incoming: Dictionary) -> void:
 	pass
 
-func _flash(id: String, text: String, color: Color) -> void:
+# Texto que sobe e some acima de uma entidade.
+func _float(id: String, text: String, color: Color) -> void:
 	var view: Dictionary = views[id]
 	var number := Label3D.new()
 	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -422,6 +423,10 @@ func _flash(id: String, text: String, color: Color) -> void:
 	var tween := number.create_tween()
 	tween.tween_property(number, "position:y", number.position.y + 0.8, 0.6)
 	tween.tween_callback(number.queue_free)
+
+func _flash(id: String, text: String, color: Color) -> void:
+	var view: Dictionary = views[id]
+	_float(id, text, color)
 	if view.get("model") != null:
 		view["model"].flash(color, 0.35)
 		return

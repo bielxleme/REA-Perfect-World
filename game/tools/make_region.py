@@ -6,6 +6,8 @@ Escreve em game/client:
   region-scenario.json  cenário rea.scenario 0.4.0 (Core): só superfícies de terreno e obstáculos, em inteiros.
   region-behavior-scenario.json  o mesmo cenário em rea.scenario 0.5.0 (LOTE-046-C): cada criatura ganha o bloco `behavior`,
                         com parâmetros EXPERIMENTAIS; o perfil é só configuração, independente do modelo visual.
+  region-combat-scenario.json  o anterior em rea.scenario 0.6.0 (LOTE-047-A): o catálogo `attacks` e os ataques de cada
+                        entidade, com tempos e alcances EXPERIMENTAIS.
   region-art.json       manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.
@@ -41,6 +43,11 @@ CREATURES = {"slime-a": (27.5, 32.5), "slime-b": (44.0, 37.0), "golem": (25.0, 1
 # LOTE-046-C (EXPERIMENTAL): perfil; percepção, ataque, patrulha e perseguição em metros; ressurgimento em segundos.
 BEHAVIOUR = {"slime-a": ("passive", 6.0, 1.5, 4.0, 8.0, 15), "slime-b": ("reactive", 6.0, 1.5, 4.0, 10.0, 15),
              "golem": ("aggressive", 8.0, 1.7, 3.0, 12.0, 30)}
+# LOTE-047-A (EXPERIMENTAL): estilo; preparação, recuperação e intervalo em ticks (30/s); alcance em metros. O intervalo de
+# 30 ticks é o dos ataques anteriores, para não mudar o ritmo do combate.
+ATTACKS = {"sword": ("melee", 8, 12, 30, 1.6), "shot": ("ranged", 14, 12, 36, 8.0),
+           "slam": ("melee", 12, 12, 30, 1.8), "smash": ("melee", 15, 15, 30, 2.0)}
+ARMED = {"hero": ["sword", "shot"], "slime-a": ["slam"], "slime-b": ["slam"], "golem": ["smash"]}
 
 # Caminhos (m). Cada um é suavizado por Catmull-Rom; a altura do terreno é achatada ao longo deles.
 PATHS = {
@@ -495,6 +502,17 @@ def behaving(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+def fighting(document):
+    """O cenário 0.6.0: o 0.5.0 com o ciclo de ataque. Nada mais muda, e a migração confere isso."""
+    copy = json.loads(behaving(document))
+    copy["version"] = "0.6.0"
+    copy["attacks"] = [{"id": name, "style": style, "windup": windup, "recovery": recovery, "interval": interval, "range": q(reach)}
+                       for name, (style, windup, recovery, interval, reach) in ATTACKS.items()]
+    for e in copy["entities"]:
+        e["attacks"] = ARMED[e["id"]]
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -511,7 +529,8 @@ def main():
         raise SystemExit(f"FAIL {len(problems)} problemas")
     if "--check" in sys.argv:
         same = (CLIENT / "region-scenario.json").read_bytes() == scenario.encode() and (CLIENT / "region-art.json").read_bytes() == art.encode() \
-            and (CLIENT / "region-behavior-scenario.json").read_bytes() == behaving(document).encode()
+            and (CLIENT / "region-behavior-scenario.json").read_bytes() == behaving(document).encode() \
+            and (CLIENT / "region-combat-scenario.json").read_bytes() == fighting(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -519,6 +538,7 @@ def main():
     (CLIENT / "region-scenario.json").write_text(scenario, encoding="utf-8", newline="\n")
     (CLIENT / "region-art.json").write_text(art, encoding="utf-8", newline="\n")
     (CLIENT / "region-behavior-scenario.json").write_text(behaving(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

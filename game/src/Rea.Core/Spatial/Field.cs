@@ -166,8 +166,56 @@ public static class Field
         Combatant[] combatants = [.. start.Combatants.Select(c => c with { X = 0, Y = 0 })];
         Body[] ordered = [.. start.Combatants.Select(c => bodies[c.Id])];
         var (autonomy, minds) = scenario.Behaviours is null ? (null, null) : Autonomous(scenario, combatants, ordered);
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy),
-            new SpatialState(0, start.Random, combatants, ordered, minds));
+        var armory = scenario.Attacks is null ? null : Arm(scenario, combatants);
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory),
+            new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)]));
+    }
+
+    /// <summary>LOTE-047-A: catálogo de ataques e os de cada entidade; usa o terreno e a rota das criaturas.</summary>
+    private static Armory Arm(SpatialScenario scenario, Combatant[] combatants)
+    {
+        var (attacks, armed) = (scenario.Attacks!, scenario.Armed);
+        if (scenario.Behaviours is null || armed is null || armed.Count != scenario.Combat.Entities.Count)
+        {
+            throw new ArgumentException("attacks need behaviour and one list per entity", nameof(scenario));
+        }
+
+        var profiles = new Dictionary<string, AttackProfile>(StringComparer.Ordinal);
+        for (var index = 0; index < attacks.Count; index++)
+        {
+            if (index >= Combat.MaxProfiles || !Combat.Valid(attacks[index]) || !profiles.TryAdd(attacks[index].Id, attacks[index]))
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/attacks/{index}");
+            }
+        }
+
+        var byId = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        for (var index = 0; index < armed.Count; index++)
+        {
+            var known = armed[index];
+            if (known.Count is < 1 or > Combat.MaxKnown || known.Distinct(StringComparer.Ordinal).Count() != known.Count)
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/entities/{index}/attacks");
+            }
+
+            for (var k = 0; k < known.Count; k++)
+            {
+                if (!profiles.ContainsKey(known[k]))
+                {
+                    throw Fail(RpgError.UnknownAttack, $"/entities/{index}/attacks/{k}");
+                }
+            }
+
+            // A criatura só começa o golpe de onde ele alcança.
+            if (scenario.Behaviours[index] is { } behaviour && behaviour.AttackRange > profiles[known[0]].Range)
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/entities/{index}/behavior/attackRange");
+            }
+
+            byId.Add(scenario.Combat.Entities[index].Id, known);
+        }
+
+        return new Armory(profiles, [.. combatants.Select(c => byId[c.Id])]);
     }
 
     /// <summary>LOTE-046-C: configurações e origens na ordem do estado; o comportamento exige o terreno do 0.4.0.</summary>
@@ -282,20 +330,30 @@ public static class Field
         var body = state.Bodies[at];
         switch (command)
         {
+            // O movimento manual vem antes da ordem de ataque: cancela a preparação e a aproximação (só no 0.6.0).
             case Steer steer:
                 return steer.Heading is >= 0 and < Motion.Headings
-                    ? (state with { Bodies = With(state.Bodies, at, body with { Heading = steer.Heading, Moving = true }) }, [])
+                    ? Manual("moved", b => b with { Heading = steer.Heading, Moving = true })
                     : throw Fail(RpgError.InvalidStep, $"{path}/heading");
             case Stop:
-                return (state with { Bodies = With(state.Bodies, at, body with { Moving = false }) }, []);
+                return Manual("stopped", b => b with { Moving = false });
             case Roam:
                 var random = new SplitMix64(state.Random);
                 var heading = random.NextBelow(Motion.Headings);
-                return (state with { Random = random.State, Bodies = With(state.Bodies, at, body with { Heading = heading, Moving = true }) }, []);
+                state = state with { Random = random.State };
+                return Manual("moved", b => b with { Heading = heading, Moving = true });
             case Jump when rules.Physics is { } physics:
                 return body.Grounded
-                    ? (state with { Bodies = With(state.Bodies, at, body with { Vz = physics.JumpSpeed, Grounded = false }) }, [])
+                    ? Manual("jumped", b => b with { Vz = physics.JumpSpeed, Grounded = false })
                     : throw Fail(RpgError.NotGrounded, path);
+            case Engage engage when rules.Armory is not null:
+                return (Combat.Engage(rules, state, at, engage.AttackId, path), []);
+            case Cancel when rules.Armory is not null:
+                return Combat.Interrupt(state, at, "cancelled");
+            case Engage or Cancel:
+                throw new ArgumentException("attack orders need the 0.6.0 combat", nameof(command));
+            case Attack when rules.Armory is not null:
+                throw new ArgumentException("0.6.0 attacks are orders with a profile", nameof(command));
             case Jump:
                 throw new ArgumentException("jumping needs the 0.4.0 physics", nameof(command));
             case Walk:
@@ -308,7 +366,7 @@ public static class Field
             throw Fail(RpgError.NotReady, path);
         }
 
-        var (after, events) = Battle.Step(rules.Combat, new BattleState(state.Tick, state.Random, state.Combatants), command, index, new Plane(rules.Settings, state));
+        var (after, events) = Battle.Step(rules.Combat, new BattleState(state.Tick, state.Random, state.Combatants), command, index, new Plane(rules, state));
         var bodies = free ? state.Bodies : With(state.Bodies, at, body with { ReadyAt = checked(state.Tick + rules.Settings.Recovery) });
         for (var i = 0; i < bodies.Count; i++)
         {
@@ -318,16 +376,40 @@ public static class Field
             }
         }
 
-        return Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, events);
+        var retargeted = free && after.Combatants[at].Target != state.Combatants[at].Target;
+        var (next, produced) = Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, events);
+        if (!retargeted)
+        {
+            return (Combat.Settle(next), produced);
+        }
+
+        // Trocar de alvo desiste do ataque ao anterior.
+        (next, var cut) = Combat.Interrupt(next, at, "retargeted");
+        cut.AddRange(produced);
+        return (next, cut);
+
+        (SpatialState, IReadOnlyList<RpgEvent>) Manual(string reason, Func<Body, Body> move)
+        {
+            var (calm, dropped) = Combat.Interrupt(state, at, reason);
+            return (calm with { Bodies = With(calm.Bodies, at, move(calm.Bodies[at])) }, dropped);
+        }
     }
 
-    /// <summary>O resto do tick, depois dos comandos: decisões das criaturas (LOTE-046-C) e movimento.</summary>
+    /// <summary>
+    /// O resto do tick, depois dos comandos: impactos devidos (LOTE-047-A), decisões das criaturas (LOTE-046-C), ordens dos
+    /// personagens (LOTE-047-A) e movimento.
+    /// </summary>
     public static SpatialState Advance(SpatialRules rules, SpatialState state, List<RpgEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
+        if (rules.Armory is not null)
+        {
+            state = Combat.Resolve(rules, state, events);
+        }
+
         var (decided, produced) = Behaviours.Think(rules, state);
         events.AddRange(produced);
-        return Tick(rules, decided);
+        return Tick(rules, rules.Armory is null ? decided : Combat.Pursue(rules, decided, events));
     }
 
     /// <summary>Fecha o tick: move todos os que andam e avança o contador.</summary>
@@ -381,9 +463,14 @@ public static class Field
 
     private static RpgViolation Fail(RpgError error, string path) => new(error, path);
 
-    private sealed class Plane(SimulationSettings settings, SpatialState state) : ISpace
+    private sealed class Plane(SpatialRules rules, SpatialState state) : ISpace
     {
-        public bool Reaches(Combatant from, Combatant to, int range) => Field.Reaches(settings, Of(from), Of(to), range);
+        public bool Reaches(Combatant from, Combatant to, int range) => Field.Reaches(rules.Settings, Of(from), Of(to), range);
+
+        // LOTE-047-A: só o 0.6.0 confere visão e tipo do alvo; os saves anteriores precisam se reproduzir como antes.
+        public bool Sees(Combatant from, Combatant to) => rules.Armory is null || Navigation.LineOfSight(rules.Terrain!, Of(from), Of(to));
+
+        public bool Allows(Combatant from, Combatant to) => rules.Armory is null || from.Kind != to.Kind;
 
         public Int128 Distance(Combatant from, Combatant to) => SquaredDistance(Of(from), Of(to));
 

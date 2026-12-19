@@ -43,6 +43,14 @@ var terrain := {}
 var physics := {}
 var others: Array = []    # outras entidades vivas, onde o Core as confirmou: {x, y}; a previsão as trata como paradas
 const SUB_STEP := 250_000
+# LOTE-047-A: com uma ordem de ataque (fighter.order), quem conduz o personagem é o Core. A previsão só repete o último rumo
+# confirmado e para perto do alvo (`goal` = {x, y, z, close}); a diferença é corrigida e contada à parte (`driven_fixes`).
+var driven := false
+var goal := {}
+var driven_fixes := 0
+var _ordered_at_confirm := false
+var _loose := false       # a posição prevista depende de uma condução do Core ainda não confirmada
+var _loose_at := {}       # tick -> `_loose` naquele tick
 
 static func sine(angle: int) -> int:
 	angle = posmod(angle, HEADINGS)
@@ -72,10 +80,14 @@ func reset(hero: Dictionary, at: int, world: Dictionary) -> void:
 	confirmed_tick = at
 	sent_tick = at
 	tick = at
-	intent = body["heading"] if body["moving"] else STOPPED
+	driven = _ordered(hero)
+	_ordered_at_confirm = driven
+	_loose = driven
+	intent = body["heading"] if body["moving"] and not driven else STOPPED   # andar por ordem não é intenção do jogador
 	sent_intent = intent
 	unsent.clear()
 	history.clear()
+	_loose_at.clear()
 
 func lead() -> int:
 	return tick - confirmed_tick
@@ -99,8 +111,32 @@ func step(wanted: int, actions: Array[Dictionary], id: String) -> bool:
 	_play(unsent[-1])
 	return true
 
+# O Core conduz agora, ou vai conduzir assim que as ações dadas (ou já previstas) chegarem a ele.
+func driven_or_pending(actions: Array) -> bool:
+	return driven or actions.any(func(c): return c["type"] == "attack")
+
+static func _ordered(hero: Dictionary) -> bool:
+	return hero.get("fighter") is Dictionary and hero["fighter"]["order"] != null
+
+# Uma ordem do jogador passa a condução ao Core; mover, parar, saltar ou cancelar a devolve.
+func _hand_over(entry: Dictionary, next: Dictionary) -> void:
+	for c in entry["commands"]:
+		if c["type"] == "attack" and c.has("attack"):
+			driven = true
+			_loose = true
+			next["moving"] = false
+		elif c["type"] in ["stop", "steer", "jump", "cancel"]:
+			if driven and c["type"] != "steer":
+				next["moving"] = false
+			driven = false
+	if driven and next["moving"] and not goal.is_empty():
+		var away := Vector3(float(goal["x"]) - next["x"], float(goal["y"]) - next["y"], float(goal["z"]) - next["z"]).length()
+		next["moving"] = away > float(goal["close"])
+
 func _play(entry: Dictionary) -> void:
 	var next := body.duplicate()
+	if not physics.is_empty():
+		_hand_over(entry, next)
 	if entry["steered"]:
 		next["moving"] = entry["intent"] != STOPPED
 		if next["moving"]:
@@ -115,6 +151,7 @@ func _play(entry: Dictionary) -> void:
 		body = step_physics(next)
 	tick += 1
 	history[tick] = body
+	_loose_at[tick] = _loose
 
 # O próximo pedido: todos os ticks ainda não enviados, até os limites. Cada tick sai daqui uma única vez.
 func take() -> Dictionary:
@@ -143,6 +180,8 @@ func discard() -> void:
 	for at in history.keys():
 		if at > sent_tick:
 			history.erase(at)
+			_loose_at.erase(at)
+	driven = _ordered_at_confirm
 	body = history.get(sent_tick, confirmed)
 	tick = sent_tick
 	intent = sent_intent
@@ -158,9 +197,12 @@ func confirm(hero: Dictionary, at: int) -> bool:
 	confirmed = _body(hero)
 	confirmed_tick = at
 	compared += 1
+	var loose: bool = _loose_at.get(at, false) or _ordered_at_confirm or _ordered(hero)
+	_ordered_at_confirm = _ordered(hero)
 	for old in history.keys():
 		if old <= at:
 			history.erase(old)
+			_loose_at.erase(old)
 	var matches: bool = expected != null and expected == confirmed
 	if not hero.get("alive", true):
 		# Caído, não há o que prever: os ticks seguem sem comandos e a posição é a do Core.
@@ -174,11 +216,15 @@ func confirm(hero: Dictionary, at: int) -> bool:
 			entry["commands"] = [] as Array[Dictionary]
 		matches = true
 		body = confirmed
+	elif not matches and loose:
+		driven_fixes += 1
 	elif not matches:
 		divergences += 1
 	if not matches or unsent.is_empty() or not hero.get("alive", true):
 		body = confirmed
 		tick = at
+		driven = _ordered(hero)
+		_loose = driven
 		for entry in unsent:
 			_play(entry)
 	return matches

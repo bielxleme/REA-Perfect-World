@@ -102,6 +102,37 @@ public static class Behaviours
         return best;
     }
 
+    // Partilhado com a aproximação do jogador (Combat.Pursue, LOTE-047-A).
+
+    /// <summary>Quer andar e quase não saiu do lugar desde a última decisão.</summary>
+    internal static bool Stuck(Body body, long lastX, long lastY) =>
+        body.Moving && Math.Abs(body.X - lastX) + Math.Abs(body.Y - lastY) < StallDistance;
+
+    internal static bool Arrived(Body body, long x, long y)
+    {
+        var near = Math.Max(ArriveDistance, body.Speed / Motion.TickRate);
+        return Math.Abs(body.X - x) <= near && Math.Abs(body.Y - y) <= near;
+    }
+
+    /// <summary>Os corpos vivos que bloqueiam a rota de <paramref name="i"/>; o alvo (−1 = nenhum) não bloqueia.</summary>
+    internal static List<(long X, long Y)> Others(IReadOnlyList<Combatant> combatants, IReadOnlyList<Body> bodies, int i, int target)
+    {
+        var others = new List<(long X, long Y)>(bodies.Count);
+        for (var j = 0; j < bodies.Count; j++)
+        {
+            if (j != i && j != target && combatants[j].Alive)
+            {
+                others.Add((bodies[j].X, bodies[j].Y));
+            }
+        }
+
+        return others;
+    }
+
+    /// <summary>Um corpo pousado no terreno em (x, y).</summary>
+    internal static Body Standing(SpatialRules rules, Body body, long x, long y) =>
+        body with { X = x, Y = y, Z = Ground.Support(rules.Terrain!, x, y, rules.Physics!.Radius) };
+
     /// <summary>
     /// Reação imediata ao que o comando de um personagem acabou de produzir: a derrota de uma criatura começa a contagem
     /// do ressurgimento; a reativa (e a agressiva) passa a perseguir quem a feriu, se ele está dentro do seu território.
@@ -159,13 +190,14 @@ public static class Behaviours
         private readonly Combatant[] _combatants = [.. state.Combatants];
         private readonly Body[] _bodies = [.. state.Bodies];
         private readonly Mind?[] _minds = [.. state.Minds!];
+        private readonly Fighter[]? _fighters = state.Fighters is null ? null : [.. state.Fighters];
         private ulong _random = state.Random;
 
         public List<RpgEvent> Events { get; } = [];
 
         private long Now => state.Tick;
 
-        public SpatialState Result() => new(state.Tick, _random, _combatants, _bodies, _minds);
+        public SpatialState Result() => new(state.Tick, _random, _combatants, _bodies, _minds, _fighters);
 
         public void Provoke(int victim, int attacker)
         {
@@ -213,12 +245,16 @@ public static class Behaviours
                 return;
             }
 
+            if (_fighters is not null && _fighters[i].Stage != Stage.None)
+            {
+                return; // LOTE-047-A: golpe em andamento; a criatura fica comprometida até o fim da recuperação
+            }
+
             var think = (Now + i) % ThinkTicks == 0;
             var body = _bodies[i];
             if (think)
             {
-                var still = body.Moving && Math.Abs(body.X - mind.LastX) + Math.Abs(body.Y - mind.LastY) < StallDistance;
-                _minds[i] = mind with { Stalls = still ? mind.Stalls + 1 : 0, LastX = body.X, LastY = body.Y };
+                _minds[i] = mind with { Stalls = Stuck(body, mind.LastX, mind.LastY) ? mind.Stalls + 1 : 0, LastX = body.X, LastY = body.Y };
             }
 
             switch (_minds[i]!.Mode)
@@ -304,7 +340,7 @@ public static class Behaviours
                 return;
             }
 
-            var close = Field.SquaredDistance(body, prey) <= (Int128)config.AttackRange * config.AttackRange;
+            var close = Combat.Within(body, prey, config.AttackRange);
             var visible = Navigation.LineOfSight(rules.Terrain!, body, prey);
             var mind = _minds[i]!;
             if (visible)
@@ -316,7 +352,12 @@ public static class Behaviours
             {
                 _minds[i] = mind with { Mode = Mode.Attack, WayX = -1, WayY = -1, Stalls = 0 };
                 _bodies[i] = body with { Moving = false, Heading = Toward(prey.X - body.X, prey.Y - body.Y) };
-                if (Now >= body.ReadyAt)
+                if (Now >= body.ReadyAt && _fighters is not null)
+                {
+                    var armory = rules.Armory!;
+                    Combat.Begin(armory.Profiles[armory.Known[i][0]], _combatants, _bodies, _fighters, i, target, Now, Events);
+                }
+                else if (Now >= body.ReadyAt)
                 {
                     Strike(i, config);
                 }
@@ -334,7 +375,7 @@ public static class Behaviours
             if (Due(i, think))
             {
                 // Basta chegar a uma célula de onde o alvo esteja ao alcance e à vista.
-                Func<long, long, bool>? accept = visible ? (x, y) => Strikes(prey, config, x, y) : null;
+                Func<long, long, bool>? accept = visible ? (x, y) => Combat.CanHit(rules, Standing(rules, prey, x, y), prey, config.AttackRange) : null;
                 if (Route(i, target, mind.GoalX, mind.GoalY, accept, config.Leash + RouteMargin, SearchLimit) is { } next)
                 {
                     _minds[i] = mind with { WayX = next.X, WayY = next.Y };
@@ -344,14 +385,6 @@ public static class Behaviours
                     GiveUp(i);
                 }
             }
-        }
-
-        /// <summary>De (x, y) o alvo estaria ao alcance e à vista.</summary>
-        private bool Strikes(Body prey, Behaviour config, long x, long y)
-        {
-            var from = prey with { X = x, Y = y, Z = Ground.Support(rules.Terrain!, x, y, rules.Physics!.Radius) };
-            return Field.SquaredDistance(from, prey) <= (Int128)config.AttackRange * config.AttackRange
-                && Navigation.LineOfSight(rules.Terrain!, from, prey);
         }
 
         private void Return(int i, bool think)
@@ -386,24 +419,11 @@ public static class Behaviours
                 : body with { Moving = true, Heading = Toward(mind.WayX - body.X, mind.WayY - body.Y) };
         }
 
-        private bool Arrived(int i, long x, long y)
-        {
-            var body = _bodies[i];
-            var near = Math.Max(ArriveDistance, body.Speed / Motion.TickRate);
-            return Math.Abs(body.X - x) <= near && Math.Abs(body.Y - y) <= near;
-        }
+        private bool Arrived(int i, long x, long y) => Behaviours.Arrived(_bodies[i], x, y);
 
         private (long X, long Y)? Route(int i, int target, long x, long y, Func<long, long, bool>? accept, long bound, int limit)
         {
-            var others = new List<(long X, long Y)>(_bodies.Length);
-            for (var j = 0; j < _bodies.Length; j++)
-            {
-                if (j != i && j != target && _combatants[j].Alive)
-                {
-                    others.Add((_bodies[j].X, _bodies[j].Y));
-                }
-            }
-
+            var others = Others(_combatants, _bodies, i, target);
             var home = autonomy.Homes[i];
             return Navigation.Next(rules, others, _bodies[i].X, _bodies[i].Y, x, y, accept, home.X, home.Y, bound, limit);
         }
@@ -501,6 +521,11 @@ public static class Behaviours
             var z = Ground.Support(rules.Terrain!, home.X, home.Y, physics.Radius);
             _bodies[i] = new Body(home.X, home.Y, z, 0, 0, 0, false, body.Speed, Now);
             _minds[i] = Start(home.X, home.Y, Now + IdleTicks);
+            if (_fighters is not null)
+            {
+                _fighters[i] = Fighter.Fresh with { Life = checked(_fighters[i].Life + 1) };
+            }
+
             for (var j = 0; j < _combatants.Length; j++)
             {
                 // A vida nova não herda o alvo que alguém tinha na anterior.

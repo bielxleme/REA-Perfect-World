@@ -5,7 +5,8 @@ extends RefCounted
 # só desenha o corpo (`_build`) e dá a pose de cada estado (`_step`). Variações de escala, cor e proporção vêm da configuração
 # (`look`), nunca de código novo. Contrato do modelo (o mesmo do humanoide do LOTE-046-A, mais `trigger`):
 #   build(parent, look) -> Node3D        monta o modelo sob `parent` e devolve a raiz
-#   drive(input, delta)                  input = {speed: m/s}; chamado por quadro
+#   drive(input, delta)                  input = {speed: m/s}; chamado por quadro. LOTE-047-A: `attack_u` (0..1, 0,5 = impacto;
+#                                        -1 = sem ataque) vem do ciclo autoritativo do Core e substitui o relógio próprio do ataque
 #   trigger(kind)                        "attack" | "hurt" | "defeat": reação a um evento autoritativo (nunca o contrário)
 #   attachment(name) -> Node3D           ponto de associação (ou null)
 #   set_alpha(a), flash(color, seconds), state_name()
@@ -114,12 +115,14 @@ func drive(input: Dictionary, delta: float) -> void:
 	weights["move"] = lerpf(weights["move"], smoothstep(MOVE_FROM, MOVE_FULL, speed_now), ease)
 	weights["idle"] = 1.0 - weights["move"]
 	attack = 0.0
-	if attack_u >= 0.0:
+	if input.has("attack_u"):   # a fase vem do Core
+		attack_u = -1.0 if defeating else clampf(float(input["attack_u"]), -1.0, 0.999)
+	elif attack_u >= 0.0:
 		attack_u += delta / ATTACK_SECONDS
 		if attack_u >= 1.0:
 			attack_u = -1.0
-		else:   # preparação (negativa) e golpe
-			attack = -0.35 * sin(PI * attack_u / 0.3) if attack_u < 0.3 else sin(PI * (attack_u - 0.3) / 0.7)
+	if attack_u >= 0.0:   # preparação (negativa) e golpe
+		attack = -0.35 * sin(PI * attack_u / 0.3) if attack_u < 0.3 else sin(PI * (attack_u - 0.3) / 0.7)
 	hurt = 0.0
 	if hurt_u >= 0.0:
 		hurt_u += delta / HURT_SECONDS

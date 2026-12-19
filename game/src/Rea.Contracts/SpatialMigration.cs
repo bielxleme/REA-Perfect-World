@@ -183,6 +183,46 @@ public static class SpatialMigration
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
     }
 
+    /// <summary>
+    /// LOTE-047-A: leva uma sessão com comportamento (0.5.0) para o mesmo cenário com ciclo de ataque
+    /// (<paramref name="target"/>, 0.6.0). Posições, vida, XP, itens, alvos, comportamento e gerador não mudam; o tick volta
+    /// a 0 e os prazos continuam com o que faltava. Antes não havia golpe em andamento, então todos começam sem ataque.
+    /// </summary>
+    public static SpatialSession ToCombat(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Armory is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_COMBAT", "/scenario");
+        }
+
+        if (old.Rules.Autonomy is null)
+        {
+            throw new ContractViolation("SAVE_NEEDS_BEHAVIOUR", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        var plain = JsonNode.Parse(start.Definition.Span)!.AsObject();
+        plain.Remove("attacks");
+        foreach (var entity in plain["entities"]!.AsArray())
+        {
+            entity!.AsObject().Remove("attacks");
+        }
+
+        plain["version"] = ScenarioCodecV3.VersionBehaviour;
+        if (start.Rules.Armory is null || !JsonNode.DeepEquals(plain, JsonNode.Parse(old.Definition.Span)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var tick = old.State.Tick;
+        long Left(long at) => Math.Max(0, at - tick);
+        Body[] bodies = [.. old.State.Bodies.Select(b => b with { ReadyAt = Left(b.ReadyAt) })];
+        Mind?[] minds = [.. old.State.Minds!.Select(m => m is null ? null : m with { Until = Left(m.Until), Seen = Left(m.Seen), Calm = Left(m.Calm) })];
+        var origin = new SpatialState(0, old.State.Random, old.State.Combatants, bodies, minds, start.State.Fighters);
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
+    }
+
     public static long Center(long cell) => checked((cell * Motion.Unit) + Motion.Edge);
 
     /// <summary>Coordenada já validada; o texto pode ser "1.0" ou "10e-1".</summary>

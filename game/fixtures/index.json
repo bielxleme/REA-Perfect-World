@@ -631,6 +631,64 @@
       "file": "invalid/v5-command-to-a-creature.json",
       "code": "INVALID_DEFINITION",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/combat-fight.json"
+    },
+    {
+      "file": "invalid/v6-no-attacks.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v6-entity-without-attacks.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v6-windup-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v6-unknown-style.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v6-attack-without-a-profile.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v6-interval-shorter-than-the-attack.json",
+      "code": "SCHEMA",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v6-unknown-attack.json",
+      "code": "UNKNOWN_ATTACK",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v6-duplicate-attack.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v6-creature-range-beyond-its-attack.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v6-cast-through-a-wall.json",
+      "code": "NO_LINE_OF_SIGHT",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v6-attack-not-known.json",
+      "code": "ATTACK_NOT_KNOWN",
+      "layer": "semantic"
     }
   ]
 }

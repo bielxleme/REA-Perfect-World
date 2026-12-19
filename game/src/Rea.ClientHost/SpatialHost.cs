@@ -12,7 +12,10 @@ using Rea.Persistence;
 /// </summary>
 internal sealed class SpatialHost
 {
-    /// <summary>"0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B).</summary>
+    /// <summary>
+    /// "0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B); "0.5.0" com comportamento
+    /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A).
+    /// </summary>
     public string Version { get; }
 
     private readonly byte[] _scenario;
@@ -46,7 +49,7 @@ internal sealed class SpatialHost
             switch (name)
             {
                 case "advance":
-                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null)), false);
+                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -225,7 +228,8 @@ internal sealed class SpatialHost
 
         // Ler já reproduziu o segmento pelo Core; falta ser o mesmo cenário.
         if ((_session.Rules.Physics is not null && loaded.Session.Rules.Physics is null)
-            || (_session.Rules.Autonomy is not null && loaded.Session.Rules.Autonomy is null))
+            || (_session.Rules.Autonomy is not null && loaded.Session.Rules.Autonomy is null)
+            || (_session.Rules.Armory is not null && loaded.Session.Rules.Armory is null))
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -247,7 +251,9 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Autonomy is null ? store.MigrateToTerrain(from, slot, _scenario) : store.MigrateToBehaviour(from, slot, _scenario);
+            var terrain = _session.Rules.Armory is not null ? store.MigrateToCombat(from, slot, _scenario)
+                : _session.Rules.Autonomy is not null ? store.MigrateToBehaviour(from, slot, _scenario)
+                : store.MigrateToTerrain(from, slot, _scenario);
             _session = terrain.Session;
             _revisions[slot] = terrain.Revision;
             return Snapshot(seq, [], writer => Session.Stored(writer, slot, terrain.Revision, null, from), true);
@@ -307,6 +313,14 @@ internal sealed class SpatialHost
             writer.WritePropertyName("physics");
             writer.WriteRawValue(_definition["physics"]!.ToJsonString());
         }
+
+        if (full && rules.Armory is not null)
+        {
+            // O catálogo de ataques, para a tela escolher a pose e a duração; quem decide o golpe é o Core.
+            writer.WritePropertyName("attacks");
+            writer.WriteRawValue(_definition["attacks"]!.ToJsonString());
+        }
+
         writer.WriteStartArray("entities");
         for (var i = 0; i < state.Combatants.Count; i++)
         {
@@ -315,6 +329,17 @@ internal sealed class SpatialHost
             {
                 ResultCodecV3.Place(w, body, rules.Physics is not null);
                 ResultCodecV3.Mind(w, rules, state, index);
+                ResultCodecV3.Fighter(w, state, index);
+                if (rules.Armory is { } armory)
+                {
+                    w.WriteStartArray("attacks");
+                    foreach (var attack in armory.Known[index])
+                    {
+                        w.WriteStringValue(attack);
+                    }
+
+                    w.WriteEndArray();
+                }
             });
         }
 

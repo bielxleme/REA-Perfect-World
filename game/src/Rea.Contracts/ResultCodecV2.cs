@@ -107,6 +107,9 @@ public static class ResultCodecV2
         RpgError.InvalidTick => "INVALID_TICK", // só no contrato 0.3.0
         RpgError.NotGrounded => "NOT_GROUNDED", // só no contrato 0.4.0
         RpgError.EntityOverlap => "ENTITY_OVERLAP", // só no contrato 0.4.0
+        RpgError.UnknownAttack => "UNKNOWN_ATTACK", // só no contrato 0.6.0
+        RpgError.AttackNotKnown => "ATTACK_NOT_KNOWN", // só no contrato 0.6.0
+        RpgError.NoLineOfSight => "NO_LINE_OF_SIGHT", // só no contrato 0.6.0
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -222,6 +225,19 @@ public static class ResultCodecV2
                 break;
             case Respawned e:
                 Head(writer, "respawned", e);
+                break;
+            case Swung e:
+                Head(writer, "swung", e);
+                writer.WriteString("target", e.TargetId);
+                writer.WriteString("attack", e.AttackId);
+                writer.WriteString("stage", e.Stage);
+                writer.WriteNumber("until", e.Until);
+                OptionalString(writer, "reason", e.Reason);
+                break;
+            case Disengaged e:
+                Head(writer, "disengaged", e);
+                writer.WriteString("target", e.TargetId);
+                writer.WriteString("reason", e.Reason);
                 break;
             case Gained e:
                 Head(writer, "gained", e);

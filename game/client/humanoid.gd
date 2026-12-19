@@ -4,6 +4,8 @@ extends RefCounted
 # Contrato do modelo (qualquer outro modelo pode substituir este sem tocar nas mecânicas; ver region.gd `model_script`):
 #   build(parent: Node3D, look: Dictionary) -> Node3D     monta o modelo sob `parent` e devolve a raiz (`root`)
 #   drive(input: Dictionary, delta: float) -> void        input = {grounded: bool, speed: m/s, vz: m/s}; chamado por quadro
+#       LOTE-047-A, opcionais: attack_u (0..1, 0,5 = impacto; -1 = sem ataque) e attack_style ("melee" | "ranged")
+#   react() -> void                                        opcional: recuo ao sofrer dano (LOTE-047-A)
 #   attachment(name: String) -> Node3D                     ponto de associação (arma, equipamento, cosmético) ou null
 #   set_alpha(alpha: float) -> void                        transparência (a câmera encosta no personagem)
 #   flash(color: Color, seconds: float) -> void            realce de dano/nível
@@ -31,6 +33,7 @@ const RUN_FULL := 3.8
 const STRIDE_WALK := 1.35                 # m por ciclo (dois passos) na caminhada
 const STRIDE_RUN := 2.4
 const LANDING_SECONDS := 0.28
+const HURT_SECONDS := 0.35
 const STATES := ["idle", "walk", "run", "jump", "fall"]
 const ATTACHMENT_POINTS := ["hand_r", "hand_l", "back", "hip_r", "hip_l", "head_top", "chest_front", "foot_r", "foot_l"]
 const JOINTS := ["hips", "spine", "chest", "neck", "head", "shoulder_l", "elbow_l", "wrist_l", "shoulder_r", "elbow_r", "wrist_r",
@@ -53,6 +56,9 @@ var landing := 0.0                        # agachamento do pouso agora (0 a 1): 
 var land_strength := 0.0
 var land_time := -1.0                     # < 0: sem pouso em andamento
 var air_time := 0.0
+var attack_u := -1.0                      # fase do ataque que o Core informou (o modelo não a decide)
+var attack_style := "melee"
+var hurt_time := -1.0
 var in_air := false
 var alpha := 1.0
 var flash_color := Color.WHITE
@@ -212,6 +218,12 @@ func drive(input: Dictionary, delta: float) -> void:
 			land_time = -1.0
 		else:
 			landing = land_strength * sin(PI * land_time / LANDING_SECONDS)
+	attack_u = clampf(float(input.get("attack_u", -1.0)), -1.0, 1.0)
+	attack_style = String(input.get("attack_style", attack_style))
+	if hurt_time >= 0.0:
+		hurt_time += delta
+		if hurt_time >= HURT_SECONDS:
+			hurt_time = -1.0
 	clock += delta
 	var moving: float = weights["walk"] + weights["run"]
 	var stride := lerpf(STRIDE_WALK, STRIDE_RUN, weights["run"] / maxf(moving, 0.001))
@@ -254,6 +266,39 @@ func _pose(state: String) -> Dictionary:
 				"elbow_l": Vector3(-0.3, 0, 0), "elbow_r": Vector3(-0.3, 0, 0)}
 	return {}
 
+func react() -> void:
+	hurt_time = 0.0
+
+# Interpolação suave entre pontos [u, valor].
+static func curve(u: float, points: Array) -> float:
+	for i in range(1, points.size()):
+		if u <= points[i][0]:
+			var a: Array = points[i - 1]
+			var b: Array = points[i]
+			return lerpf(a[1], b[1], smoothstep(0.0, 1.0, inverse_lerp(a[0], b[0], u)))
+	return points[points.size() - 1][1]
+
+# Ataque articulado do tronco para cima, sobre a pose das pernas (LOTE-047-A). Corpo a corpo: arma o braço direito atrás com o
+# tronco torcido e corta na diagonal. À distância: o braço esquerdo aponta, o direito puxa e solta. Começa e termina na pose normal.
+func _attack(blended: Dictionary) -> void:
+	var hold := curve(attack_u, [[0.0, 0.0], [0.2, 1.0], [0.65, 1.0], [1.0, 0.0]])
+	if attack_style == "ranged":
+		var pull := curve(attack_u, [[0.0, 0.0], [0.15, 0.0], [0.45, 1.0], [0.52, 0.0], [1.0, 0.0]])
+		blended["shoulder_l"] = blended["shoulder_l"].lerp(Vector3(-1.5, 0.0, 0.05), hold)
+		blended["elbow_l"] = blended["elbow_l"].lerp(Vector3(-0.05, 0, 0), hold)
+		blended["shoulder_r"] = blended["shoulder_r"].lerp(Vector3(-1.35 + 0.5 * pull, 0.0, -0.25 - 0.5 * pull), hold)
+		blended["elbow_r"] = blended["elbow_r"].lerp(Vector3(-0.9 - 1.1 * pull, 0, 0), hold)
+		blended["spine"] += Vector3(0.0, -0.35 * hold, 0.0)
+		blended["head"] += Vector3(0.0, 0.3 * hold, 0.0)
+		return
+	var lift := curve(attack_u, [[0.0, 0.0], [0.3, -2.5], [0.5, -0.9], [0.7, -0.2], [1.0, 0.0]])
+	var across := curve(attack_u, [[0.0, 0.0], [0.3, -0.7], [0.5, 0.35], [0.7, 0.5], [1.0, 0.0]])
+	blended["shoulder_r"] = blended["shoulder_r"].lerp(Vector3(lift, 0.0, across), hold)
+	blended["elbow_r"] = blended["elbow_r"].lerp(Vector3(curve(attack_u, [[0.0, -0.1], [0.3, -1.2], [0.5, -0.15], [1.0, -0.1]]), 0, 0), hold)
+	blended["shoulder_l"] += Vector3(0.35, 0.0, 0.25) * hold
+	blended["spine"] += Vector3(curve(attack_u, [[0.0, 0.0], [0.3, -0.12], [0.5, 0.3], [1.0, 0.0]]),
+		curve(attack_u, [[0.0, 0.0], [0.3, -0.5], [0.5, 0.45], [1.0, 0.0]]), 0.0)
+
 # Mistura as poses pelos pesos e aplica nas juntas; o quadril desce para a perna mais estendida tocar o chão.
 func _apply_pose(_delta: float) -> void:
 	var blended := {}
@@ -274,6 +319,12 @@ func _apply_pose(_delta: float) -> void:
 		blended["spine"] += Vector3(0.22 * l, 0, 0)
 		blended["shoulder_l"] += Vector3(-0.2 * l, 0, 0)
 		blended["shoulder_r"] += Vector3(-0.2 * l, 0, 0)
+	if attack_u >= 0.0:
+		_attack(blended)
+	if hurt_time >= 0.0:
+		var hurt := sin(PI * hurt_time / HURT_SECONDS)
+		blended["spine"] += Vector3(-0.35 * hurt, 0, 0)
+		blended["head"] += Vector3(-0.25 * hurt, 0, 0)
 	for side in ["l", "r"]:   # o pé acompanha o chão em vez de pender
 		var leg: float = blended["hip_" + side].x + blended["knee_" + side].x
 		blended["ankle_" + side] = Vector3(-0.9 * leg, 0, 0)

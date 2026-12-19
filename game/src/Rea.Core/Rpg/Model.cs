@@ -162,6 +162,15 @@ public sealed record Defeated(long Tick, string EntityId, string By) : RpgEvent(
 /// <summary>LOTE-046-C: a criatura voltou à origem com vida e energia cheias (só no espaço com comportamento).</summary>
 public sealed record Respawned(long Tick, string EntityId) : RpgEvent(Tick, EntityId);
 
+/// <summary>
+/// LOTE-047-A: uma fase de um ataque. <see cref="Stage"/>: <c>windup</c> (o impacto será em <see cref="Until"/>), <c>impact</c>
+/// ou <c>miss</c> (a recuperação acaba em <see cref="Until"/>) e <c>cancelled</c>. <see cref="Reason"/>: por que errou ou parou.
+/// </summary>
+public sealed record Swung(long Tick, string EntityId, string TargetId, string AttackId, string Stage, long Until, string? Reason) : RpgEvent(Tick, EntityId);
+
+/// <summary>LOTE-047-A: a ordem de ataque do jogador acabou, e por quê.</summary>
+public sealed record Disengaged(long Tick, string EntityId, string TargetId, string Reason) : RpgEvent(Tick, EntityId);
+
 public sealed record Gained(long Tick, string EntityId, BigInteger Amount, BigInteger Total) : RpgEvent(Tick, EntityId);
 
 public sealed record LeveledUp(long Tick, string EntityId, BigInteger Level) : RpgEvent(Tick, EntityId);
@@ -217,6 +226,12 @@ public enum RpgError
     NotGrounded,
     /// <summary>Só no contrato 0.4.0: duas entidades começam uma sobre a outra.</summary>
     EntityOverlap,
+    /// <summary>Só no contrato 0.6.0 (LOTE-047-A): a entidade cita um ataque que o catálogo não tem.</summary>
+    UnknownAttack,
+    /// <summary>Só no contrato 0.6.0: ordem com um ataque que a entidade não tem.</summary>
+    AttackNotKnown,
+    /// <summary>Só no contrato 0.6.0: o terreno está entre a habilidade e o alvo.</summary>
+    NoLineOfSight,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

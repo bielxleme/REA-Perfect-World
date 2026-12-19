@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.69-lot047a — Arquitetura de combate
+
+- Core: ciclo de ataque único para personagens e criaturas, em ticks (preparação, impacto, recuperação e intervalo), com perfis corpo a corpo e à distância em catálogo; ordem de ataque do jogador com aproximação pela navegação existente, cancelamento e prioridade do movimento manual; alcance, linha de visão e vida do alvo conferidos de novo no impacto; ataques e habilidades do jogador deixam de atravessar obstáculos; fórmulas de dano, defesa, XP e progressão inalteradas; parâmetros `EXPERIMENTAL`;
+- contratos novos: cenário, resultado e protocolo `0.6.0`, save `0.5.0` (inclusive com um golpe em andamento); migração explícita `0.4.0` → `0.5.0` com cópia de segurança; versões anteriores preservadas com o comportamento que tinham;
+- cliente: ataque articulado do protagonista no lugar do deslocamento provisório, animações das criaturas na fase informada pelo Core, traço de tiro, reação ao dano e indicação de erro; `Espaço` golpe, `Q` tiro, `X` cancela;
+- validação: testes do Core e de saves, `test_combat.py`, validador independente em Python e suíte Godot `combat`; GOV-005: nada baixado ou instalado; estado `AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. [Registro](history/LOT-047-A-CONSOLIDATION.md).
+
 ## v0.1.68-lot046c — Comportamento autônomo das criaturas
 
 - Core: máquina de estados determinística (repouso, patrulha, perseguição, ataque, retorno, derrota, ressurgimento) e navegação própria (linha de visão e A* inteiro com limite de nós); perfis `passive`, `reactive` e `aggressive`; parâmetros por criatura `EXPERIMENTAL`; fórmulas de combate, XP e recompensas inalteradas;

@@ -95,7 +95,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight"):  # contratos 0.1.0 a 0.5.0 (e a região do 045-C)
+        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight"):  # contratos 0.1.0 a 0.6.0 (e a região do 045-C)
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -105,7 +105,8 @@ def main():
             if runs[0].read_bytes() != runs[1].read_bytes():
                 raise SystemExit(f"CI failed: two processes gave different results for {scenario}")
             results += runs
-        for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon", "v4-jump-in-the-air", "v4-overlapping-entities"):
+        for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon", "v4-jump-in-the-air", "v4-overlapping-entities",
+                     "v6-cast-through-a-wall", "v6-attack-not-known"):
             out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
@@ -133,6 +134,10 @@ def main():
         behaviour = temp / "behaviour"
         step("behaviour-end-to-end", [python, "-I", "-B", "tools/test_behaviour.py", dotnet, behaviour])
         results += [behaviour / "behaviour-result.json", behaviour / "behaviour-saves.db", behaviour / "behaviour-migration.db"]
+        # LOTE-047-A: ciclo de ataque no Core (protocolo 0.6.0): fases, ordens, saves no meio do golpe, migração, carga.
+        combat = temp / "combat"
+        step("combat-end-to-end", [python, "-I", "-B", "tools/test_combat.py", dotnet, combat])
+        results += [combat / "combat-result.json", combat / "combat-saves.db", combat / "combat-migration.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -170,8 +175,13 @@ def main():
             step("region-godot-check", [python, "-I", "-B", "tools/test_region.py", dotnet, region, "--godot"])
             step("godot-behaviour", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
                                      "--report", behaviour / "godot-behaviour.json", "--suite", "behaviour",
+                                     "--scenario", GAME / "client" / "region-behavior-scenario.json",
                                      "--saves", behaviour / "behaviour-gui.db"])
             results.append(behaviour / "behaviour-gui.db")
+            # O padrão da cena é o cenário 0.6.0 (LOTE-047-A); por isso o de cima é pedido explicitamente.
+            step("godot-combat", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                  "--report", combat / "godot-combat.json", "--suite", "combat", "--saves", combat / "combat-gui.db"])
+            results.append(combat / "combat-gui.db")
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

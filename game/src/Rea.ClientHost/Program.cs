@@ -620,6 +620,17 @@ internal sealed class Session
                 writer.WriteString("skill", d.SkillId);
                 writer.WriteString("amount", Text(d.Amount));
                 break;
+            case Swung s:
+                writer.WriteString("target", s.TargetId);
+                writer.WriteString("attack", s.AttackId);
+                writer.WriteString("stage", s.Stage);
+                writer.WriteString("until", Text(s.Until));
+                writer.WriteString("reason", s.Reason);
+                break;
+            case Disengaged o:
+                writer.WriteString("target", o.TargetId);
+                writer.WriteString("reason", o.Reason);
+                break;
             case Healed h:
                 writer.WriteString("skill", h.SkillId);
                 writer.WriteString("amount", Text(h.Amount));

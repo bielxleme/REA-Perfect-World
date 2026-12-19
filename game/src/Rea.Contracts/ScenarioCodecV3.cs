@@ -22,6 +22,9 @@ public static class ScenarioCodecV3
 
     /// <summary>LOTE-046-C (EXPERIMENTAL): o 0.4.0 mais o bloco opcional <c>behavior</c> de cada criatura.</summary>
     public const string VersionBehaviour = "0.5.0";
+
+    /// <summary>LOTE-047-A (EXPERIMENTAL): o 0.5.0 mais o catálogo <c>attacks</c>, os ataques de cada entidade e <c>cancel</c>.</summary>
+    public const string VersionCombat = "0.6.0";
     public const int MaxSurfaces = 256;
     public const int MaxBytes = 4 * 1024 * 1024;
 
@@ -52,18 +55,18 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0, 0.4.0 ou 0.5.0.</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0, 0.4.0, 0.5.0 ou 0.6.0.</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
         ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
-        || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes);
+        || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionCombat, MaxBytes);
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
-    public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false)
+    public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false)
     {
         Require(root, "", "op", "from", "ticks", "commands");
         var from = Integer(root.GetProperty("from"), "/from", 0, long.MaxValue - MaxAdvanceTicks);
         var ticks = (int)Integer(root.GetProperty("ticks"), "/ticks", 1, MaxAdvanceTicks);
-        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics));
+        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics, combat));
         for (var i = 1; i < commands.Count; i++)
         {
             if (commands[i].Tick < commands[i - 1].Tick)
@@ -78,10 +81,12 @@ public static class ScenarioCodecV3
     private static SpatialScenario Read(JsonElement root)
     {
         var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
-        var behaving = named == VersionBehaviour;
+        var fighting = named == VersionCombat;
+        var behaving = fighting || named == VersionBehaviour;
         var physics = behaving || named == VersionPhysics;
-        Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands", .. physics ? new[] { "terrain", "physics" } : []]);
-        Const(root, "version", behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
+        Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands",
+            .. physics ? new[] { "terrain", "physics" } : [], .. fighting ? new[] { "attacks" } : []]);
+        Const(root, "version", fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -92,10 +97,17 @@ public static class ScenarioCodecV3
 
         var bodies = new List<BodySpec>();
         var behaviours = new List<Behaviour?>();
+        var attacks = fighting ? ListOf(root, "attacks", "", 1, Combat.MaxProfiles, ReadAttack) : null;
+        var armed = new List<IReadOnlyList<string>>();
         var combat = ScenarioCodecV2.ReadCatalog(root, (item, path) =>
         {
             var declares = behaving && item.ValueKind == JsonValueKind.Object && item.TryGetProperty("behavior", out _);
-            var spec = ScenarioCodecV2.ReadEntity(item, path, Motion.Unit, declares ? ["speed", "behavior"] : ["speed"]);
+            var spec = ScenarioCodecV2.ReadEntity(item, path, Motion.Unit, ["speed", .. declares ? new[] { "behavior" } : [], .. fighting ? new[] { "attacks" } : []]);
+            if (fighting)
+            {
+                armed.Add(ListOf(item, "attacks", path, 1, Combat.MaxKnown, Id));
+            }
+
             behaviours.Add(declares ? ReadBehaviour(item.GetProperty("behavior"), $"{path}/behavior", spec.Kind) : null);
             bodies.Add(new BodySpec(
                 Integer(item.GetProperty("x"), $"{path}/x", 0, Simulation.MaxWorldSide * Motion.Unit),
@@ -109,10 +121,27 @@ public static class ScenarioCodecV3
             settings,
             bodies,
             Integer(root.GetProperty("ticks"), "/ticks", 0, MaxTicks),
-            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics)),
+            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics, fighting)),
             physics ? ReadTerrain(root.GetProperty("terrain"), combat.World) : null,
             physics ? ReadPhysics(root.GetProperty("physics")) : null,
-            behaving ? behaviours : null);
+            behaving ? behaviours : null,
+            attacks,
+            fighting ? armed : null);
+    }
+
+    /// <summary>Perfil EXPERIMENTAL de ataque (LOTE-047-A): fases e intervalo em ticks, alcance em unidades.</summary>
+    private static AttackProfile ReadAttack(JsonElement item, string path)
+    {
+        Require(item, path, "id", "style", "windup", "recovery", "interval", "range");
+        long Value(string name, long minimum, long maximum) => Integer(item.GetProperty(name), $"{path}/{name}", minimum, maximum);
+        var profile = new AttackProfile(
+            Id(item.GetProperty("id"), $"{path}/id"),
+            OneOf(item.GetProperty("style"), $"{path}/style", "melee", "ranged") == "melee" ? Style.Melee : Style.Ranged,
+            (int)Value("windup", 1, Combat.MaxPhase),
+            (int)Value("recovery", 1, Combat.MaxPhase),
+            (int)Value("interval", 2, Combat.MaxInterval),
+            Value("range", Combat.MinRange, Combat.MaxRange));
+        return Combat.Valid(profile) ? profile : throw Invalid($"{path}/interval");
     }
 
     /// <summary>Configuração EXPERIMENTAL de uma criatura (LOTE-046-C); só criaturas a têm.</summary>
@@ -174,7 +203,7 @@ public static class ScenarioCodecV3
     }
 
     /// <summary>Um comando com seu tick em <paramref name="clock"/>. O passo de grade (<c>move</c>) não existe aqui.</summary>
-    internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last, bool physics = false)
+    internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last, bool physics = false, bool combat = false)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)
         {
@@ -195,6 +224,14 @@ public static class ScenarioCodecV3
             case "jump" when physics:
                 Require(item, path, clock, "type", "entity");
                 command = new Jump(Id(item.GetProperty("entity"), $"{path}/entity"));
+                break;
+            case "attack" when combat: // no 0.6.0 o ataque é uma ordem e diz qual perfil usar
+                Require(item, path, clock, "type", "entity", "attack");
+                command = new Engage(Id(item.GetProperty("entity"), $"{path}/entity"), Id(item.GetProperty("attack"), $"{path}/attack"));
+                break;
+            case "cancel" when combat:
+                Require(item, path, clock, "type", "entity");
+                command = new Cancel(Id(item.GetProperty("entity"), $"{path}/entity"));
                 break;
             case "move":
                 throw Invalid($"{path}/type");
@@ -219,6 +256,9 @@ public static class ScenarioCodecV3
         {
             case Steer c:
                 writer.WriteNumber("heading", c.Heading);
+                break;
+            case Engage c:
+                writer.WriteString("attack", c.AttackId);
                 break;
             case SelectTarget c:
                 writer.WriteString("target", c.TargetId);
@@ -248,7 +288,8 @@ public static class ScenarioCodecV3
         Roam => "wander",
         SelectTarget => "target",
         SelectNearest => "target-nearest",
-        Attack => "attack",
+        Attack or Engage => "attack",
+        Cancel => "cancel",
         Cast => "cast",
         Equip => "equip",
         Unequip => "unequip",

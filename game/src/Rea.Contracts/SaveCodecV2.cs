@@ -22,18 +22,21 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-046-C: save de uma sessão 0.5.0; guarda também <c>mind</c>, o estado comportamental.</summary>
     public const string VersionBehaviour = "0.4.0";
+
+    /// <summary>LOTE-047-A: save de uma sessão 0.6.0; guarda também <c>fighter</c>: golpe em andamento, ordem e vida.</summary>
+    public const string VersionCombat = "0.5.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
     public static string? Declared(ReadOnlyMemory<byte> utf8) =>
-        new[] { Version, VersionPhysics, VersionBehaviour }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
+        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -126,9 +129,9 @@ public static class SaveCodecV2
         }
 
         var version = root.GetProperty("version").GetString();
-        if (version != Version && version != VersionPhysics && version != VersionBehaviour)
+        if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics} or {VersionBehaviour})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour} or {VersionCombat})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -152,7 +155,7 @@ public static class SaveCodecV2
         Require(saved, "/state", "tick", "random", "entities");
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
-            (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null));
+            (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -168,7 +171,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -189,7 +192,10 @@ public static class SaveCodecV2
         var combatants = new List<Combatant>(initial.Combatants.Count);
         var bodies = new List<Body>(initial.Combatants.Count);
         var minds = start.Rules.Autonomy is null ? null : new List<Mind?>(initial.Combatants.Count);
-        string[] fields = minds is not null ? [.. PlacePhysics, "mind"] : start.Rules.Physics is null ? Place : PlacePhysics;
+        var armory = start.Rules.Armory;
+        var fighters = armory is null ? null : new List<Fighter>(initial.Combatants.Count);
+        string[] fields = [.. start.Rules.Physics is null ? Place : PlacePhysics, .. minds is null ? [] : new[] { "mind" }, .. armory is null ? [] : new[] { "fighter" }];
+        var wait = Math.Max(start.Rules.Settings.Recovery, armory?.LongestInterval ?? 0);
         for (var i = 0; i < initial.Combatants.Count; i++)
         {
             var path = $"/origin/entities/{i}";
@@ -202,7 +208,7 @@ public static class SaveCodecV2
                 Value("x", 0, long.MaxValue), Value("y", 0, long.MaxValue), start.Rules.Physics is null ? Value("z", 0, 0) : Value("z", -Ground.MaxHeight, MaxZ),
                 Value("restX", 0, Motion.Divisor - 1), Value("restY", 0, Motion.Divisor - 1),
                 (int)Value("heading", 0, Motion.Headings - 1), entity.GetProperty("moving").GetBoolean(),
-                Value("speed", speed, speed), Value("readyAt", 0, checked(tick + start.Rules.Settings.Recovery)),
+                Value("speed", speed, speed), Value("readyAt", 0, checked(tick + wait)),
                 start.Rules.Physics is null ? 0 : Value("vz", -MaxZ, MaxZ),
                 start.Rules.Physics is null || entity.GetProperty("grounded").GetBoolean());
             Check(Field.Inside(start.Rules.Combat.World, body.X, body.Y), "position");
@@ -214,9 +220,63 @@ public static class SaveCodecV2
 
             Check(combatants[i].Alive || !body.Moving, "a defeated entity does not move");
             bodies.Add(body);
+            fighters?.Add(ReadFighter(armory!, i, entity.GetProperty("fighter"), tick, $"{path}/fighter"));
         }
 
-        return new SpatialState(tick, random, combatants, bodies, minds);
+        for (var i = 0; fighters is not null && i < fighters.Count; i++)
+        {
+            var (fighter, actor) = (fighters[i], combatants[i]);
+            Check(actor.Alive || (fighter.Stage == Stage.None && fighter.Order is null), "a defeated entity does not fight");
+            Check(fighter.Target is null || Opponent(actor, fighter.Target, fighter.TargetLife), "attack target");
+            Check(fighter.Order is null || Opponent(actor, fighter.Order.Target, fighter.Order.Life), "order target");
+        }
+
+        return new SpatialState(tick, random, combatants, bodies, minds, fighters);
+
+        // O alvo existe, é do outro tipo e a vida citada já aconteceu.
+        bool Opponent(Combatant actor, string id, long life)
+        {
+            var at = combatants.FindIndex(c => c.Id == id);
+            return at >= 0 && combatants[at].Kind != actor.Kind && life <= fighters![at].Life;
+        }
+    }
+
+    /// <summary>Combate de uma origem (LOTE-047-A): só ataques que a entidade tem e tempos que o perfil permite.</summary>
+    private static Fighter ReadFighter(Armory armory, int index, JsonElement item, long tick, string path)
+    {
+        Require(item, path, "life", "stage", "attack", "target", "targetLife", "until", "order");
+        var stage = Enum.Parse<Stage>(OneOf(item.GetProperty("stage"), $"{path}/stage", "none", "windup", "recovery"), ignoreCase: true);
+        var life = Integer(item.GetProperty("life"), $"{path}/life", 0, long.MaxValue);
+        var order = item.GetProperty("order");
+        Order? read = null;
+        if (order.ValueKind != JsonValueKind.Null)
+        {
+            Require(order, $"{path}/order", "attack", "target", "life", "wayX", "wayY", "lastX", "lastY", "stalls");
+            var far = (long)Simulation.MaxWorldSide * Motion.Unit;
+            long Value(string name, long minimum, long maximum) => Integer(order.GetProperty(name), $"{path}/order/{name}", minimum, maximum);
+            read = new Order(Known(order), Id(order.GetProperty("target"), $"{path}/order/target"), Value("life", 0, long.MaxValue),
+                Value("wayX", -1, far), Value("wayY", -1, far), Value("lastX", 0, far), Value("lastY", 0, far), (int)Value("stalls", 0, int.MaxValue));
+        }
+
+        if (stage == Stage.None)
+        {
+            Check(item.GetProperty("attack").ValueKind == JsonValueKind.Null && item.GetProperty("target").ValueKind == JsonValueKind.Null, "no attack in progress");
+            Integer(item.GetProperty("targetLife"), $"{path}/targetLife", 0, 0);
+            Integer(item.GetProperty("until"), $"{path}/until", 0, 0);
+            return Fighter.Fresh with { Life = life, Order = read };
+        }
+
+        var profile = armory.Profiles[Known(item)];
+        return new Fighter(life, stage, profile.Id, Id(item.GetProperty("target"), $"{path}/target"),
+            Integer(item.GetProperty("targetLife"), $"{path}/targetLife", 0, long.MaxValue),
+            Integer(item.GetProperty("until"), $"{path}/until", tick, checked(tick + (stage == Stage.Windup ? profile.Windup : profile.Recovery))), read);
+
+        string Known(JsonElement owner)
+        {
+            var id = Id(owner.GetProperty("attack"), $"{path}/attack");
+            Check(armory.Known[index].Contains(id, StringComparer.Ordinal), "attack not known by the entity");
+            return id;
+        }
     }
 
     /// <summary>Estado comportamental de uma origem, com os invariantes que ligam a ele a vida da entidade.</summary>

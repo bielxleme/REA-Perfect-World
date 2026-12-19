@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.68-lot046c",
+  "documentationVersion": "0.1.69-lot047a",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -508,6 +508,14 @@
       "reviewedOn": "2026-12-19",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: general satisfactory owner acceptance recorded without individual BA01–BA13 results. Creature defeat grants XP only and no visible drops, consistent with the authorized scope because no drop system was implemented. Deterministic configurable creature behaviour remains experimental; prior limitations and pending items preserved.",
       "auditPath": "history/LOT-046-C-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-065",
+      "kind": "lot-047-a-owner-authorization-combat-architecture",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-19",
+      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: reusable deterministic attack cycle (windup, impact, recovery) shared by characters and creatures, melee and ranged experimental profiles, player orders with approach and cancellation, line of sight for player attacks and skills. Damage, defense, XP and progression formulas preserved; no new skill system, drops, equipment, classes or projectile physics.",
+      "auditPath": "history/LOT-047-A-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -966,6 +974,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-046-C-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-046-C-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-047-A",
+      "scope": "Front B combat architecture: one deterministic attack cycle in the Game Core for characters and creatures, configurable melee and ranged profiles, player orders with approach and cancellation, line of sight and target revalidation at impact, versioned contracts and backed-up save migration, client animation driven by authoritative stages",
+      "source": "SRC-065",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-047-A-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-047-A-CONSOLIDATION.md"
     }
   ],
   "decisions": [
