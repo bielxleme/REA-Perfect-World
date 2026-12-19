@@ -1,6 +1,6 @@
 # LOTE-046-A — Personagem humanoide animado
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.65-lot045c` (`e85234cb3418e5c361a3516b16739f6011096daa`). Tag desta entrega: `v0.1.66-lot046a`. Sem push.
 **Fonte:** `SRC-061`, autorização do proprietário (19/12/2026).
 
@@ -62,7 +62,13 @@ Todo o conteúdo é original: formas primitivas do Godot (caixas, cápsulas, esf
 7. Sem medição de GPU na CI; capturas locais de revisão não são versionadas.
 8. Copas das árvores continuam sem colisão de câmera (`BACKLOG-045B-CAM-001`).
 
-## Roteiro de aceitação humana (pendente)
+## Aceitação humana registrada
+
+O proprietário considerou satisfatórias a animação de caminhada (ainda semelhante à movimentação de brinquedos), a movimentação durante colisões e o salto. A aparência e as animações foram aceitas para a fase experimental. Ataques e habilidades ainda exibem deslocamento visual provisório; suas animações permanecem reservadas aos respectivos lotes.
+
+Não foram fornecidos resultados individuais, novas medições ou evidências específicas para HA01–HA11. Este encerramento não atribui aprovação individual ao roteiro, não autoriza refinamentos artísticos adicionais e preserva as limitações técnicas existentes.
+
+## Roteiro de aceitação humana (histórico concluído)
 
 Execução: `godot --path game/client res://region.tscn`.
 
@@ -80,7 +86,13 @@ Execução: `godot --path game/client res://region.tscn`.
 | HA10 | Abrir `res://terrain.tscn` | Cenário anterior intacto, com as formas antigas |
 | HA11 | Avaliação visual e de desempenho | Observações livres do proprietário |
 
-Nenhum resultado humano foi registrado: o aceite permanece `PENDING`.
+O roteiro permanece como referência do aceite realizado, sem resultados individualizados registrados.
+
+## Encaminhamentos preservados
+
+- Refinamentos artísticos ficam para fases posteriores autorizadas.
+- Animações específicas de ataque e habilidades ficam reservadas aos lotes que tratem desses sistemas; o deslocamento visual provisório atual não é promovido a animação de combate validada.
+- Quaternius permanece o candidato recomendado para uma futura fase de arte, sem download, instalação ou adoção autorizados. A licença deverá ser reconfirmada no arquivo oficial no dia de eventual download autorizado.
 
 ## Fechamento da validação
 

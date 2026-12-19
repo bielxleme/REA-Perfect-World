@@ -5,7 +5,7 @@
 - cliente: humanoide original e articulado (`humanoid.gd`: cabeça, tronco, braços, pernas, vestimenta inicial, 17 juntas, pontos de associação para armas, equipamentos e cosméticos futuros) com animações de repouso, caminhada, corrida, salto, queda e pouso, em transições suaves; integrado ao Vale dos Primeiros Passos (`region.tscn`); cenários anteriores preservados;
 - só apresentação: a animação lê o estado do Core (chão, velocidade vertical) e a velocidade visual; não move, não colide e não decide combate; corrida é apenas representação visual da velocidade; contrato de substituição de modelo (`swap_model`) provado por um modelo substituto; Core, contratos, saves, física, Toolkit e Frente A inalterados;
 - GOV-005: pesquisa de candidatos (Quaternius CC0 recomendado para uma fase de arte, KayKit CC0, Mixamo não recomendado, MakeHuman não avaliado); nada baixado ou instalado; decisão por conteúdo original procedural;
-- suíte `humanoid` nova e `region` com o modelo ativo; aceite humano pendente. [Registro](history/LOT-046-A-CONSOLIDATION.md).
+- suíte `humanoid` nova e `region` com o modelo ativo; aceite humano `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`: caminhada satisfatória com ressalva estilística, colisões em movimento e salto aprovados; aparência experimental aceita; ataques/habilidades continuam com deslocamento visual provisório. Sem resultados individuais adicionais para HA01–HA11, sem refinamentos artísticos novos e sem download de Quaternius. [Registro](history/LOT-046-A-CONSOLIDATION.md).
 
 ## v0.1.65-lot045c — Primeira região explorável
 

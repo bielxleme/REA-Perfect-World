@@ -482,7 +482,7 @@
       "kind": "lot-046-a-owner-authorization-animated-humanoid-character",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-19",
-      "result": "AUTHORIZATION_RECORDED / HUMAN_ACCEPTANCE_PENDING: original procedural animated humanoid on the LOT-045-C baseline; GOV-005 research authorized, downloads and installations require separate authorization (none made); animation separated from Core rules; Core, contracts, saves, physics, Toolkit and Front A unchanged; BACKLOG-045B-CAM-001 not implemented.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: walking accepted with a stylistic toy-like caveat; movement during collisions accepted as perfect; jump accepted as excellent; appearance and animations accepted for the experimental phase. No individual HA01–HA11 results or new measurements recorded. Attack and skill visuals remain provisional and belong to their respective future lots; Quaternius remains recommended but no download or adoption is authorized.",
       "auditPath": "history/LOT-046-A-CONSOLIDATION.md"
     }
   ],
@@ -923,7 +923,7 @@
       "id": "LOT-046-A",
       "scope": "Front B animated humanoid character: original procedural model with reusable joint hierarchy, attachment points, idle/walk/run/jump/fall animations driven by Core state and visual speed, replaceable model contract, integrated in the region client",
       "source": "SRC-061",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-046-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-046-A-CONSOLIDATION.md"
     }

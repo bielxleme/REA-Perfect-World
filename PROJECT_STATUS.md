@@ -26,7 +26,7 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-046-A — personagem humanoide animado (19/12/2026, documentação `0.1.66-lot046a`)
 
-`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Humanoide original e articulado, com animações de repouso, caminhada, corrida (só representação visual da velocidade), salto e queda, no Vale dos Primeiros Passos; pontos de associação preparados, sem equipamentos ou cosméticos; contrato de substituição de modelo. Animação segue o estado do Core e não decide nada. GOV-005: pesquisa feita, nada baixado; Quaternius (CC0) recomendado para uma futura fase de arte, sujeito a autorização separada. Core, contratos, saves, física, Toolkit e Frente A inalterados. [Registro](history/LOT-046-A-CONSOLIDATION.md).
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Caminhada satisfatória, embora semelhante à movimentação de brinquedos; colisões em movimento consideradas perfeitas e salto ótimo. Aparência e animações aceitas para a fase experimental. Ataques e habilidades mantêm deslocamento visual provisório, reservado aos respectivos lotes. Não há resultados individuais adicionais para HA01–HA11. Quaternius continua recomendado como candidato, sem download ou adoção autorizados. Core, contratos, saves, física, Toolkit e Frente A inalterados. [Registro](history/LOT-046-A-CONSOLIDATION.md).
 
 ## LOTE-045-C — primeira região explorável (19/12/2026, documentação `0.1.65-lot045c`)
 
