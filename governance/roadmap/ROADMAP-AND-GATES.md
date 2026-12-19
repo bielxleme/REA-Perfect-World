@@ -19,6 +19,8 @@
 
 > **Atualização LOTE-045-B (`SRC-057`):** terreno, gravidade, salto, colisões e movimentação foram aceitos com ressalva visual de câmera, em dados sintéticos e parâmetros `EXPERIMENTAL`. `LOTE-045-C` (primeiro cenário original) segue `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`; pontes, cavernas e sobreposições verticais ficam adiadas. Gates, Frente A e B6 inalterados. [Registro](../../history/LOT-045-B-CONSOLIDATION.md).
 
+> **Atualização LOTE-045-C (`SRC-060`):** primeira região explorável original aceita com ressalvas; o parecer humano geral não fornece resultados individualizados para RA01–RA10. Limitações de água, cavernas, pontes, sobreposição vertical, parâmetros `EXPERIMENTAL`, acabamento artístico e GPU em CI permanecem. Não foram autorizados refinamentos visuais adicionais, sistemas novos ou outro lote por esta atualização.
+
 ## 1. Sequência após o LOTE-035
 
 ```

@@ -5,7 +5,7 @@
 - cliente: região original `first-steps-valley` (56 × 56 m; bacia, colinas, mesa com rampa, três trilhas, acolhimento com fogueira, árvores, rochas, céu, luz e sombras) em `res://region.tscn`, sobre o mesmo Core; cenário experimental anterior (`terrain.tscn`) preservado como cena principal para regressões;
 - geometria visual separada das regras: gerador determinístico (`make_region.py`, semente 45), cenário `rea.scenario 0.4.0` com 241 superfícies, manifesto de apresentação não contratual e tema visual substituível (`region_art.gd`); desenho, colisão da câmera e terreno do Core comparados em 3.000 pontos (diferença 0,0);
 - tudo procedural e original, sem downloads, binários ou dependências (GOV-005); contratos, saves, Core e física inalterados;
-- `CI --reproducible` PASS; suíte `region` 2.145 verificações, 0 divergências; protocolo `test_region.py` 1.578; fixture dourada `region-walk` conferida pelo validador independente; aceite humano pendente. [Registro](history/LOT-045-C-CONSOLIDATION.md).
+- `CI --reproducible` PASS; suíte `region` 2.145 verificações, 0 divergências; protocolo `test_region.py` 1.578; fixture dourada `region-walk` conferida pelo validador independente; aceite humano geral registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`, sem resultados individuais adicionais para RA01–RA10 e sem refinamentos visuais novos. [Registro](history/LOT-045-C-CONSOLIDATION.md).
 
 ## v0.1.64-lot045b (R2, tag não movida) — Refinamento visual da câmera
 

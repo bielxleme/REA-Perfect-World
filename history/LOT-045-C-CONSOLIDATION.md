@@ -1,6 +1,6 @@
 # LOTE-045-C — Primeira região explorável (Vale dos Primeiros Passos)
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.64-lot045b` (`d52fe590733b7e0154c256699779e8093cb406ba`). Tag desta entrega: `v0.1.65-lot045c`. Sem push.
 **Fonte:** `SRC-060`, autorização do proprietário (19/12/2026).
 
@@ -56,7 +56,13 @@ Nenhum contrato novo ou alterado: usa `rea.scenario/result/client 0.4.0` e `rea.
 6. Acabamento artístico não é definitivo (formas simples, sem animação de vegetação).
 7. Sem medição de GPU em CI.
 
-## Roteiro de aceitação humana (pendente)
+## Aceitação humana registrada
+
+Após a exploração humana, o proprietário declarou: **“Avançou bastante. Eu acredito que esteja tudo ok.”** O parecer é registrado como aceite geral com ressalvas, compatível com as limitações técnicas e visuais já documentadas.
+
+Não foram fornecidos resultados individuais, novas medições ou evidências específicas para RA01–RA10. Este encerramento não atribui aprovação individual a cada linha do roteiro e não autoriza refinamentos visuais adicionais.
+
+## Roteiro de aceitação humana (histórico concluído)
 
 Execução: `godot --path game/client res://region.tscn` (o perfil Econômico encerra a sessão aos 900 s).
 
@@ -73,4 +79,4 @@ Execução: `godot --path game/client res://region.tscn` (o perfil Econômico en
 | RA09 | Fluidez geral e aparência | Aprovação subjetiva do proprietário; observações livres |
 | RA10 | Abrir `res://terrain.tscn` | Cenário experimental anterior intacto |
 
-Nenhum resultado humano foi registrado: o aceite permanece `PENDING` até o proprietário informar.
+O roteiro permanece como referência do aceite realizado, sem resultados individualizados registrados.

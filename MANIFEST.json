@@ -474,7 +474,7 @@
       "kind": "lot-045-c-owner-authorization-first-explorable-region",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-19",
-      "result": "AUTHORIZATION_RECORDED / HUMAN_ACCEPTANCE_PENDING: original procedural region on the LOT-045-B baseline; Godot native resources only, no downloads or dependencies (GOV-005); visual geometry separated from Core rules; previous experimental scenario preserved; Core, contracts, saves and physics unchanged; BACKLOG-045B-CAM-001 not implemented.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: general owner acceptance recorded without individual RA01–RA10 results or new measurements; original procedural region on the LOT-045-B baseline; Godot native resources only, no downloads or dependencies (GOV-005); visual geometry separated from Core rules; previous experimental scenario preserved; Core, contracts, saves and physics unchanged; BACKLOG-045B-CAM-001 not implemented.",
       "auditPath": "history/LOT-045-C-CONSOLIDATION.md"
     }
   ],
@@ -907,7 +907,7 @@
       "id": "LOT-045-C",
       "scope": "Front B first explorable region: deterministic procedural original scenario (241 surfaces, rea.scenario 0.4.0), non-contractual presentation manifest, replaceable visual theme, region client alongside the preserved experimental terrain client",
       "source": "SRC-060",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-045-C-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-045-C-CONSOLIDATION.md"
     }

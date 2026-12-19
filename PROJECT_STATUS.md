@@ -26,7 +26,7 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-045-C — primeira região explorável (19/12/2026, documentação `0.1.65-lot045c`)
 
-`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Região original `first-steps-valley` em `res://region.tscn`, gerada de forma determinística e procedural (sem downloads), com geometria visual separada das regras (manifesto de apresentação e tema substituível); cenário experimental anterior preservado. Contratos, saves, Core e física inalterados; `CI --reproducible` PASS. Copas sem colisão de câmera (`BACKLOG-045B-CAM-001` não implementado), sem água, parâmetros físicos `EXPERIMENTAL`. Nenhum sistema novo de combate, missões, multiplayer, monetização ou Studio. [Registro](history/LOT-045-C-CONSOLIDATION.md).
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. O proprietário declarou: “Avançou bastante. Eu acredito que esteja tudo ok.” Região original `first-steps-valley` determinística e procedural, com geometria visual separada das regras; cenário anterior preservado. Contratos, saves, Core e física inalterados; `CI --reproducible` PASS. Copas sem colisão de câmera (`BACKLOG-045B-CAM-001` não implementado), sem água e parâmetros físicos `EXPERIMENTAL` preservados. Não há resultados individuais adicionais para RA01–RA10, nem autorização para refinamentos visuais adicionais. [Registro](history/LOT-045-C-CONSOLIDATION.md).
 
 ## LOTE-045-B — terreno, gravidade e colisões (18/12/2026, documentação `0.1.64-lot045b`)
 
