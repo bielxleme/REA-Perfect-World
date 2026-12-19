@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.67-lot046b",
+  "documentationVersion": "0.1.68-lot046c",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -500,6 +500,14 @@
       "reviewedOn": "2026-12-19",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: initial review and three visual-only R1 adjustments preserved; final owner acceptance recorded without individual CA01–CA12 results. No authoritative positions, collisions, attributes, combat, Core, contracts or saves changes. The intermittent godot-robustness Core communication failure remains UNVERIFIED / CAUSE_UNKNOWN and is not resolved.",
       "auditPath": "history/LOT-046-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-064",
+      "kind": "lot-046-c-owner-authorization-autonomous-creature-behaviour",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-19",
+      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: deterministic configurable creature behaviour decided only in the Game Core (passive, reactive, aggressive); scenario/result/client protocol 0.5.0 and save 0.4.0 with explicit backed-up migration; behaviour parameters EXPERIMENTAL; combat, XP and reward formulas unchanged; nothing downloaded or installed (GOV-005).",
+      "auditPath": "history/LOT-046-C-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -950,6 +958,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-046-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-046-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-046-C",
+      "scope": "Front B autonomous creature behaviour: deterministic state machine and integer navigation in the Game Core, three configurable profiles, versioned scenario/result/save/client contracts, backed-up migration, Valley integration",
+      "source": "SRC-064",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-046-C-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-046-C-CONSOLIDATION.md"
     }
   ],
   "decisions": [

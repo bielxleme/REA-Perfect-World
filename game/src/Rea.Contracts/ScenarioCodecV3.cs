@@ -19,6 +19,9 @@ public static class ScenarioCodecV3
 
     /// <summary>LOTE-045-B (EXPERIMENTAL): o 0.3.0 mais <c>terrain</c>, <c>physics</c> e o comando <c>jump</c>.</summary>
     public const string VersionPhysics = "0.4.0";
+
+    /// <summary>LOTE-046-C (EXPERIMENTAL): o 0.4.0 mais o bloco opcional <c>behavior</c> de cada criatura.</summary>
+    public const string VersionBehaviour = "0.5.0";
     public const int MaxSurfaces = 256;
     public const int MaxBytes = 4 * 1024 * 1024;
 
@@ -49,9 +52,10 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0 ou 0.4.0.</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0, 0.4.0 ou 0.5.0.</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
-        ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes);
+        ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
+        || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes);
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
     public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false)
@@ -73,9 +77,11 @@ public static class ScenarioCodecV3
 
     private static SpatialScenario Read(JsonElement root)
     {
-        var physics = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String && declared.ValueEquals(VersionPhysics);
+        var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
+        var behaving = named == VersionBehaviour;
+        var physics = behaving || named == VersionPhysics;
         Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands", .. physics ? new[] { "terrain", "physics" } : []]);
-        Const(root, "version", physics ? VersionPhysics : Version);
+        Const(root, "version", behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -85,9 +91,12 @@ public static class ScenarioCodecV3
             Integer(simulation.GetProperty("reach"), "/simulation/reach", 0, Field.MaxReach));
 
         var bodies = new List<BodySpec>();
+        var behaviours = new List<Behaviour?>();
         var combat = ScenarioCodecV2.ReadCatalog(root, (item, path) =>
         {
-            var spec = ScenarioCodecV2.ReadEntity(item, path, Motion.Unit, "speed");
+            var declares = behaving && item.ValueKind == JsonValueKind.Object && item.TryGetProperty("behavior", out _);
+            var spec = ScenarioCodecV2.ReadEntity(item, path, Motion.Unit, declares ? ["speed", "behavior"] : ["speed"]);
+            behaviours.Add(declares ? ReadBehaviour(item.GetProperty("behavior"), $"{path}/behavior", spec.Kind) : null);
             bodies.Add(new BodySpec(
                 Integer(item.GetProperty("x"), $"{path}/x", 0, Simulation.MaxWorldSide * Motion.Unit),
                 Integer(item.GetProperty("y"), $"{path}/y", 0, Simulation.MaxWorldSide * Motion.Unit),
@@ -102,7 +111,29 @@ public static class ScenarioCodecV3
             Integer(root.GetProperty("ticks"), "/ticks", 0, MaxTicks),
             ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics)),
             physics ? ReadTerrain(root.GetProperty("terrain"), combat.World) : null,
-            physics ? ReadPhysics(root.GetProperty("physics")) : null);
+            physics ? ReadPhysics(root.GetProperty("physics")) : null,
+            behaving ? behaviours : null);
+    }
+
+    /// <summary>Configuração EXPERIMENTAL de uma criatura (LOTE-046-C); só criaturas a têm.</summary>
+    private static Behaviour ReadBehaviour(JsonElement item, string path, Kind kind)
+    {
+        if (kind != Kind.Creature)
+        {
+            throw Invalid(path);
+        }
+
+        Require(item, path, "profile", "perception", "attackRange", "patrol", "leash", "respawn");
+        long Value(string name, long minimum, long maximum) => Integer(item.GetProperty(name), $"{path}/{name}", minimum, maximum);
+        var profile = OneOf(item.GetProperty("profile"), $"{path}/profile", "passive", "reactive", "aggressive");
+        var behaviour = new Behaviour(
+            profile == "passive" ? Temper.Passive : profile == "reactive" ? Temper.Reactive : Temper.Aggressive,
+            Value("perception", 0, Behaviours.MaxPerception),
+            Value("attackRange", Behaviours.MinAttackRange, Behaviours.MaxAttackRange),
+            Value("patrol", 0, Behaviours.MaxLeash),
+            Value("leash", 0, Behaviours.MaxLeash),
+            Value("respawn", 0, Behaviours.MaxRespawn));
+        return behaviour.Patrol <= behaviour.Leash ? behaviour : throw Invalid($"{path}/patrol");
     }
 
     /// <summary>Geometria versionada do terreno (<c>rea.terrain 0.1.0</c>, EXPERIMENTAL), sem nada de apresentação.</summary>

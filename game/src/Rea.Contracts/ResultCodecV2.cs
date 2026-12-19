@@ -220,6 +220,9 @@ public static class ResultCodecV2
                 Head(writer, "defeated", e);
                 writer.WriteString("by", e.By);
                 break;
+            case Respawned e:
+                Head(writer, "respawned", e);
+                break;
             case Gained e:
                 Head(writer, "gained", e);
                 writer.WriteString("amount", Text(e.Amount));

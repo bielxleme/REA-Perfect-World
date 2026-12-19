@@ -26,7 +26,7 @@ internal sealed class SpatialHost
         (_scenario, _saves) = (scenario.ToArray(), saves);
         _session = SpatialSession.Start(_scenario);
         _definition = JsonNode.Parse(_session.Definition.Span)!;
-        Version = _session.Rules.Physics is null ? "0.3.0" : "0.4.0";
+        Version = ResultCodecV3.VersionOf(_session.Rules);
     }
 
     public byte[] Failure(long seq, string code, string path) => Session.Failure(seq, code, path, Version);
@@ -124,8 +124,13 @@ internal sealed class SpatialHost
                 }
             }
 
-            CreaturePolicy.Act(_session, command => events.AddRange(_session.Apply(command)));
-            _session.Tick();
+            // Com comportamento no Core (0.5.0) o host não decide nada; a política sintética fica para os cenários anteriores.
+            if (_session.Rules.Autonomy is null)
+            {
+                CreaturePolicy.Act(_session, command => events.AddRange(_session.Apply(command)));
+            }
+
+            events.AddRange(_session.Tick());
         }
 
         return Snapshot(seq, events, writer =>
@@ -219,7 +224,8 @@ internal sealed class SpatialHost
         }
 
         // Ler já reproduziu o segmento pelo Core; falta ser o mesmo cenário.
-        if (_session.Rules.Physics is not null && loaded.Session.Rules.Physics is null)
+        if ((_session.Rules.Physics is not null && loaded.Session.Rules.Physics is null)
+            || (_session.Rules.Autonomy is not null && loaded.Session.Rules.Autonomy is null))
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -241,7 +247,7 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = store.MigrateToTerrain(from, slot, _scenario);
+            var terrain = _session.Rules.Autonomy is null ? store.MigrateToTerrain(from, slot, _scenario) : store.MigrateToBehaviour(from, slot, _scenario);
             _session = terrain.Session;
             _revisions[slot] = terrain.Revision;
             return Snapshot(seq, [], writer => Session.Stored(writer, slot, terrain.Revision, null, from), true);
@@ -304,8 +310,12 @@ internal sealed class SpatialHost
         writer.WriteStartArray("entities");
         for (var i = 0; i < state.Combatants.Count; i++)
         {
-            var body = state.Bodies[i];
-            Session.Entity(writer, rules.Combat, state.Combatants[i], w => ResultCodecV3.Place(w, body, rules.Physics is not null));
+            var (body, index) = (state.Bodies[i], i);
+            Session.Entity(writer, rules.Combat, state.Combatants[i], w =>
+            {
+                ResultCodecV3.Place(w, body, rules.Physics is not null);
+                ResultCodecV3.Mind(w, rules, state, index);
+            });
         }
 
         writer.WriteEndArray();

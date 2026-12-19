@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using Rea.Core;
 using Rea.Core.Rpg;
 using Rea.Core.Spatial;
 using static Rea.Contracts.JsonRead;
@@ -18,7 +19,21 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-045-B: save de uma sessão 0.4.0 (terreno e física); guarda também <c>vz</c> e <c>grounded</c>.</summary>
     public const string VersionPhysics = "0.3.0";
+
+    /// <summary>LOTE-046-C: save de uma sessão 0.5.0; guarda também <c>mind</c>, o estado comportamental.</summary>
+    public const string VersionBehaviour = "0.4.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
+
+    /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
+    public static string VersionOf(SpatialRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+    }
+
+    /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
+    public static string? Declared(ReadOnlyMemory<byte> utf8) =>
+        new[] { Version, VersionPhysics, VersionBehaviour }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -32,7 +47,7 @@ public static class SaveCodecV2
         {
             writer.WriteStartObject();
             writer.WriteString("contract", SaveCodec.Contract);
-            writer.WriteString("version", session.Rules.Physics is null ? Version : VersionPhysics);
+            writer.WriteString("version", VersionOf(session.Rules));
             writer.WriteBoolean("synthetic", true);
             writer.WriteStartObject("formulas");
             writer.WriteString("formulas", session.Rules.Combat.Formulas.Id);
@@ -71,12 +86,8 @@ public static class SaveCodecV2
         return document.Length <= MaxBytes ? document : throw new SaveFormatException(false, "save exceeds the size limit");
     }
 
-    /// <summary>Verdadeiro se o documento é um <c>rea.save</c> desta versão.</summary>
-    public static bool Declares(ReadOnlyMemory<byte> utf8) =>
-        ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes);
-
-    /// <summary>Verdadeiro se o documento é um save do terreno (0.3.0).</summary>
-    public static bool DeclaresPhysics(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes);
+    /// <summary>Verdadeiro se o documento é um <c>rea.save</c> desta família.</summary>
+    public static bool Declares(ReadOnlyMemory<byte> utf8) => Declared(utf8) is not null;
 
     public static SpatialSession Read(ReadOnlyMemory<byte> utf8, IFormulaSet? formulas = null)
     {
@@ -115,9 +126,9 @@ public static class SaveCodecV2
         }
 
         var version = root.GetProperty("version").GetString();
-        if (version != Version && version != VersionPhysics)
+        if (version != Version && version != VersionPhysics && version != VersionBehaviour)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version} or {VersionPhysics})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics} or {VersionBehaviour})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -130,7 +141,7 @@ public static class SaveCodecV2
         }
 
         var start = SpatialSession.Start(Encoding.UTF8.GetBytes(root.GetProperty("scenario").GetRawText()), formulas);
-        Check((version == VersionPhysics) == (start.Rules.Physics is not null), "the save version does not match the scenario");
+        Check(version == VersionOf(start.Rules), "the save version does not match the scenario");
         var source = ReadSource(root.GetProperty("migratedFrom"));
         var segment = (int)Integer(root.GetProperty("segment"), "/segment", 0, int.MaxValue);
         // O primeiro segmento de uma sessão não migrada começa no cenário: uma origem diferente é recusada na comparação.
@@ -157,7 +168,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -177,11 +188,14 @@ public static class SaveCodecV2
         var ids = initial.Combatants.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         var combatants = new List<Combatant>(initial.Combatants.Count);
         var bodies = new List<Body>(initial.Combatants.Count);
+        var minds = start.Rules.Autonomy is null ? null : new List<Mind?>(initial.Combatants.Count);
+        string[] fields = minds is not null ? [.. PlacePhysics, "mind"] : start.Rules.Physics is null ? Place : PlacePhysics;
         for (var i = 0; i < initial.Combatants.Count; i++)
         {
             var path = $"/origin/entities/{i}";
             var entity = entities[i];
-            combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, initial.Combatants[i], ids, entity, path, start.Rules.Physics is null ? Place : PlacePhysics));
+            combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, initial.Combatants[i], ids, entity, path, fields));
+            minds?.Add(ReadMind(start.Rules.Autonomy!.Behaviours[i], combatants[i], entity.GetProperty("mind"), tick, $"{path}/mind"));
             long Value(string name, long minimum, long maximum) => Integer(entity.GetProperty(name), $"{path}/{name}", minimum, maximum);
             var speed = initial.Bodies[i].Speed;
             var body = new Body(
@@ -202,7 +216,29 @@ public static class SaveCodecV2
             bodies.Add(body);
         }
 
-        return new SpatialState(tick, random, combatants, bodies);
+        return new SpatialState(tick, random, combatants, bodies, minds);
+    }
+
+    /// <summary>Estado comportamental de uma origem, com os invariantes que ligam a ele a vida da entidade.</summary>
+    private static Mind? ReadMind(Behaviour? config, Combatant combatant, JsonElement item, long tick, string path)
+    {
+        if (config is null)
+        {
+            Check(item.ValueKind == JsonValueKind.Null, "an entity without behaviour has no mind");
+            return null;
+        }
+
+        Require(item, path, "profile", "mode", "until", "goalX", "goalY", "wayX", "wayY", "seen", "calm", "lastX", "lastY", "stalls");
+        Check(item.GetProperty("profile").ValueEquals(config.Profile.ToString().ToLowerInvariant()), "profile");
+        long Value(string name, long minimum, long maximum) => Integer(item.GetProperty(name), $"{path}/{name}", minimum, maximum);
+        var named = OneOf(item.GetProperty("mode"), $"{path}/mode", "idle", "patrol", "chase", "attack", "return", "defeated", "respawn");
+        var mode = Enum.Parse<Mode>(named, ignoreCase: true);
+        Check(combatant.Alive == (mode is not (Mode.Defeated or Mode.Respawn)), "mode does not match the life of the entity");
+        var far = (long)Simulation.MaxWorldSide * Motion.Unit;
+        var later = checked(tick + ScenarioCodecV3.MaxTicks);
+        return new Mind(mode, Value("until", 0, later), Value("goalX", -far, 2 * far), Value("goalY", -far, 2 * far),
+            Value("wayX", -far, 2 * far), Value("wayY", -far, 2 * far), Value("seen", 0, later), Value("calm", 0, later),
+            Value("lastX", 0, far), Value("lastY", 0, far), (int)Value("stalls", 0, int.MaxValue));
     }
 
     private static void State(Utf8JsonWriter writer, string name, SpatialRules rules, SpatialState state)

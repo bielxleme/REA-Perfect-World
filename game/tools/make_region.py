@@ -4,6 +4,8 @@ Uso: python -B game/tools/make_region.py [--check]
 
 Escreve em game/client:
   region-scenario.json  cenário rea.scenario 0.4.0 (Core): só superfícies de terreno e obstáculos, em inteiros.
+  region-behavior-scenario.json  o mesmo cenário em rea.scenario 0.5.0 (LOTE-046-C): cada criatura ganha o bloco `behavior`,
+                        com parâmetros EXPERIMENTAIS; o perfil é só configuração, independente do modelo visual.
   region-art.json       manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.
@@ -36,6 +38,9 @@ SEG_TOL = 0.08              # erro máximo da aproximação linear de cada faixa
 HERO = (12.0, 41.4)
 CAMP = (11.0, 46.0)
 CREATURES = {"slime-a": (27.5, 32.5), "slime-b": (44.0, 37.0), "golem": (25.0, 11.0)}
+# LOTE-046-C (EXPERIMENTAL): perfil; percepção, ataque, patrulha e perseguição em metros; ressurgimento em segundos.
+BEHAVIOUR = {"slime-a": ("passive", 6.0, 1.5, 4.0, 8.0, 15), "slime-b": ("reactive", 6.0, 1.5, 4.0, 10.0, 15),
+             "golem": ("aggressive", 8.0, 1.7, 3.0, 12.0, 30)}
 
 # Caminhos (m). Cada um é suavizado por Catmull-Rom; a altura do terreno é achatada ao longo deles.
 PATHS = {
@@ -478,6 +483,18 @@ def walk_commands(document, path_name="trilha-do-prado", jumps=(40, 130)):
     return sorted(commands, key=lambda c: c["tick"]), tick + 40
 
 
+def behaving(document):
+    """O cenário 0.5.0: o 0.4.0 com o comportamento de cada criatura. Nada mais muda, e a migração confere isso."""
+    copy = json.loads(json.dumps(document))
+    copy["version"] = "0.5.0"
+    for e in copy["entities"]:
+        if e["id"] in BEHAVIOUR:
+            profile, perception, attack, patrol, leash, respawn = BEHAVIOUR[e["id"]]
+            e["behavior"] = {"profile": profile, "perception": q(perception), "attackRange": q(attack), "patrol": q(patrol),
+                             "leash": q(leash), "respawn": respawn * 30}
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -493,13 +510,15 @@ def main():
         print("\n".join(problems[:40]))
         raise SystemExit(f"FAIL {len(problems)} problemas")
     if "--check" in sys.argv:
-        same = (CLIENT / "region-scenario.json").read_bytes() == scenario.encode() and (CLIENT / "region-art.json").read_bytes() == art.encode()
+        same = (CLIENT / "region-scenario.json").read_bytes() == scenario.encode() and (CLIENT / "region-art.json").read_bytes() == art.encode() \
+            and (CLIENT / "region-behavior-scenario.json").read_bytes() == behaving(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
         return
     (CLIENT / "region-scenario.json").write_text(scenario, encoding="utf-8", newline="\n")
     (CLIENT / "region-art.json").write_text(art, encoding="utf-8", newline="\n")
+    (CLIENT / "region-behavior-scenario.json").write_text(behaving(document), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -608,6 +608,29 @@
       "file": "invalid/v3-jump-is-not-there.json",
       "code": "SCHEMA",
       "layer": "schema"
+    },
+    {
+      "file": "valid/behaviour-fight.json"
+    },
+    {
+      "file": "invalid/v5-behaviour-on-a-character.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v5-attack-range-too-small.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v5-patrol-beyond-the-leash.json",
+      "code": "SCHEMA",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v5-command-to-a-creature.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
     }
   ]
 }

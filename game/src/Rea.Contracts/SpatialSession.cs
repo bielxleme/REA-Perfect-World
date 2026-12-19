@@ -71,7 +71,14 @@ public sealed class SpatialSession
         return events;
     }
 
-    public void Tick() => State = Field.Tick(Rules, State);
+    /// <summary>Fecha o tick; devolve o que as criaturas com comportamento fizeram (LOTE-046-C).</summary>
+    public IReadOnlyList<RpgEvent> Tick()
+    {
+        var events = new List<RpgEvent>();
+        State = Field.Advance(Rules, State, events);
+        _events.AddRange(events);
+        return events;
+    }
 
     /// <summary>Abre outro segmento se mais <paramref name="ticks"/> ticks e <paramref name="commands"/> comandos não couberem neste.</summary>
     public bool RollIfNeeded(int ticks, int commands)

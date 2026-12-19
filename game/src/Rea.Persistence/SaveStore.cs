@@ -120,6 +120,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-terrain",
             (payload, source) => SpatialMigration.ToTerrain(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.Version);
 
+    /// <summary>
+    /// LOTE-046-C: migração explícita de um save 0.3.0 (terreno) para um slot novo no cenário com comportamento
+    /// (<paramref name="target"/> é o 0.5.0). Mesmas garantias das anteriores; o backup se chama <c>pre-behavior</c>.
+    /// </summary>
+    public Migrated MigrateToBehaviour(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-behavior",
+            (payload, source) => SpatialMigration.ToBehaviour(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionPhysics);
+
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string sourceVersion)
     {
@@ -376,10 +384,9 @@ public sealed class SaveStore
 
     private static void RefuseOtherFormat(SqliteConnection connection, SqliteTransaction transaction, string slot, bool spatial, byte[]? next = null)
     {
-        // LOTE-045-B: o save do terreno (0.3.0) não entra por cima de um slot do espaço plano (0.2.0), nem o contrário.
+        // LOTE-045-B e 046-C: cada slot guarda uma só versão espacial (plano, terreno ou comportamento).
         if (next is not null && Read(connection, transaction, slot, 1) is [var held] && Hash(held.Payload) == held.Hash
-            && SaveCodecV2.Declares(held.Payload) && SaveCodecV2.Declares(next)
-            && SaveCodecV2.DeclaresPhysics(held.Payload) != SaveCodecV2.DeclaresPhysics(next))
+            && SaveCodecV2.Declared(held.Payload) is { } kept && SaveCodecV2.Declared(next) is { } coming && kept != coming)
         {
             throw new SaveException(SaveError.Incompatible, $"slot {slot} holds another save format");
         }

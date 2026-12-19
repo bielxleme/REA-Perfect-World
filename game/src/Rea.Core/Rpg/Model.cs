@@ -159,6 +159,9 @@ public sealed record Spent(long Tick, string EntityId, string SkillId, long Cost
 
 public sealed record Defeated(long Tick, string EntityId, string By) : RpgEvent(Tick, EntityId);
 
+/// <summary>LOTE-046-C: a criatura voltou à origem com vida e energia cheias (só no espaço com comportamento).</summary>
+public sealed record Respawned(long Tick, string EntityId) : RpgEvent(Tick, EntityId);
+
 public sealed record Gained(long Tick, string EntityId, BigInteger Amount, BigInteger Total) : RpgEvent(Tick, EntityId);
 
 public sealed record LeveledUp(long Tick, string EntityId, BigInteger Level) : RpgEvent(Tick, EntityId);

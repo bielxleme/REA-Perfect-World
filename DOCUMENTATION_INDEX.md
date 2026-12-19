@@ -229,6 +229,7 @@
 - [Consolidação LOTE-045-C (primeira região explorável; aceite humano geral com ressalvas)](history/LOT-045-C-CONSOLIDATION.md)
 - [Consolidação LOTE-046-A (personagem humanoide animado; aceite humano com ressalvas)](history/LOT-046-A-CONSOLIDATION.md)
 - [Consolidação LOTE-046-B (arquitetura visual de criaturas; aceite humano com ressalvas)](history/LOT-046-B-CONSOLIDATION.md)
+- [Consolidação LOTE-046-C (comportamento autônomo das criaturas; aceite humano pendente)](history/LOT-046-C-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)

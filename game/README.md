@@ -48,7 +48,7 @@ Se o restore falhar com acesso a soquete proibido, o firewall do host está bloq
 
 ## Contratos
 
-Mudança incompatível cria nova versão de schema; as anteriores são preservadas. O executável escolhe pela `version` declarada: `0.4.0` é o terreno (LOTE-045-B: `terrain`, `physics`, comando `jump`; save `0.3.0`), `0.3.0` é o espaço contínuo (LOTE-045-A, até 4 MiB), `0.2.0` segue o contrato B2; todo o resto, o `0.1.0`. `integer` segue o JSON Schema (`1.0` é aceito) e é lido do texto, sem arredondamento: `1.0000000000000000000000000000001` e `1e-400` são recusados. Nível, XP e recompensa (`0.2.0`) são texto decimal de precisão arbitrária. Chaves duplicadas, comentários, vírgula final, `NaN` e documentos acima de 1 MiB são recusados.
+Mudança incompatível cria nova versão de schema; as anteriores são preservadas. O executável escolhe pela `version` declarada: `0.5.0` acrescenta o comportamento das criaturas (LOTE-046-C: `behavior`; save `0.4.0`), `0.4.0` é o terreno (LOTE-045-B: `terrain`, `physics`, comando `jump`; save `0.3.0`), `0.3.0` é o espaço contínuo (LOTE-045-A, até 4 MiB), `0.2.0` segue o contrato B2; todo o resto, o `0.1.0`. `integer` segue o JSON Schema (`1.0` é aceito) e é lido do texto, sem arredondamento: `1.0000000000000000000000000000001` e `1e-400` são recusados. Nível, XP e recompensa (`0.2.0`) são texto decimal de precisão arbitrária. Chaves duplicadas, comentários, vírgula final, `NaN` e documentos acima de 1 MiB são recusados.
 
 ## Simulation Lab (B4)
 
@@ -75,6 +75,8 @@ python -B game/tools/contained.py <godot.exe> --path game/client
 `contained.py` aplica o perfil Econômico e encerra o jogo após 900 s. Teclas: WASD/setas mover, Tab ou clique escolher alvo, Espaço atacar, 1–3 habilidades, F equipar, G tirar arma, C consumir, R reiniciar, Esc sair; roda do mouse aproxima. A aparência muda em `client/appearance.json` sem afetar regras (ou `-- --appearance <arquivo>`).
 
 Criaturas (LOTE-046-B): as criaturas do Vale usam `client/creature_base.gd` (repouso, locomoção, ataque, dano, derrota, transições) e as categorias `creature_amorph.gd`, `creature_quadruped.gd` e `creature_humanoid.gd`; a aparência por id (categoria, escala, cores, proporções) vem de `client/creature-looks.json`, que não é contrato do Core. As animações só reagem ao estado e aos eventos `damaged`/`defeated`; a suíte `creatures` (`--suite creatures`, com `--fight` para a luta real e `--saves`) está na CI. Aceite humano pendente; ver `history/LOT-046-B-CONSOLIDATION.md`.
+
+Comportamento das criaturas (LOTE-046-C): `res://region.tscn` usa `client/region-behavior-scenario.json` (`rea.scenario 0.5.0`, gerado por `tools/make_region.py`): `slime-a` passivo, `slime-b` reativo e `golem` agressivo, configuráveis em `behavior` (parâmetros `EXPERIMENTAL`). Tudo é decidido no Core; o cliente só mostra. O save vai para o slot `valley`; F7 migra o save anterior do slot `region`, com cópia de segurança. Testes: `tools/test_behaviour.py`, o validador `tools/validate_behaviour.py` e a suíte Godot `behaviour`. Registro: [LOTE-046-C](../history/LOT-046-C-CONSOLIDATION.md).
 
 Personagem humanoide (LOTE-046-A): na região, o herói é o modelo `client/humanoid.gd` (originais e procedurais; 17 juntas, pontos de associação, repouso/caminhada/corrida/salto/queda). Só apresentação: lê o estado do Core e a velocidade visual; corrida não é mecânica; `region.gd` tem `swap_model(script)` e o contrato do modelo está no cabeçalho de `humanoid.gd`. Suíte Godot `humanoid` na CI. Registro: [LOTE-046-A](../history/LOT-046-A-CONSOLIDATION.md).
 

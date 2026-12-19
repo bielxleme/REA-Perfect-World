@@ -1,11 +1,16 @@
 extends "res://terrain.gd"
 # Cliente da região explorável (LOTE-045-C, EXPERIMENTAL): o mesmo cliente do terreno (previsão, câmera, salto, combate,
-# saves) sobre o cenário "Vale dos Primeiros Passos" (region-scenario.json, contrato 0.4.0 sem alteração). Só muda a
+# saves) sobre o cenário "Vale dos Primeiros Passos". LOTE-046-C: por padrão region-behavior-scenario.json (0.5.0, com o
+# comportamento das criaturas decidido no Core); region-scenario.json (0.4.0) continua para as suítes anteriores. Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://creature_autoplay.gd")   # estende humanoid_autoplay.gd e region_autoplay.gd; acrescenta creatures
+const RegionAutoplay := preload("res://behaviour_autoplay.gd")   # estende creature, humanoid e region_autoplay; acrescenta behaviour
+const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
+const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
+	"defeated": "derrotada", "respawn": "ressurgindo"}
+const MOOD_DROP := 0.22            # m: a linha de perfil e estado, logo abaixo do nome
 const Humanoid := preload("res://humanoid.gd")
 const TICKS_PER_SECOND := 30.0     # a mesma cadência do Core, para converter vz (unidades por tick) em m/s
 const MODEL_TAG_HEIGHT := 2.05     # o nome fica acima da cabeça do humanoide
@@ -31,7 +36,7 @@ const SLOPE_LIMIT := 0.35
 var creature_scripts: Dictionary = CREATURE_CATEGORIES.duplicate()   # categoria -> script; substituível
 var creature_looks := {}
 var corpses: Array = []
-var creature_stats := {"installed": 0, "attack": 0, "hurt": 0, "defeat": 0, "corpses": 0, "revived": 0}
+var creature_stats := {"installed": 0, "attack": 0, "hurt": 0, "defeat": 0, "corpses": 0, "revived": 0, "respawned": 0}
 var _looks_loaded := false
 
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
@@ -40,10 +45,27 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-scenario.json"
+	default_scenario = "res://region-behavior-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
+
+# O cenário decide o contrato. Com comportamento (0.5.0) o save vai para "valley" e F7 migra o de "region" (LOTE-046-C).
+func reconnect(fault := "") -> bool:
+	bridge.version = String(_read_json(scenario).get("version", "0.4.0"))
+	if bridge.version == "0.5.0":
+		if not options.has("slot"):
+			slot = "valley"
+		if not options.has("legacy-slot"):
+			legacy_slot = "region"
+	return super(fault)
+
+# No Vale o save que o F7 converte não é o da grade: o texto herdado diz só "anterior".
+func _help_text() -> String:
+	return super().replace("save do espaço plano (slot field)", "o save anterior")
+
+func _note(text: String) -> void:
+	super(text.replace("save da grade", "save anterior"))
 
 # O céu, a luz e o piso vêm do tema, depois que o terreno chega (ver _build_terrain).
 func _build_scenery(_width: int, _height: int) -> void:
@@ -200,11 +222,30 @@ func _animate_creature(id: String, view: Dictionary, delta: float) -> void:
 		raw = moved.length() / delta if moved.length() < 1.5 else 0.0
 		if moved.length() > 0.004 and moved.length() < 1.5:
 			view["model_yaw_goal"] = atan2(moved.x, moved.y)
+	var mind: Variant = e.get("mind")
+	if mind is Dictionary:
+		if mind["mode"] == "attack":   # parada, golpeando: encara o alvo como o Core a orientou
+			var angle := Prediction.angle_of(int(e["heading"]))
+			view["model_yaw_goal"] = atan2(cos(angle), sin(angle))
+		_show_mood(view, mind)
 	view["model_last"] = at
 	view["model_speed"] = lerpf(view["model_speed"], raw, 1.0 - exp(-SPEED_SMOOTHING * delta))
 	view["model_yaw"] = lerp_angle(view["model_yaw"], view["model_yaw_goal"], 1.0 - exp(-10.0 * delta))
 	model.root.rotation.y = view["model_yaw"]
 	model.drive({"speed": view["model_speed"]}, delta)
+
+# Perfil e estado que o Core informou, numa linha sob o nome (o texto do nome não muda). Só mostra; nenhuma regra.
+func _show_mood(view: Dictionary, mind: Dictionary) -> void:
+	var tag: Label3D = view["tag"]
+	var mood: Label3D = view.get("mood")
+	if mood == null:
+		mood = tag.duplicate() as Label3D
+		mood.position = Vector3(0.0, -MOOD_DROP, 0.0)
+		tag.add_child(mood)
+		view["mood"] = mood
+	mood.text = "%s · %s" % [PROFILE_NAMES.get(mind["profile"], mind["profile"]), MODE_NAMES.get(mind["mode"], mind["mode"])]
+	mood.pixel_size = tag.pixel_size * 0.8
+	mood.modulate.a = tag.modulate.a
 
 # Cada evento do Core, antes do tratamento de sempre: as criaturas reagem; nada do que acontece aqui volta para o Core.
 func _event(event: Dictionary) -> void:
@@ -226,6 +267,13 @@ func _event(event: Dictionary) -> void:
 			var view: Variant = views.get(event["entity"])
 			if view != null and view.has("creature"):
 				_spawn_corpse(view)
+		"respawned":   # ressurge já na origem: a vista não desliza do lugar da derrota até lá
+			var view: Variant = views.get(event["entity"])
+			if view != null:
+				view["node"].position = view["goal"]
+				view["model_last"] = null
+				creature_stats["respawned"] += 1
+				_note("%s ressurgiu" % event["entity"])
 
 # A derrota: o nó da criatura some (o Core a deu como morta), mas o modelo continua numa peça à parte até terminar de cair.
 func _spawn_corpse(view: Dictionary) -> void:

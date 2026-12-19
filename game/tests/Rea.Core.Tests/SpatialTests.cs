@@ -325,7 +325,7 @@ public sealed class SpatialTests
         }
 
         var newer = JsonNode.Parse(document)!;
-        newer["version"] = "0.4.0";
+        newer["version"] = "0.5.0"; // 0.4.0 passou a existir no LOTE-046-C
         Assert.True(Assert.Throws<SaveFormatException>(() => SaveCodecV2.Read(Encoding.UTF8.GetBytes(newer.ToJsonString()))).Incompatible);
         // Um leitor antigo não confunde o formato novo com um save estragado.
         Assert.True(Assert.Throws<SaveFormatException>(() => SaveCodec.Read(document)).Incompatible);

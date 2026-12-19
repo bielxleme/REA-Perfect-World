@@ -17,7 +17,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-045-B: com terreno e física, o resultado é 0.4.0 e traz <c>vz</c> e <c>grounded</c>.</summary>
     public const string VersionPhysics = "0.4.0";
 
-    public static string VersionOf(SpatialRules rules) => rules.Physics is null ? Version : VersionPhysics;
+    /// <summary>LOTE-046-C: o 0.4.0 mais <c>mind</c> em cada entidade e o evento <c>respawned</c>.</summary>
+    public const string VersionBehaviour = "0.5.0";
+
+    public static string VersionOf(SpatialRules rules) =>
+        rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -62,7 +66,42 @@ public static class ResultCodecV3
 
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
-    private static string Declared(ReadOnlyMemory<byte> scenario) => ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionPhysics, ScenarioCodecV3.MaxBytes) ? VersionPhysics : Version;
+    private static string Declared(ReadOnlyMemory<byte> scenario) =>
+        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionBehaviour, ScenarioCodecV3.MaxBytes) ? VersionBehaviour
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionPhysics, ScenarioCodecV3.MaxBytes) ? VersionPhysics : Version;
+
+    /// <summary>LOTE-046-C: o comportamento de uma entidade no 0.5.0 (nulo para quem não tem).</summary>
+    public static void Mind(Utf8JsonWriter writer, SpatialRules rules, SpatialState state, int index)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        if (rules.Autonomy is not { } autonomy)
+        {
+            return;
+        }
+
+        if (autonomy.Behaviours[index] is not { } config || state.Minds![index] is not { } mind)
+        {
+            writer.WriteNull("mind");
+            return;
+        }
+
+        writer.WriteStartObject("mind");
+        writer.WriteString("profile", config.Profile.ToString().ToLowerInvariant());
+        writer.WriteString("mode", mind.Mode.ToString().ToLowerInvariant());
+        writer.WriteNumber("until", mind.Until);
+        writer.WriteNumber("goalX", mind.GoalX);
+        writer.WriteNumber("goalY", mind.GoalY);
+        writer.WriteNumber("wayX", mind.WayX);
+        writer.WriteNumber("wayY", mind.WayY);
+        writer.WriteNumber("seen", mind.Seen);
+        writer.WriteNumber("calm", mind.Calm);
+        writer.WriteNumber("lastX", mind.LastX);
+        writer.WriteNumber("lastY", mind.LastY);
+        writer.WriteNumber("stalls", mind.Stalls);
+        writer.WriteEndObject();
+    }
 
     /// <summary>Os campos espaciais de uma entidade, no lugar do <c>x</c>/<c>y</c> da grade.</summary>
     public static void Place(Utf8JsonWriter writer, Body body, bool physics = false)
@@ -91,8 +130,12 @@ public static class ResultCodecV3
         writer.WriteStartArray("entities");
         for (var i = 0; i < state.Combatants.Count; i++)
         {
-            var body = state.Bodies[i];
-            ResultCodecV2.Entity(writer, state.Combatants[i], Battle.Derive(rules.Combat, state.Combatants[i], "/entities"), w => Place(w, body, rules.Physics is not null));
+            var (body, index) = (state.Bodies[i], i);
+            ResultCodecV2.Entity(writer, state.Combatants[i], Battle.Derive(rules.Combat, state.Combatants[i], "/entities"), w =>
+            {
+                Place(w, body, rules.Physics is not null);
+                Mind(w, rules, state, index);
+            });
         }
 
         writer.WriteEndArray();

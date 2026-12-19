@@ -163,8 +163,48 @@ public static class Field
         }
 
         // X e Y do combatente são da grade; no espaço contínuo só o Body vale, e eles ficam zerados.
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics),
-            new SpatialState(0, start.Random, [.. start.Combatants.Select(c => c with { X = 0, Y = 0 })], [.. start.Combatants.Select(c => bodies[c.Id])]));
+        Combatant[] combatants = [.. start.Combatants.Select(c => c with { X = 0, Y = 0 })];
+        Body[] ordered = [.. start.Combatants.Select(c => bodies[c.Id])];
+        var (autonomy, minds) = scenario.Behaviours is null ? (null, null) : Autonomous(scenario, combatants, ordered);
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy),
+            new SpatialState(0, start.Random, combatants, ordered, minds));
+    }
+
+    /// <summary>LOTE-046-C: configurações e origens na ordem do estado; o comportamento exige o terreno do 0.4.0.</summary>
+    private static (Autonomy?, Mind?[]?) Autonomous(SpatialScenario scenario, Combatant[] combatants, Body[] bodies)
+    {
+        var declared = scenario.Behaviours!;
+        if (scenario.Physics is null || declared.Count != scenario.Combat.Entities.Count)
+        {
+            throw new ArgumentException("behaviour needs terrain and one entry per entity", nameof(scenario));
+        }
+
+        var byId = new Dictionary<string, Behaviour?>(StringComparer.Ordinal);
+        for (var index = 0; index < declared.Count; index++)
+        {
+            var entity = scenario.Combat.Entities[index];
+            if (declared[index] is { } behaviour && (entity.Kind != Kind.Creature || !Behaviours.Valid(behaviour)))
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/entities/{index}/behavior");
+            }
+
+            byId.Add(entity.Id, declared[index]);
+        }
+
+        for (var index = 0; index < scenario.Commands.Count; index++)
+        {
+            // Quem decide por uma criatura com comportamento é só o Core.
+            if (byId.GetValueOrDefault(scenario.Commands[index].Command.EntityId) is not null)
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/commands/{index}/entity");
+            }
+        }
+
+        Behaviour?[] behaviours = [.. combatants.Select(c => byId[c.Id])];
+        Mind?[] minds = [.. behaviours.Select((b, i) => b is null
+            ? null
+            : Behaviours.Start(bodies[i].X, bodies[i].Y, Behaviours.IdleTicks + ((long)Behaviours.IdleStagger * i)))];
+        return (new Autonomy(behaviours, [.. bodies.Select(b => (b.X, b.Y))]), minds);
     }
 
     /// <summary>
@@ -185,7 +225,7 @@ public static class Field
                 events.AddRange(produced);
             }
 
-            state = Tick(rules, state);
+            state = Advance(rules, state, events);
         }
 
         return next == commands.Count ? state : throw Fail(RpgError.InvalidTick, $"/commands/{next}/tick");
@@ -278,7 +318,16 @@ public static class Field
             }
         }
 
-        return (new SpatialState(state.Tick, after.Random, after.Combatants, bodies), events);
+        return Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, events);
+    }
+
+    /// <summary>O resto do tick, depois dos comandos: decisões das criaturas (LOTE-046-C) e movimento.</summary>
+    public static SpatialState Advance(SpatialRules rules, SpatialState state, List<RpgEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        var (decided, produced) = Behaviours.Think(rules, state);
+        events.AddRange(produced);
+        return Tick(rules, decided);
     }
 
     /// <summary>Fecha o tick: move todos os que andam e avança o contador.</summary>

@@ -126,6 +126,63 @@ public static class SpatialMigration
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, rules, origin, origin, 0, source, [], []);
     }
 
+    /// <summary>
+    /// LOTE-046-C: leva uma sessão do terreno (0.4.0) para o mesmo cenário com comportamento (<paramref name="target"/>,
+    /// 0.5.0). Posições, vida, XP, itens e gerador não mudam; o tick volta a 0. Criatura com comportamento perde o alvo
+    /// e para: viva perto da origem repousa, longe dela volta; derrotada começa a contagem do ressurgimento.
+    /// </summary>
+    public static SpatialSession ToBehaviour(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Physics is null)
+        {
+            throw new ContractViolation("SAVE_NEEDS_TERRAIN", "/scenario");
+        }
+
+        if (old.Rules.Autonomy is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_BEHAVING", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        var plain = JsonNode.Parse(start.Definition.Span)!.AsObject();
+        foreach (var entity in plain["entities"]!.AsArray())
+        {
+            entity!.AsObject().Remove("behavior");
+        }
+
+        plain["version"] = ScenarioCodecV3.VersionPhysics;
+        if (start.Rules.Autonomy is not { } autonomy || !JsonNode.DeepEquals(plain, JsonNode.Parse(old.Definition.Span)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var tick = old.State.Tick;
+        Combatant[] combatants = [.. old.State.Combatants];
+        Body[] bodies = [.. old.State.Bodies.Select(b => b with { ReadyAt = Math.Max(0, b.ReadyAt - tick) })];
+        var minds = new Mind?[bodies.Length];
+        for (var i = 0; i < bodies.Length; i++)
+        {
+            if (autonomy.Behaviours[i] is not { } config)
+            {
+                continue;
+            }
+
+            combatants[i] = combatants[i] with { Target = null };
+            var (body, home) = (bodies[i] with { Moving = false }, autonomy.Homes[i]);
+            bodies[i] = body;
+            var away = Math.Abs(body.X - home.X) > Behaviours.ArriveDistance || Math.Abs(body.Y - home.Y) > Behaviours.ArriveDistance;
+            minds[i] = !combatants[i].Alive
+                ? Behaviours.Start(body.X, body.Y, config.Respawn) with { Mode = Mode.Defeated }
+                : away
+                    ? Behaviours.Start(body.X, body.Y, 0) with { Mode = Mode.Return, GoalX = home.X, GoalY = home.Y }
+                    : Behaviours.Start(body.X, body.Y, Behaviours.IdleTicks + ((long)Behaviours.IdleStagger * i));
+        }
+
+        var origin = new SpatialState(0, old.State.Random, combatants, bodies, minds);
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
+    }
+
     public static long Center(long cell) => checked((cell * Motion.Unit) + Motion.Edge);
 
     /// <summary>Coordenada já validada; o texto pode ser "1.0" ou "10e-1".</summary>

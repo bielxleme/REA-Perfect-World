@@ -95,6 +95,7 @@ def main():
     v2(add)
     v3(add)
     v4(add)
+    v5(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -409,6 +410,36 @@ def v4(add):
         add(name, terrained(edit), code, "semantic")
     # jump no 0.3.0 não existe
     add("v3-jump-is-not-there", field(lambda d: d["commands"].append(at(399, "jump"))), "SCHEMA", "schema")
+
+
+def behaving(edit=lambda d: None):
+    """LOTE-046-C: o pátio do 0.4.0 com slime-a agressivo e slime-b reativo (e mais resistente, para sobreviver ao raio)."""
+    def change(document):
+        document["version"] = "0.5.0"
+        for index, profile in ((1, "aggressive"), (2, "reactive")):
+            document["entities"][index]["behavior"] = {"profile": profile, "perception": 6 * M, "attackRange": 1_500_000,
+                                                       "patrol": 1 * M, "leash": 8 * M, "respawn": 150}
+        document["entities"][2]["attributes"]["vitality"] = 30
+        edit(document)
+
+    fight = [at(0, "target", target="slime-a"), at(45, "cast", skill="bolt"), at(60, "steer", heading=0), at(90, "stop"),
+             at(300, "target", target="slime-a"), at(301, "cast", skill="bolt"), at(330, "steer", heading=64), at(360, "stop"),
+             at(420, "target", target="slime-b"), at(421, "cast", skill="bolt"), at(430, "steer", heading=128), at(520, "stop")]
+
+    def both(document):
+        document.update(ticks=900, commands=fight)
+        change(document)
+
+    return terrained(both)
+
+
+def v5(add):
+    add("behaviour-fight", behaving())
+    add("v5-behaviour-on-a-character", behaving(lambda d: d["entities"][0].update(behavior=dict(d["entities"][1]["behavior"]))), "SCHEMA", "schema")
+    add("v5-attack-range-too-small", behaving(lambda d: d["entities"][1]["behavior"].update(attackRange=899_999)), "SCHEMA", "schema")
+    add("v5-patrol-beyond-the-leash", behaving(lambda d: d["entities"][1]["behavior"].update(patrol=9 * M)), "SCHEMA", "semantic")
+    add("v5-command-to-a-creature", behaving(lambda d: d.update(ticks=1, commands=[{"tick": 0, "type": "stop", "entity": "slime-a"}])),
+        "INVALID_DEFINITION", "semantic")
 
 
 def demo():

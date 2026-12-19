@@ -30,7 +30,7 @@ public sealed record Terrain(string Id, string Version, long Base, IReadOnlyList
 public sealed record Physics(long Gravity, long JumpSpeed, long MaxFall, long StepUp, long StepDown, long Radius, long MaxGradient);
 
 /// <summary><see cref="Terrain"/> e <see cref="Physics"/> só existem nos cenários 0.4.0; sem eles vale o LOTE-045-A, inalterado.</summary>
-public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null);
+public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null, Autonomy? Autonomy = null);
 
 /// <summary>
 /// Posição e intenção de uma entidade. <see cref="RestX"/> e <see cref="RestY"/> guardam a fração de unidade ainda
@@ -50,8 +50,11 @@ public sealed record Body(
     long Vz = 0,
     bool Grounded = true);
 
-/// <summary>Estado completo entre dois ticks; <see cref="Bodies"/> segue a ordem de <see cref="Combatants"/>.</summary>
-public sealed record SpatialState(long Tick, ulong Random, IReadOnlyList<Combatant> Combatants, IReadOnlyList<Body> Bodies);
+/// <summary>
+/// Estado completo entre dois ticks; <see cref="Bodies"/> segue a ordem de <see cref="Combatants"/>. <see cref="Minds"/>
+/// (LOTE-046-C, só no 0.5.0) segue a mesma ordem, com nulo em quem não tem comportamento.
+/// </summary>
+public sealed record SpatialState(long Tick, ulong Random, IReadOnlyList<Combatant> Combatants, IReadOnlyList<Body> Bodies, IReadOnlyList<Mind?>? Minds = null);
 
 /// <summary>Posição inicial e velocidade (unidades por segundo) de uma entidade do cenário.</summary>
 public sealed record BodySpec(long X, long Y, long Speed);
@@ -75,4 +78,5 @@ public sealed record SpatialScenario(
     long Ticks,
     IReadOnlyList<TimedCommand> Commands,
     Terrain? Terrain = null,
-    Physics? Physics = null);
+    Physics? Physics = null,
+    IReadOnlyList<Behaviour?>? Behaviours = null);

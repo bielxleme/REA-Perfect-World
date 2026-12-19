@@ -95,7 +95,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk"):  # contratos 0.1.0, 0.2.0, 0.3.0 e 0.4.0 (e a região do 045-C)
+        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight"):  # contratos 0.1.0 a 0.5.0 (e a região do 045-C)
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -129,6 +129,10 @@ def main():
         region = temp / "region"
         step("region-end-to-end", [python, "-I", "-B", "tools/test_region.py", dotnet, region])
         results += [region / "region-result.json", region / "region-saves.db"]
+        # LOTE-046-C: comportamento das criaturas no Core (protocolo 0.5.0), replay, saves no meio dos estados, migração, carga.
+        behaviour = temp / "behaviour"
+        step("behaviour-end-to-end", [python, "-I", "-B", "tools/test_behaviour.py", dotnet, behaviour])
+        results += [behaviour / "behaviour-result.json", behaviour / "behaviour-saves.db", behaviour / "behaviour-migration.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -153,7 +157,9 @@ def main():
             step("terrain-godot-check", [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain, "--godot"])
             # LOTE-045-C: o cliente da região (res://region.tscn): desenho = terreno do Core = colisão da câmera, orçamento,
             # percurso, câmera, salto, 10.000 ticks contra o Core; saves pela interface no slot da região.
-            region_gui = ["--suite", "region-persistence", "--saves", region / "region-gui.db"]
+            # O cenário 0.4.0 é pedido explicitamente: o padrão da cena passou a ser o de comportamento (LOTE-046-C).
+            region_gui = ["--suite", "region-persistence", "--saves", region / "region-gui.db",
+                          "--scenario", GAME / "client" / "region-scenario.json"]
             for name, extra in (("region", ["--suite", "region", "--scenario", region / "region-static-scenario.json", "--static", "1"]),
                                 ("humanoid", ["--suite", "humanoid", "--scenario", region / "region-static-scenario.json", "--static", "1", "--random-ticks", "3000"]),
                                 ("creatures", ["--suite", "creatures", "--scenario", region / "region-fight-scenario.json", "--static", "1", "--fight", "1",
@@ -162,6 +168,10 @@ def main():
                 step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
                                        "--report", region / f"godot-{name}.json", *extra])
             step("region-godot-check", [python, "-I", "-B", "tools/test_region.py", dotnet, region, "--godot"])
+            step("godot-behaviour", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                     "--report", behaviour / "godot-behaviour.json", "--suite", "behaviour",
+                                     "--saves", behaviour / "behaviour-gui.db"])
+            results.append(behaviour / "behaviour-gui.db")
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

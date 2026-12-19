@@ -1,8 +1,8 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.67-lot046b (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.68-lot046c (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
-**Atualizado em:** 18/12/2026
+**Atualizado em:** 19/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
 ### Cabeçalho histórico (LOTE-020)
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-046-C — comportamento autônomo das criaturas (19/12/2026, documentação `0.1.68-lot046c`)
+
+`AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Comportamento determinístico e configurável decidido no Game Core (`SRC-064`), com três perfis no Vale; cenário/resultado/protocolo `0.5.0`, save `0.4.0` e migração com backup; parâmetros `EXPERIMENTAL`. Combate, XP e recompensas inalterados. Os ataques do jogador ainda não consideram obstáculos. Pendências do 046-B preservadas, inclusive `godot-robustness` (`UNVERIFIED / CAUSE_UNKNOWN`). Registro: [LOT-046-C](history/LOT-046-C-CONSOLIDATION.md).
 
 ## LOTE-046-B — arquitetura visual de criaturas (19/12/2026, documentação `0.1.67-lot046b`)
 

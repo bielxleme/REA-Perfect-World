@@ -32,7 +32,8 @@ MAX_DIGITS = 400  # muito além de Int64 (19 dígitos); acima disso o valor só 
 SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
            "0.2.0": ("scenario-0.2.schema.json", "result-0.2.schema.json"),
            "0.3.0": ("scenario-0.3.schema.json", "result-0.3.schema.json"),
-           "0.4.0": ("scenario-0.4.schema.json", "result-0.4.schema.json")}
+           "0.4.0": ("scenario-0.4.schema.json", "result-0.4.schema.json"),
+           "0.5.0": ("scenario-0.5.schema.json", "result-0.5.schema.json")}
 
 
 def no_remote(uri):
@@ -107,7 +108,8 @@ def save_validator():
     """Validador de cada versão de rea.save."""
     return {"0.1.0": validator("save-0.1.schema.json", ("scenario-0.2.schema.json", "result-0.2.schema.json")),
             "0.2.0": validator("save-0.2.schema.json", ("scenario-0.3.schema.json", "result-0.3.schema.json")),
-            "0.3.0": validator("save-0.3.schema.json", ("scenario-0.4.schema.json", "result-0.4.schema.json"))}
+            "0.3.0": validator("save-0.3.schema.json", ("scenario-0.4.schema.json", "result-0.4.schema.json")),
+            "0.4.0": validator("save-0.4.schema.json", ("scenario-0.5.schema.json", "result-0.5.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -141,7 +143,7 @@ def check_save_file(path, schema):
         if version not in schema or not schema[version].is_valid(document):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
-        if version in ("0.2.0", "0.3.0"):
+        if version in ("0.2.0", "0.3.0", "0.4.0"):
             found, counted = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
             checks += counted
@@ -239,7 +241,7 @@ class Random:
 def start_bodies(scenario):
     physics = scenario.get("physics")
     bodies = {e["id"]: dict(x=e["x"], y=e["y"], z=0, restX=0, restY=0, heading=0, moving=False, speed=e["speed"], readyAt=0)
-              for e in scenario["entities"]}
+              for e in sorted(scenario["entities"], key=lambda e: e["id"])}  # o Core ordena por id
     if physics:
         for body in bodies.values():
             body.update(z=support(scenario["terrain"], physics, body["x"], body["y"]), vz=0, grounded=True)
@@ -366,9 +368,25 @@ def step_physics(scenario, bodies, alive, name):
             body.update(z=max(target, under), vz=vz)
 
 
-def replay_motion(scenario, bodies, tick, random, commands, until, events, alive=None):
+def autonomy_of(scenario, bodies, random, state=None):
+    """LOTE-046-C: o comportamento das criaturas de um cenário 0.5.0, do início ou de uma origem gravada; senão, None."""
+    if not any("behavior" in e for e in scenario["entities"]):
+        return None
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import validate_behaviour
+    if state is None:
+        return validate_behaviour.Autonomy(scenario, bodies, set(bodies), Random(random))
+    return validate_behaviour.Autonomy(scenario, bodies, {e["id"] for e in state["entities"] if e["alive"]}, Random(random),
+                                       {e["id"]: e["mind"] for e in state["entities"]}, {e["id"]: e["target"] for e in state["entities"]})
+
+
+def replay_motion(scenario, bodies, tick, random, commands, until, events, alive=None, auto=None):
     """Posições, direções, intervalos e gerador no tick ``until``; as mortes vêm dos eventos do resultado."""
     problems, random = [], Random(random)
+    chosen = {(e["tick"], e["entity"]): e["target"] for e in events if e["type"] == "targeted"}
+    if auto:
+        auto.random, alive = random, auto.alive
+        auto.load(events)
     settings, world = scenario["simulation"], scenario["world"]
     ranges = {s["id"]: s["range"] for s in scenario["skills"] if s["kind"] == "damage"}
     deaths, hits = {}, {}
@@ -395,7 +413,10 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events, alive
                 body.update(vz=physics["jumpSpeed"], grounded=False)
             elif kind == "wander":
                 body.update(heading=random.below(256), moving=True)
-            elif kind not in ("target", "target-nearest"):
+            elif kind in ("target", "target-nearest"):
+                if auto:
+                    auto.targets[name] = command.get("target") or chosen[tick + 1, name]
+            else:
                 if tick < body["readyAt"]:
                     problems.append(f"{name} acted at {tick}, before {body['readyAt']}")
                 body["readyAt"] = tick + settings["recovery"]
@@ -406,9 +427,14 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events, alive
                     limit = reach * UNIT + settings["reach"]
                     if sum((body[axis] - target[axis]) ** 2 for axis in "xyz") > limit ** 2:
                         problems.append(f"{name} hit out of range at {tick}")
-                    for dead in deaths.get(tick + 1, ()):
-                        bodies[dead]["moving"] = False
-                        alive.discard(dead)
+                    if auto:
+                        auto.after_hit(tick, name, hits[tick + 1, name])
+                    else:
+                        for dead in deaths.get(tick + 1, ()):
+                            bodies[dead]["moving"] = False
+                            alive.discard(dead)
+        if auto:
+            auto.think(tick)
         if physics:
             for name in bodies:
                 step_physics(scenario, bodies, alive, name)
@@ -441,9 +467,12 @@ def compare_motion(bodies, random, state, keys=PLACE):
 def check_field(scenario, result):
     """Refaz o movimento de um resultado 0.3.0 a partir do cenário."""
     bodies = start_bodies(scenario)
-    problems, random = replay_motion(scenario, bodies, 0, scenario["seed"], scenario["commands"], scenario["ticks"], result["events"])
+    auto = autonomy_of(scenario, bodies, scenario["seed"])
+    problems, random = replay_motion(scenario, bodies, 0, scenario["seed"], scenario["commands"], scenario["ticks"], result["events"], auto=auto)
     if result["tick"] != scenario["ticks"]:
         problems.append("the result stops at another tick")
+    if auto:
+        problems += auto.compare(result, result["events"])
     return problems + compare_motion(bodies, random, result, PLACE_PHYSICS if scenario.get("physics") else PLACE)
 
 
@@ -455,10 +484,17 @@ def check_spatial_save(document):
     bodies = {e["id"]: {key: e[key] for key in keys} for e in origin["entities"]}
     if document["segment"] == 0 and (origin["tick"] != 0 or (document["migratedFrom"] is None and bodies != start_bodies(document["scenario"]))):
         problems.append("the first segment does not start at the scenario")
+    auto = autonomy_of(document["scenario"], bodies, int(origin["random"]), origin)
+    if auto and document["segment"] == 0 and document["migratedFrom"] is None:
+        initial = autonomy_of(document["scenario"], start_bodies(document["scenario"]), int(origin["random"]))
+        if initial.minds != auto.minds:
+            problems.append("the first segment does not start with the initial minds")
     found, random = replay_motion(document["scenario"], bodies, origin["tick"], int(origin["random"]),
                                   document["commands"], state["tick"], document["events"],
-                                  {e["id"] for e in origin["entities"] if e["alive"]})
+                                  {e["id"] for e in origin["entities"] if e["alive"]}, auto)
     problems += found + compare_motion(bodies, random, state, keys)
+    if auto:
+        problems += auto.compare(state, document["events"])
     for entity in [*origin["entities"], *state["entities"]]:
         checks += 1
         problems += check_basic(entity)
@@ -516,7 +552,7 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
-        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0"):
+        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0"):
             checks += 1
             scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
             failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]
