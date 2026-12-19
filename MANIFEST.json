@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.65-lot045c",
+  "documentationVersion": "0.1.66-lot046a",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -476,6 +476,14 @@
       "reviewedOn": "2026-12-19",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: general owner acceptance recorded without individual RA01–RA10 results or new measurements; original procedural region on the LOT-045-B baseline; Godot native resources only, no downloads or dependencies (GOV-005); visual geometry separated from Core rules; previous experimental scenario preserved; Core, contracts, saves and physics unchanged; BACKLOG-045B-CAM-001 not implemented.",
       "auditPath": "history/LOT-045-C-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-061",
+      "kind": "lot-046-a-owner-authorization-animated-humanoid-character",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-19",
+      "result": "AUTHORIZATION_RECORDED / HUMAN_ACCEPTANCE_PENDING: original procedural animated humanoid on the LOT-045-C baseline; GOV-005 research authorized, downloads and installations require separate authorization (none made); animation separated from Core rules; Core, contracts, saves, physics, Toolkit and Front A unchanged; BACKLOG-045B-CAM-001 not implemented.",
+      "auditPath": "history/LOT-046-A-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -910,6 +918,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-045-C-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-045-C-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-046-A",
+      "scope": "Front B animated humanoid character: original procedural model with reusable joint hierarchy, attachment points, idle/walk/run/jump/fall animations driven by Core state and visual speed, replaceable model contract, integrated in the region client",
+      "source": "SRC-061",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-046-A-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-046-A-CONSOLIDATION.md"
     }
   ],
   "decisions": [

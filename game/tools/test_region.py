@@ -189,7 +189,7 @@ def static_scenario(out):
 
 def godot(out):
     """5. O cliente jogou a região (headless) e conferiu desenho, colisão e percurso contra o Core."""
-    for name in ("region", "region-persistence"):
+    for name in ("region", "humanoid", "region-persistence"):
         report = out / f"godot-{name}.json"
         summary = json.loads(report.read_text(encoding="utf-8"))
         print("godot", name, json.dumps(summary)[:700])
@@ -204,6 +204,14 @@ def godot(out):
             check(extra["region_worst_visible"] <= 0.003 and extra["region_worst_collision"] <= 0.003 and extra["region_worst_model"] <= 0.0001,
                   "visual geometry differs from the Core")
             check(extra["region_surfaces"] <= 256 and extra["region_triangles"] <= 60_000 and extra["region_draw_nodes"] <= 80, "visual budget")
+        if name in ("region", "humanoid"):   # LOTE-046-A: o personagem animado durante o jogo
+            model = summary["humanoid"]
+            check(model["frames"] > 0 and model["min_clearance"] >= -0.02, f"{name}: the character's soles went under the ground: {model}")
+        if name == "humanoid":
+            model = summary["humanoid"]
+            check(summary["checks"] > 100 and summary["terrain"]["random_ticks"] >= 3000 and summary["terrain"]["random_divergences"] == 0, "humanoid suite ran too little")
+            check(model["triangles"] <= 2500 and model["draw_nodes"] <= 40 and model["pose_step_worst"] <= 0.5 and model["swaps"] == 2, f"humanoid budget or smoothness: {model}")
+            check(set(model["states_seen"]) >= {"idle", "run", "jump", "fall"}, f"states seen: {model['states_seen']}")
 
 
 def main():

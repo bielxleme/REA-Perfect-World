@@ -155,7 +155,8 @@ def main():
             # percurso, câmera, salto, 10.000 ticks contra o Core; saves pela interface no slot da região.
             region_gui = ["--suite", "region-persistence", "--saves", region / "region-gui.db"]
             for name, extra in (("region", ["--suite", "region", "--scenario", region / "region-static-scenario.json", "--static", "1"]),
-                                ("region-persistence", region_gui)):
+                                ("humanoid", ["--suite", "humanoid", "--scenario", region / "region-static-scenario.json", "--static", "1", "--random-ticks", "3000"]),
+                                ("region-persistence", region_gui)):   # humanoid: o personagem animado do LOTE-046-A
                 step(f"godot-{name}", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
                                        "--report", region / f"godot-{name}.json", *extra])
             step("region-godot-check", [python, "-I", "-B", "tools/test_region.py", dotnet, region, "--godot"])

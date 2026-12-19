@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.65-lot045c (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.66-lot046a (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 18/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-046-A — personagem humanoide animado (19/12/2026, documentação `0.1.66-lot046a`)
+
+`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Humanoide original e articulado, com animações de repouso, caminhada, corrida (só representação visual da velocidade), salto e queda, no Vale dos Primeiros Passos; pontos de associação preparados, sem equipamentos ou cosméticos; contrato de substituição de modelo. Animação segue o estado do Core e não decide nada. GOV-005: pesquisa feita, nada baixado; Quaternius (CC0) recomendado para uma futura fase de arte, sujeito a autorização separada. Core, contratos, saves, física, Toolkit e Frente A inalterados. [Registro](history/LOT-046-A-CONSOLIDATION.md).
 
 ## LOTE-045-C — primeira região explorável (19/12/2026, documentação `0.1.65-lot045c`)
 

@@ -291,6 +291,8 @@ func _fade_views(eye: Vector3, pivot: Vector3, delta: float) -> void:
 	_fade(hero["body"].material_override, hero["color"], hero_alpha)
 	if hero["pivot"] != null:
 		_fade(hero["pivot"].get_child(0).material_override, hero["color"].lightened(0.6), hero_alpha)
+	if hero.get("model") != null:   # outro modelo (LOTE-046-A) acompanha a mesma transparência
+		hero["model"].set_alpha(hero_alpha)
 	for view in views.values():
 		var tag: Label3D = view["tag"]
 		var d := eye.distance_to(tag.global_position)

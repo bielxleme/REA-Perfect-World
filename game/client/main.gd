@@ -364,8 +364,14 @@ func _make_view(e: Dictionary) -> Dictionary:
 		pivot.rotation.y = PI
 		node.add_child(pivot)
 	add_child(node)
-	return {"node": node, "body": body, "tag": tag, "color": color, "rest": body.position, "goal": cell_position(e),
+	var view := {"node": node, "body": body, "tag": tag, "color": color, "rest": body.position, "goal": cell_position(e),
 		"pivot": pivot, "heading": PI}
+	_dress(view, e)
+	return view
+
+# Gancho de apresentação (LOTE-046-A): uma cena pode trocar as formas sintéticas por outro modelo. Aqui, nada muda.
+func _dress(_view: Dictionary, _e: Dictionary) -> void:
+	pass
 
 func _apply(events: Array) -> void:
 	for e in state["entities"]:
@@ -411,14 +417,20 @@ func _flash(id: String, text: String, color: Color) -> void:
 	var tween := number.create_tween()
 	tween.tween_property(number, "position:y", number.position.y + 0.8, 0.6)
 	tween.tween_callback(number.queue_free)
+	if view.get("model") != null:
+		view["model"].flash(color, 0.35)
+		return
 	var material: StandardMaterial3D = view["body"].material_override
 	material.albedo_color = color
 	create_tween().tween_property(material, "albedo_color", view["color"], 0.35)
 
 func _lunge(from: String, to: String) -> void:
-	var body: MeshInstance3D = views[from]["body"]
-	var direction: Vector3 = (views[to]["goal"] - views[from]["goal"]).limit_length(0.35)
+	var body: Node3D = views[from]["body"]
 	var rest: Vector3 = views[from]["rest"]
+	if views[from].get("model") != null:   # o modelo substitui o corpo sintético; o avanço é o mesmo
+		body = views[from]["model"].root
+		rest = Vector3.ZERO
+	var direction: Vector3 = (views[to]["goal"] - views[from]["goal"]).limit_length(0.35)
 	var tween := body.create_tween()
 	tween.tween_property(body, "position", rest + direction, 0.08)
 	tween.tween_property(body, "position", rest, 0.12)
