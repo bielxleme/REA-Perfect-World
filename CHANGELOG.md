@@ -1,5 +1,10 @@
 # Changelog
 
+## LOTE-048-C-R1 — empunhadura do cajado (sobre `3c656b1`)
+
+- ajuste visual exclusivo do cajado após o parecer humano (equipamentos, armas e tiro satisfatórios, ressalva visual no cajado): cabo menor com a mão sobre ele, inclinado para a frente e para fora (22° e 16°) em repouso e em movimento, longe do corpo e da cabeça; a ponta, de onde sai o efeito, continua sendo a referência do tiro;
+- sem alteração de Core, atributos, contratos, saves ou combate; demais elementos preservados; tag `v0.1.73-lot048c` não movida; sem push; aguarda novo aceite humano. [Registro](history/LOT-048-C-CONSOLIDATION.md).
+
 ## LOTE-048-C — equipamentos visíveis, ataques coerentes e painel do alvo (sobre `1fba047`)
 
 - equipamentos: modelos originais e procedurais para cada item equipável do catálogo (`short-blade`, `long-blade`, `training-staff`, `padded-vest`, `lucky-charm`), presos aos pontos de associação do humanoide, refeitos ao equipar, trocar, retirar, reiniciar e carregar; aparência em `client/equipment-looks.json`, separada das regras e substituível;

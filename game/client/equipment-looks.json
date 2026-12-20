@@ -21,11 +21,11 @@
       ]
     },
     "training-staff": {
-      "slot": "weapon", "point": "hand_r", "grip": "staff", "rotation": [0, 0, 0], "tip": [0, 1.2, 0],
+      "slot": "weapon", "point": "hand_r", "grip": "staff", "rotation": [22, 0, 16], "tip": [0, 0.98, 0],
       "parts": [
-        { "shape": "capsule", "size": [0.026, 1.5], "offset": [0, 0.4, 0], "color": [0.45, 0.3, 0.16] },
-        { "shape": "cylinder", "size": [0.04, 0.05], "offset": [0, 1.1, 0], "color": [0.55, 0.5, 0.35] },
-        { "shape": "sphere", "size": [0.075, 0.15], "offset": [0, 1.2, 0], "color": [0.45, 0.8, 0.95] }
+        { "shape": "capsule", "size": [0.026, 1.4], "offset": [0, 0.25, 0], "color": [0.45, 0.3, 0.16] },
+        { "shape": "cylinder", "size": [0.04, 0.05], "offset": [0, 0.88, 0], "color": [0.55, 0.5, 0.35] },
+        { "shape": "sphere", "size": [0.075, 0.15], "offset": [0, 0.98, 0], "color": [0.45, 0.8, 0.95] }
       ]
     },
     "padded-vest": {

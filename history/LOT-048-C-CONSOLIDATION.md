@@ -51,6 +51,10 @@
 
 Resultado final: **PASS**, 106 passos (incluindo `godot-gear`), com build reproduzível a partir de dois diretórios. Perfil Econômico preservado, sem reduzir nenhum limite. Tentativas anteriores no mesmo dia: **BLOCKED por disponibilidade de memória** (1.882, 2.041, 2.043 e 2.042 MiB livres contra o piso de 2.048 MiB; uma delas após 82 passos aprovados), com aplicativos externos ocupando a memória. Foram bloqueios do ambiente, **não falhas de teste**. O CI completo foi retomado após o proprietário liberar memória.
 
+## R1 — empunhadura do cajado (sobre `3c656b1`)
+
+Parecer humano do 048-C: satisfatório quanto a equipamentos, armas e ataque à distância, com ressalva visual no cajado. Ajuste exclusivo em `client/equipment-looks.json`: cajado mais curto (ponta a 0,98 do cabo), mão sobre o cabo e inclinação de 22° para a frente e 16° para fora, afastando-o do corpo e da cabeça em repouso e movimento; o gesto de apontar e a ponta como origem do feixe ficam como antes. Teste direcionado: suíte `gear` (138 verificações, 0 divergências, incluindo a origem exata do feixe na ponta e o afastamento do peito) e imagens conferidas; validação documental. Sem alteração de Core, atributos, contratos, saves ou combate; tag não movida; aceite humano do R1 **pendente**. Limitação: o ajuste foi conferido por medidas e imagens, não por revisão artística; a pose em repouso deve ser confirmada pelo proprietário.
+
 ## Limitações
 
 Ver [as limitações das decisões](../decisions/LOT-048-C-DECISIONS.md#limitações-conhecidas): modelos provisórios; `lucky-charm` (nível 2) e `long-blade` (nível 3) só verificados num manequim; dois acessórios iguais podem se cruzar; o humanoide vestido passa do limite do modelo nu; o tiro das criaturas segue provisório; a pose da arma foi ajustada por imagens e medidas, não por revisão artística.
