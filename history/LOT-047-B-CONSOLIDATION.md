@@ -1,9 +1,15 @@
 # LOTE-047-B — Sistema de habilidades
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.69-lot047a` (`fc35867dce3322ccfe494b53d6f737c600e74c6b`). Tag desta entrega: `v0.1.70-lot047b`. Sem push.
 **Fonte:** `SRC-066`, autorização do proprietário (19/12/2026).
 **Parâmetros, nomes e valores das habilidades:** `EXPERIMENTAL`. Não são balanceamento definitivo.
+
+## Encerramento documental — aceite humano
+
+O proprietário declarou que todas as habilidades estão excelentes e aprovou movimentação, cancelamento e responsividade; evidências visuais foram apresentadas pelo proprietário. O aceite é registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`.
+
+Esse é um parecer geral: não atribui resultados individuais, medições ou observações específicas a `HB01`–`HB14`. A evidência automatizada, as limitações conhecidas e o caráter `EXPERIMENTAL` de parâmetros, nomes e valores permanecem inalterados.
 
 ## Escopo e resultado
 
@@ -136,7 +142,7 @@ Execução: `godot --path game/client res://region.tscn` (com `REA_DOTNET` defin
 ## Pendências
 
 - `BACKLOG-046B-GOLEM-001` — queda do golem em terreno irregular. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`.
-- `BACKLOG-046B-CORE-COMM-001` — intermitência em `godot-robustness`: reapareceu e foi investigada neste lote. `CAUSE_IDENTIFIED / FIXED` (ver abaixo).
+- `BACKLOG-046B-CORE-COMM-001` — intermitência em `godot-robustness`: reapareceu e foi investigada neste lote. `CAUSE_IDENTIFIED / TEST_CORRECTED`; não houve alteração no funcionamento do jogo (ver abaixo).
 - `BACKLOG-045B-CAM-001` — não implementado.
 - `BACKLOG-047A-RANGED-VISUAL-001` — origem do feixe e mãos do ataque à distância. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. O tiro `Q` não foi alterado; a Rajada de energia tem gesto e forma próprios, também provisórios.
 
@@ -155,7 +161,7 @@ A primeira CI completa deste lote parou nessa etapa, com 1 divergência em 506: 
 | O mesmo, com um quadro lento | falhou 2 de 2, na mesma ação |
 | Teste corrigido | passou 25 de 25 |
 
-**Correção, autorizada pelo proprietário em 19/12/2026 e aplicada:** nessa ação, `_robustness()` em `autoplay.gd` envia o toque e espera diretamente o estado `UNAVAILABLE`, conferindo depois que a resposta anterior ao encerramento foi aplicada. Uma primeira versão, que não soltava a tecla, falhou 1 de 8 e foi descartada. Só o teste mudou; `bridge.gd` e o Core, não.
+**Correção, autorizada pelo proprietário em 19/12/2026 e aplicada:** nessa ação, `_robustness()` em `autoplay.gd` envia o toque e espera diretamente o estado `UNAVAILABLE`, conferindo depois que a resposta anterior ao encerramento foi aplicada. Uma primeira versão, que não soltava a tecla, falhou 1 de 8 e foi descartada. Só o teste mudou; `bridge.gd` e o Core, não. A correção do teste foi aprovada em 25 execuções consecutivas; ela não representa alteração no funcionamento do jogo.
 
 A ocorrência do 046-B tinha a mesma mensagem, na mesma suíte; a ação não foi registrada, e por isso atribuí-la à mesma causa é uma inferência.
 

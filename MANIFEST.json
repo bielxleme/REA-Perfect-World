@@ -522,7 +522,7 @@
       "kind": "lot-047-b-owner-authorization-ability-system",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-19",
-      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: data-driven ability system authorized and implemented; all names, values and parameters EXPERIMENTAL. No classes, skill trees, skill points, drops, new equipment, missions, multiplayer, monetization or Studio. godot-robustness cause identified (race in the test itself) and fixed with owner authorization.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner considered all abilities excellent and approved movement, cancellation and responsiveness; visual evidence was presented by the owner, without individual HB01–HB14 results. Data-driven ability system remains EXPERIMENTAL. godot-robustness cause identified as a race in the test itself; only the test was corrected, not game behavior, and 25 consecutive executions passed. No classes, skill trees, skill points, drops, new equipment, missions, multiplayer, monetization or Studio.",
       "auditPath": "history/LOT-047-B-CONSOLIDATION.md"
     }
   ],
@@ -995,7 +995,7 @@
       "id": "LOT-047-B",
       "scope": "Front B ability system: versioned data-driven catalogue, known effect kinds (damage, area, heal, buff, debuff, periodic), single charge at impact, revalidation, bounded stacking, persistence of casts, cooldowns and effects, backed-up save migration, seven experimental Valley abilities, ability bar and replaceable visuals",
       "source": "SRC-066",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-047-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-047-B-CONSOLIDATION.md"
     }

@@ -26,7 +26,7 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-047-B — sistema de habilidades (19/12/2026, documentação `0.1.70-lot047b`)
 
-`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Habilidades por configuração, decididas só no Game Core, com efeitos de tipos conhecidos; sete habilidades de demonstração no Vale e barra no cliente. Contratos `0.7.0` e save `0.6.0` novos, anteriores preservados; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. a intermitência de `godot-robustness` teve a causa identificada (corrida no teste) e foi corrigida, com autorização do proprietário. [Registro](history/LOT-047-B-CONSOLIDATION.md).
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. O proprietário considerou todas as habilidades excelentes e aprovou movimentação, cancelamento e responsividade; as evidências visuais foram apresentadas pelo proprietário, sem resultados individuais adicionais para HB01–HB14. Habilidades por configuração continuam decididas só no Game Core; contratos `0.7.0` e save `0.6.0` preservam versões anteriores; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. A intermitência de `godot-robustness` teve causa identificada como corrida no teste: a correção alterou somente o teste, não o jogo, e passou 25 execuções consecutivas. Limitações preservadas. [Registro](history/LOT-047-B-CONSOLIDATION.md).
 
 ## LOTE-047-A — arquitetura de combate (19/12/2026, documentação `0.1.69-lot047a`)
 
