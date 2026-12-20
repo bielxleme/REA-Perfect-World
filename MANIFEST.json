@@ -530,7 +530,7 @@
       "kind": "lot-048-a-owner-authorization-items-inventory-equipment",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-20",
-      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: reusable item, inventory, equipment and consumable architecture authorized and implemented; all names, values and parameters EXPERIMENTAL. No drops, pickup, gold, visual weapon or armor models, trade, storage, refinement, durability, crafting, monetization or multiplayer.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner reported general satisfaction, without individual IT01–IT14 results. Equipped weapons not appearing in character hands is expected because visual equipment representation belongs to unstarted LOTE-048-C. Reusable item, inventory, equipment and consumable architecture remains EXPERIMENTAL. No drops, pickup, gold, visual weapon or armor models, trade, storage, refinement, durability, crafting, monetization or multiplayer.",
       "auditPath": "history/LOT-048-A-CONSOLIDATION.md"
     }
   ],
@@ -1011,7 +1011,7 @@
       "id": "LOT-048-A",
       "scope": "Front B items: versioned data-driven catalogue, deterministic item instances, space-based inventory with stacks, configurable equipment places, derived bonuses without accumulation, consumables over the ability effects, backed-up save migration that never drops items, eight experimental Valley items and a replaceable inventory panel",
       "source": "SRC-067",
-      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-048-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-A-CONSOLIDATION.md"
     }

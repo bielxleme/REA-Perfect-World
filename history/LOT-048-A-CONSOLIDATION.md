@@ -1,9 +1,15 @@
 # LOTE-048-A — Itens, inventário, equipamentos e consumíveis
 
-**Estado:** `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.70-lot047b` (`f39ec87decaafe11a8eeadba5624b7e1b7a03db0`). Tag desta entrega: `v0.1.71-lot048a`. Sem push.
 **Fonte:** `SRC-067`, autorização do proprietário (20/12/2026).
 **Parâmetros, nomes e valores dos itens:** `EXPERIMENTAL`. Não são balanceamento definitivo.
+
+## Encerramento documental — aceite humano
+
+O parecer humano geral foi satisfatório. O proprietário observou que armas equipadas não aparecem nas mãos do personagem. Esse comportamento é esperado neste escopo: a representação visual de equipamentos pertence ao LOTE-048-C, que não foi iniciado.
+
+O aceite é registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Trata-se de uma avaliação geral, sem resultados individuais, medições ou observações específicas inferidas para `IT01`–`IT14`. Evidências automatizadas, limitações conhecidas e o caráter `EXPERIMENTAL` dos parâmetros, nomes e valores permanecem inalterados.
 
 ## Escopo e resultado
 

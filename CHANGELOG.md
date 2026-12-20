@@ -5,7 +5,7 @@
 - Core: itens por configuração num catálogo versionado (`items`), com definição, instância, dono, localização e aparência separados; identidades determinísticas; inventário por espaços com pilhas (mover, juntar, dividir); lugares de equipamento configuráveis; bônus somados do que está equipado, sem acumulação; consumíveis com os efeitos do 047-B, gastos só depois de aplicados; recusas sem mudança de estado; fórmulas de combate e progressão inalteradas; parâmetros `EXPERIMENTAL`;
 - contratos novos: cenário, resultado e protocolo `0.8.0`, save `0.7.0`; migração explícita `0.6.0` → `0.7.0` com cópia de segurança, levando todos os itens ou recusando inteira; versões anteriores preservadas;
 - Vale: oito itens de demonstração e inventário inicial de teste (`region-items-scenario.json`, padrão de `region.tscn`); painel de inventário e equipamentos na tecla `I`, substituível;
-- validação: testes do Core e de saves, `test_items.py`, replay independente em Python e suíte Godot `items`; GOV-005: nada baixado ou instalado; estado `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. [Registro](history/LOT-048-A-CONSOLIDATION.md).
+- validação: testes do Core e de saves, `test_items.py`, replay independente em Python e suíte Godot `items`; GOV-005: nada baixado ou instalado; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Parecer humano geral satisfatório, sem resultados individuais adicionais para IT01–IT14. A ausência de armas equipadas nas mãos é comportamento esperado: a representação visual de equipamentos pertence ao LOTE-048-C, não iniciado. Parâmetros `EXPERIMENTAL` preservados. [Registro](history/LOT-048-A-CONSOLIDATION.md).
 
 ## v0.1.70-lot047b — Sistema de habilidades
 

@@ -26,7 +26,7 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 ## LOTE-048-A — itens, inventário, equipamentos e consumíveis (20/12/2026, documentação `0.1.71-lot048a`)
 
-`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Itens por configuração e instâncias com identidade determinística, decididos só no Game Core; inventário por espaços, lugares de equipamento, bônus derivados sem acumulação e consumíveis sobre os efeitos do 047-B. Painel experimental na tecla `I`. Contratos `0.8.0` e save `0.7.0` novos, anteriores preservados; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. Drops, coleta e Ouro (048-B) e modelos visuais (048-C) não foram implementados. [Registro](history/LOT-048-A-CONSOLIDATION.md).
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Parecer humano geral satisfatório, sem resultados individuais adicionais para IT01–IT14. Armas equipadas não aparecem nas mãos porque a representação visual de equipamentos pertence ao LOTE-048-C, ainda não iniciado; não é divergência do escopo 048-A. Itens por configuração e instâncias com identidade determinística continuam decididos só no Game Core; contratos `0.8.0` e save `0.7.0` preservam versões anteriores; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. Drops, coleta e Ouro (048-B) e modelos visuais (048-C) não foram implementados. [Registro](history/LOT-048-A-CONSOLIDATION.md).
 
 ## LOTE-047-B — sistema de habilidades (19/12/2026, documentação `0.1.70-lot047b`)
 
