@@ -1,6 +1,6 @@
 # LOTE-048-C — Equipamentos visíveis, ataques coerentes e painel do alvo
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (encerramento documental sobre `1f1544a`, `SRC-074`; ver "Encerramento")
 **Base:** `1fba047` (tag `v0.1.72-lot048b`). Tag nova: `v0.1.73-lot048c` (anotada, local). Sem push.
 **Fonte:** `SRC-073`, autorização do proprietário (20/12/2026).
 **Parâmetros e valores:** `EXPERIMENTAL`.
@@ -66,6 +66,10 @@ Implementação própria com primitivas do motor; **nada baixado, instalado ou i
 ## Aceite humano
 
 Roteiro (EQ01–EQ06, AT01–AT04, TP01–TP05) em [decisões](../decisions/LOT-048-C-DECISIONS.md#roteiro-de-aceite-humano-cliente-com-janela). Resultado: **pendente**.
+
+## Encerramento (sobre `1f1544a`, `SRC-074`)
+
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Parecer humano geral: representação visual dos equipamentos satisfatória; ataque à distância aprovado; empunhadura inicial do cajado considerada estranha; empunhadura corrigida no R1 considerada natural; evidências visuais apresentadas pelo proprietário. **Nenhum resultado individual** de EQ01–EQ06, AT01–AT04 e TP01–TP05 foi inferido. Distinção preservada: a CI reproduzível completa do 048-C (106 etapas aprovadas) não cobre o R1, validado por testes direcionados (138 verificações, zero divergências) e validação documental. Preservados: limitações, parâmetros `EXPERIMENTAL` e as ocorrências ambientais anteriores (`BLOCKED` por memória). Só documentação; sem push.
 
 ## Backlog
 

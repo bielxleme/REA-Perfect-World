@@ -57,7 +57,7 @@ Todo o desenho é implementação própria do projeto, feita com primitivas do m
 | TP04 | Derrotar a criatura, reiniciar ou carregar | o painel some |
 | TP05 | Conferir se aparece nível | não aparece, por não haver nível autoral |
 
-Resultado do aceite humano: **pendente**.
+Resultado do aceite humano: `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (parecer geral, `SRC-074`: equipamentos satisfatórios, ataque à distância aprovado, empunhadura inicial do cajado estranha e a do R1 natural). **Resultados individuais do roteiro não inferidos.**
 
 ## Estados preservados
 

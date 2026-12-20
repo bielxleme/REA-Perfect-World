@@ -1,5 +1,11 @@
 # Changelog
 
+## Encerramento documental do LOTE-048-C e R1 (sobre `1f1544a`)
+
+- aceite humano geral registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (`SRC-074`): equipamentos satisfatórios, ataque à distância aprovado, empunhadura inicial do cajado estranha e a corrigida no R1 natural, com evidências visuais do proprietário; nenhum resultado individual do roteiro foi inferido;
+- distinguidos a CI reproduzível completa do 048-C (106 etapas aprovadas, após tentativas `BLOCKED` por disponibilidade de memória, não falhas de teste) e os testes direcionados do R1 (138 verificações, zero divergências); limitações e parâmetros `EXPERIMENTAL` preservados;
+- só documentação; sem push; tag anotada local `v0.1.73-lot048c` atualizada após confirmar a ausência no remoto; nenhum outro lote iniciado.
+
 ## LOTE-048-C-R1 — empunhadura do cajado (sobre `3c656b1`)
 
 - ajuste visual exclusivo do cajado após o parecer humano (equipamentos, armas e tiro satisfatórios, ressalva visual no cajado): cabo menor com a mão sobre ele, inclinado para a frente e para fora (22° e 16°) em repouso e em movimento, longe do corpo e da cabeça; a ponta, de onde sai o efeito, continua sendo a referência do tiro;

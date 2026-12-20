@@ -580,6 +580,14 @@
       "reviewedOn": "2026-12-20",
       "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized, over 1fba047, LOTE-048-C. Client-only presentation: original procedural models for every equipment item of the catalog on the humanoid attachment points of LOTE-046-A, redrawn on equip, swap, unequip, restart and load; animations adapted to the grip; the ranged beam now leaves the hand or the staff tip instead of the chest (BACKLOG-047A-RANGED-VISUAL-001); a read-only enemy panel with name, health, category, behaviour, state and effects, and no level because no authoritative creature level exists. Range, damage, attributes, abilities, cadence and weapon compatibility unchanged; no mechanical binding between weapons and combat profiles; contracts 0.11.0 and save 0.10.0 preserved; nothing downloaded or installed. Parameters EXPERIMENTAL.",
       "auditPath": "history/LOT-048-C-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-074",
+      "kind": "lot-048-c-r1-closure-owner-human-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "DOCUMENTATION_ONLY / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner authorized, over 1f1544a, the documentary closure of LOTE-048-C and R1. General opinion: equipment visuals satisfactory, ranged attack approved, the initial staff grip considered strange, the grip corrected in R1 considered natural; visual evidence presented by the owner. No individual result of the acceptance script inferred. Full reproducible CI of 048-C (106 steps) kept distinct from the targeted R1 tests (138 checks, zero divergences). Limitations, EXPERIMENTAL parameters and earlier environmental BLOCKED occurrences (memory availability) preserved. No functional code changed, no push, no new lot.",
+      "auditPath": "history/LOT-048-C-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1099,7 +1107,7 @@
       "id": "LOT-048-C",
       "scope": "Front B presentation: procedural equipment models on the humanoid attachment points, grip-aware attack animations with the ranged beam leaving the hand or the staff tip, and a read-only enemy information panel (client only; Core, contracts and saves unchanged)",
       "source": "SRC-073",
-      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-048-C-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-C-CONSOLIDATION.md"
     }
