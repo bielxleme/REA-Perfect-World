@@ -1058,6 +1058,39 @@
       "file": "invalid/v9-inventory-full.json",
       "code": "INVENTORY_FULL",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/drops-fight.json"
+    },
+    {
+      "file": "invalid/v10-negative-lifetime.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v10-table-lifetime-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v10-fetch-without-drop.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-fetch-is-not-a-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v10-unknown-drop.json",
+      "code": "UNKNOWN_DROP",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v10-fetch-without-room.json",
+      "code": "INVENTORY_FULL",
+      "layer": "semantic"
     }
   ]
 }

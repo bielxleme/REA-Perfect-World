@@ -1,0 +1,1234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea:contract:client-response:0.10.0",
+  "title": "rea.client 0.10.0 (EXPERIMENTAL; LOTE-048-B-R1): respostas do host para cenários com drops sem prazo e ida até um drop",
+  "type": "object",
+  "required": [
+    "protocol",
+    "version",
+    "seq",
+    "ok"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "rea.client"
+    },
+    "version": {
+      "const": "0.10.0"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ok": {
+      "type": "boolean"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/snapshot"
+    },
+    {
+      "$ref": "#/$defs/failure"
+    },
+    {
+      "$ref": "#/$defs/outcome"
+    },
+    {
+      "$ref": "#/$defs/stored"
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+    },
+    "optionalId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "natural": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,1099})(?![\\s\\S])"
+    },
+    "permille": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "coordinate": {
+      "type": "integer",
+      "minimum": 500000,
+      "maximum": 999500000
+    },
+    "snapshot": {
+      "required": [
+        "state",
+        "events"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tick",
+            "segment",
+            "world",
+            "simulation",
+            "entities",
+            "drops",
+            "dropped"
+          ],
+          "properties": {
+            "tick": {
+              "$ref": "#/$defs/tick"
+            },
+            "segment": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "world": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "width",
+                "height"
+              ],
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              }
+            },
+            "simulation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tickRate",
+                "unit",
+                "recovery",
+                "reach"
+              ],
+              "properties": {
+                "tickRate": {
+                  "const": 30
+                },
+                "unit": {
+                  "description": "Unidades por metro (uma célula da grade antiga).",
+                  "const": 1000000
+                },
+                "recovery": {
+                  "description": "EXPERIMENTAL: ticks entre duas ações da mesma entidade.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3000
+                },
+                "reach": {
+                  "description": "EXPERIMENTAL: folga em unidades somada ao alcance, na distância euclidiana.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                }
+              }
+            },
+            "entities": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/entity"
+              }
+            },
+            "terrain": {
+              "$ref": "urn:rea:contract:scenario:0.10.0#/properties/terrain"
+            },
+            "physics": {
+              "$ref": "urn:rea:contract:scenario:0.10.0#/properties/physics"
+            },
+            "attacks": {
+              "$ref": "urn:rea:contract:scenario:0.10.0#/properties/attacks"
+            },
+            "abilities": {
+              "$ref": "urn:rea:contract:scenario:0.10.0#/properties/abilities/properties/entries"
+            },
+            "items": {
+              "$ref": "urn:rea:contract:scenario:0.10.0#/properties/items"
+            },
+            "loot": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lifetime",
+                "range"
+              ],
+              "properties": {
+                "lifetime": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 27000
+                },
+                "range": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                }
+              }
+            },
+            "drops": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/ground"
+              }
+            },
+            "dropped": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "save": {
+          "$ref": "#/$defs/save"
+        },
+        "rejected": {
+          "description": "Comandos do lote recusados pelo Core; o resto do lote vale.",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "code"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 31
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{1,63}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      }
+    },
+    "failure": {
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "path"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}(?![\\s\\S])"
+            },
+            "path": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "outcome": {
+      "required": [
+        "segment",
+        "commands",
+        "result"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "commands": {
+          "type": "array",
+          "maxItems": 32768,
+          "items": {
+            "type": "object",
+            "required": [
+              "tick",
+              "type",
+              "entity"
+            ]
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "contract",
+            "version",
+            "status",
+            "sha256"
+          ]
+        },
+        "segment": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "y",
+        "z",
+        "restX",
+        "restY",
+        "heading",
+        "moving",
+        "speed",
+        "readyAt",
+        "alive",
+        "target",
+        "health",
+        "maxHealth",
+        "healthPermille",
+        "energy",
+        "maxEnergy",
+        "energyPermille",
+        "level",
+        "experience",
+        "levelFloor",
+        "levelNext",
+        "experiencePermille",
+        "skills",
+        "inventory",
+        "vz",
+        "grounded",
+        "mind",
+        "fighter",
+        "attacks",
+        "abilities",
+        "effects",
+        "attack",
+        "defense",
+        "base",
+        "attributes",
+        "gold",
+        "autoCollect"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "character",
+            "creature"
+          ]
+        },
+        "x": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "y": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "z": {
+          "type": "integer",
+          "minimum": -100000000,
+          "maximum": 1000000000000000
+        },
+        "restX": {
+          "description": "Fração de unidade ainda não percorrida, em 1/30000000.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 29999999
+        },
+        "restY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 29999999
+        },
+        "heading": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "moving": {
+          "type": "boolean"
+        },
+        "speed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "readyAt": {
+          "description": "Tick a partir do qual a entidade pode agir de novo.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "alive": {
+          "type": "boolean"
+        },
+        "target": {
+          "$ref": "#/$defs/optionalId"
+        },
+        "health": {
+          "$ref": "#/$defs/natural"
+        },
+        "maxHealth": {
+          "$ref": "#/$defs/natural"
+        },
+        "healthPermille": {
+          "$ref": "#/$defs/permille"
+        },
+        "energy": {
+          "$ref": "#/$defs/natural"
+        },
+        "maxEnergy": {
+          "$ref": "#/$defs/natural"
+        },
+        "energyPermille": {
+          "$ref": "#/$defs/permille"
+        },
+        "level": {
+          "$ref": "#/$defs/natural"
+        },
+        "experience": {
+          "$ref": "#/$defs/natural"
+        },
+        "levelFloor": {
+          "$ref": "#/$defs/natural"
+        },
+        "levelNext": {
+          "$ref": "#/$defs/natural"
+        },
+        "experiencePermille": {
+          "$ref": "#/$defs/permille"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "inventory": {
+          "description": "Instâncias da entidade: guardadas (space) ou equipadas (slot), uma coisa ou outra. minted é o último número usado em uid.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capacity",
+            "minted",
+            "readyAt",
+            "items"
+          ],
+          "properties": {
+            "capacity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "minted": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999999999999
+            },
+            "readyAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 116,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "uid",
+                  "item",
+                  "quantity",
+                  "slot",
+                  "space"
+                ],
+                "properties": {
+                  "uid": {
+                    "$ref": "#/$defs/uid"
+                  },
+                  "item": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9999
+                  },
+                  "slot": {
+                    "$ref": "#/$defs/optionalId"
+                  },
+                  "space": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "oneOf": [
+                  {
+                    "properties": {
+                      "slot": {
+                        "type": "null"
+                      },
+                      "space": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "slot": {
+                        "type": "string"
+                      },
+                      "space": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "vz": {
+          "description": "Velocidade vertical em unidades/tick.",
+          "type": "integer",
+          "minimum": -1000000000000000,
+          "maximum": 1000000000000000
+        },
+        "grounded": {
+          "type": "boolean"
+        },
+        "mind": {
+          "description": "Estado comportamental do LOTE-046-C; nulo para quem não tem comportamento.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "profile",
+                "mode",
+                "until",
+                "goalX",
+                "goalY",
+                "wayX",
+                "wayY",
+                "seen",
+                "calm",
+                "lastX",
+                "lastY",
+                "stalls"
+              ],
+              "properties": {
+                "profile": {
+                  "enum": [
+                    "passive",
+                    "reactive",
+                    "aggressive"
+                  ]
+                },
+                "mode": {
+                  "enum": [
+                    "idle",
+                    "patrol",
+                    "chase",
+                    "attack",
+                    "return",
+                    "defeated",
+                    "respawn"
+                  ]
+                },
+                "until": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9223372036854775807
+                },
+                "goalX": {
+                  "type": "integer",
+                  "minimum": -2000000000,
+                  "maximum": 2000000000
+                },
+                "goalY": {
+                  "type": "integer",
+                  "minimum": -2000000000,
+                  "maximum": 2000000000
+                },
+                "wayX": {
+                  "type": "integer",
+                  "minimum": -2000000000,
+                  "maximum": 2000000000
+                },
+                "wayY": {
+                  "type": "integer",
+                  "minimum": -2000000000,
+                  "maximum": 2000000000
+                },
+                "seen": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9223372036854775807
+                },
+                "calm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9223372036854775807
+                },
+                "lastX": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2000000000
+                },
+                "lastY": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2000000000
+                },
+                "stalls": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                }
+              }
+            }
+          ]
+        },
+        "fighter": {
+          "description": "Estado de combate do LOTE-047-A: life conta os ressurgimentos; until é o tick do impacto ou do fim da recuperação.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "life",
+            "stage",
+            "attack",
+            "target",
+            "targetLife",
+            "until",
+            "order",
+            "ability",
+            "cooldowns",
+            "fetch"
+          ],
+          "properties": {
+            "life": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "stage": {
+              "enum": [
+                "none",
+                "windup",
+                "recovery"
+              ]
+            },
+            "attack": {
+              "$ref": "#/$defs/optionalId"
+            },
+            "target": {
+              "$ref": "#/$defs/optionalId"
+            },
+            "targetLife": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "until": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "order": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "attack",
+                    "target",
+                    "life",
+                    "wayX",
+                    "wayY",
+                    "lastX",
+                    "lastY",
+                    "stalls",
+                    "ability"
+                  ],
+                  "properties": {
+                    "attack": {
+                      "$ref": "#/$defs/optionalId"
+                    },
+                    "target": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "life": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    },
+                    "wayX": {
+                      "type": "integer",
+                      "minimum": -1,
+                      "maximum": 1000000000
+                    },
+                    "wayY": {
+                      "type": "integer",
+                      "minimum": -1,
+                      "maximum": 1000000000
+                    },
+                    "lastX": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    "lastY": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    "stalls": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "ability": {
+                      "$ref": "#/$defs/optionalId"
+                    }
+                  }
+                }
+              ]
+            },
+            "ability": {
+              "$ref": "#/$defs/optionalId"
+            },
+            "cooldowns": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ability",
+                  "until"
+                ],
+                "properties": {
+                  "ability": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "until": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9223372036854775807
+                  }
+                }
+              }
+            },
+            "fetch": {
+              "description": "LOTE-048-B-R1: a ida até um drop. way: próximo ponto da rota (-1 = nenhum); last e stalls detectam travamento.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "drop",
+                    "wayX",
+                    "wayY",
+                    "lastX",
+                    "lastY",
+                    "stalls"
+                  ],
+                  "properties": {
+                    "drop": {
+                      "$ref": "#/$defs/drop"
+                    },
+                    "wayX": {
+                      "type": "integer",
+                      "minimum": -1,
+                      "maximum": 1000000000
+                    },
+                    "wayY": {
+                      "type": "integer",
+                      "minimum": -1,
+                      "maximum": 1000000000
+                    },
+                    "lastX": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    "lastY": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    "stalls": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "attacks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "abilities": {
+          "description": "Habilidades que a entidade aprendeu, do catálogo abilities.",
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "effects": {
+          "description": "Efeitos temporários em vigor: no máximo um por habilidade e índice. attack e next só no dano periódico.",
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ability",
+              "index",
+              "source",
+              "stacks",
+              "attack",
+              "next",
+              "until"
+            ],
+            "properties": {
+              "ability": {
+                "$ref": "#/$defs/id"
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "source": {
+                "$ref": "#/$defs/id"
+              },
+              "stacks": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "attack": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "next": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "until": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              }
+            }
+          }
+        },
+        "attack": {
+          "$ref": "#/$defs/natural"
+        },
+        "defense": {
+          "$ref": "#/$defs/natural"
+        },
+        "base": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strength",
+            "vitality",
+            "agility",
+            "intellect"
+          ],
+          "properties": {
+            "strength": {
+              "$ref": "#/$defs/natural"
+            },
+            "vitality": {
+              "$ref": "#/$defs/natural"
+            },
+            "agility": {
+              "$ref": "#/$defs/natural"
+            },
+            "intellect": {
+              "$ref": "#/$defs/natural"
+            }
+          }
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strength",
+            "vitality",
+            "agility",
+            "intellect"
+          ],
+          "properties": {
+            "strength": {
+              "$ref": "#/$defs/natural"
+            },
+            "vitality": {
+              "$ref": "#/$defs/natural"
+            },
+            "agility": {
+              "$ref": "#/$defs/natural"
+            },
+            "intellect": {
+              "$ref": "#/$defs/natural"
+            }
+          }
+        },
+        "gold": {
+          "description": "Saldo de Ouro, em texto como a experiência; nunca negativo nem acima de 999.999.999.999.",
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,11})(?![\\s\\S])"
+        },
+        "autoCollect": {
+          "type": "boolean"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "tick",
+        "entity"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "targeted",
+            "damaged",
+            "healed",
+            "spent",
+            "defeated",
+            "gained",
+            "leveledup",
+            "respawned",
+            "swung",
+            "disengaged",
+            "invoked",
+            "affected",
+            "faded",
+            "itemequipped",
+            "itemunequipped",
+            "itemused",
+            "itemmoved",
+            "itemmerged",
+            "itemdivided",
+            "dropped",
+            "collected",
+            "expired",
+            "released",
+            "withheld"
+          ]
+        },
+        "tick": {
+          "$ref": "#/$defs/natural"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "$ref": "#/$defs/id"
+        },
+        "skill": {
+          "$ref": "#/$defs/optionalId"
+        },
+        "item": {
+          "$ref": "#/$defs/optionalId"
+        },
+        "amount": {
+          "$ref": "#/$defs/natural"
+        },
+        "level": {
+          "$ref": "#/$defs/natural"
+        },
+        "attack": {
+          "$ref": "#/$defs/id"
+        },
+        "stage": {
+          "enum": [
+            "windup",
+            "impact",
+            "miss",
+            "cancelled"
+          ]
+        },
+        "until": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/natural"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            }
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/optionalId"
+        },
+        "ability": {
+          "$ref": "#/$defs/id"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "effect": {
+          "enum": [
+            "buff",
+            "debuff",
+            "dot"
+          ]
+        },
+        "stacks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "uid": {
+          "$ref": "#/$defs/uid"
+        },
+        "slot": {
+          "$ref": "#/$defs/id"
+        },
+        "space": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "into": {
+          "$ref": "#/$defs/uid"
+        },
+        "health": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "energy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "from": {
+          "$ref": "#/$defs/uid"
+        },
+        "drop": {
+          "$ref": "#/$defs/drop"
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 500000,
+          "maximum": 999500000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 500000,
+          "maximum": 999500000
+        },
+        "z": {
+          "type": "integer",
+          "minimum": -100000000,
+          "maximum": 1000000000000000
+        },
+        "gold": {
+          "description": "Saldo de Ouro, em texto como a experiência; nunca negativo nem acima de 999.999.999.999.",
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,11})(?![\\s\\S])"
+        }
+      }
+    },
+    "save": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "revision"
+      ],
+      "properties": {
+        "slot": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "damaged": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "migratedFrom": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "stored": {
+      "required": [
+        "save"
+      ],
+      "not": {
+        "required": [
+          "state"
+        ]
+      },
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "save": {
+          "$ref": "#/$defs/save"
+        }
+      }
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "uid": {
+      "description": "Identidade de uma instância de item: entidade:número.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}:[1-9][0-9]{0,17}(?![\\s\\S])"
+    },
+    "drop": {
+      "description": "Identidade de um drop: drop:número.",
+      "type": "string",
+      "pattern": "^drop:[1-9][0-9]{0,17}(?![\\s\\S])"
+    },
+    "ground": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "item",
+        "quantity",
+        "x",
+        "y",
+        "z",
+        "until"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/drop"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "item": {
+          "$ref": "#/$defs/optionalId"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 500000,
+          "maximum": 999500000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 500000,
+          "maximum": 999500000
+        },
+        "z": {
+          "type": "integer",
+          "minimum": -100000000,
+          "maximum": 1000000000000000
+        },
+        "until": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      }
+    }
+  }
+}

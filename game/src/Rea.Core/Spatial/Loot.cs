@@ -4,6 +4,8 @@ namespace Rea.Core.Spatial;
 
 // LOTE-048-B (EXPERIMENTAL, somente dados sintéticos): recompensas das criaturas no 0.9.0. A tabela de cada criatura é
 // configuração; o sorteio usa o gerador do estado, uma vez por derrota; o que cai fica no chão até ser coletado ou expirar.
+// LOTE-048-B-R1: permanência sem prazo (lifetime 0), pilhas juntadas sem perder identidade de equipamento, nada apagado para
+// abrir espaço e, no 0.10.0, a ida até um drop escolhido (fetch).
 
 /// <summary>Ouro de uma derrota, uniforme entre <see cref="Min"/> e <see cref="Max"/>; máximo 0 é sem Ouro.</summary>
 public sealed record GoldRange(int Min, int Max);
@@ -11,18 +13,31 @@ public sealed record GoldRange(int Min, int Max);
 /// <summary>Um item possível. <see cref="Chance"/> em milésimos (1000 é garantido); quantidade uniforme entre mínimo e máximo.</summary>
 public sealed record LootEntry(string Item, int Chance, int Min, int Max);
 
-public sealed record LootTable(string Entity, GoldRange Gold, IReadOnlyList<LootEntry> Items);
+/// <summary><see cref="Lifetime"/> (0.10.0): prazo só desta criatura; nulo segue o do cenário.</summary>
+public sealed record LootTable(string Entity, GoldRange Gold, IReadOnlyList<LootEntry> Items, int? Lifetime = null);
 
-/// <summary><see cref="Lifetime"/>: ticks que um drop dura. <see cref="Range"/>: distância máxima de coleta, em unidades.</summary>
-public sealed record LootSpec(string Id, string Version, int Lifetime, long Range, IReadOnlyList<LootTable> Tables);
+/// <summary>
+/// <see cref="Lifetime"/>: ticks que um drop dura; 0 é sem prazo. <see cref="Range"/>: distância máxima de coleta, em unidades.
+/// <see cref="Fetch"/>: o cenário é 0.10.0 e aceita ir até um drop.
+/// </summary>
+public sealed record LootSpec(string Id, string Version, int Lifetime, long Range, IReadOnlyList<LootTable> Tables, bool Fetch = false);
 
 /// <summary>As tabelas já validadas, na ordem das entidades do estado (nulo em quem não deixa nada).</summary>
-public sealed record Rewards(int Lifetime, long Range, IReadOnlyList<LootTable?> Tables);
+public sealed record Rewards(int Lifetime, long Range, IReadOnlyList<LootTable?> Tables, bool Fetch = false)
+{
+    /// <summary>O prazo do que a entidade de índice <paramref name="at"/> deixa; 0 é sem prazo.</summary>
+    public int LifetimeOf(int at) => Tables[at]?.Lifetime ?? Lifetime;
+}
 
-/// <summary>Algo no chão. <see cref="Item"/> nulo é Ouro. Existe enquanto o tick do estado for menor que <see cref="Until"/>.</summary>
+/// <summary>
+/// Algo no chão. <see cref="Item"/> nulo é Ouro. <see cref="Until"/> 0 é sem prazo; senão, existe enquanto o tick do estado for
+/// menor que ele.
+/// </summary>
 public sealed record Drop(long Number, string Source, string? Item, int Quantity, long X, long Y, long Z, long Until)
 {
     public string Id => $"drop:{Number}";
+
+    public bool Lasting => Until == 0;
 }
 
 /// <summary>Um comando de coleta. Recusado, nada muda.</summary>
@@ -35,7 +50,16 @@ public sealed record CollectNearby(string EntityId) : LootCommand(EntityId);
 
 public sealed record SetAutoCollect(string EntityId, bool Enabled) : LootCommand(EntityId);
 
-/// <summary><see cref="RpgEvent.EntityId"/> é a criatura que deixou o drop.</summary>
+/// <summary>LOTE-048-B-R1 (0.10.0): coletar um drop, indo até ele se preciso. Andar ou cancelar desiste.</summary>
+public sealed record FetchDrop(string EntityId, string DropId) : LootCommand(EntityId);
+
+/// <summary>A ida até um drop. <see cref="WayX"/>: próximo ponto da rota (−1 = nenhum); o resto detecta travamento.</summary>
+public sealed record Fetch(long Drop, long WayX, long WayY, long LastX, long LastY, int Stalls)
+{
+    public string Id => $"drop:{Drop}";
+}
+
+/// <summary><see cref="RpgEvent.EntityId"/> é a criatura que deixou o drop. A quantidade é a que caiu agora, mesmo se juntada.</summary>
 public sealed record Dropped(long Tick, string EntityId, string DropId, string? ItemId, int Quantity, long X, long Y, long Z, long Until) : RpgEvent(Tick, EntityId);
 
 /// <summary><see cref="Gold"/>: o saldo de quem coletou, já com a coleta.</summary>
@@ -43,7 +67,15 @@ public sealed record Collected(long Tick, string EntityId, string DropId, string
 
 public sealed record Expired(long Tick, string EntityId, string DropId, string? ItemId, int Quantity) : RpgEvent(Tick, EntityId);
 
-/// <summary>Regras das recompensas: gerar, coletar e expirar. Só o Core decide; a tela pede e desenha.</summary>
+/// <summary>A ida até um drop acabou sem coleta: <c>gone</c>, <c>unreachable</c>, <c>full</c>, <c>limit</c> ou <c>cancelled</c>.</summary>
+public sealed record Released(long Tick, string EntityId, string DropId, string Reason) : RpgEvent(Tick, EntityId);
+
+/// <summary>
+/// Chão cheio e inventário sem espaço: esta recompensa não pôde cair. <see cref="RpgEvent.EntityId"/> é a criatura.
+/// </summary>
+public sealed record Withheld(long Tick, string EntityId, string? ItemId, int Quantity) : RpgEvent(Tick, EntityId);
+
+/// <summary>Regras das recompensas: gerar, coletar, buscar e expirar. Só o Core decide; a tela pede e desenha.</summary>
 public static class Looting
 {
     public const int MaxLifetime = 27_000;
@@ -54,8 +86,11 @@ public static class Looting
     /// <summary>Teto do saldo: cabe num número de ponto flutuante sem perda e nunca estoura Int64.</summary>
     public const long MaxGold = 999_999_999_999;
 
-    /// <summary>Teto de drops no mundo; acima dele o mais antigo expira.</summary>
+    /// <summary>Teto de drops no mundo. Acima dele o mais antigo com prazo expira; um sem prazo nunca é apagado.</summary>
     public const int MaxDrops = 256;
+
+    /// <summary>Até onde uma pilha sem prazo recebe o que cai do mesmo item.</summary>
+    public const long MergeRange = 2 * Motion.Unit;
 
     public const int ChanceScale = 1000;
     private const long Spread = 600_000;
@@ -69,7 +104,7 @@ public static class Looting
     internal static Rewards Load(SpatialScenario scenario, IReadOnlyList<Combatant> combatants, Wares wares)
     {
         var spec = scenario.Loot!;
-        if (spec.Lifetime is < 1 or > MaxLifetime || spec.Range is < 0 or > MaxRange)
+        if (spec.Lifetime is < 0 or > MaxLifetime || spec.Range is < 0 or > MaxRange)
         {
             throw Fail(RpgError.InvalidDefinition, "/loot");
         }
@@ -100,6 +135,11 @@ public static class Looting
                 throw Fail(RpgError.InvalidDefinition, $"{path}/gold");
             }
 
+            if (table.Lifetime is < 0 or > MaxLifetime)
+            {
+                throw Fail(RpgError.InvalidDefinition, $"{path}/lifetime");
+            }
+
             if (table.Items.Count > MaxEntries)
             {
                 throw Fail(RpgError.InvalidDefinition, $"{path}/items");
@@ -128,7 +168,7 @@ public static class Looting
             tables[at] = table;
         }
 
-        return new Rewards(spec.Lifetime, spec.Range, tables);
+        return new Rewards(spec.Lifetime, spec.Range, tables, spec.Fetch);
     }
 
     /// <summary>
@@ -185,25 +225,65 @@ public static class Looting
             var drops = state.Drops!.ToList();
             var number = state.Dropped;
             var now = state.Tick + 1;
+            var lifetime = rewards.LifetimeOf(victim);
             for (var k = 0; k < won.Count; k++)
             {
+                var (item, quantity) = won[k];
                 var (x, y) = open[k % open.Count];
-                var drop = new Drop(checked(++number), death.EntityId, won[k].Item, won[k].Quantity, x, y,
-                    Ground.Support(rules.Terrain!, x, y, rules.Physics!.Radius), checked(state.Tick + rewards.Lifetime));
+                var z = Ground.Support(rules.Terrain!, x, y, rules.Physics!.Radius);
+                if (lifetime == 0 && Pile(rules, drops, item, quantity, x, y, z, drops.Count >= MaxDrops) is var at && at >= 0)
+                {
+                    var held = drops[at];
+                    drops[at] = held with { Quantity = held.Quantity + quantity };
+                    events.Add(new Dropped(now, death.EntityId, held.Id, item, quantity, held.X, held.Y, held.Z, held.Until));
+                    continue;
+                }
+
+                var drop = new Drop(checked(number + 1), death.EntityId, item, quantity, x, y, z, lifetime == 0 ? 0 : checked(state.Tick + lifetime));
+
+                // Chão cheio só de drops sem prazo: nada do que está lá é apagado. Vai direto a quem derrubou; sem espaço, avisa.
+                if (drops.Count >= MaxDrops && drops.All(d => d.Lasting))
+                {
+                    if (Give(rules, state.Combatants[killer], item, quantity).Owner is not { } richer)
+                    {
+                        events.Add(new Withheld(now, death.EntityId, item, quantity));
+                        continue;
+                    }
+
+                    number++;
+                    state = state with { Combatants = Combat.With(state.Combatants, killer, richer) };
+                    events.Add(new Dropped(now, drop.Source, drop.Id, item, quantity, x, y, z, drop.Until));
+                    events.Add(new Collected(now, richer.Id, drop.Id, item, quantity, richer.Gold));
+                    continue;
+                }
+
+                number++;
                 drops.Add(drop);
-                events.Add(new Dropped(now, drop.Source, drop.Id, drop.Item, drop.Quantity, drop.X, drop.Y, drop.Z, drop.Until));
+                events.Add(new Dropped(now, drop.Source, drop.Id, item, quantity, x, y, z, drop.Until));
             }
 
             while (drops.Count > MaxDrops)
             {
-                events.Add(new Expired(now, drops[0].Source, drops[0].Id, drops[0].Item, drops[0].Quantity));
-                drops.RemoveAt(0);
+                var oldest = drops.FindIndex(d => !d.Lasting);
+                events.Add(new Expired(now, drops[oldest].Source, drops[oldest].Id, drops[oldest].Item, drops[oldest].Quantity));
+                drops.RemoveAt(oldest);
             }
 
             state = state with { Drops = drops, Dropped = number };
         }
 
         return state;
+    }
+
+    /// <summary>
+    /// A pilha sem prazo que recebe o que caiu: mesmo item, com folga, perto e com caminho reto (com o chão cheio, em qualquer
+    /// lugar). Equipamento (pilha 1) nunca é juntado. Sem nenhuma, −1.
+    /// </summary>
+    private static int Pile(SpatialRules rules, List<Drop> drops, string? item, int quantity, long x, long y, long z, bool anywhere)
+    {
+        var limit = item is null ? MaxGoldDrop : rules.Combat.Wares!.Types[item].Stack;
+        return limit <= 1 ? -1 : drops.FindIndex(d => d.Lasting && d.Item == item && d.Quantity <= limit - quantity
+            && (anywhere || (Squared(d.X - x, d.Y - y, d.Z - z) <= (Int128)MergeRange * MergeRange && Navigation.Straight(rules, [], d.X, d.Y, x, y))));
     }
 
     internal static (SpatialState State, IReadOnlyList<RpgEvent> Events) Apply(SpatialRules rules, SpatialState state, int at, LootCommand command, string path)
@@ -221,7 +301,7 @@ public static class Looting
                 return (state with { Combatants = Combat.With(state.Combatants, at, actor with { AutoCollect = set.Enabled }) }, events);
             case CollectDrop one:
             {
-                var drop = state.Drops!.FirstOrDefault(d => d.Id == one.DropId) ?? throw Fail(RpgError.UnknownDrop, $"{path}/drop");
+                var drop = Named(state, one.DropId, path);
                 if (!Near(rules, body, drop))
                 {
                     throw Fail(RpgError.OutOfRange, $"{path}/drop");
@@ -248,14 +328,182 @@ public static class Looting
                 return events.Count > 0 ? (state, events) : throw Fail(blocked ?? RpgError.NothingToCollect, path);
             }
 
+            case FetchDrop one:
+            {
+                if (!rules.Rewards!.Fetch)
+                {
+                    throw new ArgumentException("fetching needs the 0.10.0 loot rules", nameof(command));
+                }
+
+                var drop = Named(state, one.DropId, path);
+                var calm = Halt(state, at); // um novo pedido substitui o anterior
+                body = calm.Bodies[at];
+                if (Near(rules, body, drop) && Walkable(rules, body, drop))
+                {
+                    var (taken, problem) = Take(rules, calm, at, drop, tick, events);
+                    return problem is { } error ? throw Fail(error, path) : (taken, events);
+                }
+
+                if (!Combat.Within(body, Moved(body, drop), Combat.PursuitLimit))
+                {
+                    throw Fail(RpgError.OutOfRange, $"{path}/drop");
+                }
+
+                // Sem espaço, nem começa a andar.
+                if (Give(rules, actor, drop.Item, drop.Quantity).Problem is { } full)
+                {
+                    throw Fail(full, path);
+                }
+
+                if (Way(rules, calm, at, drop) is null)
+                {
+                    throw Fail(RpgError.DropUnreachable, $"{path}/drop");
+                }
+
+                // Uma ordem nova: a de ataque acaba aqui.
+                var (freed, cut) = Combat.Interrupt(calm, at, "cancelled");
+                events.AddRange(cut);
+                var fetch = new Fetch(drop.Number, -1, -1, body.X, body.Y, 0);
+                return (freed with { Fighters = Combat.With(freed.Fighters!, at, freed.Fighters![at] with { Fetch = fetch }) }, events);
+            }
+
             default:
                 throw new ArgumentException($"unsupported loot command {command.GetType().Name}", nameof(command));
         }
     }
 
+    /// <summary>Desiste da ida, se há uma, e para o corpo que ela conduzia.</summary>
+    internal static SpatialState Halt(SpatialState state, int at)
+    {
+        if (state.Fighters is not { } fighters || fighters[at].Fetch is null)
+        {
+            return state;
+        }
+
+        return state with
+        {
+            Fighters = Combat.With(fighters, at, fighters[at] with { Fetch = null }),
+            Bodies = Combat.With(state.Bodies, at, state.Bodies[at] with { Moving = false }),
+        };
+    }
+
+    /// <summary>LOTE-048-B-R1: conduz quem vai até um drop, depois das ordens de ataque e antes do movimento.</summary>
+    internal static SpatialState Pursue(SpatialRules rules, SpatialState state, List<RpgEvent> events)
+    {
+        if (rules.Rewards is not { Fetch: true })
+        {
+            return state;
+        }
+
+        for (var i = 0; i < state.Combatants.Count; i++)
+        {
+            if (state.Fighters![i].Fetch is { } fetch)
+            {
+                state = Pursue(rules, state, i, fetch, events);
+            }
+        }
+
+        return state;
+    }
+
+    private static SpatialState Pursue(SpatialRules rules, SpatialState state, int i, Fetch fetch, List<RpgEvent> events)
+    {
+        var (body, now) = (state.Bodies[i], state.Tick);
+        if (state.Drops!.FirstOrDefault(d => d.Number == fetch.Drop) is not { } drop)
+        {
+            return Release(state, i, "gone", events);
+        }
+
+        if (!body.Grounded)
+        {
+            return state;
+        }
+
+        if (Near(rules, body, drop) && Walkable(rules, body, drop))
+        {
+            var (taken, problem) = Take(rules, state, i, drop, now + 1, events);
+            return problem is null ? taken : Release(state, i, problem == RpgError.GoldLimit ? "limit" : "full", events);
+        }
+
+        if (!Combat.Within(body, Moved(body, drop), Combat.PursuitLimit))
+        {
+            return Release(state, i, "unreachable", events);
+        }
+
+        // O drop não anda: a rota só é refeita ao chegar ao ponto ou ao travar. Refazê-la de um ponto fora do centro da célula,
+        // junto a uma quina, perderia o caminho que já servia.
+        if ((now + i) % Behaviours.ThinkTicks == 0)
+        {
+            var stuck = Behaviours.Stuck(body, fetch.LastX, fetch.LastY);
+            fetch = fetch with { LastX = body.X, LastY = body.Y, Stalls = stuck ? fetch.Stalls + 1 : 0 };
+            if (fetch.Stalls >= Behaviours.MaxStalls)
+            {
+                return Release(state, i, "unreachable", events);
+            }
+
+            if (stuck && fetch.Stalls > 1)
+            {
+                fetch = fetch with { WayX = -1 };
+            }
+        }
+
+        if (fetch.WayX < 0 || Reached(body, fetch.WayX, fetch.WayY))
+        {
+            if (Way(rules, state, i, drop) is not { } way)
+            {
+                return Release(state, i, "unreachable", events);
+            }
+
+            fetch = fetch with { WayX = way.X, WayY = way.Y };
+        }
+
+        return state with
+        {
+            Fighters = Combat.With(state.Fighters!, i, state.Fighters![i] with { Fetch = fetch }),
+            Bodies = Combat.With(state.Bodies, i, body with { Moving = true, Heading = Behaviours.Toward(fetch.WayX - body.X, fetch.WayY - body.Y) }),
+        };
+    }
+
+    /// <summary>
+    /// Chegou ao ponto da rota: mais perto que o alcance das criaturas, porque a próxima perna sai daqui e, longe do centro da
+    /// célula, pode não existir. Três quartos de um passo garantem que ninguém fica indo e voltando.
+    /// </summary>
+    private static bool Reached(Body body, long x, long y)
+    {
+        var near = Math.Max(60_000, body.Speed / Motion.TickRate * 3 / 4);
+        return Math.Abs(body.X - x) <= near && Math.Abs(body.Y - y) <= near;
+    }
+
+    /// <summary>
+    /// O próximo ponto até poder coletar, pela mesma navegação do combate; nulo se não há caminho. A grade não volta pela célula
+    /// de onde sai: num canto apertado, primeiro vai ao centro dela.
+    /// </summary>
+    private static (long X, long Y)? Way(SpatialRules rules, SpatialState state, int i, Drop drop)
+    {
+        var body = state.Bodies[i];
+        var others = Behaviours.Others(state.Combatants, state.Bodies, i, -1);
+        (long X, long Y)? From(long fromX, long fromY) => Navigation.Next(rules, others, fromX, fromY, drop.X, drop.Y,
+            (x, y) => Behaviours.Standing(rules, body, x, y) is var there && Near(rules, there, drop) && Walkable(rules, there, drop),
+            0, 0, 0, Combat.SearchLimit);
+
+        if (From(body.X, body.Y) is { } way)
+        {
+            return way;
+        }
+
+        var (cx, cy) = ((body.X / Navigation.Cell * Navigation.Cell) + (Navigation.Cell / 2), (body.Y / Navigation.Cell * Navigation.Cell) + (Navigation.Cell / 2));
+        return (cx != body.X || cy != body.Y) && Navigation.Straight(rules, others, body.X, body.Y, cx, cy) && From(cx, cy) is not null ? (cx, cy) : null;
+    }
+
+    private static SpatialState Release(SpatialState state, int i, string reason, List<RpgEvent> events)
+    {
+        events.Add(new Released(state.Tick + 1, state.Combatants[i].Id, state.Fighters![i].Fetch!.Id, reason));
+        return Halt(state, i);
+    }
+
     /// <summary>
     /// O fim do tick, depois do movimento: expira o que venceu e, para quem ligou a coleta automática, recolhe o que está ao
-    /// alcance e cabe. O que não couber fica, sem aviso, até caber ou expirar.
+    /// alcance e cabe. O que não couber fica, sem aviso, até caber ou expirar. Não move quem anda à mão nem mexe no combate.
     /// </summary>
     internal static SpatialState Close(SpatialRules rules, SpatialState state, List<RpgEvent> events)
     {
@@ -264,14 +512,15 @@ public static class Looting
             return state;
         }
 
-        if (drops.Any(d => d.Until <= state.Tick))
+        bool Due(Drop drop) => !drop.Lasting && drop.Until <= state.Tick;
+        if (drops.Any(Due))
         {
-            foreach (var old in drops.Where(d => d.Until <= state.Tick))
+            foreach (var old in drops.Where(Due))
             {
                 events.Add(new Expired(state.Tick, old.Source, old.Id, old.Item, old.Quantity));
             }
 
-            state = state with { Drops = [.. drops.Where(d => d.Until > state.Tick)] };
+            state = state with { Drops = [.. drops.Where(d => !Due(d))] };
         }
 
         for (var i = 0; i < state.Combatants.Count; i++)
@@ -315,37 +564,43 @@ public static class Looting
         return quantity == 0 ? inventory : Belongings.Store(inventory, owner, item, quantity);
     }
 
+    /// <summary>Quem recebeu, já com o Ouro ou o item; ou o motivo de não caber.</summary>
+    private static (Combatant? Owner, RpgError? Problem) Give(SpatialRules rules, Combatant actor, string? item, int quantity)
+    {
+        if (item is null)
+        {
+            return actor.Gold > MaxGold - quantity ? (null, RpgError.GoldLimit) : (actor with { Gold = actor.Gold + quantity }, null);
+        }
+
+        var stored = Fit(rules.Combat.Wares!, actor.Belongings!, actor.Id, item, quantity);
+        return stored is null ? (null, RpgError.InventoryFull) : (actor with { Belongings = stored }, null);
+    }
+
     private static (SpatialState State, RpgError? Problem) Take(SpatialRules rules, SpatialState state, int at, Drop drop, long tick, List<RpgEvent> events)
     {
-        var actor = state.Combatants[at];
-        if (drop.Item is null)
+        var (actor, problem) = Give(rules, state.Combatants[at], drop.Item, drop.Quantity);
+        if (actor is null)
         {
-            if (actor.Gold > MaxGold - drop.Quantity)
-            {
-                return (state, RpgError.GoldLimit);
-            }
-
-            actor = actor with { Gold = actor.Gold + drop.Quantity };
-        }
-        else
-        {
-            var stored = Fit(rules.Combat.Wares!, actor.Belongings!, actor.Id, drop.Item, drop.Quantity);
-            if (stored is null)
-            {
-                return (state, RpgError.InventoryFull);
-            }
-
-            actor = actor with { Belongings = stored };
+            return (state, problem);
         }
 
         events.Add(new Collected(tick, actor.Id, drop.Id, drop.Item, drop.Quantity, actor.Gold));
-        return (state with { Combatants = Combat.With(state.Combatants, at, actor), Drops = [.. state.Drops!.Where(d => d.Number != drop.Number)] }, null);
+        var after = state with { Combatants = Combat.With(state.Combatants, at, actor), Drops = [.. state.Drops!.Where(d => d.Number != drop.Number)] };
+        // Coletado por qualquer modo, quem ia até ele já chegou.
+        return (after.Fighters?[at].Fetch?.Drop == drop.Number ? Halt(after, at) : after, null);
     }
+
+    private static Drop Named(SpatialState state, string id, string path) =>
+        state.Drops!.FirstOrDefault(d => d.Id == id) ?? throw Fail(RpgError.UnknownDrop, $"{path}/drop");
+
+    private static Body Moved(Body body, Drop drop) => body with { X = drop.X, Y = drop.Y, Z = drop.Z };
+
+    private static Int128 Squared(long dx, long dy, long dz) => ((Int128)dx * dx) + ((Int128)dy * dy) + ((Int128)dz * dz);
 
     private static bool Near(SpatialRules rules, Body body, Drop drop)
     {
-        Int128 dx = (Int128)body.X - drop.X, dy = (Int128)body.Y - drop.Y, dz = (Int128)body.Z - drop.Z, range = rules.Rewards!.Range;
-        return (dx * dx) + (dy * dy) + (dz * dz) <= range * range;
+        Int128 range = rules.Rewards!.Range;
+        return Squared(body.X - drop.X, body.Y - drop.Y, body.Z - drop.Z) <= range * range;
     }
 
     /// <summary>Dá para ir a pé em linha reta até o drop: sem parede, sem degrau alto nem queda no caminho.</summary>

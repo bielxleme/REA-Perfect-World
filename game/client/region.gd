@@ -8,7 +8,8 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://loot_autoplay.gd")    # estende items, abilities, combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://drops_autoplay.gd")   # estende loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
+const LootFx := preload("res://loot_fx.gd")
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
 const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
 	"defeated": "derrotada", "respawn": "ressurgindo"}
@@ -105,7 +106,21 @@ var ground := {}                   # id do drop -> {"node", "label", "drop"}
 var item_looks := {}               # item-looks.json inteiro
 var pickup_key: Key = KEY_Z
 var auto_key: Key = KEY_V
-var loot_stats := {"dropped": 0, "collected": 0, "expired": 0}
+var loot_stats := {"dropped": 0, "collected": 0, "expired": 0, "released": 0, "withheld": 0}
+
+# LOTE-048-B-R1 (EXPERIMENTAL): no 0.10.0 o clique vai até o item; a animação (loot_fx.gd) é só desenho e não atrasa nada.
+const NAMED_LIMIT := 24            # só os drops mais próximos da câmera mostram o nome: um chão cheio não vira uma parede de texto
+const NAME_STACK := 6              # nomes um sobre o outro, no máximo
+const CROWDED := 200               # a partir daqui o HUD mostra quantos há no chão
+const RELEASE_NAMES := {"gone": "o item sumiu do chão", "unreachable": "sem caminho até o item", "full": "inventário cheio",
+	"limit": "Ouro no limite", "cancelled": "cancelada"}
+var roaming := false               # o cenário aceita ir até um drop (0.10.0)
+var loot_fx: Node3D
+var _born := {}                    # id -> evento "dropped" deste estado
+var _auto_seen: Variant = null     # a última opção de coleta automática vista, para avisar só quando muda
+var _asking := ""                  # a operação que está sendo respondida, para explicar uma recusa de save
+var _shapes := {}                  # malhas e tintas compartilhadas entre os drops
+var _paints := {}
 
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
@@ -113,7 +128,7 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-loot-scenario.json"
+	default_scenario = "res://region-drops-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -126,11 +141,18 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	looted = bridge.version == "0.9.0"
+	roaming = bridge.version == "0.10.0"
+	looted = roaming or bridge.version == "0.9.0"
+	_auto_seen = null
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if looted:   # LOTE-048-B: save próprio; F7 migra o "items"
+	if roaming:   # LOTE-048-B-R1: save próprio; F7 migra o "loot" e, sem ele, o "items"
+		if not options.has("slot"):
+			slot = "drops"
+		if not options.has("legacy-slot"):
+			legacy_slot = "loot"
+	elif looted:   # LOTE-048-B: save próprio; F7 migra o "items"
 		if not options.has("slot"):
 			slot = "loot"
 		if not options.has("legacy-slot"):
@@ -158,6 +180,8 @@ func _ready() -> void:
 	ranged_key = OS.find_keycode_from_string(str(_cfg("keys", "ranged", "Q")))
 	cancel_key = OS.find_keycode_from_string(str(_cfg("keys", "cancel", "X")))
 	inventory_key = OS.find_keycode_from_string(str(_cfg("keys", "inventory", "I")))
+	loot_fx = LootFx.new()
+	add_child(loot_fx)
 
 # --- Ordens de ataque (LOTE-047-A) ---
 
@@ -172,7 +196,7 @@ func command(type: String, extra := {}) -> bool:
 	if combat and type == "attack" and not extra.has("attack"):
 		extra = {"attack": attack_of("melee")}
 	var taken := super(type, extra)
-	if taken and combat and (type == "attack" or (type == "ability" and _seems_ready(extra["ability"]))):
+	if taken and combat and (type == "attack" or type == "fetch" or (type == "ability" and _seems_ready(extra["ability"]))):
 		latched = _held_input()
 	return taken
 
@@ -297,24 +321,39 @@ func _drop_color(drop: Dictionary) -> Color:
 		rgb = item_looks.get("rarities", {}).get(rarity, {}).get("color", [0.85, 0.85, 0.85])
 	return Color(rgb[0], rgb[1], rgb[2])
 
+func _drop_mesh(item: Variant) -> Mesh:
+	var shape := "coin" if item == null else "box"
+	if not _shapes.has(shape):
+		if shape == "coin":
+			var coin := CylinderMesh.new()
+			coin.top_radius = 0.16
+			coin.bottom_radius = 0.16
+			coin.height = 0.07
+			_shapes[shape] = coin
+		else:
+			var box := BoxMesh.new()
+			box.size = Vector3(0.22, 0.22, 0.22)
+			_shapes[shape] = box
+	return _shapes[shape]
+
+func _drop_paint(color: Color) -> StandardMaterial3D:
+	if not _paints.has(color):
+		var paint := _material(color)
+		paint.emission_enabled = true
+		paint.emission = color * 0.35
+		_paints[color] = paint
+	return _paints[color]
+
+func _spot(drop: Dictionary) -> Vector3:
+	return Vector3(float(drop["x"]) / Prediction.UNIT, float(drop["z"]) / Prediction.UNIT + DROP_LIFT, float(drop["y"]) / Prediction.UNIT)
+
 func _make_drop(drop: Dictionary) -> Dictionary:
 	var node := Node3D.new()
 	var body := MeshInstance3D.new()
-	if drop["item"] == null:
-		var coin := CylinderMesh.new()
-		coin.top_radius = 0.16
-		coin.bottom_radius = 0.16
-		coin.height = 0.07
-		body.mesh = coin
-	else:
-		var box := BoxMesh.new()
-		box.size = Vector3(0.22, 0.22, 0.22)
-		body.mesh = box
+	body.mesh = _drop_mesh(drop["item"])
+	if drop["item"] != null:
 		body.rotation.y = PI / 4.0
-	var paint := _material(_drop_color(drop))
-	paint.emission_enabled = true
-	paint.emission = _drop_color(drop) * 0.35
-	body.material_override = paint
+	body.material_override = _drop_paint(_drop_color(drop))
 	node.add_child(body)
 	var label := Label3D.new()
 	label.text = _drop_text(drop)
@@ -327,7 +366,7 @@ func _make_drop(drop: Dictionary) -> Dictionary:
 	label.outline_size = 8
 	label.position = Vector3(0, 0.42, 0)
 	node.add_child(label)
-	node.position = Vector3(float(drop["x"]) / Prediction.UNIT, float(drop["z"]) / Prediction.UNIT + DROP_LIFT, float(drop["y"]) / Prediction.UNIT)
+	node.position = _spot(drop)
 	add_child(node)
 	return {"node": node, "label": label, "drop": drop}
 
@@ -337,9 +376,14 @@ func _draw_drops() -> void:
 	for drop in state.get("drops", []):
 		var id: String = drop["id"]
 		there[id] = true
-		if ground.has(id) and ground[id]["drop"] != drop:   # outro save pode reusar o número
-			ground[id]["node"].queue_free()
-			ground.erase(id)
+		if ground.has(id) and ground[id]["drop"] != drop:
+			var old: Dictionary = ground[id]["drop"]
+			if old["item"] == drop["item"] and old["x"] == drop["x"] and old["y"] == drop["y"]:   # pilha juntada: só o nome muda
+				ground[id]["drop"] = drop
+				ground[id]["label"].text = _drop_text(drop)
+			else:   # outro save pode reusar o número
+				ground[id]["node"].queue_free()
+				ground.erase(id)
 		if not ground.has(id):
 			ground[id] = _make_drop(drop)
 	for id in ground.keys():
@@ -350,17 +394,24 @@ func _draw_drops() -> void:
 
 # Nomes de drops próximos ficam um acima do outro; o mais perto da câmera fica embaixo.
 func _stack_labels() -> void:
-	var ids := ground.keys()
-	ids.sort_custom(func(a, b) -> bool:
-		return camera.position.distance_squared_to(ground[a]["node"].position) < camera.position.distance_squared_to(ground[b]["node"].position))
+	var here := camera.position
+	var order := []   # [distância, id]
+	for id in ground:
+		order.append([here.distance_squared_to(ground[id]["node"].position), id])
+	order.sort_custom(func(a, b) -> bool: return a[0] < b[0])
 	var placed := []   # [posição, andar]
-	for id in ids:
+	for index in order.size():
+		var id: String = order[index][1]
+		ground[id]["label"].visible = index < NAMED_LIMIT
+		if index >= NAMED_LIMIT:
+			continue
 		var at: Vector3 = ground[id]["node"].position
 		var level := 0
 		for other in placed:
 			if Vector2(other[0].x - at.x, other[0].z - at.z).length() < NAME_CROWD:
 				level = maxi(level, other[1] + 1)
 		ground[id]["label"].offset = Vector2(0, NAME_STEP * level)
+		ground[id]["label"].visible = level < NAME_STACK   # um monte no mesmo ponto não vira uma coluna que sai da tela
 		placed.append([at, level])
 
 func _drop_at(screen: Vector2) -> String:
@@ -388,26 +439,63 @@ func _loot_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _cfg("camera", "rotate_button", "right") != "left":
 		var id := _drop_at(event.position)
 		if not id.is_empty():
-			command("collect", {"drop": id})
+			command("fetch" if roaming else "collect", {"drop": id})   # no 0.10.0 o Core leva o personagem até lá
 			return true
 	return false
 
 func _loot_event(event: Dictionary) -> void:
 	var kind: String = event["type"]
 	loot_stats[kind] += 1
+	if kind == "released":   # LOTE-048-B-R1: a ida até um item acabou sem coleta
+		if event["entity"] == hero_id:
+			var why := "Coleta interrompida: %s" % RELEASE_NAMES.get(event["reason"], event["reason"])
+			_note(why)
+			inventory_panel.say(why, false)
+		return
 	var what := _drop_text({"item": event.get("item"), "quantity": event["quantity"]})
 	if kind == "dropped":
+		_born[event["drop"]] = event
 		_note("%s deixou %s" % [event["entity"], what])
 	elif kind == "expired":
 		_note("%s sumiu do chão" % what)
-	elif event["entity"] == hero_id:
-		_note("%s coletou %s" % [event["entity"], what])
-		inventory_panel.say("Coletou " + what, true)
+	elif kind == "withheld":
+		_note("chão cheio e inventário sem espaço: %s de %s não pôde cair" % [what, event["entity"]])
+		inventory_panel.say("Chão cheio: %s não pôde cair" % what, false)
+	else:
+		_animate_pickup(event)
+		if event["entity"] == hero_id:
+			_note("%s coletou %s" % [event["entity"], what])
+			inventory_panel.say("Coletou " + what, true)
+
+# Só desenho: o item voa de onde estava até quem coletou. Se nasceu e foi coletado no mesmo estado, aparece um instante antes.
+func _animate_pickup(event: Dictionary) -> void:
+	var view: Variant = views.get(event["entity"])
+	if view == null or loot_fx == null:
+		return
+	var id: String = event["drop"]
+	var from: Vector3
+	if ground.has(id):
+		from = ground[id]["node"].position
+	elif _born.has(id):
+		from = _spot(_born[id])
+	else:
+		return
+	var color := _drop_color(event)
+	loot_fx.fly(_drop_mesh(event.get("item")), _drop_paint(color), from, view["node"], _born.has(id))
+	if event["entity"] == hero_id:
+		loot_fx.say("+ " + _drop_text({"item": event.get("item"), "quantity": event["quantity"]}), color, view["node"])
 
 func _apply(events: Array) -> void:
+	_born.clear()
+	if loot_fx != null:
+		loot_fx.begin()
 	super(events)
 	if looted:
 		_draw_drops()
+		for id in _born:
+			if ground.has(id) and loot_fx != null:
+				loot_fx.pop(ground[id]["node"])
+	_born.clear()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if looted and inventory_panel != null and not broken and not paused and not views.is_empty() and _loot_input(event):
@@ -434,6 +522,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	super(event)
 
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
+	_asking = tag
+	if tag != "advance" and loot_fx != null and reply["ok"] and reply.has("state"):
+		loot_fx.clear()   # carregar, reiniciar ou reconectar: nada do que voava pertence à sessão nova
 	if combat and reply["ok"] and reply.has("state"):
 		since_reply = 0.0
 		for profile in reply["state"].get("attacks", []):
@@ -451,6 +542,22 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 				view.erase("swing_u")
 				view.erase("cast_u")
 	super(tag, reply, late)
+	if looted and reply["ok"] and reply.has("state"):
+		_watch_auto(tag)
+	# LOTE-048-B-R1: quem nunca jogou no 0.9.0 não tem o slot "loot"; o F7 tenta então o save de itens.
+	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and legacy_slot == "loot" and not options.has("legacy-slot"):
+		legacy_slot = "items"
+		_note("F7 tenta o save \"items\"")
+		migrate()
+
+# A opção é do Core; a tela só avisa quando ela muda durante o jogo (V ou a caixa do inventário).
+func _watch_auto(tag: String) -> void:
+	var on := bool(entity(hero_id).get("autoCollect", false))
+	if tag == "advance" and _auto_seen != null and on != _auto_seen:
+		var text := "Coleta automática %s" % ("ATIVADA" if on else "DESATIVADA")
+		_note(text)
+		inventory_panel.say(text, true)
+	_auto_seen = on
 
 func _install_abilities(list: Array) -> void:
 	for entry in list:
@@ -473,6 +580,12 @@ func _install_abilities(list: Array) -> void:
 
 # Onde a aproximação do Core deve parar: só para a previsão não passar do ponto.
 func _order_goal(snapshot: Dictionary) -> Dictionary:
+	for e in snapshot["entities"]:   # LOTE-048-B-R1: indo até um drop, a previsão para no alcance de coleta
+		if e["id"] != hero_id or not (e.get("fighter") is Dictionary) or e["fighter"].get("fetch") == null:
+			continue
+		for drop in snapshot.get("drops", []):
+			if drop["id"] == e["fighter"]["fetch"]["drop"]:
+				return {"x": int(drop["x"]), "y": int(drop["y"]), "z": int(drop["z"]), "close": int(loot_rules.get("range", 0))}
 	for e in snapshot["entities"]:
 		if e["kind"] != "character" or e["fighter"]["order"] == null:
 			continue
@@ -617,6 +730,8 @@ func _update_hud() -> void:
 	super()
 	if inventory_panel != null and inventory_panel.visible and not entity(hero_id).is_empty():
 		inventory_panel.refresh(entity(hero_id), _now())
+	if looted and not entity(hero_id).is_empty():
+		_loot_hud(entity(hero_id))
 	var fighter: Variant = entity(hero_id).get("fighter")
 	if fighter is Dictionary:
 		if fighter["stage"] != "none" and fighter.get("ability") != null:
@@ -625,23 +740,54 @@ func _update_hud() -> void:
 		var text: String = STAGE_NAMES.get(fighter["stage"], "aproximando ou esperando" if fighter["order"] != null else "parado")
 		info.text += "\nAtaque: " + text
 
+# LOTE-048-B-R1: a coleta automática sempre à vista, o chão quando está perto do teto e o item que se está buscando.
+func _loot_hud(hero: Dictionary) -> void:
+	info.text += "\nColeta automática (%s): %s" % [OS.get_keycode_string(auto_key), "ATIVADA" if hero.get("autoCollect", false) else "DESATIVADA"]
+	var lying: int = state.get("drops", []).size()
+	if lying >= CROWDED:
+		info.text += " · chão: %d/256" % lying
+	var fighter: Variant = hero.get("fighter")
+	if fighter is Dictionary and fighter.get("fetch") != null and ground.has(fighter["fetch"]["drop"]):
+		info.text += "\nIndo coletar: %s (%s cancela)" % [_drop_text(ground[fighter["fetch"]["drop"]]["drop"]), OS.get_keycode_string(cancel_key)]
+
+# Uma recusa de save explicada para quem joga; o código segue entre parênteses.
+func _save_refusal(code: String) -> String:
+	var why := ""
+	match [_asking, code]:
+		["migrate", "SAVE_CONFLICT"]:
+			why = "o slot \"%s\" já tem um save e o F7 nunca sobrescreve: nada mudou. F9 carrega esse save; o \"%s\" continua intacto" % [slot, legacy_slot]
+		["migrate", "SAVE_NOT_FOUND"]:
+			why = "não há save em \"%s\" para o F7 converter" % legacy_slot
+		["save", "SAVE_CONFLICT"]:
+			why = "o slot \"%s\" tem um save que esta sessão não carregou: F9 carrega · Shift+F5 substitui" % slot
+		_:
+			why = {"SAVE_NEEDS_MIGRATION": "esse save é de uma versão anterior: F7 converte uma cópia, sem alterar o original",
+				"SAVE_ALREADY_DROPS": "esse save já está no formato novo", "SAVE_ALREADY_LOOT": "esse save já está no formato novo",
+				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
+	return code if why.is_empty() else "%s (%s)" % [why, code]
+
 # No Vale o save que o F7 converte não é o da grade: o texto herdado diz só "anterior".
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
-	if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", "")) in ["0.6.0", "0.7.0", "0.8.0", "0.9.0"]:
-		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) != "0.6.0":
+	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0"]:
+		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) in ["0.8.0", "0.9.0"]:
+		if version in ["0.8.0", "0.9.0", "0.10.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
-		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) == "0.9.0":
+		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
+		if version == "0.10.0":
+			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
 	return text
 
 func _note(text: String) -> void:
-	if gifted and text.begins_with("recusado: "):
+	if looted and text.begins_with("recusado: SAVE_"):
+		text = "recusado: " + _save_refusal(text.trim_prefix("recusado: "))
+	elif gifted and text.begins_with("recusado: "):
 		text = "recusado: " + CODE_NAMES.get(text.trim_prefix("recusado: "), text.trim_prefix("recusado: "))
 	if inventory_panel != null and (text.begins_with("recusado: ") or text.begins_with("Core ") or text.begins_with("nada para ")):
 		inventory_panel.say(text.left(1).to_upper() + text.substr(1), false)
@@ -848,7 +994,7 @@ func _event(event: Dictionary) -> void:
 			_ability_event(event)
 		"itemequipped", "itemunequipped", "itemused", "itemmoved", "itemmerged", "itemdivided":
 			_item_event(event)
-		"dropped", "collected", "expired":
+		"dropped", "collected", "expired", "released", "withheld":
 			_loot_event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])

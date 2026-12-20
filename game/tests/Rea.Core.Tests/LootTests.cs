@@ -8,7 +8,7 @@ using Xunit;
 namespace Rea.Core.Tests;
 
 /// <summary>LOTE-048-B: recompensas das criaturas, drops no chão, Ouro e coleta, só por configuração. Parâmetros EXPERIMENTAIS.</summary>
-public sealed class LootTests
+public sealed partial class LootTests
 {
     private const long M = 1_000_000;
 

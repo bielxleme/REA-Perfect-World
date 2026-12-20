@@ -359,10 +359,10 @@ public static class Field
                 return body.Grounded
                     ? Manual("jumped", b => b with { Vz = physics.JumpSpeed, Grounded = false })
                     : throw Fail(RpgError.NotGrounded, path);
-            case Engage engage when rules.Armory is not null:
-                return (Combat.Engage(rules, state, at, engage.AttackId, path), []);
+            case Engage engage when rules.Armory is not null: // uma ordem nova substitui a ida até um drop (LOTE-048-B-R1)
+                return (Looting.Halt(Combat.Engage(rules, state, at, engage.AttackId, path), at), []);
             case Invoke invoke when rules.Repertoire is not null:
-                return (Abilities.Invoke(rules, state, at, invoke.AbilityId, path), []);
+                return (Looting.Halt(Abilities.Invoke(rules, state, at, invoke.AbilityId, path), at), []);
             case Invoke:
                 throw new ArgumentException("abilities need the 0.7.0 repertoire", nameof(command));
             case Cancel when rules.Armory is not null:
@@ -443,7 +443,8 @@ public static class Field
 
         var (decided, produced) = Behaviours.Think(rules, state);
         events.AddRange(produced);
-        var closed = Tick(rules, rules.Armory is null ? decided : Combat.Pursue(rules, decided, events));
+        var ordered = rules.Armory is null ? decided : Looting.Pursue(rules, Combat.Pursue(rules, decided, events), events); // LOTE-048-B-R1: ida até um drop
+        var closed = Tick(rules, ordered);
         return rules.Rewards is null ? closed : Looting.Close(rules, closed, events); // LOTE-048-B: expiração e coleta automática
     }
 

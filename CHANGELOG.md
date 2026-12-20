@@ -1,5 +1,12 @@
 # Changelog
 
+## LOTE-048-B-R1 — coleta individual, drops sem prazo e animações (sobre `01e4d32`)
+
+- Core: comando `fetch` (vai até um drop e coleta, pela navegação existente; cancelado por movimento, salto, `X` ou ordem de ataque); drops sem prazo por padrão (`lifetime` 0), com prazo por criatura opcional; pilhas de materiais e Ouro se juntam; drop sem prazo nunca é removido para abrir espaço; eventos `released` e `withheld`;
+- contratos novos: cenário, resultado e protocolo `0.10.0`, save `0.9.0`; migração explícita para o slot `drops`, com cópia de segurança; versões anteriores preservadas;
+- cliente: estado da coleta automática no HUD, aviso ao mudar, clique com aproximação, animação de recolhimento só visual, nomes limitados em chão cheio e mensagens compreensíveis nas recusas de save (o `SAVE_CONFLICT` do F7 era comportamento esperado com mensagem ruim);
+- validação: testes do Core e de saves, `test_drops.py`, replay independente e suítes Godot `drops` e `drops-crowd`; decisões em [LOTE-048-B-R1](decisions/LOT-048-B-R1-DECISIONS.md); nada baixado ou instalado; sem push; tag não movida; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. [Registro](history/LOT-048-B-R1-CONSOLIDATION.md).
+
 ## v0.1.72-lot048b — Recompensas das criaturas, itens no chão, Ouro e coleta
 
 - decisões do proprietário sobre drops, raridade/atributos e refinamento registradas como `APPROVED` no escopo conceitual e confrontadas com a documentação, sem conflito com decisão aprovada ([registro](decisions/LOT-048-B-DECISIONS.md)); só drops, Ouro e coleta foram implementados;

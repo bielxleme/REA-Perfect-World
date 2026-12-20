@@ -145,6 +145,38 @@ class LootReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class DropsReplayTests(unittest.TestCase):
+    """LOTE-048-B-R1: o replay independente do 0.10.0 acusa prazo inventado, ida até o item falsificada ou pilha alterada."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "drops-fight.result.json"
+        scenario, document = v.load(path.with_name("drops-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def first(document, kind):
+            return next(e for e in document["events"] if e["type"] == kind)
+
+        def unfetch(s, d):
+            s["commands"] = [c for c in s["commands"] if c["type"] != "fetch"]
+
+        for name, edit in {
+            "deadline on a permanent drop": lambda s, d: next(e for e in d["events"] if e["type"] == "dropped" and e["until"] == 0).update(until=9999),
+            "no release": lambda s, d: d["events"].remove(first(d, "released")),
+            "release reason": lambda s, d: first(d, "released").update(reason="gone"),
+            "stack quantity": lambda s, d: first(d, "dropped").update(quantity=first(d, "dropped")["quantity"] + 1),
+            "lifetime": lambda s, d: s["loot"].update(lifetime=600),
+            "creature lifetime": lambda s, d: s["loot"]["tables"][1].update(lifetime=241),
+            "never fetched": unfetch,
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

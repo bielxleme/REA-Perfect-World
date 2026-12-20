@@ -100,6 +100,7 @@ def main():
     v7(add)
     v8(add)
     v9(add)
+    v10(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -720,6 +721,42 @@ def v9(add):
     add("v9-drop-out-of-reach", looting(then(at(610, "collect", drop="drop:5"))), "OUT_OF_RANGE", "semantic")
 
     add("v9-inventory-full", looting(then(at(159, "collect", entity="friend", drop="drop:3"))), "INVENTORY_FULL", "semantic")
+
+
+def dropping(edit=lambda d: None, commands=None, ticks=900, extra=()):
+    """LOTE-048-B-R1: o pátio do 0.9.0 no 0.10.0. Sem prazo por padrão; só o slime-b tem prazo próprio."""
+
+    def change(document):
+        document["version"] = "0.10.0"
+        document["loot"].update(lifetime=0)
+        document["loot"]["tables"][1]["lifetime"] = 240
+        # um segundo lote do mesmo material na mesma queda: as duas partes viram uma pilha só
+        document["loot"]["tables"][0]["items"].append({"item": "slime-gel", "chance": 1000, "min": 2, "max": 2})
+        # sem a coleta por perto nem a automática do herói: sobra algo no chão, sem prazo, para ele ir buscar no fim
+        kept = [c for c in document["commands"] if c["type"] != "collect-nearby" and not (c["type"] == "auto-pickup" and c["entity"] == "hero")]
+        document["commands"] = sorted(kept + list(extra), key=lambda c: c["tick"])
+        edit(document)
+
+    return looting(change, commands, ticks)
+
+
+def v10(add):
+    # no fim o herói se afasta, pede o que ficou no chão, desiste uma vez parando e insiste até chegar
+    add("drops-fight", dropping(extra=[at(750, "steer", heading=160), at(790, "stop"), at(791, "fetch", drop="drop:4"),
+                                       at(794, "stop"), at(796, "fetch", drop="drop:4")]))
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    for name, edit in {
+        "v10-negative-lifetime": lambda d: d["loot"].update(lifetime=-1),
+        "v10-table-lifetime-beyond-limit": lambda d: d["loot"]["tables"][1].update(lifetime=27001),
+        "v10-fetch-without-drop": then(at(10, "fetch")),
+    }.items():
+        add(name, dropping(edit), "SCHEMA", "schema")
+    add("v9-fetch-is-not-a-command", looting(then(at(10, "fetch", drop="drop:1"))), "SCHEMA", "schema")
+    add("v10-unknown-drop", dropping(commands=[at(0, "fetch", drop="drop:1")], ticks=50), "UNKNOWN_DROP", "semantic")
+    add("v10-fetch-without-room", dropping(then(at(159, "fetch", entity="friend", drop="drop:3"))), "INVENTORY_FULL", "semantic")
 
 
 def demo():

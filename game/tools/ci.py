@@ -98,7 +98,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight", "items-fight", "loot-fight"):  # contratos 0.1.0 a 0.9.0 (e a região do 045-C)
+        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight", "items-fight", "loot-fight", "drops-fight"):  # contratos 0.1.0 a 0.10.0 (e a região do 045-C)
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -110,7 +110,8 @@ def main():
             results += runs
         for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon", "v4-jump-in-the-air", "v4-overlapping-entities",
                      "v6-cast-through-a-wall", "v6-attack-not-known", "v7-on-cooldown", "v7-effect-with-code", "v8-no-room-to-unequip", "v8-level-too-low", "v8-more-than-fits",
-                     "v9-inventory-full", "v9-drop-out-of-reach", "v9-nothing-to-collect", "v9-unknown-drop"):
+                     "v9-inventory-full", "v9-drop-out-of-reach", "v9-nothing-to-collect", "v9-unknown-drop",
+                     "v10-unknown-drop", "v10-fetch-without-room"):
             out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
@@ -154,6 +155,10 @@ def main():
         loot = temp / "loot"
         step("loot-end-to-end", [python, "-I", "-B", "tools/test_loot.py", dotnet, loot])
         results += [loot / "loot-result.json", loot / "loot-saves.db", loot / "loot-migration.db"]
+        # LOTE-048-B-R1: ida até um drop e drops sem prazo (protocolo 0.10.0): cancelamento, saves, migração e chão no teto.
+        drops = temp / "drops"
+        step("drops-end-to-end", [python, "-I", "-B", "tools/test_drops.py", dotnet, drops])
+        results += [drops / "drops-result.json", drops / "drops-saves.db", drops / "drops-migration.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -206,10 +211,17 @@ def main():
                                  "--report", items / "godot-items.json", "--suite", "items",
                                  "--scenario", GAME / "client" / "region-items-scenario.json", "--saves", items / "items-gui.db"])
             results.append(items / "items-gui.db")
-            # O padrão da cena é o cenário 0.9.0 (LOTE-048-B); por isso os de cima são pedidos explicitamente.
+            # O padrão da cena é o cenário 0.10.0 (LOTE-048-B-R1); por isso os de cima são pedidos explicitamente.
             step("godot-loot", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
-                                "--report", loot / "godot-loot.json", "--suite", "loot", "--saves", loot / "loot-gui.db"])
+                                "--report", loot / "godot-loot.json", "--suite", "loot",
+                                "--scenario", GAME / "client" / "region-loot-scenario.json", "--saves", loot / "loot-gui.db"])
             results.append(loot / "loot-gui.db")
+            step("godot-drops", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                 "--report", drops / "godot-drops.json", "--suite", "drops", "--saves", drops / "drops-gui.db"])
+            step("godot-drops-crowd", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                       "--report", drops / "godot-drops-crowd.json", "--suite", "drops-crowd",
+                                       "--scenario", drops / "drops-crowd-scenario.json", "--saves", drops / "drops-crowd-gui.db"])
+            results.append(drops / "drops-gui.db")
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

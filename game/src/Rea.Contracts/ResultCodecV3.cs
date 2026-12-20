@@ -32,8 +32,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-048-B: o 0.8.0 com <c>gold</c> e <c>autoCollect</c> em cada entidade, os drops do chão e três eventos.</summary>
     public const string VersionLoot = "0.9.0";
 
+    /// <summary>LOTE-048-B-R1: o 0.9.0 com <c>fetch</c> no combate de cada entidade, drops sem prazo e dois eventos.</summary>
+    public const string VersionFetch = "0.10.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Rewards is not null ? VersionLoot : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Rewards is { } loot ? (loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -79,7 +82,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionLoot, ScenarioCodecV3.MaxBytes) ? VersionLoot
+        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionFetch, ScenarioCodecV3.MaxBytes) ? VersionFetch
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionLoot, ScenarioCodecV3.MaxBytes) ? VersionLoot
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionItems, ScenarioCodecV3.MaxBytes) ? VersionItems
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionAbilities, ScenarioCodecV3.MaxBytes) ? VersionAbilities
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionCombat, ScenarioCodecV3.MaxBytes) ? VersionCombat
@@ -120,9 +124,10 @@ public static class ResultCodecV3
     }
 
     /// <summary>LOTE-047-A: o combate de uma entidade no 0.6.0: vida, golpe em andamento e ordem.</summary>
-    public static void Fighter(Utf8JsonWriter writer, SpatialState state, int index)
+    public static void Fighter(Utf8JsonWriter writer, SpatialRules rules, SpatialState state, int index)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(state);
         if (state.Fighters is not { } fighters)
         {
@@ -175,6 +180,25 @@ public static class ResultCodecV3
             }
 
             writer.WriteEndArray();
+        }
+
+        if (rules.Rewards is { Fetch: true }) // LOTE-048-B-R1: a ida até um drop, no 0.10.0
+        {
+            if (fighter.Fetch is { } fetch)
+            {
+                writer.WriteStartObject("fetch");
+                writer.WriteString("drop", fetch.Id);
+                writer.WriteNumber("wayX", fetch.WayX);
+                writer.WriteNumber("wayY", fetch.WayY);
+                writer.WriteNumber("lastX", fetch.LastX);
+                writer.WriteNumber("lastY", fetch.LastY);
+                writer.WriteNumber("stalls", fetch.Stalls);
+                writer.WriteEndObject();
+            }
+            else
+            {
+                writer.WriteNull("fetch");
+            }
         }
 
         writer.WriteEndObject();
@@ -247,7 +271,7 @@ public static class ResultCodecV3
             {
                 Place(w, body, rules.Physics is not null);
                 Mind(w, rules, state, index);
-                Fighter(w, state, index);
+                Fighter(w, rules, state, index);
                 Gifts(w, state, index);
                 Purse(w, rules, state, index);
             });

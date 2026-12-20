@@ -51,7 +51,7 @@ internal sealed class SpatialHost
             {
                 case "advance":
                     return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null,
-                        _session.Rules.Rewards is not null)), false);
+                        _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true })), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -234,7 +234,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Armory is not null && loaded.Session.Rules.Armory is null)
             || (_session.Rules.Repertoire is not null && loaded.Session.Rules.Repertoire is null)
             || (_session.Rules.Combat.Wares is not null && loaded.Session.Rules.Combat.Wares is null)
-            || (_session.Rules.Rewards is not null && loaded.Session.Rules.Rewards is null))
+            || (_session.Rules.Rewards is not null && loaded.Session.Rules.Rewards is null)
+            || (_session.Rules.Rewards is { Fetch: true } && loaded.Session.Rules.Rewards is not { Fetch: true })) // LOTE-048-B-R1
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -256,7 +257,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Rewards is not null ? store.MigrateToLoot(from, slot, _scenario)
+            var terrain = _session.Rules.Rewards is { Fetch: true } ? store.MigrateToDrops(from, slot, _scenario)
+                : _session.Rules.Rewards is not null ? store.MigrateToLoot(from, slot, _scenario)
                 : _session.Rules.Combat.Wares is not null ? store.MigrateToItems(from, slot, _scenario)
                 : _session.Rules.Repertoire is not null ? store.MigrateToAbilities(from, slot, _scenario)
                 : _session.Rules.Armory is not null ? store.MigrateToCombat(from, slot, _scenario)
@@ -360,7 +362,7 @@ internal sealed class SpatialHost
             {
                 ResultCodecV3.Place(w, body, rules.Physics is not null);
                 ResultCodecV3.Mind(w, rules, state, index);
-                ResultCodecV3.Fighter(w, state, index);
+                ResultCodecV3.Fighter(w, rules, state, index);
                 ResultCodecV3.Gifts(w, state, index);
                 ResultCodecV3.Purse(w, rules, state, index);
                 if (rules.Armory is { } armory)

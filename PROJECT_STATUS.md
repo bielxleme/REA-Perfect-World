@@ -24,6 +24,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
 
+## LOTE-048-B-R1 — coleta individual, drops sem prazo e animações (20/12/2026, sobre `01e4d32`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. Clique num drop leva o personagem até ele; o estado da coleta automática fica no HUD; o recolhimento tem animação só visual; drops não expiram por padrão no offline (contratos `0.10.0`, save `0.9.0`, versões anteriores preservadas). A política do chão no teto aguarda confirmação do proprietário. Painel do alvo, filtros, sons e efeitos de raridade só registrados; LOTE-048-C não iniciado; tag `v0.1.72-lot048b` não movida. [Registro](history/LOT-048-B-R1-CONSOLIDATION.md).
+
 ## LOTE-048-A — itens, inventário, equipamentos e consumíveis (20/12/2026, documentação `0.1.71-lot048a`)
 
 `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Parecer humano geral satisfatório, sem resultados individuais adicionais para IT01–IT14. Armas equipadas não aparecem nas mãos porque a representação visual de equipamentos pertence ao LOTE-048-C, ainda não iniciado; não é divergência do escopo 048-A. Itens por configuração e instâncias com identidade determinística continuam decididos só no Game Core; contratos `0.8.0` e save `0.7.0` preservam versões anteriores; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. Drops, coleta e Ouro (048-B) e modelos visuais (048-C) não foram implementados. [Registro](history/LOT-048-A-CONSOLIDATION.md).

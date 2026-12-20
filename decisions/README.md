@@ -19,6 +19,8 @@
 
 O LOTE-048-B (`SRC-068`) registra em [decisões de drops, raridade/atributos e refinamento](LOT-048-B-DECISIONS.md) o que o proprietário aprovou no escopo conceitual, com o confronto documental; não cria identificadores `DEC-033+` nem altera decisões anteriores.
 
+O LOTE-048-B-R1 (`SRC-069`) acrescenta [coleta, permanência dos drops e animações](LOT-048-B-R1-DECISIONS.md) e substitui somente o D1.6 do registro acima no modo offline.
+
 ## Evidência posterior de laboratório
 
 O LOTE-003 (SRC-008) adiciona [registros de laboratório](../governance/labs/README.md) para DEC-028 e DEC-029. São evidências de protótipos e validações locais, não novas decisões ou alteração silenciosa das aprovações: coordenador Python/SQLite, adaptadores, painel localhost, investigação REA supervisionada e pendências de integração permanecem explicitamente classificadas.

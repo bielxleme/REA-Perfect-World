@@ -540,6 +540,14 @@
       "reviewedOn": "2026-12-20",
       "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner recorded decisions on drops, rarity/attributes and refinement (APPROVED conceptually) and authorized only per-creature reward tables, ground drops, Gold and pickup. All parameters remain EXPERIMENTAL. No refinement, random attributes, advanced rarity, crafting, trade, monetization, multiplayer or equipment visuals; no downloads and no push.",
       "auditPath": "history/LOT-048-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-069",
+      "kind": "lot-048-b-r1-owner-authorization-pickup-permanence-animations",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized, over 01e4d32, the pickup indicator, click-to-approach pickup, pickup animations, indefinite offline drop permanence with configurable expiry, the F7 SAVE_CONFLICT investigation and governance checks. Overflow policy of the 256-drop cap awaits owner confirmation. Target panel, pickup filters, sound and rarity effects are only registered. No downloads, no push, tag not moved, LOTE-048-C not started.",
+      "auditPath": "history/LOT-048-B-R1-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1030,6 +1038,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
       "evidencePath": "history/LOT-048-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-048-B-R1",
+      "scope": "Front B rewards revision: approach-and-collect order for a chosen drop, permanent offline drops with configurable expiry, stacking without destructive overflow, visual-only pickup animations, automatic pickup indicator and clear save refusals",
+      "source": "SRC-069",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-048-B-R1-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-048-B-R1-CONSOLIDATION.md"
     }
   ],
   "decisions": [

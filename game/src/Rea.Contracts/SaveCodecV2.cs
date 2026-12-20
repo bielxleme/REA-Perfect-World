@@ -34,18 +34,21 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-048-B: o 0.7.0 com os drops do chão, o saldo de Ouro e a coleta automática (cenário 0.9.0).</summary>
     public const string VersionLoot = "0.8.0";
+
+    /// <summary>LOTE-048-B-R1: o 0.8.0 com a ida até um drop e drops sem prazo (cenário 0.10.0).</summary>
+    public const string VersionFetch = "0.9.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Rewards is not null ? VersionLoot : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Rewards is { } loot ? (loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
     public static string? Declared(ReadOnlyMemory<byte> utf8) =>
-        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
+        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot, VersionFetch }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -139,9 +142,9 @@ public static class SaveCodecV2
 
         var version = root.GetProperty("version").GetString();
         if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
-            && version != VersionLoot)
+            && version != VersionLoot && version != VersionFetch)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems} or {VersionLoot})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot} or {VersionFetch})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -167,7 +170,7 @@ public static class SaveCodecV2
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
             (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
-                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null));
+                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -183,7 +186,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems) &&hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -240,13 +243,15 @@ public static class SaveCodecV2
 
             Check(combatants[i].Alive || !body.Moving, "a defeated entity does not move");
             bodies.Add(body);
-            fighters?.Add(ReadFighter(armory!, repertoire, i, entity.GetProperty("fighter"), tick, $"{path}/fighter"));
+            fighters?.Add(ReadFighter(armory!, repertoire, rewards is { Fetch: true }, i, entity.GetProperty("fighter"), tick, $"{path}/fighter"));
         }
 
         for (var i = 0; fighters is not null && i < fighters.Count; i++)
         {
             var (fighter, actor) = (fighters[i], combatants[i]);
-            Check(actor.Alive || (fighter.Stage == Stage.None && fighter.Order is null), "a defeated entity does not fight");
+            Check(actor.Alive || (fighter.Stage == Stage.None && fighter.Order is null && fighter.Fetch is null), "a defeated entity does not fight");
+            // Só personagem vai até um drop, e nunca junto com uma ordem de ataque. O drop pode já ter sumido: o Core encerra.
+            Check(fighter.Fetch is null || (actor.Kind == Kind.Character && fighter.Order is null), "fetch");
             Check(fighter.Target is null || (OnSelf(fighter.Ability) ? Own(i, fighter.Target, fighter.TargetLife) : Opponent(actor, fighter.Target, fighter.TargetLife)),
                 "attack target");
             Check(fighter.Order is not { } order || (order.Attack is null && OnSelf(order.Ability) ? Own(i, order.Target, order.Life) : Opponent(actor, order.Target, order.Life)),
@@ -312,15 +317,29 @@ public static class SaveCodecV2
             Check(Field.Inside(rules.Combat.World, x, y), "drop position");
             var z = Value("z", -Ground.MaxHeight, MaxZ);
             Check(z == Ground.Support(rules.Terrain!, x, y, rules.Physics!.Radius), "drop height");
-            return new Drop(number, source, what, quantity, x, y, z, Value("until", checked(tick + 1), checked(tick + rewards.Lifetime)));
+            // Sem prazo, until é 0; com prazo, ainda não venceu e não passa do prazo de quem deixou.
+            var lifetime = rewards.LifetimeOf(owner);
+            var until = lifetime == 0 ? Value("until", 0, 0) : Value("until", checked(tick + 1), checked(tick + lifetime));
+            return new Drop(number, source, what, quantity, x, y, z, until);
         });
         return (drops, dropped);
     }
 
-    private static Fighter ReadFighter(Armory armory, Repertoire? repertoire, int index, JsonElement item, long tick, string path)
+    private static Fighter ReadFighter(Armory armory, Repertoire? repertoire, bool roaming, int index, JsonElement item, long tick, string path)
     {
         string[] gifts = repertoire is null ? [] : ["ability"];
-        Require(item, path, ["life", "stage", "attack", "target", "targetLife", "until", "order", .. gifts, .. repertoire is null ? [] : new[] { "cooldowns" }]);
+        Require(item, path, ["life", "stage", "attack", "target", "targetLife", "until", "order", .. gifts, .. repertoire is null ? [] : new[] { "cooldowns" },
+            .. roaming ? new[] { "fetch" } : []]);
+        Fetch? sought = null;
+        if (roaming && item.GetProperty("fetch") is { ValueKind: not JsonValueKind.Null } trip)
+        {
+            Require(trip, $"{path}/fetch", "drop", "wayX", "wayY", "lastX", "lastY", "stalls");
+            var far = (long)Simulation.MaxWorldSide * Motion.Unit;
+            long Value(string name, long minimum, long maximum) => Integer(trip.GetProperty(name), $"{path}/fetch/{name}", minimum, maximum);
+            var id = ScenarioCodecV3.DropId(trip.GetProperty("drop"), $"{path}/fetch/drop");
+            sought = new Fetch(long.Parse(id.AsSpan(id.IndexOf(':', StringComparison.Ordinal) + 1), CultureInfo.InvariantCulture),
+                Value("wayX", -1, far), Value("wayY", -1, far), Value("lastX", 0, far), Value("lastY", 0, far), (int)Value("stalls", 0, int.MaxValue));
+        }
         var stage = Enum.Parse<Stage>(OneOf(item.GetProperty("stage"), $"{path}/stage", "none", "windup", "recovery"), ignoreCase: true);
         var life = Integer(item.GetProperty("life"), $"{path}/life", 0, long.MaxValue);
         var order = item.GetProperty("order");
@@ -344,7 +363,7 @@ public static class SaveCodecV2
             Check(used is null && item.GetProperty("attack").ValueKind == JsonValueKind.Null && item.GetProperty("target").ValueKind == JsonValueKind.Null, "no attack in progress");
             Integer(item.GetProperty("targetLife"), $"{path}/targetLife", 0, 0);
             Integer(item.GetProperty("until"), $"{path}/until", 0, 0);
-            return Fighter.Fresh with { Life = life, Order = read, Cooldowns = cooldowns };
+            return Fighter.Fresh with { Life = life, Order = read, Cooldowns = cooldowns, Fetch = sought };
         }
 
         var swung = Named(item, "attack");
@@ -352,7 +371,7 @@ public static class SaveCodecV2
         var (windup, recovery) = swung is null ? (Gift(used!).Cast, Gift(used!).Recovery) : (armory.Profiles[Known(swung)].Windup, armory.Profiles[swung].Recovery);
         return new Fighter(life, stage, swung, Id(item.GetProperty("target"), $"{path}/target"),
             Integer(item.GetProperty("targetLife"), $"{path}/targetLife", 0, long.MaxValue),
-            Integer(item.GetProperty("until"), $"{path}/until", tick, checked(tick + (stage == Stage.Windup ? windup : recovery))), read, used, cooldowns);
+            Integer(item.GetProperty("until"), $"{path}/until", tick, checked(tick + (stage == Stage.Windup ? windup : recovery))), read, used, cooldowns, sought);
 
         string? Named(JsonElement owner, string name) => owner.GetProperty(name).ValueKind == JsonValueKind.Null ? null : Id(owner.GetProperty(name), $"{path}/{name}");
 

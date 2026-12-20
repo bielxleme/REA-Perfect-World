@@ -47,11 +47,11 @@ public sealed record Cooldown(string Ability, long Until);
 /// recargas em curso, por id.
 /// </remarks>
 public sealed record Fighter(long Life, Stage Stage, string? Attack, string? Target, long TargetLife, long Until, Order? Order,
-    string? Ability = null, IReadOnlyList<Cooldown>? Cooldowns = null)
+    string? Ability = null, IReadOnlyList<Cooldown>? Cooldowns = null, Fetch? Fetch = null)
 {
     public static readonly Fighter Fresh = new(0, Stage.None, null, null, 0, 0, null);
 
-    public Fighter Idle() => Fresh with { Life = Life, Order = Order, Cooldowns = Cooldowns };
+    public Fighter Idle() => Fresh with { Life = Life, Order = Order, Cooldowns = Cooldowns, Fetch = Fetch };
 }
 
 /// <summary>Catálogo de ataques e os de cada entidade, na ordem do estado. O primeiro é o que uma criatura usa.</summary>
@@ -183,7 +183,8 @@ public static class Combat
 
         for (var i = 0; i < fighters.Count; i++)
         {
-            if (!state.Combatants[i].Alive && (fighters[i].Stage != Stage.None || fighters[i].Order is not null || fighters[i].Cooldowns is { Count: > 0 }))
+            if (!state.Combatants[i].Alive && (fighters[i].Stage != Stage.None || fighters[i].Order is not null || fighters[i].Fetch is not null
+                || fighters[i].Cooldowns is { Count: > 0 }))
             {
                 fighters = With(fighters, i, Fighter.Fresh with { Life = fighters[i].Life });
             }
@@ -233,7 +234,8 @@ public static class Combat
 
     /// <summary>
     /// Cancela a preparação e a ordem (a recuperação segue até o fim, sem prender o movimento). O intervalo já contado fica:
-    /// cancelar não adianta o próximo ataque. Sem nada a cancelar, devolve o mesmo estado.
+    /// cancelar não adianta o próximo ataque. Sem nada a cancelar, devolve o mesmo estado. LOTE-048-B-R1: também desiste da ida
+    /// até um drop, menos quando só se trocou de alvo.
     /// </summary>
     internal static (SpatialState State, List<RpgEvent> Events) Interrupt(SpatialState state, int at, string reason)
     {
@@ -243,7 +245,15 @@ public static class Combat
             return (state, events);
         }
 
-        var (fighter, id) = (fighters[at], state.Combatants[at].Id);
+        var id = state.Combatants[at].Id;
+        if (fighters[at].Fetch is { } fetch && reason != "retargeted")
+        {
+            events.Add(new Released(state.Tick + 1, id, fetch.Id, "cancelled"));
+            state = Looting.Halt(state, at);
+            fighters = state.Fighters!;
+        }
+
+        var fighter = fighters[at];
         if (fighter.Stage == Stage.Windup)
         {
             events.Add(fighter.Ability is { } ability

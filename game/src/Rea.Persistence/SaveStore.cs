@@ -157,8 +157,17 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-loot",
             (payload, source) => SpatialMigration.ToLoot(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionItems);
 
+    /// <summary>
+    /// LOTE-048-B-R1: leva um save com recompensas (0.8.0) ou com itens (0.7.0) para outro slot, no cenário 0.10.0, com backup
+    /// <c>pre-drops</c> antes; o original não é alterado e nada do que há no chão ou no inventário se perde.
+    /// </summary>
+    public Migrated MigrateToDrops(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-drops",
+            (payload, source) => SpatialMigration.ToDrops(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
+
+    /// <param name="sourceVersion">Nulo quando há mais de uma origem: vale a versão que o próprio save declara.</param>
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
-        Func<byte[], MigrationSource, SpatialSession> convert, string sourceVersion)
+        Func<byte[], MigrationSource, SpatialSession> convert, string? sourceVersion)
     {
         CheckSlot(slot);
         CheckSlot(target);
@@ -172,7 +181,7 @@ public sealed class SaveStore
         SpatialSession session;
         try
         {
-            session = convert(payload, new MigrationSource(sourceVersion, slot, revision, hash));
+            session = convert(payload, new MigrationSource(sourceVersion ?? SaveCodecV2.Declared(payload) ?? SaveCodecV2.VersionItems, slot, revision, hash));
         }
         catch (SaveFormatException error)
         {

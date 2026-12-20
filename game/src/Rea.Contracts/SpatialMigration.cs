@@ -344,6 +344,50 @@ public static class SpatialMigration
             throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
         }
 
+        return Rebased(old, start, source, [], 0);
+    }
+
+    /// <summary>
+    /// LOTE-048-B-R1: leva uma sessão com itens (0.8.0) ou com recompensas (0.9.0) para o mesmo cenário no 0.10.0
+    /// (<paramref name="target"/>). De itens, vale o que <see cref="ToLoot"/> faz. De recompensas, o Ouro, a coleta automática,
+    /// o inventário e o chão vão junto: o que passa a não ter prazo fica sem prazo; com prazo, fica com o que faltava.
+    /// </summary>
+    public static SpatialSession ToDrops(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Rewards is { Fetch: true })
+        {
+            throw new ContractViolation("SAVE_ALREADY_DROPS", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Rewards is not { Fetch: true } rewards)
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        if (old.Rules.Rewards is null)
+        {
+            return ToLoot(old, target, source, formulas);
+        }
+
+        if (!JsonNode.DeepEquals(Bare(start.Definition), Bare(old.Definition)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var drops = old.State.Drops!.Select(d =>
+        {
+            var owner = Field.Find(old.State, d.Source);
+            var lifetime = rewards.Tables[owner] is null ? throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario") : rewards.LifetimeOf(owner);
+            return d with { Until = lifetime == 0 ? 0 : Math.Clamp(d.Until - old.State.Tick, 1, lifetime) };
+        }).ToList();
+        return Rebased(old, start, source, drops, old.State.Dropped);
+    }
+
+    /// <summary>A mesma partida numa sessão nova, do tick 0: cada prazo fica com o que faltava.</summary>
+    private static SpatialSession Rebased(SpatialSession old, SpatialSession start, MigrationSource source, IReadOnlyList<Drop> drops, long dropped)
+    {
         var tick = old.State.Tick;
         long Left(long at) => Math.Max(0, at - tick);
         Combatant[] combatants = [.. old.State.Combatants.Select(c => c with
@@ -354,16 +398,17 @@ public static class SpatialMigration
         Body[] bodies = [.. old.State.Bodies.Select(b => b with { ReadyAt = Left(b.ReadyAt) })];
         Mind?[] minds = [.. old.State.Minds!.Select(m => m is null ? null : m with { Until = Left(m.Until), Seen = Left(m.Seen), Calm = Left(m.Calm) })];
         Fighter[] fighters = [.. old.State.Fighters!.Select(f => f with { Until = Left(f.Until), Cooldowns = f.Cooldowns?.Select(k => k with { Until = Left(k.Until) }).ToList() })];
-        var origin = new SpatialState(0, old.State.Random, combatants, bodies, minds, fighters, []);
+        var origin = new SpatialState(0, old.State.Random, combatants, bodies, minds, fighters, drops, dropped);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
+    }
 
-        static JsonObject Bare(ReadOnlyMemory<byte> definition)
-        {
-            var plain = JsonNode.Parse(definition.Span)!.AsObject();
-            plain.Remove("version");
-            plain.Remove("loot");
-            return plain;
-        }
+    /// <summary>A definição sem o que muda entre 0.8.0, 0.9.0 e 0.10.0: a versão e as recompensas.</summary>
+    private static JsonObject Bare(ReadOnlyMemory<byte> definition)
+    {
+        var plain = JsonNode.Parse(definition.Span)!.AsObject();
+        plain.Remove("version");
+        plain.Remove("loot");
+        return plain;
     }
 
     /// <summary>A definição nova faz o mesmo que a antiga.</summary>

@@ -622,6 +622,14 @@ def looting(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+def dropping(document):
+    """O cenário 0.10.0 (LOTE-048-B-R1): o 0.9.0 com os drops sem prazo (lifetime 0); o prazo segue configurável."""
+    copy = json.loads(looting(document))
+    copy["version"] = "0.10.0"
+    copy["loot"] = loot(lifetime=0)
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -642,7 +650,8 @@ def main():
             and (CLIENT / "region-combat-scenario.json").read_bytes() == fighting(document).encode() \
             and (CLIENT / "region-abilities-scenario.json").read_bytes() == casting(document).encode() \
             and (CLIENT / "region-items-scenario.json").read_bytes() == carrying(document).encode() \
-            and (CLIENT / "region-loot-scenario.json").read_bytes() == looting(document).encode()
+            and (CLIENT / "region-loot-scenario.json").read_bytes() == looting(document).encode() \
+            and (CLIENT / "region-drops-scenario.json").read_bytes() == dropping(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -653,6 +662,7 @@ def main():
     (CLIENT / "region-abilities-scenario.json").write_text(casting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-items-scenario.json").write_text(carrying(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-loot-scenario.json").write_text(looting(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-drops-scenario.json").write_text(dropping(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

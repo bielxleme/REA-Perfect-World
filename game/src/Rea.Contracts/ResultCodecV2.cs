@@ -314,6 +314,14 @@ public static class ResultCodecV2
             case Expired e:
                 Named(e.DropId, e.ItemId, e.Quantity);
                 return true;
+            case Released e: // LOTE-048-B-R1: a ida até um drop acabou sem coleta
+                writer.WriteString("drop", e.DropId);
+                writer.WriteString("reason", e.Reason);
+                return true;
+            case Withheld e:
+                writer.WriteString("item", e.ItemId);
+                writer.WriteNumber("quantity", e.Quantity);
+                return true;
             default:
                 return false;
         }
@@ -424,7 +432,7 @@ public static class ResultCodecV2
                 Head(writer, item.GetType().Name.Replace("Item", "item-", StringComparison.Ordinal).ToLowerInvariant(), item);
                 ItemFields(writer, item);
                 break;
-            case Dropped or Collected or Expired:
+            case Dropped or Collected or Expired or Released or Withheld:
                 Head(writer, item.GetType().Name.ToLowerInvariant(), item);
                 LootFields(writer, item);
                 break;
