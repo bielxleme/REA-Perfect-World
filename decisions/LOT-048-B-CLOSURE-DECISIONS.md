@@ -46,9 +46,9 @@ Todas `APPROVED` no escopo conceitual e `NOT_IMPLEMENTED`. Valores, fórmulas e 
 | # | Tema | Diretriz |
 |---|---|---|
 | G1 | Regeneração natural | Vida e energia com a mesma taxa-base dentro e fora do combate; sem redução automática por estar em combate. Reduções ou interrupções só por efeitos específicos (debuffs, encantamentos). Modificadores configuráveis por atributos, classes, equipamentos e habilidades |
-| G2 | Derrota do jogador | Penalidades contextuais, respawn em local seguro, checkpoints, sem perda permanente de equipamentos ou níveis. Tutorial sem penalidades; regras especiais para desafios e PvP futuro. Perda limitada de XP: **em avaliação, não aprovada**. Prevenir o uso da derrota para recuperar recursos ou recargas. Sem vantagens pagas |
+| G2 | Derrota do jogador | Penalidades contextuais, respawn em local seguro, checkpoints, sem perda permanente de equipamentos ou níveis. Tutorial sem penalidades; regras especiais para desafios e PvP futuro. Prevenir o uso da derrota para recuperar recursos ou recargas. Sem vantagens pagas. **Resolvido em 20/12/2026 (`SRC-072`, sobre `e9d1b41`), `APPROVED / NOT_IMPLEMENTED`:** sem perda de XP por padrão nem na exploração normal; sem regressão de nível nem perda permanente de equipamentos; penalidades específicas só em desafios opcionais, informadas antes e sujeitas a avaliação e aprovação futuras; nenhum mecanismo pago para evitá-las. A hipótese anterior de perda limitada de XP deixa de ser pendência |
 | G3 | Habilidades | Modelo híbrido: básicas automáticas, treinadores, missões, requisitos, pré-requisitos, pontos e evolução configurável. Builds distintas, redistribuição com alternativa gratuita, compatível com progressão ilimitada. Sem habilidades de combate pagas |
-| G4 | NPCs e missões | Modelo híbrido: principais, secundárias, de classe, exploração, combate, coleta, repetíveis e dinâmicas. NPCs com funções combináveis. Rastreamento, abandono, persistência e integridade das recompensas. Sem atividades diárias obrigatórias nem punições por ausência |
+| G4 | NPCs e missões | Modelo híbrido: principais, secundárias, de classe, exploração, combate, coleta, repetíveis e dinâmicas. NPCs com funções combináveis. Rastreamento, abandono, persistência e integridade das recompensas. Sem atividades diárias obrigatórias nem punições por ausência. **Recompensas diárias resolvidas em 20/12/2026 (`SRC-072`), `APPROVED / NOT_IMPLEMENTED`:** calendário opcional, flexível e recuperável; nenhuma recompensa perdida por ausência ou quebra de sequência; progressão normal nunca condicionada ao acesso diário; offline-first e sem vantagens pagas. Compatível com `REQ-LOTE007-DAILY-REWARDS`, que segue válido |
 | G5 | Progressão do mundo | Regiões com dificuldades próprias, preservando a sensação de evolução. Escalonamento configurável só em conteúdos específicos e opcionais. Materiais de regiões anteriores continuam relevantes. Balanceamento futuro pelo SimLab |
 | G6 | Economia | Ouro como moeda de gameplay. Comércio com NPCs, estoques e preços configuráveis, recompra, fontes e sumidouros. Comércio entre jogadores reservado ao multiplayer futuro. Offline-first, no máximo duas moedas principais, nenhuma conversão de dinheiro real em poder |
 | G7 | Coleta e fabricação | Recursos no mundo, receitas, profissões progressivas e múltiplas, especializações opcionais, fabricação por NPCs, desmontagem com recuperação parcial. Equipamentos fabricados competitivos. Sem novas moedas ou materiais premium que concedam poder |
@@ -62,9 +62,9 @@ Feita por busca nos registros `DEC-*`, `REQ-*` e `LOT-*` do repositório; **não
 | Diretriz | Registros consultados | Resultado |
 |---|---|---|
 | G1 | `DEC-010` (regenerações configuráveis, Balance Engine) | compatível; nenhum registro impõe regeneração menor em combate |
-| G2 | `DEC-017` (penalidades configuráveis, sem regressão de nível nem perda de equipamentos permanentes em atividades comuns) | compatível; **ponto aberto:** a perda limitada de XP precisa de decisão própria e não pode causar perda de nível |
+| G2 | `DEC-017` (penalidades configuráveis, sem regressão de nível nem perda de equipamentos permanentes em atividades comuns) | compatível; ponto da perda de XP resolvido por `SRC-072` (sem perda de XP por padrão) |
 | G3 | `DEC-009` (evolução, árvores, raridade e desbloqueio, Opção D), `REQ-MONETIZATION` | compatível; “sem habilidades pagas” coincide com a fronteira cosmética |
-| G4 | `REQ-LOTE007-NPC-INTELLIGENCE`, `REQ-LOTE007-DAILY-REWARDS` | compatível com ressalva: o registro de recompensas diárias aprova calendário, ausências e recuperação. **Ponto aberto para o proprietário:** confirmar que recompensas diárias, se existirem, são opcionais e sem punição por ausência |
+| G4 | `REQ-LOTE007-NPC-INTELLIGENCE`, `REQ-LOTE007-DAILY-REWARDS` | compatível com ressalva: o registro de recompensas diárias aprova calendário, ausências e recuperação. ponto das recompensas diárias resolvido por `SRC-072` (opcionais, sem punição por ausência) |
 | G5 | `REQ-LOTE007-WORLD-MAP` e registros do SimLab | nenhum conflito encontrado |
 | G6 | `REQ-MONETIZATION` (`REQ-MON-002`/`003`: duas moedas, Ouro por jogo e comércio legítimo, sem conversão), `DEC-015` | compatível; comércio entre jogadores continua adiado |
 | G7 | `REQ-LOTE008-ITEM-CRAFTING` (profissões multidimensionais, fabricação manual, em lote, assistida ou automatizada) | compatível; desmontagem com recuperação parcial e equipamento fabricado competitivo **acrescentam** requisitos que o registro não detalha; materiais e recuperação não podem criar moeda (`REQ-MON-003`) |
@@ -73,7 +73,7 @@ Feita por busca nos registros `DEC-*`, `REQ-*` e `LOT-*` do repositório; **não
 
 | Implementado e validado automaticamente | Aprovado só como diretriz futura |
 |---|---|
-| Drops, Ouro e coleta (048-B); clique, `Z`, `V`, animações e drops sem prazo (R1); chão de até 10.000 drops, reserva, suspensão e retomada, 128 transmitidos, avisos (R2) | G1 a G7 acima; particionamento regional; perda limitada de XP (não aprovada) |
+| Drops, Ouro e coleta (048-B); clique, `Z`, `V`, animações e drops sem prazo (R1); chão de até 10.000 drops, reserva, suspensão e retomada, 128 transmitidos, avisos (R2) | G1 a G7 acima; particionamento regional (avaliação futura); G2 e G4 com as resoluções de `SRC-072` |
 
 ## 6. Planejado para o LOTE-048-C (não iniciado)
 
@@ -83,4 +83,4 @@ Feita por busca nos registros `DEC-*`, `REQ-*` e `LOT-*` do repositório; **não
 
 ## 7. Confronto com a documentação existente
 
-Sem alteração de decisão `APPROVED` anterior. Duas observações para o proprietário decidir: o escopo da perda de XP em G2 e a opcionalidade das recompensas diárias em G4. Comércio, refinamento, raridade avançada e monetização seguem como estavam e não foram implementados.
+Sem alteração de decisão `APPROVED` anterior. Os dois pontos abertos (perda de XP em G2 e recompensas diárias em G4) foram resolvidos por `SRC-072`, preservando `DEC-017` e `REQ-LOTE007-DAILY-REWARDS`; nada foi implementado. Comércio, refinamento, raridade avançada e monetização seguem como estavam e não foram implementados.

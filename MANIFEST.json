@@ -564,6 +564,14 @@
       "reviewedOn": "2026-12-20",
       "result": "DOCUMENTATION_ONLY: owner authorized, over 0bd93a8, the documentary closure of LOTE-048-B, R1 and R2 with HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS (general opinion; no individual results inferred), the final persistent-drop decision (10,000 cap, 40 m radius, 128 transmitted and worst-case reservation remain EXPERIMENTAL; regional partitioning reserved) and seven gameplay directives (natural regeneration, player defeat, skill learning, NPCs and quests, world progression, economy, gathering and crafting) approved conceptually for future implementation only. Limited XP loss on defeat is not approved. No functional code changed, no push; tag moved only locally after confirming its absence on the remote; LOTE-048-C not started.",
       "auditPath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md"
+    },
+    {
+      "id": "SRC-072",
+      "kind": "lot-048-b-closure-owner-resolution-defeat-and-daily-rewards",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "DOCUMENTATION_ONLY / APPROVED / NOT_IMPLEMENTED: owner resolved, over e9d1b41, the two open points of the closure record. Defeat: no XP loss by default or in normal exploration, no level regression or permanent equipment loss, specific penalties only in optional challenges announced in advance and subject to future approval, no paid penalty avoidance. Daily rewards: optional, flexible, recoverable calendar, no reward lost by absence or broken streak, normal progression never tied to daily access, offline-first, no paid advantages. No functional code changed, no push, LOTE-048-C not started.",
+      "auditPath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md"
     }
   ],
   "provenance": {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Resolução das pendências G2 e G4 do encerramento do LOTE-048-B (sobre `e9d1b41`)
+
+- derrota: sem perda de XP por padrão, sem regressão de nível nem perda permanente de equipamentos, penalidades específicas só em desafios opcionais informados e sujeitos a aprovação futura, sem mecanismo pago para evitá-las; recompensas diárias: calendário opcional, flexível e recuperável, sem perda por ausência, sem condicionar a progressão; ambas `APPROVED / NOT_IMPLEMENTED` (`SRC-072`, [registro](decisions/LOT-048-B-CLOSURE-DECISIONS.md));
+- só documentação; sem push; tag anotada local `v0.1.72-lot048b` atualizada após reconfirmar a ausência no remoto.
+
 ## Encerramento documental do LOTE-048-B, R1 e R2 (sobre `0bd93a8`)
 
 - aceite humano geral registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`, sem resultados individuais inferidos; estados atualizados nos registros e índices, com o histórico dos lotes preservado;
