@@ -23,6 +23,8 @@ O LOTE-048-B-R1 (`SRC-069`) acrescenta [coleta, permanência dos drops e animaç
 
 O LOTE-048-B-R2 (`SRC-070`) acrescenta [o chão persistente sem perda de recompensas](LOT-048-B-R2-DECISIONS.md) e substitui, no `0.11.0`, a política do chão no teto do registro do R1.
 
+O encerramento do LOTE-048-B (`SRC-071`) consolida [a decisão final dos drops persistentes e sete diretrizes de gameplay para implementação futura](LOT-048-B-CLOSURE-DECISIONS.md), com dois pontos abertos para o proprietário.
+
 ## Evidência posterior de laboratório
 
 O LOTE-003 (SRC-008) adiciona [registros de laboratório](../governance/labs/README.md) para DEC-028 e DEC-029. São evidências de protótipos e validações locais, não novas decisões ou alteração silenciosa das aprovações: coordenador Python/SQLite, adaptadores, painel localhost, investigação REA supervisionada e pendências de integração permanecem explicitamente classificadas.

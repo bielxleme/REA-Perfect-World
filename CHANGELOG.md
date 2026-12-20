@@ -1,5 +1,11 @@
 # Changelog
 
+## Encerramento documental do LOTE-048-B, R1 e R2 (sobre `0bd93a8`)
+
+- aceite humano geral registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`, sem resultados individuais inferidos; estados atualizados nos registros e índices, com o histórico dos lotes preservado;
+- decisão final dos drops persistentes consolidada, com medições distinguidas de estimativas, e diretrizes de gameplay aprovadas só para implementação futura, com a verificação de compatibilidade e dois pontos abertos ([registro](decisions/LOT-048-B-CLOSURE-DECISIONS.md));
+- sem alteração de código funcional; sem push; tag anotada local `v0.1.72-lot048b` atualizada após confirmar a ausência no remoto; LOTE-048-C não iniciado.
+
 ## LOTE-048-B-R2 — chão persistente, sem perda de recompensas (sobre `211b42a`)
 
 - Core: teto de drops por cenário (`loot.capacity`, 10.000 no Vale); vaga reservada às recompensas de toda criatura viva; sem espaço, o ressurgimento espera e retoma sozinho; nada é descartado, coletado à força nem expirado antes; agrupamento só a até 2 m com caminho reto;

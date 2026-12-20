@@ -1,6 +1,6 @@
 # LOTE-048-B-R1 — Coleta individual, drops sem prazo e animações de recolhimento
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `01e4d32` (`lot 048-b`). Tag `v0.1.72-lot048b` **não movida**; nenhuma tag nova. Sem push.
 **Fonte:** `SRC-069`, autorização do proprietário (20/12/2026).
 **Parâmetros e valores:** `EXPERIMENTAL`.
@@ -141,6 +141,10 @@ Foram três execuções: a primeira foi encerrada pelo ambiente por falta de mem
 **Recursos:** menor memória livre 5.881 MiB (piso de 2.048); maior pico de uma etapa 395 MiB.
 
 **Verificação visual:** `drops` e `drops-crowd` também rodaram em janela, com capturas da ida até o item, do recolhimento e do chão cheio. Isso não substitui o aceite humano.
+
+## Encerramento documental — aceite humano
+
+O parecer humano geral sobre o R1 foi satisfatório, com evidências visuais apresentadas pelo proprietário. O aceite é registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. É uma avaliação geral: **nenhum resultado individual é inferido para `PD01`–`PD13`**. Evidências automatizadas, limitações, a ocorrência do GateGuard e as interrupções anteriores da CI registradas acima permanecem inalteradas. A política do chão no teto de 256, que aqui aguardava confirmação, foi substituída no `0.11.0` pelo R2 e consolidada no [encerramento](../decisions/LOT-048-B-CLOSURE-DECISIONS.md).
 
 ## Controles
 

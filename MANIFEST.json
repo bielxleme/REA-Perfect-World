@@ -538,7 +538,7 @@
       "kind": "lot-048-b-owner-authorization-drops-gold-pickup",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-20",
-      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner recorded decisions on drops, rarity/attributes and refinement (APPROVED conceptually) and authorized only per-creature reward tables, ground drops, Gold and pickup. All parameters remain EXPERIMENTAL. No refinement, random attributes, advanced rarity, crafting, trade, monetization, multiplayer or equipment visuals; no downloads and no push.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS (general owner opinion, see SRC-071; no individual LO01-LO14 results inferred): owner recorded decisions on drops, rarity/attributes and refinement (APPROVED conceptually) and authorized only per-creature reward tables, ground drops, Gold and pickup. All parameters remain EXPERIMENTAL. No refinement, random attributes, advanced rarity, crafting, trade, monetization, multiplayer or equipment visuals; no downloads and no push.",
       "auditPath": "history/LOT-048-B-CONSOLIDATION.md"
     },
     {
@@ -546,7 +546,7 @@
       "kind": "lot-048-b-r1-owner-authorization-pickup-permanence-animations",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-20",
-      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized, over 01e4d32, the pickup indicator, click-to-approach pickup, pickup animations, indefinite offline drop permanence with configurable expiry, the F7 SAVE_CONFLICT investigation and governance checks. Overflow policy of the 256-drop cap awaits owner confirmation. Target panel, pickup filters, sound and rarity effects are only registered. No downloads, no push, tag not moved, LOTE-048-C not started.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS (general owner opinion, see SRC-071; no individual PD01-PD13 results inferred): owner authorized, over 01e4d32, the pickup indicator, click-to-approach pickup, pickup animations, indefinite offline drop permanence with configurable expiry, the F7 SAVE_CONFLICT investigation and governance checks. Overflow policy of the 256-drop cap awaits owner confirmation. Target panel, pickup filters, sound and rarity effects are only registered. No downloads, no push, tag not moved, LOTE-048-C not started.",
       "auditPath": "history/LOT-048-B-R1-CONSOLIDATION.md"
     },
     {
@@ -554,8 +554,16 @@
       "kind": "lot-048-b-r2-owner-authorization-persistent-ground",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-20",
-      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized, over 211b42a, alternative A: experimental cap of 10,000 persistent drops conditioned on performance, memory and save size validation, respawn pause with capacity reserved for every living creature, 2 m stacking, 128 nearest drops transmitted, warnings at 80% and on suspension, no forced pickup, discard, early expiry or portable deposit. Respawn pause and regional partitioning registered for future evaluation. No downloads, no push, tag not moved, LOTE-048-C not started.",
+      "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS (general owner opinion, see SRC-071; no individual PW01-PW10 results inferred): owner authorized, over 211b42a, alternative A: experimental cap of 10,000 persistent drops conditioned on performance, memory and save size validation, respawn pause with capacity reserved for every living creature, 2 m stacking, 128 nearest drops transmitted, warnings at 80% and on suspension, no forced pickup, discard, early expiry or portable deposit. Respawn pause and regional partitioning registered for future evaluation. No downloads, no push, tag not moved, LOTE-048-C not started.",
       "auditPath": "history/LOT-048-B-R2-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-071",
+      "kind": "lot-048-b-closure-owner-acceptance-and-gameplay-directives",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "DOCUMENTATION_ONLY: owner authorized, over 0bd93a8, the documentary closure of LOTE-048-B, R1 and R2 with HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS (general opinion; no individual results inferred), the final persistent-drop decision (10,000 cap, 40 m radius, 128 transmitted and worst-case reservation remain EXPERIMENTAL; regional partitioning reserved) and seven gameplay directives (natural regeneration, player defeat, skill learning, NPCs and quests, world progression, economy, gathering and crafting) approved conceptually for future implementation only. Limited XP loss on defeat is not approved. No functional code changed, no push; tag moved only locally after confirming its absence on the remote; LOTE-048-C not started.",
+      "auditPath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md"
     }
   ],
   "provenance": {
@@ -1043,7 +1051,7 @@
       "id": "LOT-048-B",
       "scope": "Front B rewards: per-creature data-driven loot tables, one deterministic roll per defeat, ground drops with identity and expiry in ticks, manual, nearby and opt-in automatic pickup, authoritative persistent Gold, backed-up save migration and experimental Valley tables",
       "source": "SRC-068",
-      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-048-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-B-CONSOLIDATION.md"
     },
@@ -1051,7 +1059,7 @@
       "id": "LOT-048-B-R1",
       "scope": "Front B rewards revision: approach-and-collect order for a chosen drop, permanent offline drops with configurable expiry, stacking without destructive overflow, visual-only pickup animations, automatic pickup indicator and clear save refusals",
       "source": "SRC-069",
-      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-048-B-R1-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-B-R1-CONSOLIDATION.md"
     },
@@ -1059,9 +1067,17 @@
       "id": "LOT-048-B-R2",
       "scope": "Front B rewards revision: persistent ground with a per-scenario capacity, reserved room for living creatures' rewards, automatic respawn pause and resume, proximity transmission and capacity warnings, with explicit migration",
       "source": "SRC-070",
-      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-048-B-R2-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-B-R2-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-048-B-CLOSURE",
+      "scope": "Documentary closure of LOTE-048-B, R1 and R2: human acceptance with caveats, final persistent-drop decision and gameplay directives for future implementation (documentation only)",
+      "source": "SRC-071",
+      "status": "DOCUMENTATION_ONLY / HUMAN_ACCEPTANCE_RECORDED",
+      "evidencePath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md",
+      "checkpointPath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md"
     }
   ],
   "decisions": [

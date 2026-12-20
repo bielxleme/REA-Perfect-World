@@ -1,6 +1,6 @@
 # LOTE-048-B — Recompensas das criaturas, itens no chão, Ouro e coleta
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `v0.1.71-lot048a` (`eb68fba8bd8af23cf40395a9ed5292a8674e8ca6`). Tag desta entrega: `v0.1.72-lot048b`. Sem push.
 **Fonte:** `SRC-068`, autorização do proprietário (20/12/2026).
 **Parâmetros, tabelas e valores:** `EXPERIMENTAL`. Não são balanceamento definitivo.
@@ -104,6 +104,10 @@ O validador independente (`validate_loot.py`) refaz sorteio, lugares, coleta, Ou
 9. Um save anterior ao `0.7.0` precisa passar pelas migrações intermediárias.
 10. Os tempos medidos são desta máquina; sem medição de GPU.
 11. Permanecem as limitações do 048-A não resolvidas aqui.
+
+## Encerramento documental — aceite humano
+
+O parecer humano geral sobre o 048-B (com o R1 e o R2) foi satisfatório, com evidências visuais apresentadas pelo proprietário. O aceite é registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. É uma avaliação geral: **nenhum resultado individual é inferido para `LO01`–`LO14`**. Evidências automatizadas, limitações, a ocorrência do GateGuard registrada no R1 e o caráter `EXPERIMENTAL` dos parâmetros permanecem inalterados. Decisão final e diretrizes futuras: [encerramento](../decisions/LOT-048-B-CLOSURE-DECISIONS.md).
 
 ## Controles
 

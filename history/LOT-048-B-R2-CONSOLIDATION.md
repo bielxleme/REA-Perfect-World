@@ -1,6 +1,6 @@
 # LOTE-048-B-R2 — Chão persistente, sem perda de recompensas
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`
 **Base:** `211b42a` (`lot 048-b r1`). Tag `v0.1.72-lot048b` **não movida**; nenhuma tag nova. Sem push.
 **Fonte:** `SRC-070`, autorização do proprietário (20/12/2026), alternativa A da proposta técnica.
 **Parâmetros e valores:** `EXPERIMENTAL`.
@@ -130,6 +130,10 @@ Dentro do perfil Econômico (CI), com 9.989 drops: carga de 0,35 s, resposta de 
 **Verificação visual:** a suíte `world` rodou em janela, fora do job (o supervisor bloqueou a captura da janela por tamanho de saída; a execução direta imprime 416 bytes), com 58 conferências sem divergência e capturas do chão cheio e do aviso de suspensão. Os avisos aparecem e são legíveis; o texto do HUD passa por cima dos nomes dos drops no mundo, o que é só sobreposição de desenho. Isso não substitui o aceite humano.
 
 **Defeitos encontrados e corrigidos neste lote:** uma expectativa de teste ignorava que o Ouro de duas criaturas próximas se junta (comportamento correto); o aviso de 80% do HUD usava o estado da resposta anterior; e a suspensão só conta depois do prazo de ressurgir, o que a primeira versão da suíte do cliente não esperava.
+
+## Encerramento documental — aceite humano
+
+O parecer humano geral sobre o R2 foi satisfatório, com evidências visuais apresentadas pelo proprietário. O aceite é registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. É uma avaliação geral: **nenhum resultado individual é inferido para `PW01`–`PW10`**. Evidências automatizadas, limitações, a ocorrência do GateGuard e as interrupções da CI por memória permanecem inalteradas; o teto de 10.000, o raio de 40 m, os 128 transmitidos e a reserva pelo pior caso continuam `EXPERIMENTAL`. Medições e estimativas estão distinguidas no [encerramento](../decisions/LOT-048-B-CLOSURE-DECISIONS.md).
 
 ## Controles
 
