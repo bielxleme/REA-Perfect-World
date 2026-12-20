@@ -37,18 +37,21 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-048-B-R1: o 0.8.0 com a ida até um drop e drops sem prazo (cenário 0.10.0).</summary>
     public const string VersionFetch = "0.9.0";
+
+    /// <summary>LOTE-048-B-R2: o 0.9.0 com o chão persistente (cenário 0.11.0).</summary>
+    public const string VersionWorld = "0.10.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Rewards is { } loot ? (loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
     public static string? Declared(ReadOnlyMemory<byte> utf8) =>
-        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot, VersionFetch }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
+        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot, VersionFetch, VersionWorld }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -142,9 +145,9 @@ public static class SaveCodecV2
 
         var version = root.GetProperty("version").GetString();
         if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
-            && version != VersionLoot && version != VersionFetch)
+            && version != VersionLoot && version != VersionFetch && version != VersionWorld)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot} or {VersionFetch})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch} or {VersionWorld})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -186,7 +189,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -299,7 +302,7 @@ public static class SaveCodecV2
         var (rewards, wares) = (rules.Rewards!, rules.Combat.Wares!);
         var dropped = Integer(origin.GetProperty("dropped"), "/origin/dropped", 0, long.MaxValue - 1);
         long last = 0;
-        var drops = ListOf(origin, "drops", "/origin", 0, Looting.MaxDrops, (item, path) =>
+        var drops = ListOf(origin, "drops", "/origin", 0, rewards.Capacity > 0 ? rewards.Capacity : Looting.MaxDrops, (item, path) =>
         {
             Require(item, path, "id", "source", "item", "quantity", "x", "y", "z", "until");
             var id = ScenarioCodecV3.DropId(item.GetProperty("id"), $"{path}/id");
@@ -322,6 +325,8 @@ public static class SaveCodecV2
             var until = lifetime == 0 ? Value("until", 0, 0) : Value("until", checked(tick + 1), checked(tick + lifetime));
             return new Drop(number, source, what, quantity, x, y, z, until);
         });
+        // LOTE-048-B-R2: o chão e o que está reservado para os vivos cabem na capacidade.
+        Check(rewards.Capacity == 0 || drops.Count + Looting.Reserved(rewards, combatants) <= rewards.Capacity, "ground capacity");
         return (drops, dropped);
     }
 

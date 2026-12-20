@@ -15,7 +15,8 @@ internal sealed class SpatialHost
     /// <summary>
     /// "0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B); "0.5.0" com comportamento
     /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A);
-    /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B).
+    /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B); "0.10.0" com a ida até um drop (LOTE-048-B-R1); "0.11.0" com o
+    /// chão persistente (LOTE-048-B-R2).
     /// </summary>
     public string Version { get; }
 
@@ -235,7 +236,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Repertoire is not null && loaded.Session.Rules.Repertoire is null)
             || (_session.Rules.Combat.Wares is not null && loaded.Session.Rules.Combat.Wares is null)
             || (_session.Rules.Rewards is not null && loaded.Session.Rules.Rewards is null)
-            || (_session.Rules.Rewards is { Fetch: true } && loaded.Session.Rules.Rewards is not { Fetch: true })) // LOTE-048-B-R1
+            || (_session.Rules.Rewards is { Fetch: true } && loaded.Session.Rules.Rewards is not { Fetch: true }) // LOTE-048-B-R1
+            || (_session.Rules.Rewards is { Capacity: > 0 } && loaded.Session.Rules.Rewards is not { Capacity: > 0 })) // LOTE-048-B-R2
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -257,7 +259,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Rewards is { Fetch: true } ? store.MigrateToDrops(from, slot, _scenario)
+            var terrain = _session.Rules.Rewards is { Capacity: > 0 } ? store.MigrateToWorld(from, slot, _scenario)
+                : _session.Rules.Rewards is { Fetch: true } ? store.MigrateToDrops(from, slot, _scenario)
                 : _session.Rules.Rewards is not null ? store.MigrateToLoot(from, slot, _scenario)
                 : _session.Rules.Combat.Wares is not null ? store.MigrateToItems(from, slot, _scenario)
                 : _session.Rules.Repertoire is not null ? store.MigrateToAbilities(from, slot, _scenario)
@@ -379,7 +382,21 @@ internal sealed class SpatialHost
         }
 
         writer.WriteEndArray();
-        ResultCodecV3.Drops(writer, rules, state);
+        if (rules.Rewards is { Capacity: > 0 } persistent)
+        {
+            // LOTE-048-B-R2: o Core e o save guardam o chão inteiro; a tela recebe só o que pode desenhar, e os totais.
+            ResultCodecV3.Drops(writer, rules, state with { Drops = Nearby(state) });
+            writer.WriteStartObject("ground");
+            writer.WriteNumber("total", state.Drops!.Count);
+            writer.WriteNumber("capacity", persistent.Capacity);
+            writer.WriteNumber("held", Looting.Held(rules, state));
+            writer.WriteEndObject();
+        }
+        else
+        {
+            ResultCodecV3.Drops(writer, rules, state);
+        }
+
         writer.WriteEndObject();
         writer.WriteStartArray("events");
         foreach (var e in events ?? [])
@@ -389,6 +406,47 @@ internal sealed class SpatialHost
 
         writer.WriteEndArray();
     }, Version);
+
+    /// <summary>LOTE-048-B-R2: quantos drops vão para a tela e até onde (só a visão; a coleta vale para o chão todo).</summary>
+    private const int Shown = 128;
+    private const long Sight = 40 * Motion.Unit;
+
+    /// <summary>
+    /// Os drops mais próximos do primeiro personagem, mais o que alguém vai buscar, do mais antigo ao mais novo. Só escolhe o
+    /// que mostrar: não muda o estado.
+    /// </summary>
+    private static List<Drop> Nearby(SpatialState state)
+    {
+        var at = 0;
+        while (at < state.Combatants.Count - 1 && state.Combatants[at].Kind != Kind.Character)
+        {
+            at++;
+        }
+
+        var body = state.Bodies[at];
+        var close = new List<(long Distance, Drop Drop)>();
+        foreach (var drop in state.Drops!)
+        {
+            var (dx, dy) = (drop.X - body.X, drop.Y - body.Y);
+            if (Math.Abs(dx) <= Sight && Math.Abs(dy) <= Sight && ((dx * dx) + (dy * dy)) is var distance && distance <= Sight * Sight)
+            {
+                close.Add((distance, drop));
+            }
+        }
+
+        close.Sort((a, b) => a.Distance != b.Distance ? a.Distance.CompareTo(b.Distance) : a.Drop.Number.CompareTo(b.Drop.Number));
+        var shown = close.Take(Shown).Select(c => c.Drop).ToList();
+        foreach (var fetch in state.Fighters?.Select(f => f.Fetch).OfType<Fetch>() ?? [])
+        {
+            if (shown.All(d => d.Number != fetch.Drop) && state.Drops!.FirstOrDefault(d => d.Number == fetch.Drop) is { } wanted)
+            {
+                shown.Add(wanted);
+            }
+        }
+
+        shown.Sort((a, b) => a.Number.CompareTo(b.Number));
+        return shown;
+    }
 
     /// <summary>Comandos do segmento atual e o rea.result 0.3.0 do estado.</summary>
     private byte[] Result(long seq) => Session.Response(seq, true, writer =>

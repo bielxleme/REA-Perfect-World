@@ -1,0 +1,1874 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea:contract:scenario:0.11.0",
+  "title": "rea.scenario 0.11.0 (EXPERIMENTAL, somente dados sintéticos; LOTE-048-B-R2): o 0.10.0 com loot.capacity, o teto do chão persistente. As versões anteriores são preservadas",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "version",
+    "synthetic",
+    "seed",
+    "world",
+    "rules",
+    "simulation",
+    "skills",
+    "items",
+    "entities",
+    "ticks",
+    "commands",
+    "terrain",
+    "physics",
+    "attacks",
+    "abilities",
+    "loot"
+  ],
+  "properties": {
+    "contract": {
+      "const": "rea.scenario"
+    },
+    "version": {
+      "const": "0.11.0"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "seed": {
+      "$ref": "#/$defs/int64natural"
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formulas",
+        "version"
+      ],
+      "properties": {
+        "formulas": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]{0,63}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(?![\\s\\S])"
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/skill"
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "interval",
+        "slots",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "interval": {
+          "description": "Ticks entre dois usos ou trocas de equipamento.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "accepts"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[ -~¡-ſ]+$",
+                "not": {
+                  "pattern": "[\\n\\r]"
+                }
+              },
+              "accepts": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/character"
+          },
+          {
+            "$ref": "#/$defs/creature"
+          }
+        ]
+      }
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 32768,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/steer"
+          },
+          {
+            "$ref": "#/$defs/entityOnly"
+          },
+          {
+            "$ref": "#/$defs/target"
+          },
+          {
+            "$ref": "#/$defs/cast"
+          },
+          {
+            "$ref": "#/$defs/jump"
+          },
+          {
+            "$ref": "#/$defs/engage"
+          },
+          {
+            "$ref": "#/$defs/invoke"
+          },
+          {
+            "$ref": "#/$defs/equip"
+          },
+          {
+            "$ref": "#/$defs/unequip"
+          },
+          {
+            "$ref": "#/$defs/use"
+          },
+          {
+            "$ref": "#/$defs/move-item"
+          },
+          {
+            "$ref": "#/$defs/split-item"
+          },
+          {
+            "$ref": "#/$defs/collect"
+          },
+          {
+            "$ref": "#/$defs/collect-nearby"
+          },
+          {
+            "$ref": "#/$defs/auto-pickup"
+          },
+          {
+            "$ref": "#/$defs/fetch"
+          }
+        ]
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tickRate",
+        "unit",
+        "recovery",
+        "reach"
+      ],
+      "properties": {
+        "tickRate": {
+          "const": 30
+        },
+        "unit": {
+          "description": "Unidades por metro (uma célula da grade antiga).",
+          "const": 1000000
+        },
+        "recovery": {
+          "description": "EXPERIMENTAL: ticks entre duas ações da mesma entidade.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "reach": {
+          "description": "EXPERIMENTAL: folga em unidades somada ao alcance, na distância euclidiana.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        }
+      }
+    },
+    "ticks": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 27000
+    },
+    "terrain": {
+      "description": "LOTE-045-B (EXPERIMENTAL), rea.terrain 0.1.0: geometria sem apresentação. Vale a mais alta das superfícies em cada ponto.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "base",
+        "surfaces"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "base": {
+          "description": "Altura-base do mundo, em unidades.",
+          "type": "integer",
+          "minimum": -100000000,
+          "maximum": 100000000
+        },
+        "surfaces": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x0",
+              "y0",
+              "x1",
+              "y1",
+              "axis",
+              "h0",
+              "h1"
+            ],
+            "properties": {
+              "x0": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "y0": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "x1": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "y1": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "axis": {
+                "description": "none = plana; x ou y = altura linear de h0 (no início) a h1 (no fim) ao longo do eixo.",
+                "enum": [
+                  "none",
+                  "x",
+                  "y"
+                ]
+              },
+              "h0": {
+                "type": "integer",
+                "minimum": -100000000,
+                "maximum": 100000000
+              },
+              "h1": {
+                "type": "integer",
+                "minimum": -100000000,
+                "maximum": 100000000
+              }
+            }
+          }
+        }
+      }
+    },
+    "physics": {
+      "description": "EXPERIMENTAL: gravidade em unidades/tick², velocidades em unidades/tick, alturas e meia-largura em unidades.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gravity",
+        "jumpSpeed",
+        "maxFall",
+        "stepUp",
+        "stepDown",
+        "radius",
+        "maxGradient"
+      ],
+      "properties": {
+        "gravity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "jumpSpeed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000
+        },
+        "maxFall": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000000
+        },
+        "stepUp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "stepDown": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "maxGradient": {
+          "description": "Inclinação máxima caminhável, em milésimos (1000 = 45°).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 150000,
+          "maximum": 500000
+        }
+      }
+    },
+    "attacks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/attack"
+      }
+    },
+    "abilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/ability"
+          }
+        }
+      }
+    },
+    "loot": {
+      "description": "EXPERIMENTAL (LOTE-048-B): tabelas de recompensa por criatura. lifetime: ticks que um drop dura; range: distância máxima de coleta. O Core ainda exige criatura existente, uma tabela por criatura, item do catálogo, mínimo até o máximo e quantidade até a pilha. LOTE-048-B-R1: lifetime 0 é sem prazo; uma tabela pode ter o próprio prazo. LOTE-048-B-R2: capacity é o teto de drops no chão; sem espaço reservado, a criatura espera para ressurgir.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "lifetime",
+        "range",
+        "tables",
+        "capacity"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "lifetime": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 27000
+        },
+        "range": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "tables": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entity",
+              "gold",
+              "items"
+            ],
+            "properties": {
+              "entity": {
+                "$ref": "#/$defs/id"
+              },
+              "gold": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                }
+              },
+              "items": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "item",
+                    "chance",
+                    "min",
+                    "max"
+                  ],
+                  "properties": {
+                    "item": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "chance": {
+                      "description": "Em milésimos; 1000 é garantido.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "min": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999
+                    },
+                    "max": {
+                      "description": "Não passa da pilha do item (o Core confere).",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9999
+                    }
+                  }
+                }
+              },
+              "lifetime": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 27000
+              }
+            }
+          }
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+    },
+    "int64natural": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "natural": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,999})(?![\\s\\S])"
+    },
+    "coordinate": {
+      "description": "Unidades; o Core exige pelo menos meia célula até a borda.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999999
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "power",
+        "cost",
+        "range"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "damage",
+            "heal"
+          ]
+        },
+        "power": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "cost": {
+          "$ref": "#/$defs/int64natural"
+        },
+        "range": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    "item": {
+      "description": "EXPERIMENTAL (LOTE-048-A): definição de item. fits é o tipo de lugar em que se equipa; attack é o perfil de ataque que uma arma poderá usar (nenhuma regra o lê ainda). O Core ainda exige id único, também entre as habilidades, e um lugar que aceite fits. name, description, subcategory e visual são só da apresentação.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "category",
+        "subcategory",
+        "level",
+        "fits",
+        "stack",
+        "bonus",
+        "effects",
+        "attack",
+        "visual"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[ -~¡-ſ]+$",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[ -~¡-ſ]+$",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        },
+        "category": {
+          "enum": [
+            "weapon",
+            "armor",
+            "accessory",
+            "consumable",
+            "material"
+          ]
+        },
+        "subcategory": {
+          "$ref": "#/$defs/id"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "fits": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stack": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "bonus": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attack": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "defense": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "strength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "vitality": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "agility": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            "intellect": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "power"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "heal"
+                  },
+                  "power": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "stat",
+                  "power",
+                  "duration",
+                  "stacks"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "buff"
+                  },
+                  "stat": {
+                    "enum": [
+                      "attack",
+                      "defense"
+                    ]
+                  },
+                  "power": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 27000
+                  },
+                  "stacks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "amount"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "health",
+                      "energy"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "attack": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "category": {
+              "const": "weapon"
+            },
+            "fits": {
+              "$ref": "#/$defs/id"
+            },
+            "stack": {
+              "const": 1
+            },
+            "effects": {
+              "maxItems": 0
+            }
+          }
+        },
+        {
+          "properties": {
+            "category": {
+              "enum": [
+                "armor",
+                "accessory"
+              ]
+            },
+            "fits": {
+              "$ref": "#/$defs/id"
+            },
+            "stack": {
+              "const": 1
+            },
+            "effects": {
+              "maxItems": 0
+            },
+            "attack": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "category": {
+              "const": "consumable"
+            },
+            "fits": {
+              "type": "null"
+            },
+            "bonus": {
+              "maxProperties": 0
+            },
+            "effects": {
+              "minItems": 1
+            },
+            "attack": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "category": {
+              "const": "material"
+            },
+            "fits": {
+              "type": "null"
+            },
+            "bonus": {
+              "maxProperties": 0
+            },
+            "effects": {
+              "maxItems": 0
+            },
+            "attack": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strength",
+        "vitality",
+        "agility",
+        "intellect"
+      ],
+      "properties": {
+        "strength": {
+          "$ref": "#/$defs/int64natural"
+        },
+        "vitality": {
+          "$ref": "#/$defs/int64natural"
+        },
+        "agility": {
+          "$ref": "#/$defs/int64natural"
+        },
+        "intellect": {
+          "$ref": "#/$defs/int64natural"
+        }
+      }
+    },
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "y",
+        "experience",
+        "attributes",
+        "skills",
+        "inventory",
+        "speed",
+        "attacks",
+        "abilities"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "character"
+        },
+        "x": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "y": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "experience": {
+          "$ref": "#/$defs/natural"
+        },
+        "attributes": {
+          "$ref": "#/$defs/attributes"
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "inventory": {
+          "description": "Pilhas iniciais: cada uma ocupa o espaço seguinte.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capacity",
+            "items"
+          ],
+          "properties": {
+            "capacity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "item",
+                  "quantity"
+                ],
+                "properties": {
+                  "item": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9999
+                  }
+                }
+              }
+            }
+          }
+        },
+        "speed": {
+          "description": "Unidades por segundo.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "attacks": {
+          "description": "Ataques da entidade, do catálogo attacks; a criatura usa o primeiro.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "abilities": {
+          "description": "Habilidades que a entidade aprendeu, do catálogo abilities.",
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "creature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "y",
+        "experience",
+        "attributes",
+        "skills",
+        "inventory",
+        "reward",
+        "speed",
+        "attacks",
+        "abilities"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "creature"
+        },
+        "x": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "y": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "experience": {
+          "$ref": "#/$defs/natural"
+        },
+        "attributes": {
+          "$ref": "#/$defs/attributes"
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "inventory": {
+          "description": "Pilhas iniciais: cada uma ocupa o espaço seguinte.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capacity",
+            "items"
+          ],
+          "properties": {
+            "capacity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "item",
+                  "quantity"
+                ],
+                "properties": {
+                  "item": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9999
+                  }
+                }
+              }
+            }
+          }
+        },
+        "reward": {
+          "$ref": "#/$defs/natural"
+        },
+        "speed": {
+          "description": "Unidades por segundo.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "behavior": {
+          "description": "EXPERIMENTAL (LOTE-046-C): só criaturas. Alcances centro a centro, em unidades; respawn em ticks (0 = não ressurge); patrol não passa de leash.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile",
+            "perception",
+            "attackRange",
+            "patrol",
+            "leash",
+            "respawn"
+          ],
+          "properties": {
+            "profile": {
+              "enum": [
+                "passive",
+                "reactive",
+                "aggressive"
+              ]
+            },
+            "perception": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30000000
+            },
+            "attackRange": {
+              "type": "integer",
+              "minimum": 900000,
+              "maximum": 10000000
+            },
+            "patrol": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000000
+            },
+            "leash": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000000
+            },
+            "respawn": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 27000
+            }
+          }
+        },
+        "attacks": {
+          "description": "Ataques da entidade, do catálogo attacks; a criatura usa o primeiro.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "abilities": {
+          "description": "Habilidades que a entidade aprendeu, do catálogo abilities.",
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "entityOnly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "enum": [
+            "stop",
+            "wander",
+            "target-nearest",
+            "cancel"
+          ]
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "target"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "target"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "skill"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "cast"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "skill": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 26999
+    },
+    "steer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "heading"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "steer"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "heading": {
+          "description": "1/256 de volta: 0 = +x, 64 = +y, 128 = -x, 192 = -y.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      }
+    },
+    "jump": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity"
+      ],
+      "properties": {
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "type": {
+          "const": "jump"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "attack": {
+      "description": "EXPERIMENTAL (LOTE-047-A): fases e intervalo em ticks, alcance centro a centro em unidades; interval não é menor que windup + recovery. Sem potência: o dano é o do ataque básico.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "style",
+        "windup",
+        "recovery",
+        "interval",
+        "range"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "style": {
+          "enum": [
+            "melee",
+            "ranged"
+          ]
+        },
+        "windup": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "recovery": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "interval": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 3000
+        },
+        "range": {
+          "type": "integer",
+          "minimum": 900000,
+          "maximum": 30000000
+        }
+      }
+    },
+    "engage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "attack"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "attack"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "attack": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "ability": {
+      "description": "EXPERIMENTAL (LOTE-047-B): tempos em ticks, distâncias em unidades. cast 0 é instantânea; radius 0 é um alvo só. O Core ainda exige: duration múltiplo de period, e id único. name, description, animation e visual são só da apresentação.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "level",
+        "learned",
+        "cost",
+        "cast",
+        "recovery",
+        "cooldown",
+        "target",
+        "range",
+        "radius",
+        "effects",
+        "animation",
+        "visual"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[ -~¡-ſ]+$",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[ -~¡-ſ]+$",
+          "not": {
+            "pattern": "[\\n\\r]"
+          }
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "learned": {
+          "type": "boolean"
+        },
+        "cost": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "cast": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "recovery": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 27000
+        },
+        "target": {
+          "enum": [
+            "enemy",
+            "self"
+          ]
+        },
+        "range": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000000
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15000000
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "power"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "damage",
+                      "heal"
+                    ]
+                  },
+                  "power": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "stat",
+                  "power",
+                  "duration",
+                  "stacks"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "buff",
+                      "debuff"
+                    ]
+                  },
+                  "stat": {
+                    "enum": [
+                      "attack",
+                      "defense"
+                    ]
+                  },
+                  "power": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 27000
+                  },
+                  "stacks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "power",
+                  "duration",
+                  "period",
+                  "stacks"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "dot"
+                  },
+                  "power": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 27000
+                  },
+                  "period": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 27000
+                  },
+                  "stacks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "animation": {
+          "$ref": "#/$defs/id"
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "target": {
+              "const": "enemy"
+            },
+            "range": {
+              "minimum": 900000
+            }
+          }
+        },
+        {
+          "properties": {
+            "target": {
+              "const": "self"
+            },
+            "range": {
+              "const": 0
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "radius": {
+                  "minimum": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "effects": {
+                  "items": {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "heal",
+                          "buff"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "invoke": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "ability"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "ability"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "ability": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "uid": {
+      "description": "Identidade de uma instância de item: entidade:número.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}:[1-9][0-9]{0,17}(?![\\s\\S])"
+    },
+    "equip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "uid",
+        "slot"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "equip"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "uid": {
+          "$ref": "#/$defs/uid"
+        },
+        "slot": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "unequip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "slot"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "unequip"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "slot": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "uid"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "use"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "uid": {
+          "$ref": "#/$defs/uid"
+        }
+      }
+    },
+    "move-item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "uid",
+        "space"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "move-item"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "uid": {
+          "$ref": "#/$defs/uid"
+        },
+        "space": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        }
+      }
+    },
+    "split-item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "uid",
+        "quantity",
+        "space"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "split-item"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "uid": {
+          "$ref": "#/$defs/uid"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "space": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        }
+      }
+    },
+    "drop": {
+      "description": "Identidade de um drop: drop:número.",
+      "type": "string",
+      "pattern": "^drop:[1-9][0-9]{0,17}(?![\\s\\S])"
+    },
+    "collect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "drop"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "collect"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "drop": {
+          "$ref": "#/$defs/drop"
+        }
+      }
+    },
+    "collect-nearby": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "collect-nearby"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "auto-pickup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "enabled"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "auto-pickup"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fetch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "type",
+        "entity",
+        "drop"
+      ],
+      "properties": {
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "type": {
+          "const": "fetch"
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        },
+        "drop": {
+          "$ref": "#/$defs/drop"
+        }
+      }
+    }
+  }
+}

@@ -35,8 +35,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-048-B-R1: o 0.9.0 com <c>fetch</c> no combate de cada entidade, drops sem prazo e dois eventos.</summary>
     public const string VersionFetch = "0.10.0";
 
+    /// <summary>LOTE-048-B-R2: o 0.10.0 com o chão persistente; o documento tem a mesma forma, com até 10.000 drops.</summary>
+    public const string VersionWorld = "0.11.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Rewards is { } loot ? (loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -82,7 +85,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionFetch, ScenarioCodecV3.MaxBytes) ? VersionFetch
+        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionWorld, ScenarioCodecV3.MaxBytes) ? VersionWorld
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionFetch, ScenarioCodecV3.MaxBytes) ? VersionFetch
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionLoot, ScenarioCodecV3.MaxBytes) ? VersionLoot
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionItems, ScenarioCodecV3.MaxBytes) ? VersionItems
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionAbilities, ScenarioCodecV3.MaxBytes) ? VersionAbilities

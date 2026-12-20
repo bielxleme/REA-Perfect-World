@@ -18,6 +18,12 @@ public sealed class SpatialSession
     /// <summary>Teto de eventos que abre um novo segmento; um tick pode passar dele, dentro do limite do contrato.</summary>
     public const int RollEvents = 10_000;
 
+    /// <summary>
+    /// LOTE-048-B-R2: teto de drops × ticks num segmento. Salvar e carregar refazem o segmento, e cada tick olha o chão inteiro:
+    /// com o chão muito cheio o segmento fecha mais cedo (10.000 drops: 2.700 ticks). Até 1.000 drops, vale o de sempre.
+    /// </summary>
+    public const long RollGround = 27_000_000;
+
     private readonly byte[] _definition;
     private readonly List<TimedCommand> _commands;
     private readonly List<RpgEvent> _events;
@@ -83,7 +89,9 @@ public sealed class SpatialSession
     /// <summary>Abre outro segmento se mais <paramref name="ticks"/> ticks e <paramref name="commands"/> comandos não couberem neste.</summary>
     public bool RollIfNeeded(int ticks, int commands)
     {
-        if (State.Tick - Origin.Tick + ticks <= ScenarioCodecV3.MaxTicks && _commands.Count + commands <= ScenarioCodecV3.MaxCommands
+        var span = Rules.Rewards is { Capacity: > 0 } && State.Drops!.Count > 0
+            ? Math.Min(ScenarioCodecV3.MaxTicks, RollGround / State.Drops.Count) : ScenarioCodecV3.MaxTicks;
+        if (State.Tick - Origin.Tick + ticks <= span && _commands.Count + commands <= ScenarioCodecV3.MaxCommands
             && _events.Count < RollEvents)
         {
             return false;

@@ -10,7 +10,7 @@ namespace Rea.Persistence.Tests;
 /// LOTE-048-B-R1: save 0.9.0 (cenário 0.10.0) com drops sem prazo, o custo de um chão cheio e a migração explícita de 0.7.0 e
 /// 0.8.0 com backup.
 /// </summary>
-public sealed class DropSaveTests : IDisposable
+public sealed partial class DropSaveTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("rea-drops-").FullName;
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## LOTE-048-B-R2 — chão persistente, sem perda de recompensas (sobre `211b42a`)
+
+- Core: teto de drops por cenário (`loot.capacity`, 10.000 no Vale); vaga reservada às recompensas de toda criatura viva; sem espaço, o ressurgimento espera e retoma sozinho; nada é descartado, coletado à força nem expirado antes; agrupamento só a até 2 m com caminho reto;
+- contratos novos: cenário, resultado e protocolo `0.11.0`, save `0.10.0`; migração explícita para o slot `world`, com cópia de segurança e recusa se não couber; versões anteriores preservadas;
+- host e cliente: a tela recebe os 128 drops mais próximos; avisos a 80% da capacidade e na suspensão e retomada do ressurgimento;
+- validação: testes do Core e de saves, `test_world.py` (10.000 drops), replay independente e suíte Godot `world`; decisões em [LOTE-048-B-R2](decisions/LOT-048-B-R2-DECISIONS.md); nada baixado ou instalado; sem push; tag não movida; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. [Registro](history/LOT-048-B-R2-CONSOLIDATION.md).
+
 ## LOTE-048-B-R1 — coleta individual, drops sem prazo e animações (sobre `01e4d32`)
 
 - Core: comando `fetch` (vai até um drop e coleta, pela navegação existente; cancelado por movimento, salto, `X` ou ordem de ataque); drops sem prazo por padrão (`lifetime` 0), com prazo por criatura opcional; pilhas de materiais e Ouro se juntam; drop sem prazo nunca é removido para abrir espaço; eventos `released` e `withheld`;

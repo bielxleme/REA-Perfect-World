@@ -101,6 +101,7 @@ def main():
     v8(add)
     v9(add)
     v10(add)
+    v11(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -757,6 +758,28 @@ def v10(add):
     add("v9-fetch-is-not-a-command", looting(then(at(10, "fetch", drop="drop:1"))), "SCHEMA", "schema")
     add("v10-unknown-drop", dropping(commands=[at(0, "fetch", drop="drop:1")], ticks=50), "UNKNOWN_DROP", "semantic")
     add("v10-fetch-without-room", dropping(then(at(159, "fetch", entity="friend", drop="drop:3"))), "INVENTORY_FULL", "semantic")
+
+
+def persisting(edit=lambda d: None, commands=None, ticks=900, capacity=9, extra=()):
+    """LOTE-048-B-R2: o pátio do 0.10.0 no 0.11.0, com o chão tão pequeno que o ressurgimento precisa esperar a coleta."""
+
+    def change(document):
+        document["version"] = "0.11.0"
+        document["loot"]["capacity"] = capacity
+        edit(document)
+
+    return dropping(change, commands, ticks, extra)
+
+
+def v11(add):
+    add("world-fight", persisting(extra=[at(750, "steer", heading=160), at(790, "stop"), at(791, "fetch", drop="drop:4")]))
+    for name, edit in {
+        "v11-no-capacity": lambda d: d["loot"].pop("capacity"),
+        "v11-capacity-beyond-limit": lambda d: d["loot"].update(capacity=10_001),
+    }.items():
+        add(name, persisting(edit), "SCHEMA", "schema")
+    add("v11-capacity-below-reservation", persisting(capacity=7), "INVALID_DEFINITION", "semantic")
+    add("v10-capacity-is-not-a-field", dropping(lambda d: d["loot"].update(capacity=100)), "SCHEMA", "schema")
 
 
 def demo():

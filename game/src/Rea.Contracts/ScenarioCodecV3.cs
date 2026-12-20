@@ -41,6 +41,12 @@ public static class ScenarioCodecV3
     /// </summary>
     public const string VersionFetch = "0.10.0";
 
+    /// <summary>
+    /// LOTE-048-B-R2 (EXPERIMENTAL): o 0.10.0 com <c>loot.capacity</c>, o teto do chão persistente: sem espaço reservado, a
+    /// criatura espera para ressurgir, e nada é coletado à força, descartado nem antecipado.
+    /// </summary>
+    public const string VersionWorld = "0.11.0";
+
     /// <summary>Versão do formato dos catálogos de habilidades, de itens e de recompensas.</summary>
     public const string VersionCatalog = "0.1.0";
     public const int MaxName = 40;
@@ -75,12 +81,13 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0, 0.8.0 ou 0.9.0.</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.11.0).</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
         ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionCombat, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionAbilities, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionItems, MaxBytes)
-        || ScenarioCodecV2.Declares(utf8, VersionLoot, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionFetch, MaxBytes);
+        || ScenarioCodecV2.Declares(utf8, VersionLoot, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionFetch, MaxBytes)
+        || ScenarioCodecV2.Declares(utf8, VersionWorld, MaxBytes);
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
     public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false, bool abilities = false, bool items = false, bool loot = false,
@@ -104,7 +111,8 @@ public static class ScenarioCodecV3
     private static SpatialScenario Read(JsonElement root)
     {
         var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
-        var roaming = named == VersionFetch;
+        var persistent = named == VersionWorld;
+        var roaming = persistent || named == VersionFetch;
         var looted = roaming || named == VersionLoot;
         var stocked = looted || named == VersionItems;
         var gifted = stocked || named == VersionAbilities;
@@ -114,7 +122,7 @@ public static class ScenarioCodecV3
         Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands",
             .. physics ? new[] { "terrain", "physics" } : [], .. fighting ? new[] { "attacks" } : [], .. gifted ? new[] { "abilities" } : [],
             .. looted ? new[] { "loot" } : []]);
-        Const(root, "version", roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
+        Const(root, "version", persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -174,15 +182,15 @@ public static class ScenarioCodecV3
             gifted ? learned : null,
             items,
             stocked ? stored : null,
-            looted ? ReadLoot(root.GetProperty("loot"), roaming) : null);
+            looted ? ReadLoot(root.GetProperty("loot"), roaming, persistent) : null);
     }
 
     /// <summary>Tabelas de recompensa por criatura (LOTE-048-B, EXPERIMENTAL): só dados; quem sorteia é o Core.</summary>
-    private static LootSpec ReadLoot(JsonElement item, bool roaming)
+    private static LootSpec ReadLoot(JsonElement item, bool roaming, bool persistent)
     {
-        // No 0.10.0, 0 é sem prazo; no 0.9.0 todo drop tem prazo, como sempre.
+        // A partir do 0.10.0, 0 é sem prazo; no 0.9.0 todo drop tem prazo, como sempre.
         int Lifetime(JsonElement value, string path) => (int)Integer(value, path, roaming ? 0 : 1, Looting.MaxLifetime);
-        Require(item, "/loot", "id", "version", "lifetime", "range", "tables");
+        Require(item, "/loot", ["id", "version", "lifetime", "range", "tables", .. persistent ? new[] { "capacity" } : []]);
         var version = OneOf(item.GetProperty("version"), "/loot/version", VersionCatalog);
         return new LootSpec(Id(item.GetProperty("id"), "/loot/id"), version,
             Lifetime(item.GetProperty("lifetime"), "/loot/lifetime"),
@@ -208,7 +216,8 @@ public static class ScenarioCodecV3
                     }),
                     table.TryGetProperty("lifetime", out var own) ? Lifetime(own, $"{path}/lifetime") : null);
             }),
-            roaming);
+            roaming,
+            persistent ? (int)Integer(item.GetProperty("capacity"), "/loot/capacity", 1, Looting.MaxCapacity) : 0);
     }
 
     /// <summary>Catálogo versionado de habilidades (LOTE-047-B, EXPERIMENTAL). Só tipos de efeito conhecidos; nada é executado.</summary>

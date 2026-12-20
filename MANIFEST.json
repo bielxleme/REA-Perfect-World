@@ -548,6 +548,14 @@
       "reviewedOn": "2026-12-20",
       "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized, over 01e4d32, the pickup indicator, click-to-approach pickup, pickup animations, indefinite offline drop permanence with configurable expiry, the F7 SAVE_CONFLICT investigation and governance checks. Overflow policy of the 256-drop cap awaits owner confirmation. Target panel, pickup filters, sound and rarity effects are only registered. No downloads, no push, tag not moved, LOTE-048-C not started.",
       "auditPath": "history/LOT-048-B-R1-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-070",
+      "kind": "lot-048-b-r2-owner-authorization-persistent-ground",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized, over 211b42a, alternative A: experimental cap of 10,000 persistent drops conditioned on performance, memory and save size validation, respawn pause with capacity reserved for every living creature, 2 m stacking, 128 nearest drops transmitted, warnings at 80% and on suspension, no forced pickup, discard, early expiry or portable deposit. Respawn pause and regional partitioning registered for future evaluation. No downloads, no push, tag not moved, LOTE-048-C not started.",
+      "auditPath": "history/LOT-048-B-R2-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1046,6 +1054,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
       "evidencePath": "history/LOT-048-B-R1-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-B-R1-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-048-B-R2",
+      "scope": "Front B rewards revision: persistent ground with a per-scenario capacity, reserved room for living creatures' rewards, automatic respawn pause and resume, proximity transmission and capacity warnings, with explicit migration",
+      "source": "SRC-070",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-048-B-R2-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-048-B-R2-CONSOLIDATION.md"
     }
   ],
   "decisions": [

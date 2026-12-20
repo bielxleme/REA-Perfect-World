@@ -24,6 +24,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
 
+## LOTE-048-B-R2 — chão persistente, sem perda de recompensas (20/12/2026, sobre `211b42a`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. O chão guarda até 10.000 drops (`EXPERIMENTAL`) sem descarte, coleta forçada ou expiração antecipada; sem vaga, o ressurgimento espera e retoma sozinho; a tela recebe os 128 mais próximos e avisa a 80% e na suspensão (contratos `0.11.0`, save `0.10.0`, versões anteriores preservadas). A pausa de ressurgimento e o particionamento regional ficam para avaliação futura. LOTE-048-C não iniciado; tag `v0.1.72-lot048b` não movida. [Registro](history/LOT-048-B-R2-CONSOLIDATION.md).
+
 ## LOTE-048-B-R1 — coleta individual, drops sem prazo e animações (20/12/2026, sobre `01e4d32`)
 
 `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. Clique num drop leva o personagem até ele; o estado da coleta automática fica no HUD; o recolhimento tem animação só visual; drops não expiram por padrão no offline (contratos `0.10.0`, save `0.9.0`, versões anteriores preservadas). A política do chão no teto aguarda confirmação do proprietário. Painel do alvo, filtros, sons e efeitos de raridade só registrados; LOTE-048-C não iniciado; tag `v0.1.72-lot048b` não movida. [Registro](history/LOT-048-B-R1-CONSOLIDATION.md).

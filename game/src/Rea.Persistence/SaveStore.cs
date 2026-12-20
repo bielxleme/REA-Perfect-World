@@ -165,6 +165,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-drops",
             (payload, source) => SpatialMigration.ToDrops(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
 
+    /// <summary>
+    /// LOTE-048-B-R2: converte um save com itens, recompensas ou drops em outro slot, com o chão persistente; o que está no
+    /// chão vai com identidade e lugar, a origem fica e há backup.
+    /// </summary>
+    public Migrated MigrateToWorld(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-world",
+            (payload, source) => SpatialMigration.ToWorld(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
+
     /// <param name="sourceVersion">Nulo quando há mais de uma origem: vale a versão que o próprio save declara.</param>
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string? sourceVersion)

@@ -19,6 +19,8 @@
 
 > **Atualização LOTE-045-B (`SRC-057`):** terreno, gravidade, salto, colisões e movimentação foram aceitos com ressalva visual de câmera, em dados sintéticos e parâmetros `EXPERIMENTAL`. `LOTE-045-C` (primeiro cenário original) segue `PLANNED / NOT_AUTHORIZED_TO_IMPLEMENT`; pontes, cavernas e sobreposições verticais ficam adiadas. Gates, Frente A e B6 inalterados. [Registro](../../history/LOT-045-B-CONSOLIDATION.md).
 
+> **Atualização LOTE-048-B-R2 (`SRC-070`):** chão persistente com teto experimental de 10.000 drops e pausa de ressurgimento como proteção; aceite humano pendente. Pontos de avaliação futura, sem autorização de implementação: a própria pausa e o particionamento do chão por região; gates, Frente A e B6 inalterados. [Registro](../../history/LOT-048-B-R2-CONSOLIDATION.md).
+
 > **Atualização LOTE-048-B-R1 (`SRC-069`):** coleta individual com aproximação, drops sem prazo no offline e animação de recolhimento; aceite humano pendente. Registrados sem autorização de implementação: painel de informações do alvo (048-C), filtros avançados de coleta, efeitos sonoros e efeitos visuais de raridade; gates, Frente A e B6 inalterados. [Registro](../../history/LOT-048-B-R1-CONSOLIDATION.md).
 
 > **Atualização LOTE-048-B (`SRC-068`):** recompensas por criatura configuráveis no Game Core, drops no chão com prazo, Ouro e coleta manual, próxima e automática opcional, com save `0.8.0`; parâmetros `EXPERIMENTAL`; aceite humano pendente. Raridade avançada, atributos aleatórios, refinamento (decisões registradas, sem implementação), fabricação, comércio, monetização, multiplayer e visual de equipamentos (048-C) seguem fora de escopo; gates, Frente A e B6 inalterados. [Registro](../../history/LOT-048-B-CONSOLIDATION.md).

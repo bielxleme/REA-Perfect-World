@@ -194,9 +194,9 @@ def migration(dotnet, out):
           and len(list(out.glob("drops-migration.db.pre-drops*.bak"))) == 1, "original or backup")
 
 
-def chance(dotnet, out, seeds=range(8), ticks=1500):
+def chance(dotnet, out, seeds=range(8), ticks=1500, fixture="drops-fight", tune=lambda document, dice: None, watch=lambda reply: None):
     """Comandos aleatórios, com idas até drops e desistências: o Core e o replay de validate_loot dão o mesmo, evento a evento."""
-    plain = json.loads((base.GAME / "fixtures" / "valid" / "drops-fight.json").read_text(encoding="utf-8"))
+    plain = json.loads((base.GAME / "fixtures" / "valid" / f"{fixture}.json").read_text(encoding="utf-8"))
     kinds = {"fetch": 14, "collect": 3, "collect-nearby": 4, "auto-pickup": 2, "equip": 2, "unequip": 2, "use": 3, "ability": 5, "target": 5,
              "attack": 7, "steer": 4, "stop": 2, "cancel": 1, "jump": 1}
     seen, refusals, reasons = Counter(), Counter(), Counter()
@@ -212,6 +212,7 @@ def chance(dotnet, out, seeds=range(8), ticks=1500):
                 e["attributes"].update(vitality=dice.choice((0, 2)), strength=dice.choice((5, 30)))
                 e["behavior"]["respawn"] = dice.choice((1, 30, 90))
         document["entities"][0]["inventory"]["capacity"] = dice.choice((9, 10, 14))
+        tune(document, dice)
         path = out / "drops-chance.json"
         path.write_text(json.dumps(document), encoding="utf-8")
         slots = [s["id"] for s in document["items"]["slots"]]
@@ -236,7 +237,9 @@ def chance(dotnet, out, seeds=range(8), ticks=1500):
                          "target": lambda: {"target": dice.choice(("slime-a", "slime-b"))},
                          "steer": lambda: {"heading": dice.randrange(256)}}.get(kind, dict)()
                 commands.append(act(0, kind, **field))
-            refusals.update(r["code"] for r in session.step(*commands, ticks=4)["rejected"])
+            reply = session.step(*commands, ticks=4)
+            watch(reply)
+            refusals.update(r["code"] for r in reply["rejected"])
         session.process.stdin.close()
         session.process.wait(timeout=30)
         replies = behaviour.run_host(dotnet, [*flat.advances(session.script, session.tick, 8), RESULT], path)

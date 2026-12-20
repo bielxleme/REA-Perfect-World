@@ -8,7 +8,7 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://drops_autoplay.gd")   # estende loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://world_autoplay.gd")   # estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
 const LootFx := preload("res://loot_fx.gd")
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
 const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
@@ -114,7 +114,11 @@ const NAME_STACK := 6              # nomes um sobre o outro, no máximo
 const CROWDED := 200               # a partir daqui o HUD mostra quantos há no chão
 const RELEASE_NAMES := {"gone": "o item sumiu do chão", "unreachable": "sem caminho até o item", "full": "inventário cheio",
 	"limit": "Ouro no limite", "cancelled": "cancelada"}
-var roaming := false               # o cenário aceita ir até um drop (0.10.0)
+var roaming := false               # o cenário aceita ir até um drop (0.10.0 e 0.11.0)
+# LOTE-048-B-R2 (EXPERIMENTAL): no 0.11.0 o chão é persistente; o Core diz quantos há, o teto e quem espera espaço para voltar.
+const NEAR_FULL := 0.8             # a partir daqui o jogador é avisado
+var _near_full := false
+var _held_back := 0                # criaturas cujo ressurgimento espera espaço, no último estado visto
 var loot_fx: Node3D
 var _born := {}                    # id -> evento "dropped" deste estado
 var _auto_seen: Variant = null     # a última opção de coleta automática vista, para avisar só quando muda
@@ -128,7 +132,7 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-drops-scenario.json"
+	default_scenario = "res://region-world-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -141,13 +145,21 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	roaming = bridge.version == "0.10.0"
+	var persistent: bool = bridge.version == "0.11.0"
+	roaming = persistent or bridge.version == "0.10.0"
 	looted = roaming or bridge.version == "0.9.0"
+	_near_full = false
+	_held_back = 0
 	_auto_seen = null
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if roaming:   # LOTE-048-B-R1: save próprio; F7 migra o "loot" e, sem ele, o "items"
+	if persistent:   # LOTE-048-B-R2: save próprio; F7 migra o "drops" e, sem ele, o "loot" e o "items"
+		if not options.has("slot"):
+			slot = "world"
+		if not options.has("legacy-slot"):
+			legacy_slot = "drops"
+	elif roaming:   # LOTE-048-B-R1: save próprio; F7 migra o "loot" e, sem ele, o "items"
 		if not options.has("slot"):
 			slot = "drops"
 		if not options.has("legacy-slot"):
@@ -544,11 +556,33 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 	super(tag, reply, late)
 	if looted and reply["ok"] and reply.has("state"):
 		_watch_auto(tag)
-	# LOTE-048-B-R1: quem nunca jogou no 0.9.0 não tem o slot "loot"; o F7 tenta então o save de itens.
-	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and legacy_slot == "loot" and not options.has("legacy-slot"):
-		legacy_slot = "items"
-		_note("F7 tenta o save \"items\"")
+		_watch_ground(tag)
+	# LOTE-048-B-R1/R2: sem o save mais novo para converter, o F7 tenta o da versão anterior, um de cada vez.
+	var older: String = {"drops": "loot", "loot": "items"}.get(legacy_slot, "")
+	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
+		legacy_slot = older
+		_note("F7 tenta o save \"%s\"" % older)
 		migrate()
+
+# LOTE-048-B-R2: os avisos do chão persistente, só quando a situação muda.
+func _watch_ground(tag: String) -> void:
+	var lying: Dictionary = state.get("ground", {})
+	if lying.is_empty():
+		return
+	var near: bool = int(lying["total"]) >= NEAR_FULL * int(lying["capacity"])
+	var held := int(lying["held"])
+	if near and not _near_full:
+		_ground_notice("O chão está quase cheio (%d de %d): colete para os ressurgimentos não pararem" % [int(lying["total"]), int(lying["capacity"])], false)
+	if held > 0 and _held_back == 0:
+		_ground_notice("Ressurgimento suspenso: falta espaço no chão. Nada foi perdido; colete itens para retomar", false)
+	elif held == 0 and _held_back > 0 and tag == "advance":
+		_ground_notice("Ressurgimento retomado", true)
+	_near_full = near
+	_held_back = held
+
+func _ground_notice(text: String, good: bool) -> void:
+	_note(text)
+	inventory_panel.say(text, good)
 
 # A opção é do Core; a tela só avisa quando ela muda durante o jogo (V ou a caixa do inventário).
 func _watch_auto(tag: String) -> void:
@@ -743,9 +777,14 @@ func _update_hud() -> void:
 # LOTE-048-B-R1: a coleta automática sempre à vista, o chão quando está perto do teto e o item que se está buscando.
 func _loot_hud(hero: Dictionary) -> void:
 	info.text += "\nColeta automática (%s): %s" % [OS.get_keycode_string(auto_key), "ATIVADA" if hero.get("autoCollect", false) else "DESATIVADA"]
-	var lying: int = state.get("drops", []).size()
+	var ground_now: Dictionary = state.get("ground", {})
+	var lying: int = int(ground_now.get("total", state.get("drops", []).size()))
 	if lying >= CROWDED:
-		info.text += " · chão: %d/256" % lying
+		info.text += " · chão: %d/%d" % [lying, int(ground_now.get("capacity", 256))]
+	if not ground_now.is_empty() and lying >= NEAR_FULL * int(ground_now["capacity"]):
+		info.text += "\nChão quase cheio: %d de %d — colete para não parar os ressurgimentos" % [lying, int(ground_now["capacity"])]
+	if int(ground_now.get("held", 0)) > 0:
+		info.text += "\nRessurgimento suspenso (%d): o chão está cheio; colete itens para retomar" % int(ground_now["held"])
 	var fighter: Variant = hero.get("fighter")
 	if fighter is Dictionary and fighter.get("fetch") != null and ground.has(fighter["fetch"]["drop"]):
 		info.text += "\nIndo coletar: %s (%s cancela)" % [_drop_text(ground[fighter["fetch"]["drop"]]["drop"]), OS.get_keycode_string(cancel_key)]
@@ -763,6 +802,8 @@ func _save_refusal(code: String) -> String:
 		_:
 			why = {"SAVE_NEEDS_MIGRATION": "esse save é de uma versão anterior: F7 converte uma cópia, sem alterar o original",
 				"SAVE_ALREADY_DROPS": "esse save já está no formato novo", "SAVE_ALREADY_LOOT": "esse save já está no formato novo",
+				"SAVE_ALREADY_WORLD": "esse save já está no formato novo",
+				"SAVE_GROUND_FULL": "o chão desse save não cabe na capacidade do cenário: nada mudou e nada foi descartado",
 				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
 	return code if why.is_empty() else "%s (%s)" % [why, code]
 
@@ -770,15 +811,15 @@ func _save_refusal(code: String) -> String:
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
 	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
-	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0"]:
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0"]:
 		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if version in ["0.8.0", "0.9.0", "0.10.0"]:
+		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
-		if version == "0.10.0":
+		if version in ["0.10.0", "0.11.0"]:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])

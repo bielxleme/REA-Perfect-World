@@ -376,14 +376,55 @@ public static class SpatialMigration
             throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
         }
 
-        var drops = old.State.Drops!.Select(d =>
+        return Rebased(old, start, source, Carried(old, rewards), old.State.Dropped);
+    }
+
+    /// <summary>
+    /// LOTE-048-B-R2: leva uma sessão com itens (0.8.0), recompensas (0.9.0) ou drops (0.10.0) para o mesmo cenário com o chão
+    /// persistente (<paramref name="target"/>, 0.11.0). O que está no chão vai com o mesmo identificador e no mesmo lugar, e
+    /// nada é juntado, recolhido nem removido. Se o que há no chão e o reservado aos vivos passam da capacidade, a migração é
+    /// recusada e o save antigo fica como está.
+    /// </summary>
+    public static SpatialSession ToWorld(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Rewards is { Capacity: > 0 })
         {
-            var owner = Field.Find(old.State, d.Source);
-            var lifetime = rewards.Tables[owner] is null ? throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario") : rewards.LifetimeOf(owner);
-            return d with { Until = lifetime == 0 ? 0 : Math.Clamp(d.Until - old.State.Tick, 1, lifetime) };
-        }).ToList();
+            throw new ContractViolation("SAVE_ALREADY_WORLD", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Rewards is not { Capacity: > 0 } rewards)
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        if (old.Rules.Rewards is null)
+        {
+            return ToLoot(old, target, source, formulas);
+        }
+
+        if (!JsonNode.DeepEquals(Bare(start.Definition), Bare(old.Definition)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var drops = Carried(old, rewards);
+        if (drops.Count + Looting.Reserved(rewards, old.State.Combatants) > rewards.Capacity)
+        {
+            throw new ContractViolation("SAVE_GROUND_FULL", "/state/drops");
+        }
+
         return Rebased(old, start, source, drops, old.State.Dropped);
     }
+
+    /// <summary>O chão da sessão antiga com os prazos das regras novas: sem prazo fica sem prazo, com prazo fica com o que faltava.</summary>
+    private static List<Drop> Carried(SpatialSession old, Rewards rewards) => [.. old.State.Drops!.Select(d =>
+    {
+        var owner = Field.Find(old.State, d.Source);
+        var lifetime = rewards.Tables[owner] is null ? throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario") : rewards.LifetimeOf(owner);
+        return d with { Until = lifetime == 0 ? 0 : Math.Clamp(d.Until - old.State.Tick, 1, lifetime) };
+    })];
 
     /// <summary>A mesma partida numa sessão nova, do tick 0: cada prazo fica com o que faltava.</summary>
     private static SpatialSession Rebased(SpatialSession old, SpatialSession start, MigrationSource source, IReadOnlyList<Drop> drops, long dropped)

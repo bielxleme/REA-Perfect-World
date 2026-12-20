@@ -177,6 +177,32 @@ class DropsReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class WorldReplayTests(unittest.TestCase):
+    """LOTE-048-B-R2: o replay independente do 0.11.0 acusa ressurgimento sem espaço, capacidade trocada ou recompensa sumida."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "world-fight.result.json"
+        scenario, document = v.load(path.with_name("world-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def first(document, kind):
+            return next(e for e in document["events"] if e["type"] == kind)
+
+        for name, edit in {
+            "room that was not there": lambda s, d: s["loot"].update(capacity=1000),  # o ressurgimento não teria esperado
+            "a reward that vanished": lambda s, d: d["events"].remove(first(d, "dropped")),
+            "a respawn out of time": lambda s, d: first(d, "respawned").update(tick=str(int(first(d, "respawned")["tick"]) - 1)),
+            "a lifetime on the ground": lambda s, d: first(d, "dropped").update(until=1),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

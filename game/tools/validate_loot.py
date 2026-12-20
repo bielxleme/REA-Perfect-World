@@ -5,6 +5,7 @@ e cada coleta (manual, por perto ou automática) é refeita. Um comando de colet
 eventos, o Ouro, o inventário e o chão precisam ser os mesmos do resultado. Parâmetros EXPERIMENTAIS.
 
 LOTE-048-B-R1 (0.10.0): drops sem prazo, pilhas juntadas, chão cheio sem apagar o que não tem prazo e a ida até um drop.
+LOTE-048-B-R2 (0.11.0): chão persistente com capacidade; o espaço dos vivos é reservado e quem não cabe espera para ressurgir.
 """
 import copy
 
@@ -24,7 +25,8 @@ MERGE = 2 * contracts.UNIT
 
 class Looting(Carrying):
     def __init__(self, scenario, bodies, alive, random, state=None):
-        self.fetching = scenario["version"] == "0.10.0"  # antes: o combate já cria os estados ao ser construído
+        self.fetching = scenario["version"] in ("0.10.0", "0.11.0")  # antes: o combate já cria os estados ao ser construído
+        self.capacity = scenario["loot"].get("capacity", 0)  # 0: a regra anterior, com MAX_DROPS
         super().__init__(scenario, bodies, alive, random, state)
         loot = scenario["loot"]
         self.lifetime, self.range = loot["lifetime"], loot["range"]
@@ -81,7 +83,7 @@ class Looting(Carrying):
                 continue
             drop = {"id": f"drop:{self.dropped + 1}", "source": victim, "item": item, "quantity": quantity, "x": x, "y": y, "z": z,
                     "until": 0 if lifetime == 0 else tick + lifetime}
-            if len(self.drops) >= MAX_DROPS and all(d["until"] == 0 for d in self.drops):
+            if not self.capacity and len(self.drops) >= MAX_DROPS and all(d["until"] == 0 for d in self.drops):
                 if not self.give(killer, item, quantity):
                     self.note(tick + 1, "withheld", victim, item=item, quantity=quantity)
                     continue
@@ -92,8 +94,20 @@ class Looting(Carrying):
             self.dropped += 1
             self.drops.append(drop)
             self.fell(tick, victim, drop, item, quantity)
-        while len(self.drops) > MAX_DROPS:
+        while not self.capacity and len(self.drops) > MAX_DROPS:
             self.forget(tick + 1, next(d for d in self.drops if d["until"]))
+
+    # --- ressurgimento: só com espaço reservado no chão (0.11.0) ---
+
+    def yields(self, name):
+        table = self.tables.get(name)
+        return 0 if table is None else (1 if table["gold"]["max"] > 0 else 0) + len(table["items"])
+
+    def rise(self, tick, name):
+        own = self.yields(name)
+        if self.capacity and own and len(self.drops) + sum(self.yields(n) for n in self.alive) + own > self.capacity:
+            return
+        super().rise(tick, name)
 
     def fell(self, tick, victim, drop, item, quantity):
         self.note(tick + 1, "dropped", victim, drop=drop["id"], item=item, quantity=quantity, x=drop["x"], y=drop["y"], z=drop["z"],
@@ -105,7 +119,8 @@ class Looting(Carrying):
         if limit <= 1:
             return None
         for d in self.drops:
-            if d["until"] == 0 and d["item"] == item and d["quantity"] <= limit - quantity and (len(self.drops) >= MAX_DROPS or (
+            if d["until"] == 0 and d["item"] == item and d["quantity"] <= limit - quantity and (
+                    (not self.capacity and len(self.drops) >= MAX_DROPS) or (
                     (d["x"] - x) ** 2 + (d["y"] - y) ** 2 + (d["z"] - z) ** 2 <= MERGE ** 2 and self.straight([], (d["x"], d["y"]), (x, y)))):
                 return d
         return None

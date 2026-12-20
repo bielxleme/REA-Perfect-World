@@ -518,6 +518,12 @@ public static class Behaviours
                 return;
             }
 
+            // LOTE-048-B-R2: sem espaço reservado no chão para o que pode deixar, espera; volta sozinha quando houver.
+            if (rules.Rewards is { } rewards && !Looting.Room(rewards, _combatants, state.Drops!.Count, i))
+            {
+                return;
+            }
+
             var derived = Battle.Derive(rules.Combat, _combatants[i], "/entities");
             var id = _combatants[i].Id;
             _combatants[i] = _combatants[i] with { Health = derived.MaxHealth, Energy = derived.MaxEnergy, Target = null };

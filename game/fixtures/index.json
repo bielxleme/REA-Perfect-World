@@ -1091,6 +1091,29 @@
       "file": "invalid/v10-fetch-without-room.json",
       "code": "INVENTORY_FULL",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/world-fight.json"
+    },
+    {
+      "file": "invalid/v11-no-capacity.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v11-capacity-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v11-capacity-below-reservation.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v10-capacity-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
     }
   ]
 }
