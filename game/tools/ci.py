@@ -35,6 +35,9 @@ def step(name, args, cwd=GAME, expected=0, show=True):
         print(contained.text(out + err).strip()[-4000:])
     if code != expected:
         raise SystemExit(f"CI failed at {name}")
+    # LOTE-048-B: o Godot pode sair com 0 depois de um erro de script que abortou parte de uma suíte.
+    if b"SCRIPT ERROR" in out + err:
+        raise SystemExit(f"CI failed at {name}: script error in the output")
     return out
 
 
@@ -95,7 +98,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight", "items-fight"):  # contratos 0.1.0 a 0.8.0 (e a região do 045-C)
+        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight", "items-fight", "loot-fight"):  # contratos 0.1.0 a 0.9.0 (e a região do 045-C)
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -106,7 +109,8 @@ def main():
                 raise SystemExit(f"CI failed: two processes gave different results for {scenario}")
             results += runs
         for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon", "v4-jump-in-the-air", "v4-overlapping-entities",
-                     "v6-cast-through-a-wall", "v6-attack-not-known", "v7-on-cooldown", "v7-effect-with-code", "v8-no-room-to-unequip", "v8-level-too-low", "v8-more-than-fits"):
+                     "v6-cast-through-a-wall", "v6-attack-not-known", "v7-on-cooldown", "v7-effect-with-code", "v8-no-room-to-unequip", "v8-level-too-low", "v8-more-than-fits",
+                     "v9-inventory-full", "v9-drop-out-of-reach", "v9-nothing-to-collect", "v9-unknown-drop"):
             out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
@@ -146,6 +150,10 @@ def main():
         items = temp / "items"
         step("items-end-to-end", [python, "-I", "-B", "tools/test_items.py", dotnet, items])
         results += [items / "items-result.json", items / "items-saves.db", items / "items-migration.db"]
+        # LOTE-048-B: recompensas no Core (protocolo 0.9.0): drops, Ouro, coleta, expiração, saves, migração, carga.
+        loot = temp / "loot"
+        step("loot-end-to-end", [python, "-I", "-B", "tools/test_loot.py", dotnet, loot])
+        results += [loot / "loot-result.json", loot / "loot-saves.db", loot / "loot-migration.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -194,10 +202,14 @@ def main():
                                      "--report", abilities / "godot-abilities.json", "--suite", "abilities",
                                      "--scenario", GAME / "client" / "region-abilities-scenario.json", "--saves", abilities / "abilities-gui.db"])
             results.append(abilities / "abilities-gui.db")
-            # O padrão da cena é o cenário 0.8.0 (LOTE-048-A); por isso os de cima são pedidos explicitamente.
             step("godot-items", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
-                                 "--report", items / "godot-items.json", "--suite", "items", "--saves", items / "items-gui.db"])
+                                 "--report", items / "godot-items.json", "--suite", "items",
+                                 "--scenario", GAME / "client" / "region-items-scenario.json", "--saves", items / "items-gui.db"])
             results.append(items / "items-gui.db")
+            # O padrão da cena é o cenário 0.9.0 (LOTE-048-B); por isso os de cima são pedidos explicitamente.
+            step("godot-loot", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                "--report", loot / "godot-loot.json", "--suite", "loot", "--saves", loot / "loot-gui.db"])
+            results.append(loot / "loot-gui.db")
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

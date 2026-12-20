@@ -14,7 +14,8 @@ internal sealed class SpatialHost
 {
     /// <summary>
     /// "0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B); "0.5.0" com comportamento
-    /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A).
+    /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A);
+    /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B).
     /// </summary>
     public string Version { get; }
 
@@ -49,7 +50,8 @@ internal sealed class SpatialHost
             switch (name)
             {
                 case "advance":
-                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null)), false);
+                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null,
+                        _session.Rules.Rewards is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -231,7 +233,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Autonomy is not null && loaded.Session.Rules.Autonomy is null)
             || (_session.Rules.Armory is not null && loaded.Session.Rules.Armory is null)
             || (_session.Rules.Repertoire is not null && loaded.Session.Rules.Repertoire is null)
-            || (_session.Rules.Combat.Wares is not null && loaded.Session.Rules.Combat.Wares is null))
+            || (_session.Rules.Combat.Wares is not null && loaded.Session.Rules.Combat.Wares is null)
+            || (_session.Rules.Rewards is not null && loaded.Session.Rules.Rewards is null))
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -253,7 +256,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Combat.Wares is not null ? store.MigrateToItems(from, slot, _scenario)
+            var terrain = _session.Rules.Rewards is not null ? store.MigrateToLoot(from, slot, _scenario)
+                : _session.Rules.Combat.Wares is not null ? store.MigrateToItems(from, slot, _scenario)
                 : _session.Rules.Repertoire is not null ? store.MigrateToAbilities(from, slot, _scenario)
                 : _session.Rules.Armory is not null ? store.MigrateToCombat(from, slot, _scenario)
                 : _session.Rules.Autonomy is not null ? store.MigrateToBehaviour(from, slot, _scenario)
@@ -339,6 +343,15 @@ internal sealed class SpatialHost
             writer.WriteRawValue(_definition["items"]!.ToJsonString());
         }
 
+        if (full && rules.Rewards is { } rewards)
+        {
+            // Alcance e duração, para a tela; as tabelas e o sorteio são só do Core.
+            writer.WriteStartObject("loot");
+            writer.WriteNumber("lifetime", rewards.Lifetime);
+            writer.WriteNumber("range", rewards.Range);
+            writer.WriteEndObject();
+        }
+
         writer.WriteStartArray("entities");
         for (var i = 0; i < state.Combatants.Count; i++)
         {
@@ -349,6 +362,7 @@ internal sealed class SpatialHost
                 ResultCodecV3.Mind(w, rules, state, index);
                 ResultCodecV3.Fighter(w, state, index);
                 ResultCodecV3.Gifts(w, state, index);
+                ResultCodecV3.Purse(w, rules, state, index);
                 if (rules.Armory is { } armory)
                 {
                     w.WriteStartArray("attacks");
@@ -363,6 +377,7 @@ internal sealed class SpatialHost
         }
 
         writer.WriteEndArray();
+        ResultCodecV3.Drops(writer, rules, state);
         writer.WriteEndObject();
         writer.WriteStartArray("events");
         foreach (var e in events ?? [])

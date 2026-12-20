@@ -320,6 +320,52 @@ public static class SpatialMigration
         }
     }
 
+    /// <summary>
+    /// LOTE-048-B: leva uma sessão com itens (0.8.0) para o mesmo cenário com recompensas (<paramref name="target"/>, 0.9.0). Nada
+    /// do que havia muda; o Ouro começa em 0, o chão começa vazio e quem já estava caído não deixa recompensa. O tick volta a 0
+    /// e os prazos ficam com o que faltava.
+    /// </summary>
+    public static SpatialSession ToLoot(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Rewards is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_LOOT", "/scenario");
+        }
+
+        if (old.Rules.Combat.Wares is null)
+        {
+            throw new ContractViolation("SAVE_NEEDS_ITEMS", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Rewards is null || !JsonNode.DeepEquals(Bare(start.Definition), Bare(old.Definition)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var tick = old.State.Tick;
+        long Left(long at) => Math.Max(0, at - tick);
+        Combatant[] combatants = [.. old.State.Combatants.Select(c => c with
+        {
+            Belongings = c.Belongings! with { ReadyAt = Left(c.Belongings!.ReadyAt) },
+            Effects = [.. c.Effects!.Select(e => e with { Next = Left(e.Next), Until = Left(e.Until) })],
+        })];
+        Body[] bodies = [.. old.State.Bodies.Select(b => b with { ReadyAt = Left(b.ReadyAt) })];
+        Mind?[] minds = [.. old.State.Minds!.Select(m => m is null ? null : m with { Until = Left(m.Until), Seen = Left(m.Seen), Calm = Left(m.Calm) })];
+        Fighter[] fighters = [.. old.State.Fighters!.Select(f => f with { Until = Left(f.Until), Cooldowns = f.Cooldowns?.Select(k => k with { Until = Left(k.Until) }).ToList() })];
+        var origin = new SpatialState(0, old.State.Random, combatants, bodies, minds, fighters, []);
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
+
+        static JsonObject Bare(ReadOnlyMemory<byte> definition)
+        {
+            var plain = JsonNode.Parse(definition.Span)!.AsObject();
+            plain.Remove("version");
+            plain.Remove("loot");
+            return plain;
+        }
+    }
+
     /// <summary>A definição nova faz o mesmo que a antiga.</summary>
     private static bool Same(ItemDefinition old, ItemType now)
     {

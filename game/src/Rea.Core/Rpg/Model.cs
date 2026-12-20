@@ -108,7 +108,9 @@ public sealed record Combatant(
     BigInteger Reward,
     IReadOnlyList<string>? Abilities = null,
     IReadOnlyList<ActiveEffect>? Effects = null,
-    Inventory? Belongings = null)
+    Inventory? Belongings = null,
+    long Gold = 0,
+    bool AutoCollect = false)
 {
     public bool Alive => Health > 0;
 }
@@ -275,6 +277,16 @@ public enum RpgError
     NotConsumable,
     /// <summary>Só no contrato 0.8.0: consumir agora não mudaria nada; o item fica.</summary>
     NoEffect,
+
+    /// <summary>Só no contrato 0.9.0: o drop citado não existe (já coletado ou expirado).</summary>
+    UnknownDrop,
+
+    /// <summary>Há parede, degrau alto ou queda entre quem coleta e o drop.</summary>
+    DropUnreachable,
+    NothingToCollect,
+
+    /// <summary>O saldo de Ouro chegaria ao teto; o Ouro fica no chão.</summary>
+    GoldLimit,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

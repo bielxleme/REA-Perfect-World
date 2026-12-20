@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.71-lot048a",
+  "documentationVersion": "0.1.72-lot048b",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -532,6 +532,14 @@
       "reviewedOn": "2026-12-20",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner reported general satisfaction, without individual IT01–IT14 results. Equipped weapons not appearing in character hands is expected because visual equipment representation belongs to unstarted LOTE-048-C. Reusable item, inventory, equipment and consumable architecture remains EXPERIMENTAL. No drops, pickup, gold, visual weapon or armor models, trade, storage, refinement, durability, crafting, monetization or multiplayer.",
       "auditPath": "history/LOT-048-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-068",
+      "kind": "lot-048-b-owner-authorization-drops-gold-pickup",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner recorded decisions on drops, rarity/attributes and refinement (APPROVED conceptually) and authorized only per-creature reward tables, ground drops, Gold and pickup. All parameters remain EXPERIMENTAL. No refinement, random attributes, advanced rarity, crafting, trade, monetization, multiplayer or equipment visuals; no downloads and no push.",
+      "auditPath": "history/LOT-048-B-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1014,6 +1022,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-048-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-048-B",
+      "scope": "Front B rewards: per-creature data-driven loot tables, one deterministic roll per defeat, ground drops with identity and expiry in ticks, manual, nearby and opt-in automatic pickup, authoritative persistent Gold, backed-up save migration and experimental Valley tables",
+      "source": "SRC-068",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-048-B-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-048-B-CONSOLIDATION.md"
     }
   ],
   "decisions": [

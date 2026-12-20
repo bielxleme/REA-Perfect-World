@@ -36,7 +36,8 @@ SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
            "0.5.0": ("scenario-0.5.schema.json", "result-0.5.schema.json"),
            "0.6.0": ("scenario-0.6.schema.json", "result-0.6.schema.json"),
            "0.7.0": ("scenario-0.7.schema.json", "result-0.7.schema.json"),
-           "0.8.0": ("scenario-0.8.schema.json", "result-0.8.schema.json")}
+           "0.8.0": ("scenario-0.8.schema.json", "result-0.8.schema.json"),
+           "0.9.0": ("scenario-0.9.schema.json", "result-0.9.schema.json")}
 
 
 def no_remote(uri):
@@ -115,7 +116,8 @@ def save_validator():
             "0.4.0": validator("save-0.4.schema.json", ("scenario-0.5.schema.json", "result-0.5.schema.json")),
             "0.5.0": validator("save-0.5.schema.json", ("scenario-0.6.schema.json", "result-0.6.schema.json")),
             "0.6.0": validator("save-0.6.schema.json", ("scenario-0.7.schema.json", "result-0.7.schema.json")),
-            "0.7.0": validator("save-0.7.schema.json", ("scenario-0.8.schema.json", "result-0.8.schema.json"))}
+            "0.7.0": validator("save-0.7.schema.json", ("scenario-0.8.schema.json", "result-0.8.schema.json")),
+            "0.8.0": validator("save-0.8.schema.json", ("scenario-0.9.schema.json", "result-0.9.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -149,7 +151,7 @@ def check_save_file(path, schema):
         if version not in schema or not schema[version].is_valid(document):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
-        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0"):
+        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0"):
             found, counted = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
             checks += counted
@@ -386,6 +388,9 @@ def autonomy_of(scenario, bodies, random, state=None):
         import validate_items
         alive = set(bodies) if state is None else {e["id"] for e in state["entities"] if e["alive"]}
         replay = validate_abilities.Casting if isinstance(scenario["items"], list) else validate_items.Carrying  # LOTE-048-A: 0.8.0
+        if "loot" in scenario:  # LOTE-048-B: 0.9.0
+            import validate_loot
+            replay = validate_loot.Looting
         return replay(scenario, bodies, alive, Random(random), state)
     if "attacks" in scenario:
         import validate_combat
@@ -492,6 +497,8 @@ def replay_motion(scenario, bodies, tick, random, commands, until, events, alive
                     if body[axis] < UNIT // 2 or body[axis] >= last:
                         body[axis], body[rest] = (UNIT // 2 if body[axis] < last else last), 0
         tick += 1
+        if hasattr(auto, "close"):  # LOTE-048-B: expiração e coleta automática no fim do tick
+            auto.close(tick)
     if pending:
         problems.append(f"{len(pending)} commands out of order")
     return problems, random.state
@@ -556,6 +563,8 @@ def check_result(path, document, results):
         return failures, checks
     checks += 1
     keys = ("tick", "entities", "events") if version == "0.1.0" else ("tick", "rules", "random", "entities", "events")
+    if "drops" in document:  # LOTE-048-B: o chão faz parte do resultado, entre as entidades e os eventos
+        keys = (*keys[:-1], "drops", "dropped", keys[-1])
     body = {key: document[key] for key in keys}
     canonical = json.dumps(body, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     if hashlib.sha256(canonical).hexdigest() != document["sha256"]:
@@ -598,7 +607,7 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
-        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0"):
+        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0"):
             checks += 1
             scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
             failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]

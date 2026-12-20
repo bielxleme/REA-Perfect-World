@@ -4,7 +4,8 @@ extends PanelContainer
 # ele recusar aparece na linha de aviso.
 #
 # Contrato (qualquer outro painel pode substituir este; ver region.gd `panel_script`):
-#   signal ordered(type: String, extra: Dictionary)       comando pedido: equip, unequip, use, move-item ou split-item
+#   signal ordered(type: String, extra: Dictionary)       comando pedido: equip, unequip, use, move-item, split-item ou auto-pickup
+#   var rarities (opcional)                               preenchido antes do setup (LOTE-048-B)
 #   signal closed()                                       clique no X
 #   setup(catalog: Dictionary, looks: Dictionary) -> void o bloco `items` do estado e o item-looks.json
 #   refresh(hero: Dictionary, tick: float) -> void        a cada estado novo
@@ -29,6 +30,9 @@ var gear := {}                # id do lugar -> botão
 var chosen := ""              # uid selecionado
 var mode := ""                # "", "move" ou "split": o próximo clique num espaço é o destino
 var amount := 1               # quanto dividir
+var rarities := {}            # id -> {"name", "color"}, do item-looks.json (LOTE-048-B): só rótulo
+var wallet: Label             # o Ouro, quando o cenário tem recompensas
+var auto: CheckBox
 var detail: Label
 var sheet: Label
 var notice: Label
@@ -60,6 +64,17 @@ func setup(catalog: Dictionary, style: Dictionary) -> void:
 	title.text = "Inventário e equipamentos"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
+	wallet = _label(14)
+	wallet.modulate = Color(1.0, 0.85, 0.35)
+	wallet.visible = false
+	top.add_child(wallet)
+	auto = CheckBox.new()
+	auto.text = "Coleta automática"
+	auto.focus_mode = Control.FOCUS_NONE
+	auto.add_theme_font_size_override("font_size", 12)
+	auto.visible = false
+	auto.toggled.connect(func(on: bool) -> void: ordered.emit("auto-pickup", {"enabled": on}))
+	top.add_child(auto)
 	var close := _button("X")
 	close.pressed.connect(func() -> void: closed.emit())
 	top.add_child(close)
@@ -256,6 +271,11 @@ func say(text: String, ok: bool) -> void:
 
 func refresh(hero: Dictionary, _tick: float) -> void:
 	_hero = hero
+	wallet.visible = hero.has("gold")
+	auto.visible = wallet.visible
+	if wallet.visible:
+		wallet.text = "Ouro: %s" % hero["gold"]
+		auto.set_pressed_no_signal(bool(hero["autoCollect"]))
 	var capacity := int(hero["inventory"]["capacity"])
 	while spaces.size() < capacity:
 		var button := _cell(CELL)
@@ -310,6 +330,9 @@ func describe(item: Dictionary) -> String:
 	var type: Dictionary = types[item["item"]]
 	var lines := ["%s%s" % [type["name"], " ×%d" % int(item["quantity"]) if int(item["quantity"]) > 1 else ""],
 		"%s · %s" % [CATEGORIES.get(type["category"], type["category"]), "equipado" if item["slot"] != null else "guardado"], type["description"]]
+	var rarity: String = looks.get(type["visual"], {}).get("rarity", "")
+	if wallet.visible and rarities.has(rarity):
+		lines.append("Raridade: %s" % rarities[rarity]["name"])
 	for key in type["bonus"]:
 		lines.append("+%d %s" % [int(type["bonus"][key]), NAMES.get(key, key)])
 	for effect in type["effects"]:

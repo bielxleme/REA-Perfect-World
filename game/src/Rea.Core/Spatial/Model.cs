@@ -32,7 +32,7 @@ public sealed record Physics(long Gravity, long JumpSpeed, long MaxFall, long St
 /// <summary><see cref="Terrain"/> e <see cref="Physics"/> só existem nos cenários 0.4.0; sem eles vale o LOTE-045-A, inalterado.</summary>
 /// <remarks><see cref="Armory"/> (LOTE-047-A) só existe no 0.6.0: com ele, o ataque tem fases (<c>Combat.cs</c>).</remarks>
 public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null, Autonomy? Autonomy = null,
-    Armory? Armory = null, Repertoire? Repertoire = null);
+    Armory? Armory = null, Repertoire? Repertoire = null, Rewards? Rewards = null);
 
 /// <summary>
 /// Posição e intenção de uma entidade. <see cref="RestX"/> e <see cref="RestY"/> guardam a fração de unidade ainda
@@ -55,10 +55,11 @@ public sealed record Body(
 /// <summary>
 /// Estado completo entre dois ticks; <see cref="Bodies"/> segue a ordem de <see cref="Combatants"/>. <see cref="Minds"/>
 /// (LOTE-046-C, só a partir do 0.5.0) segue a mesma ordem, com nulo em quem não tem comportamento; <see cref="Fighters"/>
-/// (LOTE-047-A, só no 0.6.0) também, com um para cada entidade.
+/// (LOTE-047-A, só no 0.6.0) também, com um para cada entidade. <see cref="Drops"/> (LOTE-048-B, só no 0.9.0) é o que está no
+/// chão, do mais antigo ao mais novo, e <see cref="Dropped"/> o último número usado nos identificadores deles.
 /// </summary>
 public sealed record SpatialState(long Tick, ulong Random, IReadOnlyList<Combatant> Combatants, IReadOnlyList<Body> Bodies, IReadOnlyList<Mind?>? Minds = null,
-    IReadOnlyList<Fighter>? Fighters = null);
+    IReadOnlyList<Fighter>? Fighters = null, IReadOnlyList<Drop>? Drops = null, long Dropped = 0);
 
 /// <summary>Posição inicial e velocidade (unidades por segundo) de uma entidade do cenário.</summary>
 public sealed record BodySpec(long X, long Y, long Speed);
@@ -98,4 +99,5 @@ public sealed record SpatialScenario(
     AbilityCatalog? Abilities = null,
     IReadOnlyList<IReadOnlyList<string>>? Learned = null,
     ItemCatalog? Items = null,
-    IReadOnlyList<InventorySpec>? Stored = null);
+    IReadOnlyList<InventorySpec>? Stored = null,
+    LootSpec? Loot = null);

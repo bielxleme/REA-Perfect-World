@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.71-lot048a (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.72-lot048b (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 20/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.

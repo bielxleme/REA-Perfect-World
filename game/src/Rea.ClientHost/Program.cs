@@ -696,7 +696,11 @@ internal sealed class Session
                 writer.WriteString("item", i.ItemId);
                 break;
             default:
-                ResultCodecV2.ItemFields(writer, e);
+                if (!ResultCodecV2.ItemFields(writer, e))
+                {
+                    ResultCodecV2.LootFields(writer, e); // LOTE-048-B
+                }
+
                 break;
         }
 

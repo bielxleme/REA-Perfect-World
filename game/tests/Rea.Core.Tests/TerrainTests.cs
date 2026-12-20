@@ -56,6 +56,7 @@ public sealed class TerrainTests
     [InlineData("combat-fight")] // LOTE-047-A: rea.scenario 0.6.0
     [InlineData("abilities-fight")] // LOTE-047-B: rea.scenario 0.7.0
     [InlineData("items-fight")] // LOTE-048-A: rea.scenario 0.8.0
+    [InlineData("loot-fight")] // LOTE-048-B: rea.scenario 0.9.0
     public void Terrain_fixtures_match_the_committed_golden_results(string name)
     {
         var (accepted, document) = ResultCodec.Execute(Read($"valid/{name}.json"));

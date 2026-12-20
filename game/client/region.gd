@@ -8,7 +8,7 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://items_autoplay.gd")   # estende abilities, combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://loot_autoplay.gd")    # estende items, abilities, combat, behaviour, creature, humanoid e region_autoplay
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
 const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
 	"defeated": "derrotada", "respawn": "ressurgindo"}
@@ -67,7 +67,8 @@ const CODE_NAMES := {"ON_COOLDOWN": "em recarga", "NOT_ENOUGH_ENERGY": "sem ener
 	"ABILITY_NOT_KNOWN": "habilidade não aprendida", "NO_TARGET": "sem alvo", "INVALID_TARGET": "alvo inválido", "OUT_OF_RANGE": "alvo longe demais", "NOT_READY": "ainda não",
 	"ITEM_NOT_IN_INVENTORY": "o item não está no inventário", "WRONG_SLOT": "lugar incompatível", "SLOT_EMPTY": "nada equipado ali", "INVENTORY_FULL": "inventário cheio",
 	"INVALID_QUANTITY": "quantidade inválida", "INVALID_SPACE": "espaço inválido", "SPACE_OCCUPIED": "espaço ocupado", "STACK_FULL": "pilha cheia",
-	"NOT_CONSUMABLE": "não é consumível", "NO_EFFECT": "não faria efeito agora", "ENTITY_DEFEATED": "derrotado"}
+	"NOT_CONSUMABLE": "não é consumível", "NO_EFFECT": "não faria efeito agora", "ENTITY_DEFEATED": "derrotado",
+	"UNKNOWN_DROP": "não está mais no chão", "DROP_UNREACHABLE": "sem caminho até lá", "NOTHING_TO_COLLECT": "nada para coletar por perto", "GOLD_LIMIT": "Ouro no limite"}
 const FAIL_NAMES := {"range": "fora do alcance", "sight": "sem visão", "defeated": "alvo caído", "respawned": "alvo ressurgido",
 	"energy": "sem energia", "cooldown": "em recarga", "level": "nível insuficiente", "learning": "não aprendida"}
 const BAR_KEYS := 7
@@ -92,13 +93,27 @@ var inventory_panel: Control
 var inventory_key: Key = KEY_I
 var item_stats := {"equipped": 0, "unequipped": 0, "used": 0, "moved": 0, "merged": 0, "divided": 0}
 
+# LOTE-048-B (EXPERIMENTAL): o que está no chão vem do Core; aqui só se desenha e se pede a coleta. A raridade é só rótulo e cor
+# (item-looks.json): nenhuma regra a conhece.
+const PICK_PIXELS := 34.0          # px: folga do clique sobre um drop
+const DROP_LIFT := 0.18            # m acima do chão
+const NAME_CROWD := 2.5             # metros: abaixo disso os nomes se empilham
+const NAME_STEP := 34.0             # altura de um nome, em pontos da fonte
+var looted := false                # o cenário tem recompensas (0.9.0)
+var loot_rules := {}               # alcance e permanência, do Core (só vêm nos estados completos)
+var ground := {}                   # id do drop -> {"node", "label", "drop"}
+var item_looks := {}               # item-looks.json inteiro
+var pickup_key: Key = KEY_Z
+var auto_key: Key = KEY_V
+var loot_stats := {"dropped": 0, "collected": 0, "expired": 0}
+
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
 var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-items-scenario.json"
+	default_scenario = "res://region-loot-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -111,10 +126,16 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	stocked = bridge.version == "0.8.0"
+	looted = bridge.version == "0.9.0"
+	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if stocked:   # LOTE-048-A: save próprio; F7 migra o "abilities"
+	if looted:   # LOTE-048-B: save próprio; F7 migra o "items"
+		if not options.has("slot"):
+			slot = "loot"
+		if not options.has("legacy-slot"):
+			legacy_slot = "items"
+	elif stocked:   # LOTE-048-A: save próprio; F7 migra o "abilities"
 		if not options.has("slot"):
 			slot = "items"
 		if not options.has("legacy-slot"):
@@ -222,7 +243,10 @@ func _install_items(catalog: Dictionary) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	inventory_panel = panel_script.new()
-	inventory_panel.setup(catalog, _read_json(ProjectSettings.globalize_path("res://item-looks.json")).get("icons", {}))
+	item_looks = _read_json(ProjectSettings.globalize_path("res://item-looks.json"))
+	if "rarities" in inventory_panel:   # um painel substituto pode ignorar a raridade
+		inventory_panel.rarities = item_looks.get("rarities", {})
+	inventory_panel.setup(catalog, item_looks.get("icons", {}))
 	inventory_panel.ordered.connect(func(type: String, extra: Dictionary) -> void: command(type, extra))
 	inventory_panel.closed.connect(func() -> void: inventory_panel.visible = false)
 	inventory_panel.visible = false
@@ -256,7 +280,138 @@ func _gear_names(hero: Dictionary) -> Array[String]:
 			gear.append(goods[item["item"]]["name"])
 	return gear
 
+# --- Recompensas no chão (LOTE-048-B) ---
+
+# Nome, cor e quantidade de um drop. Só apresentação.
+func _drop_text(drop: Dictionary) -> String:
+	if drop["item"] == null:
+		return "%d de Ouro" % int(drop["quantity"])
+	var name_of: String = goods[drop["item"]]["name"] if goods.has(drop["item"]) else str(drop["item"])
+	return name_of if int(drop["quantity"]) == 1 else "%s ×%d" % [name_of, int(drop["quantity"])]
+
+func _drop_color(drop: Dictionary) -> Color:
+	var rgb: Array = item_looks.get("gold", {}).get("color", [1.0, 0.82, 0.2])
+	if drop["item"] != null:
+		var visual: String = goods[drop["item"]]["visual"] if goods.has(drop["item"]) else ""
+		var rarity: String = item_looks.get("icons", {}).get(visual, {}).get("rarity", "common")
+		rgb = item_looks.get("rarities", {}).get(rarity, {}).get("color", [0.85, 0.85, 0.85])
+	return Color(rgb[0], rgb[1], rgb[2])
+
+func _make_drop(drop: Dictionary) -> Dictionary:
+	var node := Node3D.new()
+	var body := MeshInstance3D.new()
+	if drop["item"] == null:
+		var coin := CylinderMesh.new()
+		coin.top_radius = 0.16
+		coin.bottom_radius = 0.16
+		coin.height = 0.07
+		body.mesh = coin
+	else:
+		var box := BoxMesh.new()
+		box.size = Vector3(0.22, 0.22, 0.22)
+		body.mesh = box
+		body.rotation.y = PI / 4.0
+	var paint := _material(_drop_color(drop))
+	paint.emission_enabled = true
+	paint.emission = _drop_color(drop) * 0.35
+	body.material_override = paint
+	node.add_child(body)
+	var label := Label3D.new()
+	label.text = _drop_text(drop)
+	label.modulate = _drop_color(drop)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.fixed_size = true
+	label.pixel_size = 0.0011
+	label.font_size = 26
+	label.outline_size = 8
+	label.position = Vector3(0, 0.42, 0)
+	node.add_child(label)
+	node.position = Vector3(float(drop["x"]) / Prediction.UNIT, float(drop["z"]) / Prediction.UNIT + DROP_LIFT, float(drop["y"]) / Prediction.UNIT)
+	add_child(node)
+	return {"node": node, "label": label, "drop": drop}
+
+# O desenho segue a lista do estado: o que sumiu dela sai da tela (coletado, expirado ou trocado por um save).
+func _draw_drops() -> void:
+	var there := {}
+	for drop in state.get("drops", []):
+		var id: String = drop["id"]
+		there[id] = true
+		if ground.has(id) and ground[id]["drop"] != drop:   # outro save pode reusar o número
+			ground[id]["node"].queue_free()
+			ground.erase(id)
+		if not ground.has(id):
+			ground[id] = _make_drop(drop)
+	for id in ground.keys():
+		if not there.has(id):
+			ground[id]["node"].queue_free()
+			ground.erase(id)
+	_stack_labels()
+
+# Nomes de drops próximos ficam um acima do outro; o mais perto da câmera fica embaixo.
+func _stack_labels() -> void:
+	var ids := ground.keys()
+	ids.sort_custom(func(a, b) -> bool:
+		return camera.position.distance_squared_to(ground[a]["node"].position) < camera.position.distance_squared_to(ground[b]["node"].position))
+	var placed := []   # [posição, andar]
+	for id in ids:
+		var at: Vector3 = ground[id]["node"].position
+		var level := 0
+		for other in placed:
+			if Vector2(other[0].x - at.x, other[0].z - at.z).length() < NAME_CROWD:
+				level = maxi(level, other[1] + 1)
+		ground[id]["label"].offset = Vector2(0, NAME_STEP * level)
+		placed.append([at, level])
+
+func _drop_at(screen: Vector2) -> String:
+	var best := ""
+	var nearest := PICK_PIXELS
+	for id in ground:
+		var at: Vector3 = ground[id]["node"].position
+		if camera.is_position_behind(at):
+			continue
+		var gap := screen.distance_to(camera.unproject_position(at))
+		if gap < nearest:
+			nearest = gap
+			best = id
+	return best
+
+# Z, V e o clique sobre um drop: só pedidos; quem coleta (ou recusa) é o Core.
+func _loot_input(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == pickup_key:
+			command("collect-nearby")
+			return true
+		if event.keycode == auto_key:
+			command("auto-pickup", {"enabled": not bool(entity(hero_id).get("autoCollect", false))})
+			return true
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _cfg("camera", "rotate_button", "right") != "left":
+		var id := _drop_at(event.position)
+		if not id.is_empty():
+			command("collect", {"drop": id})
+			return true
+	return false
+
+func _loot_event(event: Dictionary) -> void:
+	var kind: String = event["type"]
+	loot_stats[kind] += 1
+	var what := _drop_text({"item": event.get("item"), "quantity": event["quantity"]})
+	if kind == "dropped":
+		_note("%s deixou %s" % [event["entity"], what])
+	elif kind == "expired":
+		_note("%s sumiu do chão" % what)
+	elif event["entity"] == hero_id:
+		_note("%s coletou %s" % [event["entity"], what])
+		inventory_panel.say("Coletou " + what, true)
+
+func _apply(events: Array) -> void:
+	super(events)
+	if looted:
+		_draw_drops()
+
 func _unhandled_input(event: InputEvent) -> void:
+	if looted and inventory_panel != null and not broken and not paused and not views.is_empty() and _loot_input(event):
+		return
 	if stocked and inventory_panel != null and event is InputEventKey and event.pressed and not event.echo and not broken and not paused:
 		if event.keycode == inventory_key or (event.keycode == KEY_ESCAPE and inventory_panel.visible):
 			_toggle_panel()
@@ -287,6 +442,8 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 			_install_abilities(reply["state"]["abilities"])
 		if stocked and goods.is_empty() and reply["state"].has("items"):
 			_install_items(reply["state"]["items"])
+		if looted and reply["state"].has("loot"):
+			loot_rules = reply["state"]["loot"]
 		predictor.goal = _order_goal(reply["state"])
 		if tag != "advance":
 			latched = Vector2i.ZERO
@@ -471,11 +628,14 @@ func _update_hud() -> void:
 # No Vale o save que o F7 converte não é o da grade: o texto herdado diz só "anterior".
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
-	if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", "")) in ["0.6.0", "0.7.0", "0.8.0"]:
+	if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", "")) in ["0.6.0", "0.7.0", "0.8.0", "0.9.0"]:
 		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) == "0.8.0":
+		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) in ["0.8.0", "0.9.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
+		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) == "0.9.0":
+			# Na primeira linha: a terceira já ocupa a largura da janela.
+			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
 	return text
@@ -688,6 +848,8 @@ func _event(event: Dictionary) -> void:
 			_ability_event(event)
 		"itemequipped", "itemunequipped", "itemused", "itemmoved", "itemmerged", "itemdivided":
 			_item_event(event)
+		"dropped", "collected", "expired":
+			_loot_event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])
 			var target: Variant = views.get(event["target"])

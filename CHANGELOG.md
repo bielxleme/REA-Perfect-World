@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.72-lot048b — Recompensas das criaturas, itens no chão, Ouro e coleta
+
+- decisões do proprietário sobre drops, raridade/atributos e refinamento registradas como `APPROVED` no escopo conceitual e confrontadas com a documentação, sem conflito com decisão aprovada ([registro](decisions/LOT-048-B-DECISIONS.md)); só drops, Ouro e coleta foram implementados;
+- Core: tabelas de recompensa por criatura (`loot`), sorteio único por derrota com o gerador determinístico, drops com identidade, lugar válido, origem e prazo em ticks, coleta individual, próxima e automática (opcional, desligada por padrão), alcance e caminho conferidos, inventário cheio sem perda, saldo de Ouro com teto; XP e fórmulas inalteradas; parâmetros `EXPERIMENTAL`;
+- contratos novos: cenário, resultado e protocolo `0.9.0`, save `0.8.0`; migração explícita `0.7.0` → `0.8.0` com cópia de segurança; versões anteriores preservadas;
+- Vale: tabelas diferentes para `slime-a`, `slime-b` e `golem` (`region-loot-scenario.json`, padrão de `region.tscn`), sem item novo; drops com nome e cor, clique, `Z`, `V` e Ouro no inventário;
+- validação: testes do Core e de saves, `test_loot.py`, replay independente em Python e suíte Godot `loot`; GOV-005: nada baixado ou instalado; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. [Registro](history/LOT-048-B-CONSOLIDATION.md).
+
 ## v0.1.71-lot048a — Itens, inventário, equipamentos e consumíveis
 
 - Core: itens por configuração num catálogo versionado (`items`), com definição, instância, dono, localização e aparência separados; identidades determinísticas; inventário por espaços com pilhas (mover, juntar, dividir); lugares de equipamento configuráveis; bônus somados do que está equipado, sem acumulação; consumíveis com os efeitos do 047-B, gastos só depois de aplicados; recusas sem mudança de estado; fórmulas de combate e progressão inalteradas; parâmetros `EXPERIMENTAL`;

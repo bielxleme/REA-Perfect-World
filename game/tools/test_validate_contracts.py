@@ -97,6 +97,54 @@ class ItemReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class LootReplayTests(unittest.TestCase):
+    """LOTE-048-B: o replay independente do 0.9.0 acusa recompensa inventada, duplicada ou alterada."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "loot-fight.result.json"
+        scenario, document = v.load(path.with_name("loot-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        def event(kind, **fields):
+            return lambda s, d: next(e for e in d["events"] if e["type"] == kind).update(fields)
+
+        def command(kind, **fields):
+            return lambda s, d: next(c for c in s["commands"] if c["type"] == kind).update(fields)
+
+        def table(**fields):
+            return lambda s, d: s["loot"]["tables"][0]["items"][0].update(fields)
+
+        for name, edit in {
+            "gold": lambda s, d: hero(d).update(gold="1"),
+            "auto": lambda s, d: hero(d).update(autoCollect=not hero(d)["autoCollect"]),
+            "ground": lambda s, d: d["drops"].append({"id": "drop:99", "source": "slime-a", "item": None, "quantity": 1, "x": 1500000,
+                                                      "y": 1500000, "z": 0, "until": 9999}),
+            "count": lambda s, d: d.update(dropped=d["dropped"] + 1),
+            "more gold": event("dropped", quantity=1000),
+            "place": event("dropped", x=1500000),
+            "deadline": event("dropped", until=9999),
+            "balance": event("collected", gold="999"),
+            "collected twice": lambda s, d: d["events"].insert(0, dict(next(e for e in d["events"] if e["type"] == "collected"))),
+            "not expired": lambda s, d: d["events"].remove(next(e for e in d["events"] if e["type"] == "expired")),
+            "lifetime": lambda s, d: s["loot"].update(lifetime=s["loot"]["lifetime"] + 1),
+            "range": lambda s, d: s["loot"].update(range=1),
+            "quantity table": table(min=2, max=2),
+            # Comandos que o Core não aceitaria: o replay os refaz e discorda do resultado.
+            "no such drop": command("collect", drop="drop:99"),
+            "same drop twice": command("collect", drop="drop:1"),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

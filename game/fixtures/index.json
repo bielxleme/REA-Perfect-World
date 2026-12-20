@@ -970,6 +970,94 @@
       "file": "invalid/v8-nothing-to-restore.json",
       "code": "NO_EFFECT",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/loot-fight.json"
+    },
+    {
+      "file": "invalid/v9-no-loot-block.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-lifetime-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-chance-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-chance-above-certain.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-negative-gold.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-bad-drop-id.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-auto-pickup-without-flag.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v9-table-of-a-stranger.json",
+      "code": "UNKNOWN_ENTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-table-of-a-character.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-two-tables.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-gold-reversed.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-unknown-item.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-more-than-a-pile.json",
+      "code": "INVALID_QUANTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-unknown-drop.json",
+      "code": "UNKNOWN_DROP",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-nothing-to-collect.json",
+      "code": "NOTHING_TO_COLLECT",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-drop-out-of-reach.json",
+      "code": "OUT_OF_RANGE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v9-inventory-full.json",
+      "code": "INVENTORY_FULL",
+      "layer": "semantic"
     }
   ]
 }

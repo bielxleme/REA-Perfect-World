@@ -596,6 +596,32 @@ def carrying(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE-048-B (EXPERIMENTAL, sem balanceamento). Um drop dura 2 minutos e se coleta a até 2 m. Chance em milésimos: 1000 é
+# garantido. O slime-a pode não deixar nada; o slime-b sempre deixa gel; o golem sempre deixa Ouro e tônico.
+LOOT_LIFETIME, LOOT_RANGE = 3600, 2_000_000
+LOOT_TABLES = [
+    ("slime-a", (0, 6), [("slime-gel", 700, 1, 3), ("tonic", 200, 1, 1)]),
+    ("slime-b", (8, 15), [("slime-gel", 1000, 2, 4), ("fury-draught", 300, 1, 1), ("lucky-charm", 100, 1, 1)]),
+    ("golem", (20, 40), [("tonic", 1000, 1, 2), ("long-blade", 200, 1, 1), ("padded-vest", 150, 1, 1)]),
+]
+
+
+def loot(tables=LOOT_TABLES, lifetime=LOOT_LIFETIME, reach=LOOT_RANGE):
+    """O bloco loot do 0.9.0."""
+    return {"id": "valley-loot", "version": "0.1.0", "lifetime": lifetime, "range": reach, "tables": [
+        {"entity": name, "gold": {"min": low, "max": high},
+         "items": [{"item": item_id, "chance": chance, "min": fewest, "max": most} for item_id, chance, fewest, most in entries]}
+        for name, (low, high), entries in tables]}
+
+
+def looting(document):
+    """O cenário 0.9.0: o 0.8.0 com as tabelas de recompensa; a migração confere que nada mais mudou."""
+    copy = json.loads(carrying(document))
+    copy["version"] = "0.9.0"
+    copy["loot"] = loot()
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -615,7 +641,8 @@ def main():
             and (CLIENT / "region-behavior-scenario.json").read_bytes() == behaving(document).encode() \
             and (CLIENT / "region-combat-scenario.json").read_bytes() == fighting(document).encode() \
             and (CLIENT / "region-abilities-scenario.json").read_bytes() == casting(document).encode() \
-            and (CLIENT / "region-items-scenario.json").read_bytes() == carrying(document).encode()
+            and (CLIENT / "region-items-scenario.json").read_bytes() == carrying(document).encode() \
+            and (CLIENT / "region-loot-scenario.json").read_bytes() == looting(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -625,6 +652,7 @@ def main():
     (CLIENT / "region-behavior-scenario.json").write_text(behaving(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-abilities-scenario.json").write_text(casting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-items-scenario.json").write_text(carrying(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-loot-scenario.json").write_text(looting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

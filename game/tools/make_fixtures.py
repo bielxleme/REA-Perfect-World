@@ -99,6 +99,7 @@ def main():
     v6(add)
     v7(add)
     v8(add)
+    v9(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -656,6 +657,69 @@ def v8(add):
         ("v8-nothing-to-restore", "NO_EFFECT", [at(0, "use", uid="hero:5")]),
     ):
         add(name, carrying(commands=script, ticks=50), code, "semantic")
+
+
+def looting(edit=lambda d: None, commands=None, ticks=900):
+    """LOTE-048-B: o pátio do 0.8.0 com tabelas de recompensa. O slime-a deixa Ouro, material, equipamento e às vezes tônico."""
+    import make_region
+
+    def change(document):
+        document["version"] = "0.9.0"
+        document["loot"] = make_region.loot([
+            ("slime-a", (1, 5), [("slime-gel", 1000, 1, 3), ("short-blade", 1000, 1, 1), ("tonic", 500, 1, 2)]),
+            ("slime-b", (10, 10), [("long-blade", 1000, 1, 1), ("field-ration", 300, 1, 4)])], 240, 2_000_000)
+        document["entities"][2]["attributes"]["vitality"] = 6  # cai também, para haver o que expirar longe
+        document["entities"][0]["inventory"]["capacity"] = 11  # dois espaços a mais que no 0.8.0: nem tudo o que cai cabe
+        if commands is None:
+            document["commands"] = sorted(document["commands"] + extra, key=lambda c: c["tick"])
+        edit(document)
+
+    # O companheiro não tem espaço nenhum: a coleta automática dele só leva o Ouro. O herói pega um a um, por perto e por fim
+    # liga a própria; os drops longe (slime-b) expiram.
+    extra = [at(0, "auto-pickup", entity="friend", enabled=True), at(160, "collect", drop="drop:2"), at(161, "collect", drop="drop:3"),
+             at(162, "collect-nearby"), at(200, "auto-pickup", enabled=True), at(500, "auto-pickup", entity="friend", enabled=False)]
+    return carrying(change, commands, ticks)
+
+
+def v9(add):
+    add("loot-fight", looting())
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    def table(index, **values):
+        return lambda d: d["loot"]["tables"][index].update(values)
+
+    def entry(**values):
+        return lambda d: d["loot"]["tables"][0]["items"][0].update(values)
+
+    for name, edit in {
+        "v9-no-loot-block": lambda d: d.pop("loot"),
+        "v9-lifetime-zero": lambda d: d["loot"].update(lifetime=0),
+        "v9-chance-zero": entry(chance=0),
+        "v9-chance-above-certain": entry(chance=1001),
+        "v9-negative-gold": table(0, gold={"min": -1, "max": 3}),
+        "v9-bad-drop-id": then(at(10, "collect", drop="drop:01")),
+        "v9-auto-pickup-without-flag": then(at(10, "auto-pickup")),
+    }.items():
+        add(name, looting(edit), "SCHEMA", "schema")
+    for name, code, edit in (
+        ("v9-table-of-a-stranger", "UNKNOWN_ENTITY", table(0, entity="dragon")),
+        ("v9-table-of-a-character", "INVALID_DEFINITION", table(0, entity="friend")),
+        ("v9-two-tables", "INVALID_DEFINITION", table(1, entity="slime-a")),
+        ("v9-gold-reversed", "INVALID_DEFINITION", table(0, gold={"min": 5, "max": 1})),
+        ("v9-unknown-item", "UNKNOWN_ITEM", entry(item="crown")),
+        ("v9-more-than-a-pile", "INVALID_QUANTITY", entry(max=21)),
+    ):
+        add(name, looting(edit), code, "semantic")
+    for name, code, script in (
+        ("v9-unknown-drop", "UNKNOWN_DROP", [at(0, "collect", drop="drop:1")]),
+        ("v9-nothing-to-collect", "NOTHING_TO_COLLECT", [at(0, "collect-nearby")]),
+    ):
+        add(name, looting(commands=script, ticks=50), code, "semantic")
+    add("v9-drop-out-of-reach", looting(then(at(610, "collect", drop="drop:5"))), "OUT_OF_RANGE", "semantic")
+
+    add("v9-inventory-full", looting(then(at(159, "collect", entity="friend", drop="drop:3"))), "INVENTORY_FULL", "semantic")
 
 
 def demo():

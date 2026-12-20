@@ -173,8 +173,15 @@ public static class Field
             rules = rules with { Wares = Belongings.Load(scenario, combatants, armory!, repertoire!) };
         }
 
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire),
-            new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)]));
+        if (scenario.Loot is not null && (rules.Wares is null || scenario.Physics is null))
+        {
+            throw new ArgumentException("loot tables need the item catalogue and terrain", nameof(scenario));
+        }
+
+        var rewards = scenario.Loot is null ? null : Looting.Load(scenario, combatants, rules.Wares!);
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards),
+            new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)],
+                rewards is null ? null : []));
     }
 
     /// <summary>LOTE-047-A: catálogo de ataques e os de cada entidade; usa o terreno e a rota das criaturas.</summary>
@@ -366,6 +373,10 @@ public static class Field
                 return Belongings.Apply(rules, state, at, item, path);
             case ItemCommand:
                 throw new ArgumentException("item instances need the 0.8.0 catalogue", nameof(command));
+            case LootCommand loot when rules.Rewards is not null:
+                return Looting.Apply(rules, state, at, loot, path);
+            case LootCommand:
+                throw new ArgumentException("loot commands need the 0.9.0 reward tables", nameof(command));
             case Equip or Unequip or UseItem when rules.Combat.Wares is not null:
                 throw new ArgumentException("0.8.0 items are instances, named by uid", nameof(command));
             case Attack when rules.Armory is not null:
@@ -393,7 +404,9 @@ public static class Field
         }
 
         var retargeted = free && after.Combatants[at].Target != state.Combatants[at].Target;
-        var (next, produced) = Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, events);
+        var (next, observed) = Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, events);
+        List<RpgEvent> produced = [.. observed];
+        next = Looting.Reward(rules, next, observed, produced); // LOTE-048-B
         if (!retargeted)
         {
             return (Combat.Settle(next), produced);
@@ -430,7 +443,8 @@ public static class Field
 
         var (decided, produced) = Behaviours.Think(rules, state);
         events.AddRange(produced);
-        return Tick(rules, rules.Armory is null ? decided : Combat.Pursue(rules, decided, events));
+        var closed = Tick(rules, rules.Armory is null ? decided : Combat.Pursue(rules, decided, events));
+        return rules.Rewards is null ? closed : Looting.Close(rules, closed, events); // LOTE-048-B: expiração e coleta automática
     }
 
     /// <summary>Fecha o tick: move todos os que andam e avança o contador.</summary>

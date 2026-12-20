@@ -17,6 +17,8 @@
 | [DEC-031](DEC-031.md) | Aprovação conceitual da decisão e de suas 9 subdivisões comunicada no LOTE-004 (SRC-009); mensagens originais ausentes em SRC-001–SRC-008 (sem reconstrução por suposição) | APPROVED (conceitual) / PARTIAL (`AWAITING_PRIMARY_SOURCE`) |
 | [DEC-032](DEC-032.md) | Sistema híbrido de construção e subdivisões aprovados explicitamente no LOTE-005 (`SRC-010`); texto conhecido de `DEC-032.1` preservado e demais fontes primárias ainda ausentes | APPROVED / PARTIAL (`AWAITING_PRIMARY_SOURCE`) |
 
+O LOTE-048-B (`SRC-068`) registra em [decisões de drops, raridade/atributos e refinamento](LOT-048-B-DECISIONS.md) o que o proprietário aprovou no escopo conceitual, com o confronto documental; não cria identificadores `DEC-033+` nem altera decisões anteriores.
+
 ## Evidência posterior de laboratório
 
 O LOTE-003 (SRC-008) adiciona [registros de laboratório](../governance/labs/README.md) para DEC-028 e DEC-029. São evidências de protótipos e validações locais, não novas decisões ou alteração silenciosa das aprovações: coordenador Python/SQLite, adaptadores, painel localhost, investigação REA supervisionada e pendências de integração permanecem explicitamente classificadas.

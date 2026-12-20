@@ -29,8 +29,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-048-A: o 0.7.0 com as instâncias de item no lugar de <c>equipment</c> e da lista <c>inventory</c>, e seis eventos.</summary>
     public const string VersionItems = "0.8.0";
 
+    /// <summary>LOTE-048-B: o 0.8.0 com <c>gold</c> e <c>autoCollect</c> em cada entidade, os drops do chão e três eventos.</summary>
+    public const string VersionLoot = "0.9.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Rewards is not null ? VersionLoot : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -76,7 +79,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionItems, ScenarioCodecV3.MaxBytes) ? VersionItems
+        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionLoot, ScenarioCodecV3.MaxBytes) ? VersionLoot
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionItems, ScenarioCodecV3.MaxBytes) ? VersionItems
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionAbilities, ScenarioCodecV3.MaxBytes) ? VersionAbilities
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionCombat, ScenarioCodecV3.MaxBytes) ? VersionCombat
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionBehaviour, ScenarioCodecV3.MaxBytes) ? VersionBehaviour
@@ -245,10 +249,58 @@ public static class ResultCodecV3
                 Mind(w, rules, state, index);
                 Fighter(w, state, index);
                 Gifts(w, state, index);
+                Purse(w, rules, state, index);
             });
         }
 
         writer.WriteEndArray();
+        Drops(writer, rules, state);
+    }
+
+    /// <summary>LOTE-048-B: o saldo de Ouro (em texto, como a experiência) e a opção de coleta automática, no 0.9.0.</summary>
+    public static void Purse(Utf8JsonWriter writer, SpatialRules rules, SpatialState state, int index)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        if (rules.Rewards is null)
+        {
+            return;
+        }
+
+        var combatant = state.Combatants[index];
+        writer.WriteString("gold", combatant.Gold.ToString(CultureInfo.InvariantCulture));
+        writer.WriteBoolean("autoCollect", combatant.AutoCollect);
+    }
+
+    /// <summary>LOTE-048-B: o que está no chão (<c>item</c> nulo é Ouro) e o último número de drop usado, no 0.9.0.</summary>
+    public static void Drops(Utf8JsonWriter writer, SpatialRules rules, SpatialState state)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        if (rules.Rewards is null)
+        {
+            return;
+        }
+
+        writer.WriteStartArray("drops");
+        foreach (var drop in state.Drops!)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", drop.Id);
+            writer.WriteString("source", drop.Source);
+            writer.WriteString("item", drop.Item);
+            writer.WriteNumber("quantity", drop.Quantity);
+            writer.WriteNumber("x", drop.X);
+            writer.WriteNumber("y", drop.Y);
+            writer.WriteNumber("z", drop.Z);
+            writer.WriteNumber("until", drop.Until);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteNumber("dropped", state.Dropped);
     }
 
     internal static void Events(Utf8JsonWriter writer, IReadOnlyList<RpgEvent> events)

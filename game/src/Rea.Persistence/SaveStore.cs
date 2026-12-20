@@ -152,6 +152,11 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-items",
             (payload, source) => SpatialMigration.ToItems(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionAbilities);
 
+    /// <summary>LOTE-048-B: converte um save com itens em outro slot, com as recompensas; a origem fica e há backup.</summary>
+    public Migrated MigrateToLoot(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-loot",
+            (payload, source) => SpatialMigration.ToLoot(SaveCodecV2.Read(payload, formulas), target, source, formulas), SaveCodecV2.VersionItems);
+
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string sourceVersion)
     {

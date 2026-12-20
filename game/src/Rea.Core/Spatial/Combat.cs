@@ -170,7 +170,7 @@ public static class Combat
         Body[] bodies = [.. state.Bodies.Select((b, j) => b.Moving && !after.Combatants[j].Alive ? b with { Moving = false } : b)];
         (state, var observed) = Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, produced);
         events.AddRange(observed);
-        return Settle(state);
+        return Settle(Looting.Reward(rules, state, observed, events)); // LOTE-048-B: uma vez por derrota
     }
 
     /// <summary>Quem caiu larga o golpe, a ordem e as recargas; a contagem de vidas fica.</summary>

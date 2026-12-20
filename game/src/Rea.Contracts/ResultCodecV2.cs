@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Rea.Core.Rpg;
+using Rea.Core.Spatial;
 
 namespace Rea.Contracts;
 
@@ -119,6 +120,10 @@ public static class ResultCodecV2
         RpgError.StackFull => "STACK_FULL",
         RpgError.NotConsumable => "NOT_CONSUMABLE",
         RpgError.NoEffect => "NO_EFFECT",
+        RpgError.UnknownDrop => "UNKNOWN_DROP",
+        RpgError.DropUnreachable => "DROP_UNREACHABLE",
+        RpgError.NothingToCollect => "NOTHING_TO_COLLECT",
+        RpgError.GoldLimit => "GOLD_LIMIT",
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -282,6 +287,38 @@ public static class ResultCodecV2
         }
     }
 
+    /// <summary>Os campos próprios de um evento de drop (LOTE-048-B); falso se o evento é outro.</summary>
+    public static bool LootFields(Utf8JsonWriter writer, RpgEvent item)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        void Named(string drop, string? id, int quantity)
+        {
+            writer.WriteString("drop", drop);
+            writer.WriteString("item", id);
+            writer.WriteNumber("quantity", quantity);
+        }
+
+        switch (item)
+        {
+            case Dropped e:
+                Named(e.DropId, e.ItemId, e.Quantity);
+                writer.WriteNumber("x", e.X);
+                writer.WriteNumber("y", e.Y);
+                writer.WriteNumber("z", e.Z);
+                writer.WriteNumber("until", e.Until);
+                return true;
+            case Collected e:
+                Named(e.DropId, e.ItemId, e.Quantity);
+                writer.WriteString("gold", e.Gold.ToString(CultureInfo.InvariantCulture));
+                return true;
+            case Expired e:
+                Named(e.DropId, e.ItemId, e.Quantity);
+                return true;
+            default:
+                return false;
+        }
+    }
+
     internal static void Event(Utf8JsonWriter writer, RpgEvent item)
     {
         writer.WriteStartObject();
@@ -386,6 +423,10 @@ public static class ResultCodecV2
             case ItemEquipped or ItemUnequipped or ItemUsed or ItemMoved or ItemMerged or ItemDivided:
                 Head(writer, item.GetType().Name.Replace("Item", "item-", StringComparison.Ordinal).ToLowerInvariant(), item);
                 ItemFields(writer, item);
+                break;
+            case Dropped or Collected or Expired:
+                Head(writer, item.GetType().Name.ToLowerInvariant(), item);
+                LootFields(writer, item);
                 break;
             default:
                 throw new ArgumentException($"unsupported event {item.GetType().Name}", nameof(item));

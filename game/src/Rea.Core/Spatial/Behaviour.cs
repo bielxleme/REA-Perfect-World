@@ -200,7 +200,7 @@ public static class Behaviours
 
         private long Now => state.Tick;
 
-        public SpatialState Result() => new(state.Tick, _random, _combatants, _bodies, _minds, _fighters);
+        public SpatialState Result() => state with { Random = _random, Combatants = _combatants, Bodies = _bodies, Minds = _minds, Fighters = _fighters };
 
         public void Provoke(int victim, int attacker)
         {

@@ -1,0 +1,805 @@
+{
+  "contract": "rea.scenario",
+  "version": "0.9.0",
+  "synthetic": true,
+  "seed": 20261217,
+  "world": {
+    "width": 8,
+    "height": 8
+  },
+  "rules": {
+    "formulas": "rea.synthetic.basic",
+    "version": "1.0.0"
+  },
+  "skills": [
+    {
+      "id": "strike",
+      "kind": "damage",
+      "power": 150,
+      "cost": 5,
+      "range": 1
+    },
+    {
+      "id": "bolt",
+      "kind": "damage",
+      "power": 900,
+      "cost": 8,
+      "range": 4
+    },
+    {
+      "id": "mend",
+      "kind": "heal",
+      "power": 100,
+      "cost": 6,
+      "range": 0
+    }
+  ],
+  "items": {
+    "id": "valley",
+    "version": "0.1.0",
+    "interval": 30,
+    "slots": [
+      {
+        "id": "weapon",
+        "name": "Arma",
+        "accepts": "weapon"
+      },
+      {
+        "id": "armor",
+        "name": "Armadura",
+        "accepts": "armor"
+      },
+      {
+        "id": "accessory-1",
+        "name": "Acess\u00f3rio 1",
+        "accepts": "accessory"
+      },
+      {
+        "id": "accessory-2",
+        "name": "Acess\u00f3rio 2",
+        "accepts": "accessory"
+      }
+    ],
+    "entries": [
+      {
+        "id": "short-blade",
+        "name": "L\u00e2mina Curta",
+        "description": "Leve e direta, boa para come\u00e7ar.",
+        "category": "weapon",
+        "subcategory": "sword",
+        "level": 1,
+        "fits": "weapon",
+        "stack": 1,
+        "bonus": {
+          "attack": 6,
+          "strength": 1
+        },
+        "effects": [],
+        "attack": "slash",
+        "visual": "short-blade"
+      },
+      {
+        "id": "padded-vest",
+        "name": "Colete Acolchoado",
+        "description": "Amortece pancadas.",
+        "category": "armor",
+        "subcategory": "chest",
+        "level": 1,
+        "fits": "armor",
+        "stack": 1,
+        "bonus": {
+          "defense": 4,
+          "vitality": 2
+        },
+        "effects": [],
+        "attack": null,
+        "visual": "padded-vest"
+      },
+      {
+        "id": "lucky-charm",
+        "name": "Amuleto da Sorte",
+        "description": "Deixa quem usa mais \u00e1gil e atento.",
+        "category": "accessory",
+        "subcategory": "charm",
+        "level": 2,
+        "fits": "accessory",
+        "stack": 1,
+        "bonus": {
+          "agility": 2,
+          "intellect": 2
+        },
+        "effects": [],
+        "attack": null,
+        "visual": "lucky-charm"
+      },
+      {
+        "id": "tonic",
+        "name": "T\u00f4nico",
+        "description": "Recupera um pouco de vida e de energia.",
+        "category": "consumable",
+        "subcategory": "potion",
+        "level": 1,
+        "fits": null,
+        "stack": 10,
+        "bonus": {},
+        "effects": [
+          {
+            "kind": "health",
+            "amount": 40
+          },
+          {
+            "kind": "energy",
+            "amount": 10
+          }
+        ],
+        "attack": null,
+        "visual": "tonic"
+      },
+      {
+        "id": "training-staff",
+        "name": "Cajado de Treino",
+        "description": "Bate pouco, mas ajuda a concentrar energia.",
+        "category": "weapon",
+        "subcategory": "staff",
+        "level": 1,
+        "fits": "weapon",
+        "stack": 1,
+        "bonus": {
+          "attack": 3,
+          "intellect": 3
+        },
+        "effects": [],
+        "attack": null,
+        "visual": "training-staff"
+      },
+      {
+        "id": "long-blade",
+        "name": "L\u00e2mina Longa",
+        "description": "Pesada: s\u00f3 para quem j\u00e1 tem pr\u00e1tica.",
+        "category": "weapon",
+        "subcategory": "sword",
+        "level": 3,
+        "fits": "weapon",
+        "stack": 1,
+        "bonus": {
+          "attack": 12,
+          "strength": 2
+        },
+        "effects": [],
+        "attack": "slash",
+        "visual": "long-blade"
+      },
+      {
+        "id": "fury-draught",
+        "name": "Po\u00e7\u00e3o de F\u00faria",
+        "description": "Aumenta o ataque por alguns segundos.",
+        "category": "consumable",
+        "subcategory": "potion",
+        "level": 1,
+        "fits": null,
+        "stack": 5,
+        "bonus": {},
+        "effects": [
+          {
+            "kind": "buff",
+            "stat": "attack",
+            "power": 40,
+            "duration": 300,
+            "stacks": 1
+          }
+        ],
+        "attack": null,
+        "visual": "fury-draught"
+      },
+      {
+        "id": "slime-gel",
+        "name": "Gel de Slime",
+        "description": "Material sem uso por enquanto.",
+        "category": "material",
+        "subcategory": "residue",
+        "level": 1,
+        "fits": null,
+        "stack": 20,
+        "bonus": {},
+        "effects": [],
+        "attack": null,
+        "visual": "slime-gel"
+      },
+      {
+        "id": "field-ration",
+        "name": "Ra\u00e7\u00e3o",
+        "description": "Cura e protege.",
+        "category": "consumable",
+        "subcategory": "food",
+        "level": 1,
+        "fits": null,
+        "stack": 4,
+        "bonus": {},
+        "effects": [
+          {
+            "kind": "heal",
+            "power": 150
+          },
+          {
+            "kind": "buff",
+            "stat": "defense",
+            "power": 20,
+            "duration": 90,
+            "stacks": 3
+          }
+        ],
+        "attack": null,
+        "visual": "field-ration"
+      }
+    ]
+  },
+  "simulation": {
+    "tickRate": 30,
+    "unit": 1000000,
+    "recovery": 30,
+    "reach": 500000
+  },
+  "entities": [
+    {
+      "id": "hero",
+      "kind": "character",
+      "x": 1500000,
+      "y": 1500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 5,
+        "vitality": 120,
+        "agility": 3,
+        "intellect": 60
+      },
+      "skills": [
+        "strike",
+        "bolt",
+        "mend"
+      ],
+      "inventory": {
+        "capacity": 11,
+        "items": [
+          {
+            "item": "short-blade",
+            "quantity": 1
+          },
+          {
+            "item": "training-staff",
+            "quantity": 1
+          },
+          {
+            "item": "padded-vest",
+            "quantity": 1
+          },
+          {
+            "item": "lucky-charm",
+            "quantity": 1
+          },
+          {
+            "item": "tonic",
+            "quantity": 8
+          },
+          {
+            "item": "tonic",
+            "quantity": 4
+          },
+          {
+            "item": "fury-draught",
+            "quantity": 2
+          },
+          {
+            "item": "field-ration",
+            "quantity": 4
+          },
+          {
+            "item": "slime-gel",
+            "quantity": 5
+          }
+        ]
+      },
+      "speed": 5555556,
+      "attacks": [
+        "slash",
+        "shot"
+      ],
+      "abilities": [
+        "power-strike",
+        "energy-burst",
+        "shock-wave",
+        "recovery",
+        "fortify",
+        "weaken",
+        "lasting-wound",
+        "rime"
+      ]
+    },
+    {
+      "id": "slime-a",
+      "kind": "creature",
+      "x": 2500000,
+      "y": 2500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 2,
+        "vitality": 6,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": {
+        "capacity": 0,
+        "items": []
+      },
+      "reward": "120",
+      "speed": 1500000,
+      "behavior": {
+        "profile": "aggressive",
+        "perception": 6000000,
+        "attackRange": 1500000,
+        "patrol": 1000000,
+        "leash": 8000000,
+        "respawn": 150
+      },
+      "attacks": [
+        "bump"
+      ],
+      "abilities": []
+    },
+    {
+      "id": "slime-b",
+      "kind": "creature",
+      "x": 6500000,
+      "y": 6500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 3,
+        "vitality": 6,
+        "agility": 1,
+        "intellect": 0
+      },
+      "skills": [],
+      "inventory": {
+        "capacity": 0,
+        "items": []
+      },
+      "reward": "700",
+      "speed": 1500000,
+      "behavior": {
+        "profile": "reactive",
+        "perception": 6000000,
+        "attackRange": 1500000,
+        "patrol": 1000000,
+        "leash": 8000000,
+        "respawn": 150
+      },
+      "attacks": [
+        "bump"
+      ],
+      "abilities": []
+    },
+    {
+      "id": "friend",
+      "kind": "character",
+      "x": 1500000,
+      "y": 2500000,
+      "experience": "0",
+      "attributes": {
+        "strength": 5,
+        "vitality": 120,
+        "agility": 3,
+        "intellect": 3
+      },
+      "skills": [
+        "strike",
+        "bolt",
+        "mend"
+      ],
+      "inventory": {
+        "capacity": 0,
+        "items": []
+      },
+      "speed": 5555556,
+      "attacks": [
+        "slash",
+        "shot"
+      ],
+      "abilities": []
+    }
+  ],
+  "ticks": 50,
+  "commands": [
+    {
+      "tick": 0,
+      "type": "collect",
+      "entity": "hero",
+      "drop": "drop:1"
+    }
+  ],
+  "terrain": {
+    "id": "fixture-yard",
+    "version": "0.1.0",
+    "base": 0,
+    "surfaces": [
+      {
+        "x0": 1000000,
+        "y0": 5000000,
+        "x1": 2000000,
+        "y1": 6000000,
+        "axis": "none",
+        "h0": 250000,
+        "h1": 250000
+      },
+      {
+        "x0": 0,
+        "y0": 6500000,
+        "x1": 1000000,
+        "y1": 7500000,
+        "axis": "none",
+        "h0": 800000,
+        "h1": 800000
+      },
+      {
+        "x0": 3000000,
+        "y0": 0,
+        "x1": 5000000,
+        "y1": 3000000,
+        "axis": "x",
+        "h0": 0,
+        "h1": 600000
+      },
+      {
+        "x0": 5000000,
+        "y0": 0,
+        "x1": 8000000,
+        "y1": 3000000,
+        "axis": "none",
+        "h0": 600000,
+        "h1": 600000
+      },
+      {
+        "x0": 3000000,
+        "y0": 4000000,
+        "x1": 3500000,
+        "y1": 8000000,
+        "axis": "none",
+        "h0": 3000000,
+        "h1": 3000000
+      },
+      {
+        "x0": 6000000,
+        "y0": 4000000,
+        "x1": 7500000,
+        "y1": 5000000,
+        "axis": "y",
+        "h0": 0,
+        "h1": 3000000
+      }
+    ]
+  },
+  "physics": {
+    "gravity": 27778,
+    "jumpSpeed": 247000,
+    "maxFall": 400000,
+    "stepUp": 300000,
+    "stepDown": 300000,
+    "radius": 300000,
+    "maxGradient": 1000
+  },
+  "attacks": [
+    {
+      "id": "slash",
+      "style": "melee",
+      "windup": 8,
+      "recovery": 10,
+      "interval": 30,
+      "range": 1600000
+    },
+    {
+      "id": "shot",
+      "style": "ranged",
+      "windup": 14,
+      "recovery": 12,
+      "interval": 36,
+      "range": 8000000
+    },
+    {
+      "id": "bump",
+      "style": "melee",
+      "windup": 12,
+      "recovery": 12,
+      "interval": 30,
+      "range": 1800000
+    }
+  ],
+  "abilities": {
+    "id": "valley",
+    "version": "0.1.0",
+    "entries": [
+      {
+        "id": "power-strike",
+        "name": "Golpe potente",
+        "description": "Um golpe corpo a corpo carregado.",
+        "level": 1,
+        "learned": true,
+        "cost": 3,
+        "cast": 12,
+        "recovery": 12,
+        "cooldown": 120,
+        "target": "enemy",
+        "range": 1800000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 220
+          }
+        ],
+        "animation": "strike",
+        "visual": "power-strike"
+      },
+      {
+        "id": "energy-burst",
+        "name": "Rajada de energia",
+        "description": "Conjura uma rajada contra um alvo distante.",
+        "level": 1,
+        "learned": true,
+        "cost": 4,
+        "cast": 36,
+        "recovery": 12,
+        "cooldown": 90,
+        "target": "enemy",
+        "range": 9000000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 180
+          }
+        ],
+        "animation": "cast",
+        "visual": "energy-burst"
+      },
+      {
+        "id": "shock-wave",
+        "name": "Onda de impacto",
+        "description": "Atinge todos os inimigos em volta.",
+        "level": 1,
+        "learned": true,
+        "cost": 5,
+        "cast": 15,
+        "recovery": 15,
+        "cooldown": 240,
+        "target": "self",
+        "range": 0,
+        "radius": 3500000,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 130
+          }
+        ],
+        "animation": "slam",
+        "visual": "shock-wave"
+      },
+      {
+        "id": "recovery",
+        "name": "Recupera\u00e7\u00e3o",
+        "description": "Conjura uma cura em si.",
+        "level": 1,
+        "learned": true,
+        "cost": 5,
+        "cast": 30,
+        "recovery": 10,
+        "cooldown": 300,
+        "target": "self",
+        "range": 0,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "heal",
+            "power": 400
+          }
+        ],
+        "animation": "channel",
+        "visual": "recovery"
+      },
+      {
+        "id": "fortify",
+        "name": "Fortifica\u00e7\u00e3o",
+        "description": "Mais ataque e defesa por um tempo.",
+        "level": 1,
+        "learned": true,
+        "cost": 4,
+        "cast": 0,
+        "recovery": 8,
+        "cooldown": 600,
+        "target": "self",
+        "range": 0,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "buff",
+            "stat": "attack",
+            "power": 25,
+            "duration": 450,
+            "stacks": 1
+          },
+          {
+            "kind": "buff",
+            "stat": "defense",
+            "power": 200,
+            "duration": 450,
+            "stacks": 1
+          }
+        ],
+        "animation": "channel",
+        "visual": "fortify"
+      },
+      {
+        "id": "weaken",
+        "name": "Enfraquecimento",
+        "description": "Reduz o ataque do alvo. Acumula at\u00e9 duas vezes.",
+        "level": 1,
+        "learned": true,
+        "cost": 3,
+        "cast": 12,
+        "recovery": 10,
+        "cooldown": 150,
+        "target": "enemy",
+        "range": 8000000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "debuff",
+            "stat": "attack",
+            "power": 30,
+            "duration": 360,
+            "stacks": 2
+          }
+        ],
+        "animation": "cast",
+        "visual": "weaken"
+      },
+      {
+        "id": "lasting-wound",
+        "name": "Ferida persistente",
+        "description": "Fere o alvo aos poucos. Acumula at\u00e9 tr\u00eas vezes.",
+        "level": 2,
+        "learned": true,
+        "cost": 4,
+        "cast": 10,
+        "recovery": 10,
+        "cooldown": 90,
+        "target": "enemy",
+        "range": 1800000,
+        "radius": 0,
+        "effects": [
+          {
+            "kind": "dot",
+            "power": 40,
+            "duration": 180,
+            "period": 30,
+            "stacks": 3
+          }
+        ],
+        "animation": "strike",
+        "visual": "lasting-wound"
+      },
+      {
+        "id": "rime",
+        "name": "Geada",
+        "description": "\u00c1rea em volta do alvo, com enfraquecimento de defesa.",
+        "level": 1,
+        "learned": true,
+        "cost": 2,
+        "cast": 9,
+        "recovery": 6,
+        "cooldown": 60,
+        "target": "enemy",
+        "range": 8000000,
+        "radius": 4000000,
+        "effects": [
+          {
+            "kind": "damage",
+            "power": 60
+          },
+          {
+            "kind": "debuff",
+            "stat": "defense",
+            "power": 50,
+            "duration": 90,
+            "stacks": 3
+          }
+        ],
+        "animation": "cast",
+        "visual": "rime"
+      },
+      {
+        "id": "rally",
+        "name": "Brado",
+        "description": "Cura e fortalece quem est\u00e1 perto.",
+        "level": 1,
+        "learned": false,
+        "cost": 1,
+        "cast": 0,
+        "recovery": 6,
+        "cooldown": 0,
+        "target": "self",
+        "range": 0,
+        "radius": 15000000,
+        "effects": [
+          {
+            "kind": "heal",
+            "power": 100
+          },
+          {
+            "kind": "buff",
+            "stat": "attack",
+            "power": 10,
+            "duration": 60,
+            "stacks": 10
+          }
+        ],
+        "animation": "cast",
+        "visual": "rally"
+      }
+    ]
+  },
+  "loot": {
+    "id": "valley-loot",
+    "version": "0.1.0",
+    "lifetime": 240,
+    "range": 2000000,
+    "tables": [
+      {
+        "entity": "slime-a",
+        "gold": {
+          "min": 1,
+          "max": 5
+        },
+        "items": [
+          {
+            "item": "slime-gel",
+            "chance": 1000,
+            "min": 1,
+            "max": 3
+          },
+          {
+            "item": "short-blade",
+            "chance": 1000,
+            "min": 1,
+            "max": 1
+          },
+          {
+            "item": "tonic",
+            "chance": 500,
+            "min": 1,
+            "max": 2
+          }
+        ]
+      },
+      {
+        "entity": "slime-b",
+        "gold": {
+          "min": 10,
+          "max": 10
+        },
+        "items": [
+          {
+            "item": "long-blade",
+            "chance": 1000,
+            "min": 1,
+            "max": 1
+          },
+          {
+            "item": "field-ration",
+            "chance": 300,
+            "min": 1,
+            "max": 4
+          }
+        ]
+      }
+    ]
+  }
+}

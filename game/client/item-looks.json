@@ -1,13 +1,21 @@
 {
-  "_note": "Apresentação dos itens (LOTE-048-A, EXPERIMENTAL). Não é contrato do Core: só diz como desenhar o identificador `visual` do catálogo no inventário. shape: blade | staff | vest | charm | bottle | blob | box (inventory_panel.gd). As formas do efeito de um consumível ficam em ability-looks.json.",
+  "_note": "Apresentação dos itens (LOTE-048-A, EXPERIMENTAL). Não é contrato do Core: só diz como desenhar o identificador `visual` do catálogo no inventário. shape: blade | staff | vest | charm | bottle | blob | box (inventory_panel.gd). As formas do efeito de um consumível ficam em ability-looks.json. rarity e rarities (LOTE-048-B) são só rótulo e cor, sem efeito em regra alguma; categorias propostas, parâmetros definitivos PENDENTES.",
+  "gold": { "color": [1.0, 0.82, 0.2] },
+  "rarities": {
+    "common": { "name": "comum", "color": [0.88, 0.88, 0.88] },
+    "uncommon": { "name": "incomum", "color": [0.45, 0.9, 0.45] },
+    "rare": { "name": "raro", "color": [0.4, 0.65, 1.0] },
+    "epic": { "name": "épico", "color": [0.75, 0.45, 1.0] },
+    "legendary": { "name": "lendário", "color": [1.0, 0.6, 0.15] }
+  },
   "icons": {
-    "short-blade": { "shape": "blade", "color": [0.8, 0.85, 0.9], "length": 0.75 },
-    "long-blade": { "shape": "blade", "color": [0.65, 0.8, 1.0], "length": 1.1 },
-    "training-staff": { "shape": "staff", "color": [0.45, 0.8, 0.95] },
-    "padded-vest": { "shape": "vest", "color": [0.7, 0.5, 0.35] },
-    "lucky-charm": { "shape": "charm", "color": [0.4, 0.9, 0.5] },
-    "tonic": { "shape": "bottle", "color": [0.9, 0.3, 0.35] },
-    "fury-draught": { "shape": "bottle", "color": [1.0, 0.6, 0.15] },
-    "slime-gel": { "shape": "blob", "color": [0.45, 0.8, 0.45] }
+    "short-blade": { "rarity": "common", "shape": "blade", "color": [0.8, 0.85, 0.9], "length": 0.75 },
+    "long-blade": { "rarity": "rare", "shape": "blade", "color": [0.65, 0.8, 1.0], "length": 1.1 },
+    "training-staff": { "rarity": "common", "shape": "staff", "color": [0.45, 0.8, 0.95] },
+    "padded-vest": { "rarity": "uncommon", "shape": "vest", "color": [0.7, 0.5, 0.35] },
+    "lucky-charm": { "rarity": "rare", "shape": "charm", "color": [0.4, 0.9, 0.5] },
+    "tonic": { "rarity": "common", "shape": "bottle", "color": [0.9, 0.3, 0.35] },
+    "fury-draught": { "rarity": "uncommon", "shape": "bottle", "color": [1.0, 0.6, 0.15] },
+    "slime-gel": { "rarity": "common", "shape": "blob", "color": [0.45, 0.8, 0.45] }
   }
 }

@@ -31,18 +31,21 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-048-A: save de uma sessão 0.8.0; guarda as instâncias de item, com identidade, quantidade e lugar.</summary>
     public const string VersionItems = "0.7.0";
+
+    /// <summary>LOTE-048-B: o 0.7.0 com os drops do chão, o saldo de Ouro e a coleta automática (cenário 0.9.0).</summary>
+    public const string VersionLoot = "0.8.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Rewards is not null ? VersionLoot : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
     public static string? Declared(ReadOnlyMemory<byte> utf8) =>
-        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
+        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -135,9 +138,10 @@ public static class SaveCodecV2
         }
 
         var version = root.GetProperty("version").GetString();
-        if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems)
+        if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
+            && version != VersionLoot)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities} or {VersionItems})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems} or {VersionLoot})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -158,11 +162,12 @@ public static class SaveCodecV2
         Check(segment > 0 || origin.Tick == 0, "the first segment starts at tick 0");
 
         var saved = root.GetProperty("state");
-        Require(saved, "/state", "tick", "random", "entities");
+        string[] ground = start.Rules.Rewards is null ? [] : ["drops", "dropped"];
+        Require(saved, "/state", ["tick", "random", "entities", .. ground]);
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
             (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
-                start.Rules.Combat.Wares is not null));
+                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -178,7 +183,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems) &&hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -189,7 +194,8 @@ public static class SaveCodecV2
     /// <summary>Estado de origem com os invariantes do combate (os do 0.1.0) e os do movimento.</summary>
     private static SpatialState ReadOrigin(SpatialSession start, JsonElement item)
     {
-        Require(item, "/origin", "tick", "random", "entities");
+        var rewards = start.Rules.Rewards;
+        Require(item, "/origin", ["tick", "random", "entities", .. rewards is null ? [] : new[] { "drops", "dropped" }]);
         var tick = Integer(item.GetProperty("tick"), "/origin/tick", 0, long.MaxValue - ScenarioCodecV3.MaxTicks - Field.MaxRecovery);
         Check(ulong.TryParse(item.GetProperty("random").GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var random), "random");
         var initial = start.State;
@@ -203,7 +209,7 @@ public static class SaveCodecV2
         var repertoire = start.Rules.Repertoire;
         var fighters = armory is null ? null : new List<Fighter>(initial.Combatants.Count);
         string[] fields = [.. start.Rules.Physics is null ? Place : PlacePhysics, .. minds is null ? [] : new[] { "mind" }, .. armory is null ? [] : new[] { "fighter" },
-            .. repertoire is null ? [] : new[] { "abilities", "effects" }];
+            .. repertoire is null ? [] : new[] { "abilities", "effects" }, .. rewards is null ? [] : new[] { "gold", "autoCollect" }];
         var wait = Math.Max(start.Rules.Settings.Recovery, Math.Max(armory?.LongestInterval ?? 0, repertoire?.LongestRecovery ?? 0));
         for (var i = 0; i < initial.Combatants.Count; i++)
         {
@@ -212,6 +218,7 @@ public static class SaveCodecV2
             var wares = start.Rules.Combat.Wares;
             var known = repertoire is null ? initial.Combatants[i] : ReadGifts(repertoire, wares, initial.Combatants, i, entity, tick, path);
             known = wares is null ? known : known with { Belongings = ReadInventory(wares, known, entity.GetProperty("inventory"), tick, $"{path}/inventory") };
+            known = rewards is null ? known : ReadPurse(known, entity);
             combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, known, ids, entity, path, fields));
             Check(wares is null || combatants[i].Belongings!.Holdings.All(h => h.Place.Slot is null || wares.Types[h.Instance.Item].Level <= combatants[i].Level), "equipment level");
             minds?.Add(ReadMind(start.Rules.Autonomy!.Behaviours[i], combatants[i], entity.GetProperty("mind"), tick, $"{path}/mind"));
@@ -253,7 +260,8 @@ public static class SaveCodecV2
             Check((victim.Effects ?? []).All(e => e.Spec.Kind != EffectKind.Dot || combatants.Any(c => c.Id == e.Source && c.Alive)), "the source of a periodic effect");
         }
 
-        return new SpatialState(tick, random, combatants, bodies, minds, fighters);
+        var (drops, dropped) = rewards is null ? (null, 0L) : ReadDrops(start.Rules, combatants, item, tick);
+        return new SpatialState(tick, random, combatants, bodies, minds, fighters, drops, dropped);
 
         bool OnSelf(string? ability) => ability is not null && repertoire!.Abilities[ability].Aim == Aim.Self;
 
@@ -268,6 +276,47 @@ public static class SaveCodecV2
     }
 
     /// <summary>Combate de uma origem (LOTE-047-A): só ataques que a entidade tem e tempos que o perfil permite.</summary>
+    /// <summary>LOTE-048-B: o saldo (nunca negativo nem acima do teto) e a coleta automática; criatura não tem nem um nem outro.</summary>
+    private static Combatant ReadPurse(Combatant owner, JsonElement item)
+    {
+        var text = item.GetProperty("gold");
+        Check(text.ValueKind == JsonValueKind.String && long.TryParse(text.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) && parsed <= Looting.MaxGold, "gold");
+        var gold = long.Parse(text.GetString()!, CultureInfo.InvariantCulture);
+        var flag = item.GetProperty("autoCollect");
+        Check(flag.ValueKind is JsonValueKind.True or JsonValueKind.False, "autoCollect");
+        Check(owner.Kind == Kind.Character || (gold == 0 && flag.ValueKind == JsonValueKind.False), "a creature holds no gold");
+        return owner with { Gold = gold, AutoCollect = flag.GetBoolean() };
+    }
+
+    /// <summary>LOTE-048-B: o chão de um segmento novo. Cada drop confere com a tabela, o mundo e os prazos.</summary>
+    private static (List<Drop>, long) ReadDrops(SpatialRules rules, List<Combatant> combatants, JsonElement origin, long tick)
+    {
+        var (rewards, wares) = (rules.Rewards!, rules.Combat.Wares!);
+        var dropped = Integer(origin.GetProperty("dropped"), "/origin/dropped", 0, long.MaxValue - 1);
+        long last = 0;
+        var drops = ListOf(origin, "drops", "/origin", 0, Looting.MaxDrops, (item, path) =>
+        {
+            Require(item, path, "id", "source", "item", "quantity", "x", "y", "z", "until");
+            var id = ScenarioCodecV3.DropId(item.GetProperty("id"), $"{path}/id");
+            var number = long.Parse(id.AsSpan(id.IndexOf(':', StringComparison.Ordinal) + 1), CultureInfo.InvariantCulture);
+            Check(number > last && number <= dropped, "drop identity");
+            last = number;
+            var source = Id(item.GetProperty("source"), $"{path}/source");
+            var owner = combatants.FindIndex(c => c.Id == source);
+            Check(owner >= 0 && rewards.Tables[owner] is not null, "drop source");
+            var what = item.GetProperty("item").ValueKind == JsonValueKind.Null ? null : Id(item.GetProperty("item"), $"{path}/item");
+            Check(what is null || wares.Types.ContainsKey(what), "unknown item");
+            var quantity = (int)Integer(item.GetProperty("quantity"), $"{path}/quantity", 1, what is null ? Looting.MaxGoldDrop : wares.Types[what].Stack);
+            long Value(string name, long minimum, long maximum) => Integer(item.GetProperty(name), $"{path}/{name}", minimum, maximum);
+            var (x, y) = (Value("x", 0, long.MaxValue), Value("y", 0, long.MaxValue));
+            Check(Field.Inside(rules.Combat.World, x, y), "drop position");
+            var z = Value("z", -Ground.MaxHeight, MaxZ);
+            Check(z == Ground.Support(rules.Terrain!, x, y, rules.Physics!.Radius), "drop height");
+            return new Drop(number, source, what, quantity, x, y, z, Value("until", checked(tick + 1), checked(tick + rewards.Lifetime)));
+        });
+        return (drops, dropped);
+    }
+
     private static Fighter ReadFighter(Armory armory, Repertoire? repertoire, int index, JsonElement item, long tick, string path)
     {
         string[] gifts = repertoire is null ? [] : ["ability"];
