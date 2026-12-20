@@ -23,6 +23,8 @@ O LOTE-048-B-R1 (`SRC-069`) acrescenta [coleta, permanência dos drops e animaç
 
 O LOTE-048-B-R2 (`SRC-070`) acrescenta [o chão persistente sem perda de recompensas](LOT-048-B-R2-DECISIONS.md) e substitui, no `0.11.0`, a política do chão no teto do registro do R1.
 
+O LOTE-048-C (`SRC-073`) registra [a aparência dos equipamentos, a origem do tiro e o painel do alvo](LOT-048-C-DECISIONS.md), só no cliente e sem alterar regras do Core.
+
 O encerramento do LOTE-048-B (`SRC-071`) consolida [a decisão final dos drops persistentes e sete diretrizes de gameplay para implementação futura](LOT-048-B-CLOSURE-DECISIONS.md). Os dois pontos que ficaram abertos (perda de XP na derrota e recompensas diárias) foram resolvidos pela `SRC-072`, no mesmo registro.
 
 ## Evidência posterior de laboratório

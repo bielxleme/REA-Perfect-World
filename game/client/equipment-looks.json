@@ -1,0 +1,64 @@
+{
+  "_note": "Aparência dos equipamentos (LOTE-048-C, EXPERIMENTAL). Não é contrato do Core: o catálogo de itens só diz o identificador `visual`; aqui está como desenhar cada um sobre o humanoide (equipment_visuals.gd). Trocar este arquivo, ou o montador, muda só o desenho: nenhum item, atributo ou regra depende dele. Formas originais, procedurais (caixas, cápsulas, esferas, cilindros); nada importado. point: ponto de associação do humanoide (hand_r, hand_l, back, hip_r, hip_l, head_top, chest_front, foot_r, foot_l) ou junta (chest, spine, shoulder_l, shoulder_r...); cada parte pode ter o seu `on`; `point_2` é o ponto do segundo lugar do mesmo tipo (accessory-2). Os lugares do Core com sufixo (accessory-1) usam a aparência do tipo (accessory). grip: none | blade | staff, só a empunhadura que a animação usa. rotation (graus) e tip só em armas. Shapes: box [x,y,z] · capsule, sphere, cylinder [raio, altura]. Cores em RGB 0-1. `fallback` desenha o que o catálogo trouxer sem entrada aqui.",
+  "equipment": {
+    "short-blade": {
+      "slot": "weapon", "point": "hand_r", "grip": "blade", "rotation": [75, 0, 0], "tip": [0, 0.68, 0],
+      "parts": [
+        { "shape": "capsule", "size": [0.022, 0.16], "offset": [0, 0, 0], "color": [0.38, 0.25, 0.14] },
+        { "shape": "sphere", "size": [0.03, 0.06], "offset": [0, -0.09, 0], "color": [0.55, 0.5, 0.35] },
+        { "shape": "box", "size": [0.15, 0.025, 0.045], "offset": [0, 0.085, 0], "color": [0.5, 0.45, 0.3] },
+        { "shape": "box", "size": [0.05, 0.56, 0.012], "offset": [0, 0.375, 0], "color": [0.78, 0.82, 0.88] }
+      ]
+    },
+    "long-blade": {
+      "slot": "weapon", "point": "hand_r", "grip": "blade", "rotation": [75, 0, 0], "tip": [0, 1.05, 0],
+      "parts": [
+        { "shape": "capsule", "size": [0.024, 0.2], "offset": [0, 0, 0], "color": [0.2, 0.22, 0.4] },
+        { "shape": "sphere", "size": [0.035, 0.07], "offset": [0, -0.11, 0], "color": [0.65, 0.55, 0.25] },
+        { "shape": "box", "size": [0.22, 0.03, 0.05], "offset": [0, 0.105, 0], "color": [0.65, 0.55, 0.25] },
+        { "shape": "box", "size": [0.07, 0.86, 0.014], "offset": [0, 0.55, 0], "color": [0.62, 0.78, 1.0] },
+        { "shape": "box", "size": [0.016, 0.8, 0.018], "offset": [0, 0.55, 0], "color": [0.85, 0.93, 1.0] }
+      ]
+    },
+    "training-staff": {
+      "slot": "weapon", "point": "hand_r", "grip": "staff", "rotation": [0, 0, 0], "tip": [0, 1.2, 0],
+      "parts": [
+        { "shape": "capsule", "size": [0.026, 1.5], "offset": [0, 0.4, 0], "color": [0.45, 0.3, 0.16] },
+        { "shape": "cylinder", "size": [0.04, 0.05], "offset": [0, 1.1, 0], "color": [0.55, 0.5, 0.35] },
+        { "shape": "sphere", "size": [0.075, 0.15], "offset": [0, 1.2, 0], "color": [0.45, 0.8, 0.95] }
+      ]
+    },
+    "padded-vest": {
+      "slot": "armor", "point": "chest", "grip": "none",
+      "parts": [
+        { "shape": "box", "size": [0.43, 0.33, 0.265], "offset": [0, 0.12, 0], "on": "chest", "color": [0.66, 0.46, 0.32] },
+        { "shape": "box", "size": [0.07, 0.34, 0.275], "offset": [0, 0.12, 0], "on": "chest", "color": [0.45, 0.3, 0.2] },
+        { "shape": "box", "size": [0.37, 0.17, 0.245], "offset": [0, 0.05, 0], "on": "spine", "color": [0.6, 0.42, 0.29] },
+        { "shape": "sphere", "size": [0.08, 0.14], "offset": [0, 0, 0], "on": "shoulder_l", "color": [0.55, 0.38, 0.26] },
+        { "shape": "sphere", "size": [0.08, 0.14], "offset": [0, 0, 0], "on": "shoulder_r", "color": [0.55, 0.38, 0.26] }
+      ]
+    },
+    "lucky-charm": {
+      "slot": "accessory", "point": "hip_l", "point_2": "hip_r", "grip": "none",
+      "parts": [
+        { "shape": "box", "size": [0.012, 0.12, 0.012], "offset": [0, -0.06, 0.02], "color": [0.35, 0.25, 0.12] },
+        { "shape": "sphere", "size": [0.05, 0.1], "offset": [0, -0.14, 0.02], "color": [0.4, 0.9, 0.5] },
+        { "shape": "sphere", "size": [0.022, 0.044], "offset": [0, 0.0, 0.02], "color": [0.7, 0.6, 0.25] }
+      ]
+    }
+  },
+  "fallback": {
+    "weapon": {
+      "slot": "weapon", "point": "hand_r", "grip": "blade", "rotation": [75, 0, 0], "tip": [0, 0.6, 0],
+      "parts": [ { "shape": "capsule", "size": [0.03, 0.7], "offset": [0, 0.25, 0], "color": [0.6, 0.6, 0.6] } ]
+    },
+    "armor": {
+      "slot": "armor", "point": "chest", "grip": "none",
+      "parts": [ { "shape": "box", "size": [0.42, 0.32, 0.26], "offset": [0, 0.12, 0], "on": "chest", "color": [0.6, 0.6, 0.6] } ]
+    },
+    "accessory": {
+      "slot": "accessory", "point": "hip_r", "grip": "none",
+      "parts": [ { "shape": "sphere", "size": [0.05, 0.1], "offset": [0, -0.08, 0.02], "color": [0.6, 0.6, 0.6] } ]
+    }
+  }
+}

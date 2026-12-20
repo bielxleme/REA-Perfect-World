@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.72-lot048b",
+  "documentationVersion": "0.1.73-lot048c",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -572,6 +572,14 @@
       "reviewedOn": "2026-12-20",
       "result": "DOCUMENTATION_ONLY / APPROVED / NOT_IMPLEMENTED: owner resolved, over e9d1b41, the two open points of the closure record. Defeat: no XP loss by default or in normal exploration, no level regression or permanent equipment loss, specific penalties only in optional challenges announced in advance and subject to future approval, no paid penalty avoidance. Daily rewards: optional, flexible, recoverable calendar, no reward lost by absence or broken streak, normal progression never tied to daily access, offline-first, no paid advantages. No functional code changed, no push, LOTE-048-C not started.",
       "auditPath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md"
+    },
+    {
+      "id": "SRC-073",
+      "kind": "lot-048-c-owner-authorization-equipment-visuals-attack-visuals-target-panel",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized, over 1fba047, LOTE-048-C. Client-only presentation: original procedural models for every equipment item of the catalog on the humanoid attachment points of LOTE-046-A, redrawn on equip, swap, unequip, restart and load; animations adapted to the grip; the ranged beam now leaves the hand or the staff tip instead of the chest (BACKLOG-047A-RANGED-VISUAL-001); a read-only enemy panel with name, health, category, behaviour, state and effects, and no level because no authoritative creature level exists. Range, damage, attributes, abilities, cadence and weapon compatibility unchanged; no mechanical binding between weapons and combat profiles; contracts 0.11.0 and save 0.10.0 preserved; nothing downloaded or installed. Parameters EXPERIMENTAL.",
+      "auditPath": "history/LOT-048-C-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1086,6 +1094,14 @@
       "status": "DOCUMENTATION_ONLY / HUMAN_ACCEPTANCE_RECORDED",
       "evidencePath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md",
       "checkpointPath": "decisions/LOT-048-B-CLOSURE-DECISIONS.md"
+    },
+    {
+      "id": "LOT-048-C",
+      "scope": "Front B presentation: procedural equipment models on the humanoid attachment points, grip-aware attack animations with the ranged beam leaving the hand or the staff tip, and a read-only enemy information panel (client only; Core, contracts and saves unchanged)",
+      "source": "SRC-073",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-048-C-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-048-C-CONSOLIDATION.md"
     }
   ],
   "decisions": [

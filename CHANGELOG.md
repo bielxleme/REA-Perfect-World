@@ -1,5 +1,13 @@
 # Changelog
 
+## LOTE-048-C — equipamentos visíveis, ataques coerentes e painel do alvo (sobre `1fba047`)
+
+- equipamentos: modelos originais e procedurais para cada item equipável do catálogo (`short-blade`, `long-blade`, `training-staff`, `padded-vest`, `lucky-charm`), presos aos pontos de associação do humanoide, refeitos ao equipar, trocar, retirar, reiniciar e carregar; aparência em `client/equipment-looks.json`, separada das regras e substituível;
+- ataques: animações por empunhadura (cajado apontado, lâmina que acompanha o braço); o feixe do tiro sai da mão ou da ponta do cajado, no quadro do impacto do Core, e não mais do peito (`BACKLOG-047A-RANGED-VISUAL-001`); ataque desarmado e combinações sem modelo preservados;
+- painel do inimigo: nome, vida atual e máxima, categoria, comportamento, estado e efeitos em tempo real, escondido quando o alvo deixa de valer; sem nível, pois não há informação autoritativa;
+- só cliente: alcance, dano, atributos, habilidades, cadência e compatibilidade das armas intactos; sem vínculo mecânico entre armas e perfis de combate; contratos `0.11.0` e save `0.10.0` preservados;
+- validação: suíte Godot `gear` (138 verificações) e CI reproduzível; nada baixado ou instalado; sem push; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. Decisões em [LOTE-048-C](decisions/LOT-048-C-DECISIONS.md); [registro](history/LOT-048-C-CONSOLIDATION.md).
+
 ## Resolução das pendências G2 e G4 do encerramento do LOTE-048-B (sobre `e9d1b41`)
 
 - derrota: sem perda de XP por padrão, sem regressão de nível nem perda permanente de equipamentos, penalidades específicas só em desafios opcionais informados e sujeitos a aprovação futura, sem mecanismo pago para evitá-las; recompensas diárias: calendário opcional, flexível e recuperável, sem perda por ausência, sem condicionar a progressão; ambas `APPROVED / NOT_IMPLEMENTED` (`SRC-072`, [registro](decisions/LOT-048-B-CLOSURE-DECISIONS.md));

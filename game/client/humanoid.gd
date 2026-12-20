@@ -8,6 +8,9 @@ extends RefCounted
 #       LOTE-047-B: "cast" | "slam" | "channel")
 #   react() -> void                                        opcional: recuo ao sofrer dano (LOTE-047-A)
 #   attachment(name: String) -> Node3D                     ponto de associação (arma, equipamento, cosmético) ou null
+#       LOTE-048-C, opcionais (equipment_visuals.gd os usa se existirem): adopt(key, color) -> StandardMaterial3D e release(prefix)
+#       põem materiais de equipamento sob a mesma transparência e realce do corpo; set_equipment(grip, tip) diz a empunhadura
+#       ("none" | "blade" | "staff") e o ponto da ponta da arma; emitter_point() -> Vector3 (global) é de onde sai o feixe do tiro
 #   set_alpha(alpha: float) -> void                        transparência (a câmera encosta no personagem)
 #   flash(color: Color, seconds: float) -> void            realce de dano/nível
 #   state_name() -> String                                 estado dominante da animação (diagnóstico)
@@ -65,6 +68,10 @@ var alpha := 1.0
 var flash_color := Color.WHITE
 var flash_amount := 0.0
 var _mesh_cache := {}
+var grip := "none"                        # empunhadura (LOTE-048-C): só desenho; o Core não a conhece
+var weapon_tip: Node3D                    # ponta da arma empunhada, se houver
+var weapon_pivot: Node3D                  # o suporte da arma na mão: a animação o vira ao mirar com o cajado
+var _weapon_base := Vector3.ZERO
 
 func build(parent: Node3D, look: Dictionary = {}) -> Node3D:
 	var palette: Dictionary = PALETTE.duplicate(true)
@@ -171,6 +178,35 @@ func _sphere(parent: Node3D, radius: float, height: float, category: String, at:
 
 func attachment(point: String) -> Node3D:
 	return attachments.get(point)
+
+# --- Equipamentos (LOTE-048-C) ---
+
+# Um material de equipamento passa a seguir a transparência e o realce do corpo.
+func adopt(key: String, color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.roughness = 0.85
+	materials[key] = material
+	colors[key] = color
+	_refresh_colors()
+	return material
+
+func release(prefix: String) -> void:
+	for key in materials.keys():
+		if String(key).begins_with(prefix):
+			materials.erase(key)
+			colors.erase(key)
+
+func set_equipment(new_grip: String, tip: Node3D, pivot: Node3D = null) -> void:
+	grip = new_grip
+	weapon_tip = tip
+	weapon_pivot = pivot
+	_weapon_base = pivot.rotation if pivot != null else Vector3.ZERO
+
+# De onde sai o feixe do tiro: a ponta do cajado empunhado ou a mão que aponta (nunca o peito).
+func emitter_point() -> Vector3:
+	if grip == "staff" and weapon_tip != null and weapon_tip.is_inside_tree():
+		return weapon_tip.global_position
+	return attachments["hand_l"].global_position
 
 func state_name() -> String:
 	var best := "idle"
@@ -286,6 +322,13 @@ func _attack(blended: Dictionary) -> void:
 	if attack_style in ["cast", "slam", "channel"]:
 		_gesture(blended, hold)
 		return
+	if attack_style == "ranged" and grip == "staff":   # o cajado aponta com a mão direita, a esquerda o apoia
+		blended["shoulder_r"] = blended["shoulder_r"].lerp(Vector3(-1.45, 0.0, -0.08), hold)
+		blended["elbow_r"] = blended["elbow_r"].lerp(Vector3(-0.08, 0, 0), hold)
+		blended["shoulder_l"] = blended["shoulder_l"].lerp(Vector3(-1.05, 0.0, -0.3), hold)
+		blended["elbow_l"] = blended["elbow_l"].lerp(Vector3(-0.7, 0, 0), hold)
+		blended["spine"] += Vector3(0.0, -0.15 * hold, 0.0)
+		return
 	if attack_style == "ranged":
 		var pull := curve(attack_u, [[0.0, 0.0], [0.15, 0.0], [0.45, 1.0], [0.52, 0.0], [1.0, 0.0]])
 		blended["shoulder_l"] = blended["shoulder_l"].lerp(Vector3(-1.5, 0.0, 0.05), hold)
@@ -300,6 +343,9 @@ func _attack(blended: Dictionary) -> void:
 	blended["shoulder_r"] = blended["shoulder_r"].lerp(Vector3(lift, 0.0, across), hold)
 	blended["elbow_r"] = blended["elbow_r"].lerp(Vector3(curve(attack_u, [[0.0, -0.1], [0.3, -1.2], [0.5, -0.15], [1.0, -0.1]]), 0, 0), hold)
 	blended["shoulder_l"] += Vector3(0.35, 0.0, 0.25) * hold
+	if grip == "staff":   # as duas mãos no cajado: a esquerda acompanha a direita
+		blended["shoulder_l"] = blended["shoulder_r"] * Vector3(1.0, 1.0, -1.0) + Vector3(0.0, 0.0, 0.2) * hold
+		blended["elbow_l"] = blended["elbow_r"]
 	blended["spine"] += Vector3(curve(attack_u, [[0.0, 0.0], [0.3, -0.12], [0.5, 0.3], [1.0, 0.0]]),
 		curve(attack_u, [[0.0, 0.0], [0.3, -0.5], [0.5, 0.45], [1.0, 0.0]]), 0.0)
 
@@ -355,6 +401,10 @@ func _apply_pose(_delta: float) -> void:
 		blended["ankle_" + side] = Vector3(-0.9 * leg, 0, 0)
 	for joint in JOINTS:
 		joints[joint].rotation = blended[joint]
+	if weapon_pivot != null and is_instance_valid(weapon_pivot):
+		# Mirando com o cajado, ele gira meia volta na mão: a ponta passa a seguir o braço, para longe do corpo.
+		var aim := curve(attack_u, [[0.0, 0.0], [0.2, 1.0], [0.65, 1.0], [1.0, 0.0]]) if attack_u >= 0.0 and attack_style == "ranged" and grip == "staff" else 0.0
+		weapon_pivot.rotation = _weapon_base + Vector3(PI * aim, 0.0, 0.0)
 	var drop := 0.0
 	for side in ["l", "r"]:
 		var h: float = blended["hip_" + side].x

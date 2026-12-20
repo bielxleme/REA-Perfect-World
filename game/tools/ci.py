@@ -215,6 +215,11 @@ def main():
                                  "--report", items / "godot-items.json", "--suite", "items",
                                  "--scenario", GAME / "client" / "region-items-scenario.json", "--saves", items / "items-gui.db"])
             results.append(items / "items-gui.db")
+            # LOTE-048-C: equipamentos visíveis, origem do tiro e painel do alvo (só apresentação; save próprio).
+            step("godot-gear", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                "--report", items / "godot-gear.json", "--suite", "gear",
+                                "--scenario", GAME / "client" / "region-items-scenario.json", "--saves", items / "gear-gui.db"])
+            results.append(items / "gear-gui.db")
             # O padrão da cena é o cenário 0.11.0 (LOTE-048-B-R2); por isso os de cima são pedidos explicitamente.
             step("godot-loot", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
                                 "--report", loot / "godot-loot.json", "--suite", "loot",

@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.72-lot048b (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.73-lot048c (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 20/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-048-C — equipamentos visíveis, ataques coerentes e painel do alvo (20/12/2026, documentação `0.1.73-lot048c`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. Só cliente (`EXPERIMENTAL`): modelos originais e procedurais dos equipamentos do catálogo nos pontos de associação do humanoide, refeitos ao equipar, trocar, retirar, reiniciar e carregar; animações por empunhadura; o feixe do tiro sai da mão ou da ponta do cajado e não do peito (`BACKLOG-047A-RANGED-VISUAL-001` tratado visualmente; segue aberto para criaturas e para a vinculação mecânica, não autorizada); painel do inimigo sem nível inventado. Core, contratos (`0.11.0`, save `0.10.0`), alcance, dano, atributos, habilidades, cadência e compatibilidade intactos. Fonte `SRC-073`. [Decisões](decisions/LOT-048-C-DECISIONS.md) · [registro](history/LOT-048-C-CONSOLIDATION.md).
 
 ## Encerramento do LOTE-048-B, R1 e R2 (20/12/2026, sobre `0bd93a8`)
 

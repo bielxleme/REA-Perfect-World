@@ -8,7 +8,7 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://world_autoplay.gd")   # estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://gear_autoplay.gd")   # LOTE-048-C; estende o world_autoplay.gd, que estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
 const LootFx := preload("res://loot_fx.gd")
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
 const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
@@ -87,7 +87,16 @@ var ability_stats := {"windup": 0, "impact": 0, "miss": 0, "cancelled": 0, "affe
 # LOTE-048-A (EXPERIMENTAL): inventário e equipamentos. O painel só desenha o estado e pede; é trocável.
 
 var panel_script: Script = preload("res://inventory_panel.gd")
-var stocked := false               # o cenário tem itens por instância (0.8.0)
+
+# LOTE-048-C (EXPERIMENTAL): equipamentos visíveis no corpo, origem coerente do tiro e painel do alvo. Só apresentação: o
+# que está vestido vem do estado do Core (inventory.items[].slot) e a aparência de equipment-looks.json (substituível).
+const GearVisuals := preload("res://equipment_visuals.gd")
+const TargetPanel := preload("res://target_panel.gd")
+var gear_script: Script = GearVisuals      # o montador de equipamentos; substituível sem tocar nos itens
+var gear_looks := {}
+var target_panel: Control
+var gear_stats := {"syncs": 0, "tracers_from_hand": 0, "tracers_from_tip": 0, "tracers_fallback": 0, "panel_updates": 0}
+var stocked := false              # o cenário tem itens por instância (0.8.0)
 var goods := {}                    # id -> definição do item
 var places: Array = []             # os lugares de equipamento do catálogo
 var inventory_panel: Control
@@ -194,6 +203,13 @@ func _ready() -> void:
 	inventory_key = OS.find_keycode_from_string(str(_cfg("keys", "inventory", "I")))
 	loot_fx = LootFx.new()
 	add_child(loot_fx)
+	gear_looks = _read_json(str(options.get("equipment-looks", ProjectSettings.globalize_path("res://equipment-looks.json"))))
+	var target_layer := CanvasLayer.new()
+	add_child(target_layer)
+	target_panel = TargetPanel.new()
+	target_layer.add_child(target_panel)
+	target_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
+	target_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 
 # --- Ordens de ataque (LOTE-047-A) ---
 
@@ -733,7 +749,7 @@ func _combat_event(event: Dictionary) -> void:
 
 # O tiro é um traço que some: desenha um resultado já decidido, não é um projétil.
 func _tracer(from: Dictionary, to: Dictionary, landed: bool) -> void:
-	var start: Vector3 = from["node"].position + Vector3(0, 1.25, 0)
+	var start: Vector3 = _emitter(from)
 	var end: Vector3 = to["node"].position + Vector3(0, 0.6, 0)
 	if not landed:
 		end += (end - start).normalized() * 1.5
@@ -754,6 +770,50 @@ func _tracer(from: Dictionary, to: Dictionary, landed: bool) -> void:
 	tween.tween_property(material, "albedo_color:a", 0.0, TRACER_SECONDS)
 	tween.tween_callback(line.queue_free)
 	combat_stats["tracers"] += 1
+
+# De onde sai o tiro (LOTE-048-C, BACKLOG-047A-RANGED-VISUAL-001): a ponta do cajado empunhado ou a mão que aponta, no
+# quadro do impacto que o Core informou. Um modelo sem ponto de emissão (criaturas) mantém a origem provisória no tronco.
+func _emitter(view: Dictionary) -> Vector3:
+	var model: Variant = view.get("model")
+	if model != null and model.has_method("emitter_point"):
+		if model.grip == "staff":
+			gear_stats["tracers_from_tip"] += 1
+		else:
+			gear_stats["tracers_from_hand"] += 1
+		gear_stats["last"] = to_local(model.emitter_point())
+		return gear_stats["last"]
+	gear_stats["tracers_fallback"] += 1
+	return view["node"].position + Vector3(0, 1.25, 0)
+
+# Mantém o desenho dos equipamentos igual ao que o Core diz estar equipado: refaz só quando muda (equipar, trocar, retirar,
+# reiniciar, carregar um save ou trocar de modelo). O modelo sem as pontas opcionais de humanoid.gd fica sem equipamentos.
+func _dress_gear(view: Dictionary, model: Variant, e: Dictionary) -> void:
+	if e.is_empty() or not model.has_method("attachment") or not stocked:
+		return
+	var worn: Dictionary = gear_script.worn(e, goods)
+	var sig: String = gear_script.signature(worn)
+	if view.get("gear") == null:
+		view["gear"] = gear_script.new(gear_looks)
+	elif view.get("gear_sig") == sig:
+		return
+	view["gear_sig"] = sig
+	view["gear"].sync(model, worn)
+	gear_stats["syncs"] += 1
+
+# O painel do alvo segue o estado a cada quadro e some quando o alvo deixa de valer (derrotado, sumiu, outro estado carregado).
+func _draw_target() -> void:
+	if target_panel == null:
+		return
+	var hero := entity(hero_id)
+	var marked: Dictionary = entity(hero["target"]) if not hero.is_empty() and hero.get("target") != null else {}   # sem ciclo de ataque (cenários antigos) não há alvo
+	if marked.is_empty() or not views.has(marked["id"]):
+		target_panel.clear()
+		return
+	var names := {}
+	for id in gifts:
+		names[id] = gifts[id]["name"]
+	target_panel.refresh(marked, look_for(marked["id"], marked["kind"]), _now(), names)
+	gear_stats["panel_updates"] += 1
 
 # Com ciclo de ataque, o gesto já é do modelo: o deslocamento provisório (main.gd) só resta nos cenários anteriores.
 func _lunge(from: String, to: String) -> void:
@@ -872,6 +932,8 @@ func _install_model(view: Dictionary) -> void:
 	var model: Variant = model_script.new()
 	model.build(view["node"], {"palette": {"tunic": [color.r * 0.9, color.g * 0.9, color.b * 0.9]}})
 	view["model"] = model
+	view["gear"] = null                # LOTE-048-C: o modelo novo ainda está sem equipamentos desenhados
+	view["gear_sig"] = null
 	view["model_last"] = null
 	view["model_speed"] = 0.0
 	view["body"].visible = false
@@ -895,6 +957,7 @@ func _move_views(delta: float) -> void:
 	super(delta)
 	_animate(delta)
 	_draw_abilities()
+	_draw_target()
 	_update_corpses(delta)
 
 # Entrada da animação: o que o Core disse (chão, velocidade vertical) e a velocidade visual atual do personagem desenhado.
@@ -925,6 +988,7 @@ func _animate(delta: float) -> void:
 			if not e.is_empty():
 				grounded = bool(e.get("grounded", true))
 				vz = float(e.get("vz", 0)) * TICKS_PER_SECOND / Prediction.UNIT
+		_dress_gear(view, model, entity(id))
 		var input := {"grounded": grounded, "speed": view["model_speed"], "vz": vz}
 		if combat:
 			input["attack_u"] = _swing(view, entity(id), delta)
