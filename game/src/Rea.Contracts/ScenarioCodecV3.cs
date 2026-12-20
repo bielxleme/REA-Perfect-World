@@ -29,7 +29,10 @@ public static class ScenarioCodecV3
     /// <summary>LOTE-047-B (EXPERIMENTAL): o 0.6.0 mais o catálogo <c>abilities</c>, o que cada entidade aprendeu e o comando <c>ability</c>.</summary>
     public const string VersionAbilities = "0.7.0";
 
-    /// <summary>Versão do formato do catálogo de habilidades.</summary>
+    /// <summary>LOTE-048-A (EXPERIMENTAL): o 0.7.0 com catálogo de itens versionado, inventário por espaços e comandos por instância.</summary>
+    public const string VersionItems = "0.8.0";
+
+    /// <summary>Versão do formato dos catálogos de habilidades e de itens.</summary>
     public const string VersionCatalog = "0.1.0";
     public const int MaxName = 40;
     public const int MaxDescription = 200;
@@ -63,19 +66,19 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0, 0.4.0, 0.5.0, 0.6.0 ou 0.7.0.</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 ou 0.8.0.</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
         ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionCombat, MaxBytes)
-        || ScenarioCodecV2.Declares(utf8, VersionAbilities, MaxBytes);
+        || ScenarioCodecV2.Declares(utf8, VersionAbilities, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionItems, MaxBytes);
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
-    public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false, bool abilities = false)
+    public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false, bool abilities = false, bool items = false)
     {
         Require(root, "", "op", "from", "ticks", "commands");
         var from = Integer(root.GetProperty("from"), "/from", 0, long.MaxValue - MaxAdvanceTicks);
         var ticks = (int)Integer(root.GetProperty("ticks"), "/ticks", 1, MaxAdvanceTicks);
-        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics, combat, abilities));
+        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics, combat, abilities, items));
         for (var i = 1; i < commands.Count; i++)
         {
             if (commands[i].Tick < commands[i - 1].Tick)
@@ -90,13 +93,14 @@ public static class ScenarioCodecV3
     private static SpatialScenario Read(JsonElement root)
     {
         var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
-        var gifted = named == VersionAbilities;
+        var stocked = named == VersionItems;
+        var gifted = stocked || named == VersionAbilities;
         var fighting = gifted || named == VersionCombat;
         var behaving = fighting || named == VersionBehaviour;
         var physics = behaving || named == VersionPhysics;
         Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands",
             .. physics ? new[] { "terrain", "physics" } : [], .. fighting ? new[] { "attacks" } : [], .. gifted ? new[] { "abilities" } : []]);
-        Const(root, "version", gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
+        Const(root, "version", stocked ? VersionItems : gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -111,11 +115,18 @@ public static class ScenarioCodecV3
         var armed = new List<IReadOnlyList<string>>();
         var abilities = gifted ? ReadCatalog(root.GetProperty("abilities")) : null;
         var learned = new List<IReadOnlyList<string>>();
+        var items = stocked ? ReadItems(root.GetProperty("items")) : null;
+        var stored = new List<InventorySpec>();
         var combat = ScenarioCodecV2.ReadCatalog(root, (item, path) =>
         {
             var declares = behaving && item.ValueKind == JsonValueKind.Object && item.TryGetProperty("behavior", out _);
             var spec = ScenarioCodecV2.ReadEntity(item, path, Motion.Unit, ["speed", .. declares ? new[] { "behavior" } : [], .. fighting ? new[] { "attacks" } : [],
-                .. gifted ? new[] { "abilities" } : []]);
+                .. gifted ? new[] { "abilities" } : []], !stocked);
+            if (stocked)
+            {
+                stored.Add(ReadInventory(item.GetProperty("inventory"), $"{path}/inventory"));
+            }
+
             if (gifted)
             {
                 learned.Add(ListOf(item, "abilities", path, 0, Abilities.MaxLearned, Id));
@@ -132,21 +143,23 @@ public static class ScenarioCodecV3
                 Integer(item.GetProperty("y"), $"{path}/y", 0, Simulation.MaxWorldSide * Motion.Unit),
                 Integer(item.GetProperty("speed"), $"{path}/speed", 0, Motion.MaxSpeed)));
             return spec;
-        });
+        }, !stocked);
 
         return new SpatialScenario(
             combat,
             settings,
             bodies,
             Integer(root.GetProperty("ticks"), "/ticks", 0, MaxTicks),
-            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics, fighting, gifted)),
+            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics, fighting, gifted, stocked)),
             physics ? ReadTerrain(root.GetProperty("terrain"), combat.World) : null,
             physics ? ReadPhysics(root.GetProperty("physics")) : null,
             behaving ? behaviours : null,
             attacks,
             fighting ? armed : null,
             abilities,
-            gifted ? learned : null);
+            gifted ? learned : null,
+            items,
+            stocked ? stored : null);
     }
 
     /// <summary>Catálogo versionado de habilidades (LOTE-047-B, EXPERIMENTAL). Só tipos de efeito conhecidos; nada é executado.</summary>
@@ -182,6 +195,85 @@ public static class ScenarioCodecV3
             Id(item.GetProperty("visual"), $"{path}/visual"));
         // O que depende de mais de um campo: alcance conforme o alvo, e efeito nocivo sem em quem cair.
         return Abilities.Valid(ability) ? ability : throw Invalid(path);
+    }
+
+    /// <summary>Catálogo versionado de itens (LOTE-048-A, EXPERIMENTAL): lugares de equipamento e definições, só dados.</summary>
+    private static ItemCatalog ReadItems(JsonElement item)
+    {
+        Require(item, "/items", "id", "version", "interval", "slots", "entries");
+        var version = OneOf(item.GetProperty("version"), "/items/version", VersionCatalog);
+        return new ItemCatalog(Id(item.GetProperty("id"), "/items/id"), version,
+            (int)Integer(item.GetProperty("interval"), "/items/interval", 0, Belongings.MaxInterval),
+            ListOf(item, "slots", "/items", 1, Belongings.MaxSlots, (slot, path) =>
+            {
+                Require(slot, path, "id", "name", "accepts");
+                return new ItemSlot(Id(slot.GetProperty("id"), $"{path}/id"), Label(slot.GetProperty("name"), $"{path}/name", MaxName), Id(slot.GetProperty("accepts"), $"{path}/accepts"));
+            }),
+            ListOf(item, "entries", "/items", 1, Belongings.MaxTypes, ReadItem));
+    }
+
+    private static ItemType ReadItem(JsonElement item, string path)
+    {
+        Require(item, path, "id", "name", "description", "category", "subcategory", "level", "fits", "stack", "bonus", "effects", "attack", "visual");
+        var bonus = item.GetProperty("bonus");
+        Allow(bonus, $"{path}/bonus", [], ["attack", "defense", "strength", "vitality", "agility", "intellect"]);
+        long Bonus(string name) => bonus.TryGetProperty(name, out var value) ? Integer(value, $"{path}/bonus/{name}", 0, long.MaxValue) : 0;
+        string? Named(string name) => item.GetProperty(name).ValueKind == JsonValueKind.Null ? null : Id(item.GetProperty(name), $"{path}/{name}");
+        var type = new ItemType(
+            Id(item.GetProperty("id"), $"{path}/id"),
+            Label(item.GetProperty("name"), $"{path}/name", MaxName),
+            Label(item.GetProperty("description"), $"{path}/description", MaxDescription),
+            Enum.Parse<ItemCategory>(OneOf(item.GetProperty("category"), $"{path}/category", "weapon", "armor", "accessory", "consumable", "material"), ignoreCase: true),
+            Id(item.GetProperty("subcategory"), $"{path}/subcategory"),
+            Integer(item.GetProperty("level"), $"{path}/level", 1, long.MaxValue),
+            Named("fits"),
+            (int)Integer(item.GetProperty("stack"), $"{path}/stack", 1, Belongings.MaxStack),
+            new ItemEffects(Bonus("attack"), Bonus("defense"), Bonus("strength"), Bonus("vitality"), Bonus("agility"), Bonus("intellect")),
+            ListOf(item, "effects", path, 0, Belongings.MaxEffects, ReadItemEffect),
+            Named("attack"),
+            Id(item.GetProperty("visual"), $"{path}/visual"));
+        return Belongings.Valid(type) ? type : throw Invalid(path);
+    }
+
+    /// <summary>Os componentes benéficos das habilidades (<c>heal</c>, <c>buff</c>) e a restauração fixa (<c>health</c>, <c>energy</c>).</summary>
+    private static EffectSpec ReadItemEffect(JsonElement item, string path)
+    {
+        if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("kind", out var named))
+        {
+            throw Invalid($"{path}/kind");
+        }
+
+        var kind = OneOf(named, $"{path}/kind", "heal", "buff", "health", "energy");
+        if (kind is "heal" or "buff")
+        {
+            return ReadEffect(item, path);
+        }
+
+        Require(item, path, "kind", "amount");
+        return new EffectSpec(kind == "health" ? EffectKind.Health : EffectKind.Energy, Integer(item.GetProperty("amount"), $"{path}/amount", 1, Battle.MaxPower));
+    }
+
+    private static InventorySpec ReadInventory(JsonElement item, string path)
+    {
+        Require(item, path, "capacity", "items");
+        return new InventorySpec(
+            (int)Integer(item.GetProperty("capacity"), $"{path}/capacity", 0, Belongings.MaxCapacity),
+            ListOf(item, "items", path, 0, Belongings.MaxCapacity, (pile, at) =>
+            {
+                Require(pile, at, "item", "quantity");
+                return (Id(pile.GetProperty("item"), $"{at}/item"), (int)Integer(pile.GetProperty("quantity"), $"{at}/quantity", 1, Belongings.MaxStack));
+            }));
+    }
+
+    /// <summary>Identidade de uma instância: <c>entidade:número</c>.</summary>
+    internal static string Uid(JsonElement value, string path)
+    {
+        var text = value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
+        var cut = text.IndexOf(':', StringComparison.Ordinal);
+        var (owner, number) = cut < 0 ? ("", "") : (text[..cut], text[(cut + 1)..]);
+        var valid = owner.Length is >= 1 and <= 32 && char.IsAsciiLetterLower(owner[0]) && owner.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-')
+            && number.Length is >= 1 and <= 18 && number[0] != '0' && number.All(char.IsAsciiDigit);
+        return valid ? text : throw Invalid(path);
     }
 
     private static EffectSpec ReadEffect(JsonElement item, string path)
@@ -293,7 +385,7 @@ public static class ScenarioCodecV3
     }
 
     /// <summary>Um comando com seu tick em <paramref name="clock"/>. O passo de grade (<c>move</c>) não existe aqui.</summary>
-    internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last, bool physics = false, bool combat = false, bool abilities = false)
+    internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last, bool physics = false, bool combat = false, bool abilities = false, bool items = false)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)
         {
@@ -322,6 +414,28 @@ public static class ScenarioCodecV3
             case "ability" when abilities:
                 Require(item, path, clock, "type", "entity", "ability");
                 command = new Invoke(Id(item.GetProperty("entity"), $"{path}/entity"), Id(item.GetProperty("ability"), $"{path}/ability"));
+                break;
+            case "equip" when items: // no 0.8.0 os itens são instâncias, citadas por uid
+                Require(item, path, clock, "type", "entity", "uid", "slot");
+                command = new EquipItem(Id(item.GetProperty("entity"), $"{path}/entity"), Uid(item.GetProperty("uid"), $"{path}/uid"), Id(item.GetProperty("slot"), $"{path}/slot"));
+                break;
+            case "unequip" when items:
+                Require(item, path, clock, "type", "entity", "slot");
+                command = new UnequipItem(Id(item.GetProperty("entity"), $"{path}/entity"), Id(item.GetProperty("slot"), $"{path}/slot"));
+                break;
+            case "use" when items:
+                Require(item, path, clock, "type", "entity", "uid");
+                command = new ConsumeItem(Id(item.GetProperty("entity"), $"{path}/entity"), Uid(item.GetProperty("uid"), $"{path}/uid"));
+                break;
+            case "move-item" when items:
+                Require(item, path, clock, "type", "entity", "uid", "space");
+                command = new MoveItem(Id(item.GetProperty("entity"), $"{path}/entity"), Uid(item.GetProperty("uid"), $"{path}/uid"),
+                    (int)Integer(item.GetProperty("space"), $"{path}/space", 0, Belongings.MaxCapacity - 1));
+                break;
+            case "split-item" when items:
+                Require(item, path, clock, "type", "entity", "uid", "quantity", "space");
+                command = new SplitItem(Id(item.GetProperty("entity"), $"{path}/entity"), Uid(item.GetProperty("uid"), $"{path}/uid"),
+                    (int)Integer(item.GetProperty("quantity"), $"{path}/quantity", 1, Belongings.MaxStack), (int)Integer(item.GetProperty("space"), $"{path}/space", 0, Belongings.MaxCapacity - 1));
                 break;
             case "cancel" when combat:
                 Require(item, path, clock, "type", "entity");
@@ -372,6 +486,25 @@ public static class ScenarioCodecV3
             case Unequip c:
                 writer.WriteString("slot", c.Slot.ToString().ToLowerInvariant());
                 break;
+            case EquipItem c:
+                writer.WriteString("uid", c.Uid);
+                writer.WriteString("slot", c.SlotId);
+                break;
+            case UnequipItem c:
+                writer.WriteString("slot", c.SlotId);
+                break;
+            case ConsumeItem c:
+                writer.WriteString("uid", c.Uid);
+                break;
+            case MoveItem c:
+                writer.WriteString("uid", c.Uid);
+                writer.WriteNumber("space", c.Space);
+                break;
+            case SplitItem c:
+                writer.WriteString("uid", c.Uid);
+                writer.WriteNumber("quantity", c.Quantity);
+                writer.WriteNumber("space", c.Space);
+                break;
         }
 
         writer.WriteEndObject();
@@ -389,9 +522,11 @@ public static class ScenarioCodecV3
         Cancel => "cancel",
         Invoke => "ability",
         Cast => "cast",
-        Equip => "equip",
-        Unequip => "unequip",
-        UseItem => "use",
+        Equip or EquipItem => "equip",
+        Unequip or UnequipItem => "unequip",
+        UseItem or ConsumeItem => "use",
+        MoveItem => "move-item",
+        SplitItem => "split-item",
         _ => throw new ArgumentOutOfRangeException(nameof(command)),
     };
 }

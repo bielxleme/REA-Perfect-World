@@ -1,8 +1,8 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.70-lot047b (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.71-lot048a (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
-**Atualizado em:** 19/12/2026
+**Atualizado em:** 20/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
 ### Cabeçalho histórico (LOTE-020)
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-048-A — itens, inventário, equipamentos e consumíveis (20/12/2026, documentação `0.1.71-lot048a`)
+
+`LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Itens por configuração e instâncias com identidade determinística, decididos só no Game Core; inventário por espaços, lugares de equipamento, bônus derivados sem acumulação e consumíveis sobre os efeitos do 047-B. Painel experimental na tecla `I`. Contratos `0.8.0` e save `0.7.0` novos, anteriores preservados; parâmetros `EXPERIMENTAL` e fórmulas inalteradas. Drops, coleta e Ouro (048-B) e modelos visuais (048-C) não foram implementados. [Registro](history/LOT-048-A-CONSOLIDATION.md).
 
 ## LOTE-047-B — sistema de habilidades (19/12/2026, documentação `0.1.70-lot047b`)
 

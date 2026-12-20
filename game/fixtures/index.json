@@ -802,6 +802,174 @@
       "file": "invalid/v7-same-ability-while-casting.json",
       "code": "NOT_READY",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/items-fight.json"
+    },
+    {
+      "file": "invalid/v8-items-as-a-list.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-catalog-version.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-weapon-that-stacks.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-armor-without-a-place.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-armor-with-an-attack.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-consumable-without-effect.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-consumable-that-harms.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-material-with-bonus.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-stack-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-inventory-as-a-list.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-quantity-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-equip-by-definition.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-bad-uid.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v8-duplicate-item.json",
+      "code": "DUPLICATE_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-item-named-as-an-ability.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-no-slot-accepts-it.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-unknown-attack.json",
+      "code": "UNKNOWN_ATTACK",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-unknown-item.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-pile-above-the-limit.json",
+      "code": "INVALID_QUANTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-more-than-fits.json",
+      "code": "INVENTORY_FULL",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-item-of-another.json",
+      "code": "ITEM_NOT_IN_INVENTORY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-wrong-slot.json",
+      "code": "WRONG_SLOT",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-level-too-low.json",
+      "code": "LEVEL_TOO_LOW",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-equip-twice.json",
+      "code": "ITEM_NOT_IN_INVENTORY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-too-soon.json",
+      "code": "NOT_READY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-nothing-worn.json",
+      "code": "SLOT_EMPTY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-no-room-to-unequip.json",
+      "code": "INVENTORY_FULL",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-split-everything.json",
+      "code": "INVALID_QUANTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-split-over-another.json",
+      "code": "SPACE_OCCUPIED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-space-outside.json",
+      "code": "INVALID_SPACE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-full-pile.json",
+      "code": "STACK_FULL",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-use-a-weapon.json",
+      "code": "NOT_CONSUMABLE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v8-nothing-to-restore.json",
+      "code": "NO_EFFECT",
+      "layer": "semantic"
     }
   ]
 }

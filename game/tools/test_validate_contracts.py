@@ -54,6 +54,49 @@ class AbilityReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class ItemReplayTests(unittest.TestCase):
+    """LOTE-048-A: o replay independente do 0.8.0 acusa item, quantidade, lugar, bônus ou evento que não devia estar lá."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "items-fight.result.json"
+        scenario, document = v.load(path.with_name("items-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def stock(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")["inventory"]
+
+        def event(kind, **fields):
+            return lambda s, d: next(e for e in d["events"] if e["type"] == kind).update(fields)
+
+        def command(kind, **fields):
+            return lambda s, d: next(c for c in s["commands"] if c["type"] == kind).update(fields)
+
+        for name, edit in {
+            "quantity": lambda s, d: stock(d)["items"][0].update(quantity=stock(d)["items"][0]["quantity"] + 1),
+            "lost": lambda s, d: stock(d)["items"].pop(0),
+            "copied": lambda s, d: stock(d)["items"].append(dict(stock(d)["items"][0])),
+            "identity": lambda s, d: stock(d)["items"][0].update(uid="hero:99"),
+            "place": lambda s, d: stock(d)["items"][0].update(space=19),
+            "minted": lambda s, d: stock(d).update(minted=stock(d)["minted"] + 1),
+            "ready": lambda s, d: stock(d).update(readyAt=stock(d)["readyAt"] + 1),
+            "used": event("item-used", quantity=99),
+            "healed by": event("item-used", health=1),
+            "equipped": event("item-equipped", slot="armor"),
+            "missing": lambda s, d: d["events"].remove(next(e for e in d["events"] if e["type"] == "item-used")),
+            # Comandos que o Core não aceitaria: o replay os refaz e discorda do resultado.
+            "too many": command("split-item", quantity=9999),
+            "no such item": command("use", uid="hero:99"),
+            "bonus": lambda s, d: next(i for i in s["items"]["entries"] if i["category"] == "weapon")["bonus"].update(attack=90),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

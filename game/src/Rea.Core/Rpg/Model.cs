@@ -107,7 +107,8 @@ public sealed record Combatant(
     IReadOnlyList<string> Skills,
     BigInteger Reward,
     IReadOnlyList<string>? Abilities = null,
-    IReadOnlyList<ActiveEffect>? Effects = null)
+    IReadOnlyList<ActiveEffect>? Effects = null,
+    Inventory? Belongings = null)
 {
     public bool Alive => Health > 0;
 }
@@ -262,6 +263,18 @@ public enum RpgError
     AbilityNotKnown,
     /// <summary>Só no contrato 0.7.0: a habilidade ainda está em recarga.</summary>
     OnCooldown,
+    /// <summary>Só no contrato 0.8.0 (LOTE-048-A): quantidade que a pilha ou o limite não permite.</summary>
+    InvalidQuantity,
+    /// <summary>Só no contrato 0.8.0: espaço que o inventário não tem, ou o próprio espaço do item.</summary>
+    InvalidSpace,
+    /// <summary>Só no contrato 0.8.0: a divisão precisa de um espaço vazio.</summary>
+    SpaceOccupied,
+    /// <summary>Só no contrato 0.8.0: a pilha de destino já está no limite.</summary>
+    StackFull,
+    /// <summary>Só no contrato 0.8.0: o item não é consumível.</summary>
+    NotConsumable,
+    /// <summary>Só no contrato 0.8.0: consumir agora não mudaria nada; o item fica.</summary>
+    NoEffect,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

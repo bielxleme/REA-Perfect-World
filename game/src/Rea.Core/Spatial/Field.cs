@@ -168,6 +168,11 @@ public static class Field
         var (autonomy, minds) = scenario.Behaviours is null ? (null, null) : Autonomous(scenario, combatants, ordered);
         var armory = scenario.Attacks is null ? null : Arm(scenario, combatants);
         var repertoire = scenario.Abilities is null ? null : Abilities.Load(scenario, combatants);
+        if (scenario.Items is not null)
+        {
+            rules = rules with { Wares = Belongings.Load(scenario, combatants, armory!, repertoire!) };
+        }
+
         return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)]));
     }
@@ -357,6 +362,12 @@ public static class Field
                 return Combat.Interrupt(state, at, "cancelled");
             case Engage or Cancel:
                 throw new ArgumentException("attack orders need the 0.6.0 combat", nameof(command));
+            case ItemCommand item when rules.Combat.Wares is not null:
+                return Belongings.Apply(rules, state, at, item, path);
+            case ItemCommand:
+                throw new ArgumentException("item instances need the 0.8.0 catalogue", nameof(command));
+            case Equip or Unequip or UseItem when rules.Combat.Wares is not null:
+                throw new ArgumentException("0.8.0 items are instances, named by uid", nameof(command));
             case Attack when rules.Armory is not null:
                 throw new ArgumentException("0.6.0 attacks are orders with a profile", nameof(command));
             case Jump:

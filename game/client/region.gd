@@ -2,12 +2,13 @@ extends "res://terrain.gd"
 # Cliente da região explorável (LOTE-045-C, EXPERIMENTAL): o mesmo cliente do terreno (previsão, câmera, salto, combate,
 # saves) sobre o cenário "Vale dos Primeiros Passos". LOTE-046-C: por padrão region-behavior-scenario.json (0.5.0, com o
 # comportamento das criaturas decidido no Core); LOTE-047-A: o padrão passou a region-combat-scenario.json (0.6.0, ciclo de
-# ataque); LOTE-047-B: region-abilities-scenario.json (0.7.0, habilidades). Os cenários 0.4.0 a 0.6.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
+# ataque); LOTE-047-B: region-abilities-scenario.json (0.7.0, habilidades);
+# LOTE-048-A: region-items-scenario.json (0.8.0, itens por instância). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://abilities_autoplay.gd")   # estende combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://items_autoplay.gd")   # estende abilities, combat, behaviour, creature, humanoid e region_autoplay
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
 const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
 	"defeated": "derrotada", "respawn": "ressurgindo"}
@@ -63,7 +64,10 @@ var combat_stats := {"windup": 0, "impact": 0, "miss": 0, "cancelled": 0, "trace
 # LOTE-047-B (EXPERIMENTAL): barra, gestos e efeitos das habilidades. O catálogo e os prazos vêm do Core; os identificadores
 # `visual` e `animation` viram formas e poses por ability-looks.json. Barra e efeitos são trocáveis.
 const CODE_NAMES := {"ON_COOLDOWN": "em recarga", "NOT_ENOUGH_ENERGY": "sem energia", "LEVEL_TOO_LOW": "nível insuficiente",
-	"ABILITY_NOT_KNOWN": "habilidade não aprendida", "NO_TARGET": "sem alvo", "INVALID_TARGET": "alvo inválido", "OUT_OF_RANGE": "alvo longe demais", "NOT_READY": "ainda não"}
+	"ABILITY_NOT_KNOWN": "habilidade não aprendida", "NO_TARGET": "sem alvo", "INVALID_TARGET": "alvo inválido", "OUT_OF_RANGE": "alvo longe demais", "NOT_READY": "ainda não",
+	"ITEM_NOT_IN_INVENTORY": "o item não está no inventário", "WRONG_SLOT": "lugar incompatível", "SLOT_EMPTY": "nada equipado ali", "INVENTORY_FULL": "inventário cheio",
+	"INVALID_QUANTITY": "quantidade inválida", "INVALID_SPACE": "espaço inválido", "SPACE_OCCUPIED": "espaço ocupado", "STACK_FULL": "pilha cheia",
+	"NOT_CONSUMABLE": "não é consumível", "NO_EFFECT": "não faria efeito agora", "ENTITY_DEFEATED": "derrotado"}
 const FAIL_NAMES := {"range": "fora do alcance", "sight": "sem visão", "defeated": "alvo caído", "respawned": "alvo ressurgido",
 	"energy": "sem energia", "cooldown": "em recarga", "level": "nível insuficiente", "learning": "não aprendida"}
 const BAR_KEYS := 7
@@ -78,13 +82,23 @@ var ability_bar: Control
 var fx: RefCounted
 var ability_stats := {"windup": 0, "impact": 0, "miss": 0, "cancelled": 0, "affected": 0, "faded": 0, "pressed": 0, "late_max": 0.0}
 
+# LOTE-048-A (EXPERIMENTAL): inventário e equipamentos. O painel só desenha o estado e pede; é trocável.
+
+var panel_script: Script = preload("res://inventory_panel.gd")
+var stocked := false               # o cenário tem itens por instância (0.8.0)
+var goods := {}                    # id -> definição do item
+var places: Array = []             # os lugares de equipamento do catálogo
+var inventory_panel: Control
+var inventory_key: Key = KEY_I
+var item_stats := {"equipped": 0, "unequipped": 0, "used": 0, "moved": 0, "merged": 0, "divided": 0}
+
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
 var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-abilities-scenario.json"
+	default_scenario = "res://region-items-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -97,9 +111,15 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	gifted = bridge.version == "0.7.0"
+	stocked = bridge.version == "0.8.0"
+	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if gifted:   # LOTE-047-B: save próprio; F7 migra o "combat"
+	if stocked:   # LOTE-048-A: save próprio; F7 migra o "abilities"
+		if not options.has("slot"):
+			slot = "items"
+		if not options.has("legacy-slot"):
+			legacy_slot = "abilities"
+	elif gifted:   # LOTE-047-B: save próprio; F7 migra o "combat"
 		if not options.has("slot"):
 			slot = "abilities"
 		if not options.has("legacy-slot"):
@@ -116,6 +136,7 @@ func _ready() -> void:
 	super()
 	ranged_key = OS.find_keycode_from_string(str(_cfg("keys", "ranged", "Q")))
 	cancel_key = OS.find_keycode_from_string(str(_cfg("keys", "cancel", "X")))
+	inventory_key = OS.find_keycode_from_string(str(_cfg("keys", "inventory", "I")))
 
 # --- Ordens de ataque (LOTE-047-A) ---
 
@@ -162,7 +183,87 @@ func _heading() -> int:
 		latched = Vector2i.ZERO
 	return super()
 
+# --- Itens (LOTE-048-A) ---
+
+func _toggle_panel() -> void:
+	inventory_panel.visible = not inventory_panel.visible
+	if inventory_panel.visible:
+		inventory_panel.refresh(entity(hero_id), _now())
+
+# F, G e C continuam valendo, agora por instância: o primeiro equipamento que cabe num lugar livre, tirar a arma, o primeiro consumível.
+func _item_key(key: Key) -> bool:
+	var held_items: Array = entity(hero_id)["inventory"]["items"]
+	if key == KEY_G:
+		for item in held_items:
+			if item["slot"] != null and goods[item["item"]]["category"] == "weapon":
+				return command("unequip", {"slot": item["slot"]})
+		return command("unequip", {"slot": "weapon"})   # nada ali: quem diz é o Core
+	for item in held_items:
+		var type: Dictionary = goods[item["item"]]
+		if item["slot"] != null:
+			continue
+		if key == KEY_C and type["category"] == "consumable":
+			return command("use", {"uid": item["uid"]})
+		if key == KEY_F and type["fits"] != null and int(type["level"]) <= int(entity(hero_id)["level"]):
+			for place in places:
+				if place["accepts"] == type["fits"] and not held_items.any(func(i): return i["slot"] == place["id"]):
+					return command("equip", {"uid": item["uid"], "slot": place["id"]})
+	_note("nada para %s" % ("consumir" if key == KEY_C else "equipar"))
+	return false
+
+func _install_items(catalog: Dictionary) -> void:
+	places = catalog["slots"]
+	for key in bars:   # os nomes dos itens alargam a coluna do HUD; as barras ficam do mesmo tamanho
+		bars[key]["bar"].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	for entry in catalog["entries"]:
+		goods[entry["id"]] = entry
+	if ability_bar.has_method("also"):
+		ability_bar.also(catalog["entries"])
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	inventory_panel = panel_script.new()
+	inventory_panel.setup(catalog, _read_json(ProjectSettings.globalize_path("res://item-looks.json")).get("icons", {}))
+	inventory_panel.ordered.connect(func(type: String, extra: Dictionary) -> void: command(type, extra))
+	inventory_panel.closed.connect(func() -> void: inventory_panel.visible = false)
+	inventory_panel.visible = false
+	layer.add_child(inventory_panel)
+	inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 10)
+	inventory_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+
+func _item_event(event: Dictionary) -> void:
+	var kind: String = event["type"].trim_prefix("item")
+	item_stats[kind] += 1
+	var name_of: String = goods[event["item"]]["name"]
+	var text: String = {"equipped": "equipou %s", "unequipped": "guardou %s", "used": "usou %s", "moved": "moveu %s", "merged": "juntou %s", "divided": "dividiu %s"}[kind] % name_of
+	if kind == "used":
+		var view: Dictionary = views[event["entity"]]
+		fx.play(goods[event["item"]]["visual"], view["node"].position, view["node"].position, 0.0, true)
+	if kind in ["equipped", "unequipped", "used"]:
+		_note("%s %s" % [event["entity"], text])
+	if event["entity"] == hero_id:
+		inventory_panel.say(text.left(1).to_upper() + text.substr(1), true)
+
+# A habilidade ou o item de onde vem um efeito.
+func _source(id: String) -> Dictionary:
+	return gifts[id] if gifts.has(id) else goods[id]
+
+func _gear_names(hero: Dictionary) -> Array[String]:
+	if not stocked:
+		return super(hero)
+	var gear: Array[String] = []
+	for item in hero["inventory"]["items"]:
+		if item["slot"] != null:
+			gear.append(goods[item["item"]]["name"])
+	return gear
+
 func _unhandled_input(event: InputEvent) -> void:
+	if stocked and inventory_panel != null and event is InputEventKey and event.pressed and not event.echo and not broken and not paused:
+		if event.keycode == inventory_key or (event.keycode == KEY_ESCAPE and inventory_panel.visible):
+			_toggle_panel()
+			return
+		if event.keycode in [KEY_F, KEY_G, KEY_C]:
+			_item_key(event.keycode)
+			return
 	if combat and event is InputEventKey and event.pressed and not event.echo and not broken and not views.is_empty() and not paused:
 		if event.keycode == ranged_key:
 			command("attack", {"attack": attack_of("ranged")})
@@ -184,6 +285,8 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 			profiles[profile["id"]] = profile
 		if gifted and gifts.is_empty() and reply["state"].has("abilities"):
 			_install_abilities(reply["state"]["abilities"])
+		if stocked and goods.is_empty() and reply["state"].has("items"):
+			_install_items(reply["state"]["items"])
 		predictor.goal = _order_goal(reply["state"])
 		if tag != "advance":
 			latched = Vector2i.ZERO
@@ -260,7 +363,7 @@ func _gesture(entry: Dictionary) -> Dictionary:
 
 # Eventos das habilidades (LOTE-047-B): o desenho do impacto sai no quadro em que o Core o informou, nunca antes.
 func _ability_event(event: Dictionary) -> void:
-	var entry: Dictionary = gifts[event["ability"]]
+	var entry: Dictionary = _source(event["ability"])
 	match event["type"]:
 		"invoked":
 			ability_stats[event["stage"]] += 1
@@ -297,7 +400,7 @@ func _draw_abilities() -> void:
 		var view: Dictionary = views[e["id"]]
 		var active := {}
 		for effect in e["effects"]:
-			active[effect["ability"]] = gifts[effect["ability"]]["visual"]
+			active[effect["ability"]] = _source(effect["ability"])["visual"]
 		fx.auras(view, active)
 		var fighter: Dictionary = e["fighter"]
 		if fighter["stage"] == "windup" and fighter["ability"] != null:
@@ -355,6 +458,8 @@ func _lunge(from: String, to: String) -> void:
 
 func _update_hud() -> void:
 	super()
+	if inventory_panel != null and inventory_panel.visible and not entity(hero_id).is_empty():
+		inventory_panel.refresh(entity(hero_id), _now())
 	var fighter: Variant = entity(hero_id).get("fighter")
 	if fighter is Dictionary:
 		if fighter["stage"] != "none" and fighter.get("ability") != null:
@@ -366,9 +471,11 @@ func _update_hud() -> void:
 # No Vale o save que o F7 converte não é o da grade: o texto herdado diz só "anterior".
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
-	if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", "")) in ["0.6.0", "0.7.0"]:
-		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) == "0.7.0":
+	if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", "")) in ["0.6.0", "0.7.0", "0.8.0"]:
+		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
+		if String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario)))["version"]) == "0.8.0":
+			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
 	return text
@@ -376,6 +483,8 @@ func _help_text() -> String:
 func _note(text: String) -> void:
 	if gifted and text.begins_with("recusado: "):
 		text = "recusado: " + CODE_NAMES.get(text.trim_prefix("recusado: "), text.trim_prefix("recusado: "))
+	if inventory_panel != null and (text.begins_with("recusado: ") or text.begins_with("Core ") or text.begins_with("nada para ")):
+		inventory_panel.say(text.left(1).to_upper() + text.substr(1), false)
 	super(text.replace("save da grade", "save anterior"))
 
 # O céu, a luz e o piso vêm do tema, depois que o terreno chega (ver _build_terrain).
@@ -577,10 +686,12 @@ func _event(event: Dictionary) -> void:
 			_combat_event(event)
 		"invoked", "affected", "faded":
 			_ability_event(event)
+		"itemequipped", "itemunequipped", "itemused", "itemmoved", "itemmerged", "itemdivided":
+			_item_event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])
 			var target: Variant = views.get(event["target"])
-			if combat and event["skill"] != null and not gifts.has(event["skill"]) and attacker != null:   # habilidade: imediata no Core, só um gesto aqui
+			if combat and event["skill"] != null and not gifts.has(event["skill"]) and not goods.has(event["skill"]) and attacker != null:   # habilidade: imediata no Core, só um gesto aqui
 				attacker["cast_u"] = 0.3
 				attacker["swing_style"] = "melee" if attacker["goal"].distance_to(target["goal"]) < 2.5 else "ranged"
 			if not combat and attacker != null and attacker.has("creature") and attacker.get("model") != null:

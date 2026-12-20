@@ -211,7 +211,7 @@ public static class SaveCodec
     internal static Combatant ReadEntity(Rules rules, Combatant initial, HashSet<string> ids, JsonElement item, string path, string[]? place = null)
     {
         Require(item, path, ["id", "kind", .. place ?? ["x", "y"], "alive", "level", "experience", "reward", "health", "maxHealth", "energy",
-            "maxEnergy", "attack", "defense", "base", "attributes", "target", "equipment", "inventory", "skills"]);
+            "maxEnergy", "attack", "defense", "base", "attributes", "target", .. rules.Wares is null ? new[] { "equipment" } : [], "inventory", "skills"]);
 
         // Identidade, atributos base, habilidades e recompensa nunca mudam durante a simulação.
         Check(Id(item.GetProperty("id"), $"{path}/id") == initial.Id, "entity id");
@@ -224,10 +224,20 @@ public static class SaveCodec
         var level = Big(item, "level", path);
         Check(experience >= initial.Experience && level == rules.Formulas.LevelFor(experience), "level does not match experience");
 
-        var worn = item.GetProperty("equipment");
-        Require(worn, $"{path}/equipment", "weapon", "armor", "accessory");
-        var inventory = Strings(item, "inventory", path, Battle.MaxInventory);
-        Check(inventory.All(rules.Items.ContainsKey), "unknown item");
+        // No 0.8.0 (LOTE-048-A) as instâncias já vieram lidas em initial, por quem chama.
+        var (equipment, inventory) = (initial.Equipment, initial.Inventory);
+        if (rules.Wares is null)
+        {
+            var worn = item.GetProperty("equipment");
+            Require(worn, $"{path}/equipment", "weapon", "armor", "accessory");
+            inventory = Strings(item, "inventory", path, Battle.MaxInventory);
+            Check(inventory.All(rules.Items.ContainsKey), "unknown item");
+            equipment = new Equipment(
+                Worn(rules, worn, "weapon", Slot.Weapon),
+                Worn(rules, worn, "armor", Slot.Armor),
+                Worn(rules, worn, "accessory", Slot.Accessory));
+        }
+
         var target = Optional(item.GetProperty("target"));
         Check(target is null || (ids.Contains(target) && target != initial.Id), "target");
 
@@ -238,10 +248,7 @@ public static class SaveCodec
             Experience = experience,
             Level = level,
             Target = target,
-            Equipment = new Equipment(
-                Worn(rules, worn, "weapon", Slot.Weapon),
-                Worn(rules, worn, "armor", Slot.Armor),
-                Worn(rules, worn, "accessory", Slot.Accessory)),
+            Equipment = equipment,
             Inventory = inventory,
         };
 

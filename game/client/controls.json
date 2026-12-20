@@ -19,6 +19,7 @@
   "keys": {
     "jump": "E",
     "ranged": "Q",
-    "cancel": "X"
+    "cancel": "X",
+    "inventory": "I"
   }
 }

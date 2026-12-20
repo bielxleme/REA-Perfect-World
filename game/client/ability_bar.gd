@@ -5,6 +5,7 @@ extends VBoxContainer
 # Contrato (qualquer outra barra pode substituir esta; ver region.gd `bar_script`):
 #   signal chosen(ability: String)                        clique num botão
 #   setup(list: Array) -> void                            entradas do catálogo, na ordem das teclas
+#   also(list: Array) -> void                             outras origens de efeitos (itens), só para os nomes; opcional
 #   refresh(hero, target, tick: float) -> void            personagem, alvo (ou {}) e o tick desenhado
 
 signal chosen(ability: String)
@@ -45,6 +46,10 @@ func setup(list: Array) -> void:
 		entries[entry["id"]] = entry
 		order.append(entry["id"])
 		slots[entry["id"]] = _slot(entry, order.size())
+
+func also(list: Array) -> void:
+	for entry in list:
+		entries[entry["id"]] = entry
 
 func _label(size_px: int, color: Color) -> Label:
 	var label := Label.new()

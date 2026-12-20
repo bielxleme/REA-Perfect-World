@@ -113,6 +113,12 @@ public static class ResultCodecV2
         RpgError.UnknownAbility => "UNKNOWN_ABILITY", // só no contrato 0.7.0
         RpgError.AbilityNotKnown => "ABILITY_NOT_KNOWN", // só no contrato 0.7.0
         RpgError.OnCooldown => "ON_COOLDOWN", // só no contrato 0.7.0
+        RpgError.InvalidQuantity => "INVALID_QUANTITY", // só no contrato 0.8.0, como os cinco seguintes
+        RpgError.InvalidSpace => "INVALID_SPACE",
+        RpgError.SpaceOccupied => "SPACE_OCCUPIED",
+        RpgError.StackFull => "STACK_FULL",
+        RpgError.NotConsumable => "NOT_CONSUMABLE",
+        RpgError.NoEffect => "NO_EFFECT",
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -178,14 +184,102 @@ public static class ResultCodecV2
         AttributesObject(writer, "base", c.Base);
         AttributesObject(writer, "attributes", d.Attributes);
         OptionalString(writer, "target", c.Target);
-        writer.WriteStartObject("equipment");
-        OptionalString(writer, "weapon", c.Equipment.Weapon);
-        OptionalString(writer, "armor", c.Equipment.Armor);
-        OptionalString(writer, "accessory", c.Equipment.Accessory);
-        writer.WriteEndObject();
-        Strings(writer, "inventory", c.Inventory);
+        if (c.Belongings is { } belongings)
+        {
+            Inventory(writer, belongings);
+        }
+        else
+        {
+            writer.WriteStartObject("equipment");
+            OptionalString(writer, "weapon", c.Equipment.Weapon);
+            OptionalString(writer, "armor", c.Equipment.Armor);
+            OptionalString(writer, "accessory", c.Equipment.Accessory);
+            writer.WriteEndObject();
+            Strings(writer, "inventory", c.Inventory);
+        }
+
         Strings(writer, "skills", c.Skills);
         writer.WriteEndObject();
+    }
+
+    /// <summary>LOTE-048-A: as instâncias de uma entidade no 0.8.0, guardadas (<c>space</c>) e equipadas (<c>slot</c>).</summary>
+    public static void Inventory(Utf8JsonWriter writer, Inventory inventory)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(inventory);
+        writer.WriteStartObject("inventory");
+        writer.WriteNumber("capacity", inventory.Capacity);
+        writer.WriteNumber("minted", inventory.Minted);
+        writer.WriteNumber("readyAt", inventory.ReadyAt);
+        writer.WriteStartArray("items");
+        foreach (var (instance, place) in inventory.Holdings)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("uid", instance.Uid);
+            writer.WriteString("item", instance.Item);
+            writer.WriteNumber("quantity", instance.Quantity);
+            OptionalString(writer, "slot", place.Slot);
+            if (place.Slot is null)
+            {
+                writer.WriteNumber("space", place.Space);
+            }
+            else
+            {
+                writer.WriteNull("space");
+            }
+
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+    }
+
+    /// <summary>Os campos próprios de um evento de item (LOTE-048-A); falso se o evento é outro.</summary>
+    public static bool ItemFields(Utf8JsonWriter writer, RpgEvent item)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        void Named(string uid, string id)
+        {
+            writer.WriteString("uid", uid);
+            writer.WriteString("item", id);
+        }
+
+        switch (item)
+        {
+            case ItemEquipped e:
+                Named(e.Uid, e.ItemId);
+                writer.WriteString("slot", e.SlotId);
+                return true;
+            case ItemUnequipped e:
+                Named(e.Uid, e.ItemId);
+                writer.WriteString("slot", e.SlotId);
+                writer.WriteNumber("space", e.Space);
+                return true;
+            case ItemUsed e:
+                Named(e.Uid, e.ItemId);
+                writer.WriteNumber("quantity", e.Quantity);
+                writer.WriteNumber("health", e.Health);
+                writer.WriteNumber("energy", e.Energy);
+                return true;
+            case ItemMoved e:
+                Named(e.Uid, e.ItemId);
+                writer.WriteNumber("space", e.Space);
+                return true;
+            case ItemMerged e:
+                Named(e.Uid, e.ItemId);
+                writer.WriteString("into", e.Into);
+                writer.WriteNumber("quantity", e.Quantity);
+                return true;
+            case ItemDivided e:
+                Named(e.Uid, e.ItemId);
+                writer.WriteString("from", e.From);
+                writer.WriteNumber("quantity", e.Quantity);
+                writer.WriteNumber("space", e.Space);
+                return true;
+            default:
+                return false;
+        }
     }
 
     internal static void Event(Utf8JsonWriter writer, RpgEvent item)
@@ -288,6 +382,10 @@ public static class ResultCodecV2
                 writer.WriteString("item", e.ItemId);
                 writer.WriteNumber("health", e.Health);
                 writer.WriteNumber("energy", e.Energy);
+                break;
+            case ItemEquipped or ItemUnequipped or ItemUsed or ItemMoved or ItemMerged or ItemDivided:
+                Head(writer, item.GetType().Name.Replace("Item", "item-", StringComparison.Ordinal).ToLowerInvariant(), item);
+                ItemFields(writer, item);
                 break;
             default:
                 throw new ArgumentException($"unsupported event {item.GetType().Name}", nameof(item));

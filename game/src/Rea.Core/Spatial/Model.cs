@@ -96,4 +96,6 @@ public sealed record SpatialScenario(
     IReadOnlyList<AttackProfile>? Attacks = null,
     IReadOnlyList<IReadOnlyList<string>>? Armed = null,
     AbilityCatalog? Abilities = null,
-    IReadOnlyList<IReadOnlyList<string>>? Learned = null);
+    IReadOnlyList<IReadOnlyList<string>>? Learned = null,
+    ItemCatalog? Items = null,
+    IReadOnlyList<InventorySpec>? Stored = null);

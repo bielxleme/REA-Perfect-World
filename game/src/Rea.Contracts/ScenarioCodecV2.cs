@@ -71,7 +71,7 @@ public static class ScenarioCodecV2
     }
 
     /// <summary>A parte comum às versões 0.2.0 e 0.3.0: tudo menos a versão e os comandos.</summary>
-    internal static RpgScenario ReadCatalog(JsonElement root, Func<JsonElement, string, CombatantSpec> readEntity)
+    internal static RpgScenario ReadCatalog(JsonElement root, Func<JsonElement, string, CombatantSpec> readEntity, bool plainItems = true)
     {
         Const(root, "contract", ScenarioCodec.Contract);
         if (root.GetProperty("synthetic").ValueKind != JsonValueKind.True)
@@ -94,7 +94,7 @@ public static class ScenarioCodecV2
                 Name(rules.GetProperty("formulas"), "/rules/formulas"),
                 SemVer(rules.GetProperty("version"), "/rules/version")),
             ListOf(root, "skills", "", 0, Battle.MaxSkills, ReadSkill),
-            ListOf(root, "items", "", 0, Battle.MaxItems, ReadItem),
+            plainItems ? ListOf(root, "items", "", 0, Battle.MaxItems, ReadItem) : [],
             ListOf(root, "entities", "", 1, Battle.MaxEntities, readEntity),
             []);
     }
@@ -128,10 +128,12 @@ public static class ScenarioCodecV2
 
     /// <summary>
     /// <paramref name="unit"/> é quantas unidades tem uma célula (1 na grade); as coordenadas viram células.
-    /// <paramref name="extra"/> são campos próprios de outra versão, lidos por quem chama.
+    /// <paramref name="extra"/> são campos próprios de outra versão, lidos por quem chama. Sem <paramref name="plainItems"/>
+    /// (0.8.0), o inventário também é lido por quem chama.
     /// </summary>
-    internal static CombatantSpec ReadEntity(JsonElement item, string path, long unit, params string[] extra)
+    internal static CombatantSpec ReadEntity(JsonElement item, string path, long unit, string[]? extra = null, bool plainItems = true)
     {
+        extra ??= [];
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("kind", out var kindValue))
         {
             throw Invalid($"{path}/kind");
@@ -159,7 +161,7 @@ public static class ScenarioCodecV2
             Natural(item.GetProperty("experience"), $"{path}/experience"),
             new Attributes(Attribute("strength"), Attribute("vitality"), Attribute("agility"), Attribute("intellect")),
             ListOf(item, "skills", path, 0, Battle.MaxKnownSkills, Id),
-            ListOf(item, "inventory", path, 0, Battle.MaxInventory, Id),
+            plainItems ? ListOf(item, "inventory", path, 0, Battle.MaxInventory, Id) : [],
             kind == Kind.Creature ? Natural(item.GetProperty("reward"), $"{path}/reward") : BigInteger.Zero);
     }
 

@@ -34,7 +34,7 @@ class Casting(Fighting):
         super().__init__(scenario, bodies, alive, random, every("mind"), every("target"), every("fighter"))
         self.events = Notes()
         self.catalog = {a["id"]: a for a in scenario["abilities"]["entries"]}
-        self.items = {i["id"]: i for i in scenario["items"]}
+        self.items = self.definitions(scenario)
         self.skills = {s["id"]: s for s in scenario["skills"]}
         self.sheet = {}
         for e in scenario["entities"]:
@@ -42,10 +42,21 @@ class Casting(Fighting):
             self.sheet[e["id"]] = sheet = {
                 "base": e["attributes"], "reward": int(e.get("reward", "0")), "experience": int((old or e)["experience"]),
                 "learned": list((old or e)["abilities"]), "effects": [dict(x) for x in old["effects"]] if old else [],
-                "worn": dict(old["equipment"]) if old else {"weapon": None, "armor": None, "accessory": None},
-                "inventory": list((old or e)["inventory"]), "health": old and old["health"], "energy": old and old["energy"]}
+                **self.carried(e, old), "health": old and old["health"], "energy": old and old["energy"]}
             if not old:
                 self.fill(sheet)
+
+    def definitions(self, scenario):
+        return {i["id"]: i for i in scenario["items"]}
+
+    def carried(self, entity, old):
+        return {"worn": dict(old["equipment"]) if old else {"weapon": None, "armor": None, "accessory": None}, "inventory": list((old or entity)["inventory"])}
+
+    def bonuses(self, sheet):
+        return [self.items[i]["effects"] for i in sheet["worn"].values() if i]
+
+    def shown(self, sheet):
+        return {"equipment": sheet["worn"], "inventory": sheet["inventory"]}
 
     def blank(self, life=0, order=None, old=None):
         return dict(fresh_fighter(life, order), ability=None, cooldowns=old["cooldowns"] if old else [])
@@ -60,7 +71,7 @@ class Casting(Fighting):
     # --- fórmulas ---
 
     def stats(self, sheet):
-        worn = [self.items[i]["effects"] for i in sheet["worn"].values() if i]
+        worn = self.bonuses(sheet)
         a = {key: sheet["base"][key] + sum(e.get(key, 0) for e in worn) for key in ATTRIBUTES}
         level = contracts.basic_level(sheet["experience"])
         values = {"attack": 2 * a["strength"] + a["agility"] + level - 1 + sum(e.get("attack", 0) for e in worn),
@@ -359,7 +370,7 @@ class Casting(Fighting):
             sheet, stats = self.sheet[name], self.stats(self.sheet[name])
             mine = {"mind": self.minds[name], "target": self.targets[name], "alive": name in self.alive, "fighter": self.fighters[name],
                     "health": sheet["health"], "energy": sheet["energy"], "experience": str(sheet["experience"]), "abilities": sheet["learned"],
-                    "effects": sheet["effects"], "equipment": sheet["worn"], "inventory": sheet["inventory"], "attack": stats["attack"],
+                    "effects": sheet["effects"], **self.shown(sheet), "attack": stats["attack"],
                     "defense": stats["defense"], "maxHealth": stats["maxHealth"], "maxEnergy": stats["maxEnergy"], "level": str(stats["level"])}
             problems += [f"{name}: {key} {entity[key]} differs from the independent replay {value}" for key, value in mine.items() if entity[key] != value]
         if list(self.events) != events:

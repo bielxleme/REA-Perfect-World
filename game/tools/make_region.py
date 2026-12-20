@@ -550,6 +550,52 @@ def casting(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+def item(name, label, description, category, subcategory, level=1, stack=1, bonus=None, effects=(), attack=None):
+    """Uma definição de item (LOTE-048-A). O tipo de lugar é a própria categoria; a referência visual é o id, sem modelo ainda."""
+    worn = category in ("weapon", "armor", "accessory")
+    return {"id": name, "name": label, "description": description, "category": category, "subcategory": subcategory, "level": level,
+            "fits": category if worn else None, "stack": stack, "bonus": bonus or {}, "effects": list(effects), "attack": attack, "visual": name}
+
+
+# LOTE-048-A (EXPERIMENTAL). Os quatro primeiros são os itens do 0.7.0, com os mesmos números; os outros completam a demonstração:
+# arma para substituir, requisito ainda não cumprido, consumível com efeito temporário e material.
+ITEM_INTERVAL, CAPACITY = 30, 20
+ITEM_SLOTS = [("weapon", "Arma", "weapon"), ("armor", "Armadura", "armor"), ("accessory-1", "Acessório 1", "accessory"), ("accessory-2", "Acessório 2", "accessory")]
+ITEMS = [
+    item("short-blade", "Lâmina Curta", "Leve e direta, boa para começar.", "weapon", "sword", bonus={"attack": 6, "strength": 1}, attack="sword"),
+    item("padded-vest", "Colete Acolchoado", "Amortece pancadas.", "armor", "chest", bonus={"defense": 4, "vitality": 2}),
+    item("lucky-charm", "Amuleto da Sorte", "Deixa quem usa mais ágil e atento.", "accessory", "charm", level=2, bonus={"agility": 2, "intellect": 2}),
+    item("tonic", "Tônico", "Recupera um pouco de vida e de energia.", "consumable", "potion", stack=10,
+         effects=[{"kind": "health", "amount": 40}, {"kind": "energy", "amount": 10}]),
+    item("training-staff", "Cajado de Treino", "Bate pouco, mas ajuda a concentrar energia.", "weapon", "staff", bonus={"attack": 3, "intellect": 3}),
+    item("long-blade", "Lâmina Longa", "Pesada: só para quem já tem prática.", "weapon", "sword", level=3, bonus={"attack": 12, "strength": 2}, attack="sword"),
+    item("fury-draught", "Poção de Fúria", "Aumenta o ataque por alguns segundos.", "consumable", "potion", stack=5,
+         effects=[{"kind": "buff", "stat": "attack", "power": 40, "duration": 300, "stacks": 1}]),
+    item("slime-gel", "Gel de Slime", "Material sem uso por enquanto.", "material", "residue", stack=20),
+]
+STOCK = [("short-blade", 1), ("padded-vest", 1), ("lucky-charm", 1), ("training-staff", 1), ("long-blade", 1), ("tonic", 6), ("tonic", 3), ("fury-draught", 3), ("slime-gel", 12)]
+
+
+def wares(table=ITEMS, interval=ITEM_INTERVAL):
+    """O bloco items do 0.8.0."""
+    return json.loads(json.dumps({"id": "valley", "version": "0.1.0", "interval": interval,
+                                  "slots": [{"id": name, "name": label, "accepts": kind} for name, label, kind in ITEM_SLOTS], "entries": table}))
+
+
+def stock(capacity=0, piles=()):
+    return {"capacity": capacity, "items": [{"item": name, "quantity": quantity} for name, quantity in piles]}
+
+
+def carrying(document):
+    """O cenário 0.8.0: o 0.7.0 com itens por instância. Só mudam o catálogo e os inventários iniciais, e a migração confere o resto."""
+    copy = json.loads(casting(document))
+    copy["version"] = "0.8.0"
+    copy["items"] = wares()
+    for e in copy["entities"]:
+        e["inventory"] = stock(CAPACITY, STOCK) if e["kind"] == "character" else stock()
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -568,7 +614,8 @@ def main():
         same = (CLIENT / "region-scenario.json").read_bytes() == scenario.encode() and (CLIENT / "region-art.json").read_bytes() == art.encode() \
             and (CLIENT / "region-behavior-scenario.json").read_bytes() == behaving(document).encode() \
             and (CLIENT / "region-combat-scenario.json").read_bytes() == fighting(document).encode() \
-            and (CLIENT / "region-abilities-scenario.json").read_bytes() == casting(document).encode()
+            and (CLIENT / "region-abilities-scenario.json").read_bytes() == casting(document).encode() \
+            and (CLIENT / "region-items-scenario.json").read_bytes() == carrying(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -577,6 +624,7 @@ def main():
     (CLIENT / "region-art.json").write_text(art, encoding="utf-8", newline="\n")
     (CLIENT / "region-behavior-scenario.json").write_text(behaving(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-abilities-scenario.json").write_text(casting(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-items-scenario.json").write_text(carrying(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

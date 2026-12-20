@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.71-lot048a — Itens, inventário, equipamentos e consumíveis
+
+- Core: itens por configuração num catálogo versionado (`items`), com definição, instância, dono, localização e aparência separados; identidades determinísticas; inventário por espaços com pilhas (mover, juntar, dividir); lugares de equipamento configuráveis; bônus somados do que está equipado, sem acumulação; consumíveis com os efeitos do 047-B, gastos só depois de aplicados; recusas sem mudança de estado; fórmulas de combate e progressão inalteradas; parâmetros `EXPERIMENTAL`;
+- contratos novos: cenário, resultado e protocolo `0.8.0`, save `0.7.0`; migração explícita `0.6.0` → `0.7.0` com cópia de segurança, levando todos os itens ou recusando inteira; versões anteriores preservadas;
+- Vale: oito itens de demonstração e inventário inicial de teste (`region-items-scenario.json`, padrão de `region.tscn`); painel de inventário e equipamentos na tecla `I`, substituível;
+- validação: testes do Core e de saves, `test_items.py`, replay independente em Python e suíte Godot `items`; GOV-005: nada baixado ou instalado; estado `LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. [Registro](history/LOT-048-A-CONSOLIDATION.md).
+
 ## v0.1.70-lot047b — Sistema de habilidades
 
 - Core: habilidades definidas por configuração num catálogo versionado (`abilities`), com efeitos de tipos conhecidos (dano, cura, buff, debuff e dano periódico), em alvo ou em área; preparação, impacto e recuperação do 047-A; nível, aprendizado, energia, recarga, alvo, alcance e linha de visão conferidos no pedido e de novo no impacto; custo e recarga cobrados uma única vez, só no impacto; renovação e acumulação limitadas; fórmulas de combate e progressão inalteradas; parâmetros `EXPERIMENTAL`;

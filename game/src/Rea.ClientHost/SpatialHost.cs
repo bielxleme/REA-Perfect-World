@@ -14,7 +14,7 @@ internal sealed class SpatialHost
 {
     /// <summary>
     /// "0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B); "0.5.0" com comportamento
-    /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B).
+    /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A).
     /// </summary>
     public string Version { get; }
 
@@ -49,7 +49,7 @@ internal sealed class SpatialHost
             switch (name)
             {
                 case "advance":
-                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null)), false);
+                    return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -230,7 +230,8 @@ internal sealed class SpatialHost
         if ((_session.Rules.Physics is not null && loaded.Session.Rules.Physics is null)
             || (_session.Rules.Autonomy is not null && loaded.Session.Rules.Autonomy is null)
             || (_session.Rules.Armory is not null && loaded.Session.Rules.Armory is null)
-            || (_session.Rules.Repertoire is not null && loaded.Session.Rules.Repertoire is null))
+            || (_session.Rules.Repertoire is not null && loaded.Session.Rules.Repertoire is null)
+            || (_session.Rules.Combat.Wares is not null && loaded.Session.Rules.Combat.Wares is null))
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -252,7 +253,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Repertoire is not null ? store.MigrateToAbilities(from, slot, _scenario)
+            var terrain = _session.Rules.Combat.Wares is not null ? store.MigrateToItems(from, slot, _scenario)
+                : _session.Rules.Repertoire is not null ? store.MigrateToAbilities(from, slot, _scenario)
                 : _session.Rules.Armory is not null ? store.MigrateToCombat(from, slot, _scenario)
                 : _session.Rules.Autonomy is not null ? store.MigrateToBehaviour(from, slot, _scenario)
                 : store.MigrateToTerrain(from, slot, _scenario);
@@ -328,6 +330,13 @@ internal sealed class SpatialHost
             // O catálogo de habilidades, para a barra e os efeitos visuais; quem decide o uso é o Core.
             writer.WritePropertyName("abilities");
             writer.WriteRawValue(_definition["abilities"]!["entries"]!.ToJsonString());
+        }
+
+        if (full && rules.Combat.Wares is not null)
+        {
+            // Lugares de equipamento e definições, para o painel; quem decide cada operação é o Core.
+            writer.WritePropertyName("items");
+            writer.WriteRawValue(_definition["items"]!.ToJsonString());
         }
 
         writer.WriteStartArray("entities");

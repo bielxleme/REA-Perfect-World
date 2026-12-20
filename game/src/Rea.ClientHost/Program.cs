@@ -584,6 +584,18 @@ internal sealed class Session
         }
 
         writer.WriteEndArray();
+        if (c.Belongings is { } belongings)
+        {
+            // LOTE-048-A: as instâncias e os valores já calculados pelo Core, para o painel.
+            ResultCodecV2.Inventory(writer, belongings);
+            writer.WriteString("attack", Text(derived.Attack));
+            writer.WriteString("defense", Text(derived.Defense));
+            Attributes("base", c.Base);
+            Attributes("attributes", derived.Attributes);
+            writer.WriteEndObject();
+            return;
+        }
+
         writer.WriteStartArray("inventory");
         foreach (var item in c.Inventory)
         {
@@ -598,6 +610,16 @@ internal sealed class Session
         writer.WriteString("armor", c.Equipment.Armor);
         writer.WriteString("accessory", c.Equipment.Accessory);
         writer.WriteEndObject();
+
+        void Attributes(string name, Attributes a)
+        {
+            writer.WriteStartObject(name);
+            writer.WriteString("strength", Text(a.Strength));
+            writer.WriteString("vitality", Text(a.Vitality));
+            writer.WriteString("agility", Text(a.Agility));
+            writer.WriteString("intellect", Text(a.Intellect));
+            writer.WriteEndObject();
+        }
     }
 
     internal static void Event(Utf8JsonWriter writer, RpgEvent e)
@@ -672,6 +694,9 @@ internal sealed class Session
                 break;
             case Used i:
                 writer.WriteString("item", i.ItemId);
+                break;
+            default:
+                ResultCodecV2.ItemFields(writer, e);
                 break;
         }
 

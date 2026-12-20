@@ -12,6 +12,12 @@ public enum EffectKind
     Buff,
     Debuff,
     Dot,
+
+    /// <summary>LOTE-048-A: restauração fixa de vida; só em itens consumíveis. Nenhuma habilidade a aceita.</summary>
+    Health,
+
+    /// <summary>LOTE-048-A: restauração fixa de energia; só em itens consumíveis.</summary>
+    Energy,
 }
 
 /// <summary>Valor derivado que um modificador altera, depois da fórmula e sem mudá-la.</summary>

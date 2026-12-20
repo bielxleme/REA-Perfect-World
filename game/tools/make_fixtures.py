@@ -98,6 +98,7 @@ def main():
     v5(add)
     v6(add)
     v7(add)
+    v8(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -572,6 +573,89 @@ def v7(add):
         ("v7-same-ability-while-casting", "NOT_READY", [at(0, "ability", ability="recovery"), at(5, "ability", ability="recovery")], lambda d: None),
     ):
         add(name, casting(edit, script, 30), code, "semantic")
+
+
+def carrying(edit=lambda d: None, commands=None, ticks=900):
+    """LOTE-048-A: o pátio do 0.7.0 com itens por instância. O herói começa com o inventário cheio; o companheiro, sem espaço nenhum."""
+    import make_region
+    table = json.loads(json.dumps(make_region.ITEMS))
+    for entry in table:
+        entry["attack"] = entry["attack"] and "slash"
+    # Combinação que o Vale não usa: cura percentual e fortalecimento acumulável no mesmo item.
+    table.append(make_region.item("field-ration", "Ração", "Cura e protege.", "consumable", "food", stack=4, effects=[
+        {"kind": "heal", "power": 150}, {"kind": "buff", "stat": "defense", "power": 20, "duration": 90, "stacks": 3}]))
+
+    def change(document):
+        document["version"] = "0.8.0"
+        document["items"] = make_region.wares(table)
+        for entity in document["entities"]:
+            entity["inventory"] = make_region.stock()
+        document["entities"][0]["inventory"] = make_region.stock(9, [
+            ("short-blade", 1), ("training-staff", 1), ("padded-vest", 1), ("lucky-charm", 1), ("tonic", 8), ("tonic", 4), ("fury-draught", 2), ("field-ration", 4), ("slime-gel", 5)])
+        document["entities"][1]["attributes"]["vitality"] = 6  # cai antes: o amuleto pede nível 2
+        document.update(ticks=ticks, commands=sorted(script, key=lambda c: c["tick"]))
+        edit(document)
+
+    script = commands if commands is not None else [
+        at(0, "equip", uid="hero:1", slot="weapon"), at(1, "move-item", uid="hero:6", space=4), at(1, "split-item", uid="hero:6", quantity=1, space=0),
+        at(5, "target", target="slime-a"), at(5, "ability", ability="energy-burst"), at(5, "attack", attack="slash"),
+        at(62, "equip", uid="hero:3", slot="armor"), at(61, "move-item", uid="hero:9", space=3), at(62, "split-item", uid="hero:9", quantity=2, space=2),
+        at(95, "use", uid="hero:10"), at(130, "use", uid="hero:7"), at(165, "equip", uid="hero:2", slot="weapon"), at(425, "ability", ability="weaken"),
+        at(240, "use", uid="hero:8"), at(275, "use", uid="hero:8"), at(300, "ability", ability="fortify"), at(321, "unequip", slot="armor"),
+        at(400, "target", target="slime-b"), at(401, "attack", attack="shot"), at(536, "use", uid="hero:7"), at(600, "ability", ability="lasting-wound"),
+        at(660, "equip", uid="hero:4", slot="accessory-2"), at(700, "cancel"), at(720, "use", uid="hero:5"), at(760, "unequip", slot="weapon")]
+    return casting(change)
+
+
+def v8(add):
+    add("items-fight", carrying())
+
+    def entry(index, **values):
+        return lambda d: d["items"]["entries"][index].update(values)
+
+    for name, edit in {
+        "v8-items-as-a-list": lambda d: d.update(items=[]),
+        "v8-catalog-version": lambda d: d["items"].update(version="0.2.0"),
+        "v8-weapon-that-stacks": entry(0, stack=2),
+        "v8-armor-without-a-place": entry(1, fits=None),
+        "v8-armor-with-an-attack": entry(1, attack="slash"),
+        "v8-consumable-without-effect": entry(3, effects=[]),
+        "v8-consumable-that-harms": entry(3, effects=[{"kind": "damage", "power": 10}]),
+        "v8-material-with-bonus": entry(7, bonus={"attack": 1}),
+        "v8-stack-zero": entry(3, stack=0),
+        "v8-inventory-as-a-list": lambda d: d["entities"][0].update(inventory=["tonic"]),
+        "v8-quantity-zero": lambda d: d["entities"][0]["inventory"]["items"][4].update(quantity=0),
+        "v8-equip-by-definition": lambda d: d["commands"].__setitem__(0, at(0, "equip", item="short-blade")),
+        "v8-bad-uid": lambda d: d["commands"][0].update(uid="hero:01"),
+    }.items():
+        add(name, carrying(edit), "SCHEMA", "schema")
+    for name, code, edit in (
+        ("v8-duplicate-item", "DUPLICATE_ITEM", entry(1, id="short-blade")),
+        ("v8-item-named-as-an-ability", "INVALID_DEFINITION", entry(7, id="fortify")),
+        ("v8-no-slot-accepts-it", "INVALID_DEFINITION", entry(1, fits="cape")),
+        ("v8-unknown-attack", "UNKNOWN_ATTACK", entry(0, attack="kick")),
+        ("v8-unknown-item", "UNKNOWN_ITEM", lambda d: d["entities"][0]["inventory"]["items"][0].update(item="crown")),
+        ("v8-pile-above-the-limit", "INVALID_QUANTITY", lambda d: d["entities"][0]["inventory"]["items"][4].update(quantity=11)),
+        ("v8-more-than-fits", "INVENTORY_FULL", lambda d: d["entities"][0]["inventory"].update(capacity=8)),
+    ):
+        add(name, carrying(edit), code, "semantic")
+    wear = at(0, "equip", uid="hero:1", slot="weapon")
+    for name, code, script in (
+        ("v8-item-of-another", "ITEM_NOT_IN_INVENTORY", [at(0, "use", entity="friend", uid="hero:5")]),
+        ("v8-wrong-slot", "WRONG_SLOT", [at(0, "equip", uid="hero:1", slot="armor")]),
+        ("v8-level-too-low", "LEVEL_TOO_LOW", [at(0, "equip", uid="hero:4", slot="accessory-1")]),
+        ("v8-equip-twice", "ITEM_NOT_IN_INVENTORY", [wear, at(40, "equip", uid="hero:1", slot="weapon")]),
+        ("v8-too-soon", "NOT_READY", [wear, at(10, "equip", uid="hero:3", slot="armor")]),
+        ("v8-nothing-worn", "SLOT_EMPTY", [at(0, "unequip", slot="weapon")]),
+        ("v8-no-room-to-unequip", "INVENTORY_FULL", [wear, at(1, "split-item", uid="hero:5", quantity=1, space=0), at(40, "unequip", slot="weapon")]),
+        ("v8-split-everything", "INVALID_QUANTITY", [wear, at(1, "split-item", uid="hero:5", quantity=8, space=0)]),
+        ("v8-split-over-another", "SPACE_OCCUPIED", [at(0, "split-item", uid="hero:5", quantity=1, space=1)]),
+        ("v8-space-outside", "INVALID_SPACE", [at(0, "move-item", uid="hero:5", space=9)]),
+        ("v8-full-pile", "STACK_FULL", [at(0, "move-item", uid="hero:6", space=4), at(1, "move-item", uid="hero:6", space=4)]),
+        ("v8-use-a-weapon", "NOT_CONSUMABLE", [at(0, "use", uid="hero:1")]),
+        ("v8-nothing-to-restore", "NO_EFFECT", [at(0, "use", uid="hero:5")]),
+    ):
+        add(name, carrying(commands=script, ticks=50), code, "semantic")
 
 
 def demo():

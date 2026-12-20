@@ -95,7 +95,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight"):  # contratos 0.1.0 a 0.7.0 (e a região do 045-C)
+        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight", "items-fight"):  # contratos 0.1.0 a 0.8.0 (e a região do 045-C)
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -106,7 +106,7 @@ def main():
                 raise SystemExit(f"CI failed: two processes gave different results for {scenario}")
             results += runs
         for name in ("leaves-world", "v2-not-enough-energy", "v3-attack-too-soon", "v4-jump-in-the-air", "v4-overlapping-entities",
-                     "v6-cast-through-a-wall", "v6-attack-not-known", "v7-on-cooldown", "v7-effect-with-code"):
+                     "v6-cast-through-a-wall", "v6-attack-not-known", "v7-on-cooldown", "v7-effect-with-code", "v8-no-room-to-unequip", "v8-level-too-low", "v8-more-than-fits"):
             out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
@@ -142,6 +142,10 @@ def main():
         abilities = temp / "abilities"
         step("abilities-end-to-end", [python, "-I", "-B", "tools/test_abilities.py", dotnet, abilities])
         results += [abilities / "abilities-result.json", abilities / "abilities-saves.db", abilities / "abilities-migration.db"]
+        # LOTE-048-A: itens por instância no Core (protocolo 0.8.0): inventário, equipamentos, consumíveis, saves, migração, carga.
+        items = temp / "items"
+        step("items-end-to-end", [python, "-I", "-B", "tools/test_items.py", dotnet, items])
+        results += [items / "items-result.json", items / "items-saves.db", items / "items-migration.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -186,10 +190,14 @@ def main():
                                   "--report", combat / "godot-combat.json", "--suite", "combat",
                                   "--scenario", GAME / "client" / "region-combat-scenario.json", "--saves", combat / "combat-gui.db"])
             results.append(combat / "combat-gui.db")
-            # O padrão da cena é o cenário 0.7.0 (LOTE-047-B); por isso os de cima são pedidos explicitamente.
             step("godot-abilities", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
-                                     "--report", abilities / "godot-abilities.json", "--suite", "abilities", "--saves", abilities / "abilities-gui.db"])
+                                     "--report", abilities / "godot-abilities.json", "--suite", "abilities",
+                                     "--scenario", GAME / "client" / "region-abilities-scenario.json", "--saves", abilities / "abilities-gui.db"])
             results.append(abilities / "abilities-gui.db")
+            # O padrão da cena é o cenário 0.8.0 (LOTE-048-A); por isso os de cima são pedidos explicitamente.
+            step("godot-items", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                 "--report", items / "godot-items.json", "--suite", "items", "--saves", items / "items-gui.db"])
+            results.append(items / "items-gui.db")
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

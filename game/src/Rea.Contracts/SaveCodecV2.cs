@@ -28,18 +28,21 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-047-B: save de uma sessão 0.7.0; guarda também o aprendido, as recargas, a conjuração pendente e os efeitos.</summary>
     public const string VersionAbilities = "0.6.0";
+
+    /// <summary>LOTE-048-A: save de uma sessão 0.8.0; guarda as instâncias de item, com identidade, quantidade e lugar.</summary>
+    public const string VersionItems = "0.7.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
     public static string? Declared(ReadOnlyMemory<byte> utf8) =>
-        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
+        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -132,9 +135,9 @@ public static class SaveCodecV2
         }
 
         var version = root.GetProperty("version").GetString();
-        if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities)
+        if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat} or {VersionAbilities})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities} or {VersionItems})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -158,7 +161,8 @@ public static class SaveCodecV2
         Require(saved, "/state", "tick", "random", "entities");
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
-            (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null));
+            (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
+                start.Rules.Combat.Wares is not null));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -174,7 +178,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -205,8 +209,11 @@ public static class SaveCodecV2
         {
             var path = $"/origin/entities/{i}";
             var entity = entities[i];
-            var known = repertoire is null ? initial.Combatants[i] : ReadGifts(repertoire, initial.Combatants, i, entity, tick, path);
+            var wares = start.Rules.Combat.Wares;
+            var known = repertoire is null ? initial.Combatants[i] : ReadGifts(repertoire, wares, initial.Combatants, i, entity, tick, path);
+            known = wares is null ? known : known with { Belongings = ReadInventory(wares, known, entity.GetProperty("inventory"), tick, $"{path}/inventory") };
             combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, known, ids, entity, path, fields));
+            Check(wares is null || combatants[i].Belongings!.Holdings.All(h => h.Place.Slot is null || wares.Types[h.Instance.Item].Level <= combatants[i].Level), "equipment level");
             minds?.Add(ReadMind(start.Rules.Autonomy!.Behaviours[i], combatants[i], entity.GetProperty("mind"), tick, $"{path}/mind"));
             long Value(string name, long minimum, long maximum) => Integer(entity.GetProperty(name), $"{path}/{name}", minimum, maximum);
             var speed = initial.Bodies[i].Speed;
@@ -324,7 +331,7 @@ public static class SaveCodecV2
     }
 
     /// <summary>O aprendido e os efeitos em vigor de uma origem (LOTE-047-B): só o que o catálogo permite, uma vez e em ordem.</summary>
-    private static Combatant ReadGifts(Repertoire repertoire, IReadOnlyList<Combatant> entities, int index, JsonElement item, long tick, string path)
+    private static Combatant ReadGifts(Repertoire repertoire, Wares? wares, IReadOnlyList<Combatant> entities, int index, JsonElement item, long tick, string path)
     {
         var learned = ListOf(item, "abilities", path, 0, Abilities.MaxLearned, Id);
         Check(learned.All(repertoire.Abilities.ContainsKey) && learned.Distinct(StringComparer.Ordinal).Count() == learned.Count, "learned abilities");
@@ -334,19 +341,57 @@ public static class SaveCodecV2
             Require(entry, at, "ability", "index", "source", "stacks", "attack", "next", "until");
             long Value(string name, long minimum, long maximum) => Integer(entry.GetProperty(name), $"{at}/{name}", minimum, maximum);
             var id = Id(entry.GetProperty("ability"), $"{at}/ability");
-            Check(repertoire.Abilities.ContainsKey(id), "effect ability");
-            var specs = repertoire.Abilities[id].Effects;
+            // Um efeito vem de uma habilidade ou, no 0.8.0, de um consumível; os dois catálogos não repetem ids.
+            var specs = repertoire.Abilities.TryGetValue(id, out var ability) ? ability.Effects
+                : wares is not null && wares.Types.TryGetValue(id, out var type) ? type.Effects : [];
+            Check(specs.Count > 0, "effect ability");
             var position = (int)Value("index", 0, specs.Count - 1);
             var order = string.CompareOrdinal(last.Ability, id);
             Check(specs[position].Lasting && (order < 0 || (order == 0 && last.Index < position)), "effect order");
             last = (id, position);
             var (spec, source) = (specs[position], Id(entry.GetProperty("source"), $"{at}/source"));
             Check(entities.Any(e => e.Id == source && (e.Kind != entities[index].Kind) == spec.Harmful), "effect source");
+            Check(ability is not null || source == entities[index].Id, "an item only affects its user");
             var dot = spec.Kind == EffectKind.Dot;
             return new ActiveEffect(id, position, spec, source, (int)Value("stacks", 1, spec.Stacks), Value("attack", 0, dot ? long.MaxValue : 0),
                 dot ? Value("next", tick, checked(tick + spec.Period)) : Value("next", 0, 0), Value("until", tick, checked(tick + spec.Duration)));
         });
         return entities[index] with { Abilities = learned, Effects = effects };
+    }
+
+    /// <summary>
+    /// As instâncias de uma origem (LOTE-048-A): do catálogo, cada uma com identidade própria já emitida, num lugar só seu que ela
+    /// pode ocupar, em quantidade válida e na ordem canônica.
+    /// </summary>
+    private static Inventory ReadInventory(Wares wares, Combatant owner, JsonElement item, long tick, string path)
+    {
+        Require(item, path, "capacity", "minted", "readyAt", "items");
+        var capacity = owner.Belongings!.Capacity;
+        Integer(item.GetProperty("capacity"), $"{path}/capacity", capacity, capacity);
+        var minted = Integer(item.GetProperty("minted"), $"{path}/minted", 0, 999_999_999_999_999_999);
+        var holdings = ListOf(item, "items", path, 0, Belongings.MaxCapacity + Belongings.MaxSlots, (entry, at) =>
+        {
+            Require(entry, at, "uid", "item", "quantity", "slot", "space");
+            var uid = ScenarioCodecV3.Uid(entry.GetProperty("uid"), $"{at}/uid");
+            var id = Id(entry.GetProperty("item"), $"{at}/item");
+            Check(wares.Types.ContainsKey(id), "unknown item");
+            var type = wares.Types[id];
+            Check(uid.StartsWith(owner.Id + ":", StringComparison.Ordinal) && long.Parse(uid.AsSpan(owner.Id.Length + 1), CultureInfo.InvariantCulture) <= minted, "item identity");
+            var quantity = (int)Integer(entry.GetProperty("quantity"), $"{at}/quantity", 1, type.Stack);
+            if (entry.GetProperty("slot").ValueKind == JsonValueKind.Null)
+            {
+                return new Holding(new ItemInstance(uid, id, quantity), ItemPlace.Bag((int)Integer(entry.GetProperty("space"), $"{at}/space", 0, capacity - 1)));
+            }
+
+            var slot = Id(entry.GetProperty("slot"), $"{at}/slot");
+            Check(entry.GetProperty("space").ValueKind == JsonValueKind.Null && wares.Slots.TryGetValue(slot, out var place) && place.Accepts == type.Fits, "equipment");
+            return new Holding(new ItemInstance(uid, id, quantity), ItemPlace.On(slot));
+        });
+        var inventory = new Inventory(capacity, minted, Integer(item.GetProperty("readyAt"), $"{path}/readyAt", 0, checked(tick + wares.Interval)), holdings);
+        Check(holdings.Select(h => h.Instance.Uid).Distinct(StringComparer.Ordinal).Count() == holdings.Count && holdings.Select(h => h.Place).Distinct().Count() == holdings.Count,
+            "duplicated item");
+        Check(inventory.Change([], []).Holdings.SequenceEqual(holdings), "item order");
+        return inventory;
     }
 
     /// <summary>Estado comportamental de uma origem, com os invariantes que ligam a ele a vida da entidade.</summary>

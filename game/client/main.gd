@@ -598,6 +598,14 @@ func hud_texts(hero: Dictionary) -> Dictionary:
 		"experience": "XP %s / %s" % [hero["experience"], hero["levelNext"]],
 	}
 
+# O que está equipado, para o texto do HUD.
+func _gear_names(hero: Dictionary) -> Array[String]:
+	var gear: Array[String] = []
+	for slot_name in ["weapon", "armor", "accessory"]:
+		if hero[slot_name] != null:
+			gear.append(hero[slot_name])
+	return gear
+
 func _update_hud() -> void:
 	var hero := entity(hero_id)
 	if hero.is_empty():
@@ -607,8 +615,5 @@ func _update_hud() -> void:
 	for key in bars:
 		bars[key]["bar"].value = hero[key + "Permille"]
 		bars[key]["text"].text = texts[key]
-	var gear: Array[String] = []
-	for slot in ["weapon", "armor", "accessory"]:
-		if hero[slot] != null:
-			gear.append(hero[slot])
+	var gear := _gear_names(hero)
 	info.text = "Equipado: %s\nAlvo: %s" % [", ".join(gear) if gear else "-", hero["target"] if hero["target"] != null else "-"]

@@ -265,6 +265,101 @@ public static class SpatialMigration
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
     }
 
+    /// <summary>
+    /// LOTE-048-A: leva uma sessão com habilidades (0.7.0) para o mesmo cenário com itens por instância (<paramref name="target"/>,
+    /// 0.8.0). Valem os itens que o save tinha, não os do cenário novo: os guardados viram pilhas, na ordem em que estavam, e os
+    /// equipados continuam equipados. Cada definição antiga precisa existir no catálogo novo com o mesmo efeito; se os itens não
+    /// couberem, a migração inteira é recusada. O resto continua como estava; o tick volta a 0 e os prazos com o que faltava.
+    /// </summary>
+    public static SpatialSession ToItems(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Combat.Wares is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_ITEMS", "/scenario");
+        }
+
+        if (old.Rules.Repertoire is null)
+        {
+            throw new ContractViolation("SAVE_NEEDS_ABILITIES", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Combat.Wares is not { } wares || !JsonNode.DeepEquals(Bare(start.Definition), Bare(old.Definition))
+            || !old.Rules.Combat.Items.Values.All(item => wares.Types.TryGetValue(item.Id, out var type) && Same(item, type)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var tick = old.State.Tick;
+        long Left(long at) => Math.Max(0, at - tick);
+        Combatant[] combatants = [.. old.State.Combatants.Select((c, i) => c with
+        {
+            Inventory = [],
+            Equipment = start.State.Combatants[i].Equipment,
+            Belongings = Pack(wares, c, start.State.Combatants[i].Belongings!.Capacity, $"/entities/{i}/inventory"),
+            Effects = [.. c.Effects!.Select(e => e with { Next = Left(e.Next), Until = Left(e.Until) })],
+        })];
+        Body[] bodies = [.. old.State.Bodies.Select(b => b with { ReadyAt = Left(b.ReadyAt) })];
+        Mind?[] minds = [.. old.State.Minds!.Select(m => m is null ? null : m with { Until = Left(m.Until), Seen = Left(m.Seen), Calm = Left(m.Calm) })];
+        Fighter[] fighters = [.. old.State.Fighters!.Select(f => f with { Until = Left(f.Until), Cooldowns = f.Cooldowns?.Select(k => k with { Until = Left(k.Until) }).ToList() })];
+        var origin = new SpatialState(0, old.State.Random, combatants, bodies, minds, fighters);
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
+
+        static JsonObject Bare(ReadOnlyMemory<byte> definition)
+        {
+            var plain = JsonNode.Parse(definition.Span)!.AsObject();
+            plain.Remove("version");
+            plain.Remove("items");
+            foreach (var entity in plain["entities"]!.AsArray())
+            {
+                entity!.AsObject().Remove("inventory");
+            }
+
+            return plain;
+        }
+    }
+
+    /// <summary>A definição nova faz o mesmo que a antiga.</summary>
+    private static bool Same(ItemDefinition old, ItemType now)
+    {
+        if (old.RequiredLevel != now.Level || old.Slot.ToString() != now.Category.ToString())
+        {
+            return false;
+        }
+
+        long Restores(EffectKind kind) => now.Effects.Where(e => e.Kind == kind).Sum(e => e.Power);
+        return old.Slot != Slot.Consumable
+            ? now.Bonus == old.Effects with { Health = 0, Energy = 0 }
+            : now.Effects.All(e => e.Kind is EffectKind.Health or EffectKind.Energy) && Restores(EffectKind.Health) == old.Effects.Health && Restores(EffectKind.Energy) == old.Effects.Energy;
+    }
+
+    private static Inventory Pack(Wares wares, Combatant owner, int capacity, string path)
+    {
+        var inventory = new Inventory(capacity, 0, 0, []);
+        foreach (var item in owner.Inventory)
+        {
+            var stack = wares.Types[item].Stack;
+            if (inventory.Holdings.FirstOrDefault(h => h.Instance.Item == item && h.Instance.Quantity < stack) is { } pile)
+            {
+                inventory = inventory.Change([pile], [pile with { Instance = pile.Instance with { Quantity = pile.Instance.Quantity + 1 } }]);
+                continue;
+            }
+
+            inventory = Belongings.Store(inventory, owner.Id, item, 1) ?? throw new ContractViolation("SAVE_ITEMS_DO_NOT_FIT", path);
+        }
+
+        foreach (var item in owner.Equipment.Items())
+        {
+            var place = wares.Slots.Values.Where(s => s.Accepts == wares.Types[item].Fits).Select(s => ItemPlace.On(s.Id)).FirstOrDefault(p => inventory.At(p) is null)
+                ?? throw new ContractViolation("SAVE_ITEMS_DO_NOT_FIT", path);
+            (inventory, var worn) = inventory.Mint(owner.Id, item, 1);
+            inventory = inventory.Change([], [new Holding(worn, place)]);
+        }
+
+        return inventory;
+    }
+
     public static long Center(long cell) => checked((cell * Motion.Unit) + Motion.Edge);
 
     /// <summary>Coordenada já validada; o texto pode ser "1.0" ou "10e-1".</summary>

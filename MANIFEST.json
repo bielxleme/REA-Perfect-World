@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.70-lot047b",
+  "documentationVersion": "0.1.71-lot048a",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -524,6 +524,14 @@
       "reviewedOn": "2026-12-19",
       "result": "HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner considered all abilities excellent and approved movement, cancellation and responsiveness; visual evidence was presented by the owner, without individual HB01–HB14 results. Data-driven ability system remains EXPERIMENTAL. godot-robustness cause identified as a race in the test itself; only the test was corrected, not game behavior, and 25 consecutive executions passed. No classes, skill trees, skill points, drops, new equipment, missions, multiplayer, monetization or Studio.",
       "auditPath": "history/LOT-047-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-067",
+      "kind": "lot-048-a-owner-authorization-items-inventory-equipment",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING: reusable item, inventory, equipment and consumable architecture authorized and implemented; all names, values and parameters EXPERIMENTAL. No drops, pickup, gold, visual weapon or armor models, trade, storage, refinement, durability, crafting, monetization or multiplayer.",
+      "auditPath": "history/LOT-048-A-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -998,6 +1006,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-047-B-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-047-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-048-A",
+      "scope": "Front B items: versioned data-driven catalogue, deterministic item instances, space-based inventory with stacks, configurable equipment places, derived bonuses without accumulation, consumables over the ability effects, backed-up save migration that never drops items, eight experimental Valley items and a replaceable inventory panel",
+      "source": "SRC-067",
+      "status": "LOCAL_CONSOLIDATED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-048-A-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-048-A-CONSOLIDATION.md"
     }
   ],
   "decisions": [

@@ -26,8 +26,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-047-B: o 0.6.0 mais <c>abilities</c> e <c>effects</c> em cada entidade, recargas e três eventos.</summary>
     public const string VersionAbilities = "0.7.0";
 
+    /// <summary>LOTE-048-A: o 0.7.0 com as instâncias de item no lugar de <c>equipment</c> e da lista <c>inventory</c>, e seis eventos.</summary>
+    public const string VersionItems = "0.8.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -73,7 +76,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionAbilities, ScenarioCodecV3.MaxBytes) ? VersionAbilities
+        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionItems, ScenarioCodecV3.MaxBytes) ? VersionItems
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionAbilities, ScenarioCodecV3.MaxBytes) ? VersionAbilities
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionCombat, ScenarioCodecV3.MaxBytes) ? VersionCombat
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionBehaviour, ScenarioCodecV3.MaxBytes) ? VersionBehaviour
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionPhysics, ScenarioCodecV3.MaxBytes) ? VersionPhysics : Version;

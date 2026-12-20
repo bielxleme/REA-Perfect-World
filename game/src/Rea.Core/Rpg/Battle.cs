@@ -7,7 +7,8 @@ public sealed record Rules(
     World World,
     IFormulaSet Formulas,
     IReadOnlyDictionary<string, SkillDefinition> Skills,
-    IReadOnlyDictionary<string, ItemDefinition> Items);
+    IReadOnlyDictionary<string, ItemDefinition> Items,
+    Wares? Wares = null);
 
 /// <summary>Distância usada pelo combate. A grade (Chebyshev) é o padrão; o espaço contínuo traz a sua (LOTE-045-A).</summary>
 public interface ISpace
@@ -130,9 +131,12 @@ public static class Battle
         ArgumentNullException.ThrowIfNull(combatant);
         var attributes = combatant.Base;
         long attack = 0, defense = 0;
-        foreach (var item in combatant.Equipment.Items())
+        // LOTE-048-A: no 0.8.0 o equipamento são instâncias do inventário; a soma e as fórmulas são as mesmas.
+        var worn = combatant.Belongings is { } belongings
+            ? belongings.Holdings.Where(h => h.Place.Slot is not null).Select(h => rules.Wares!.Types[h.Instance.Item].Bonus)
+            : combatant.Equipment.Items().Select(item => rules.Items[item].Effects);
+        foreach (var effects in worn)
         {
-            var effects = rules.Items[item].Effects;
             attributes = attributes.Plus(effects, path);
             attack = Numeric.Add(attack, effects.Attack, path);
             defense = Numeric.Add(defense, effects.Defense, path);

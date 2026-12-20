@@ -55,7 +55,7 @@ public static class Abilities
             && (a.Aim == Aim.Enemy || a.Radius > 0 || !a.Effects.Any(e => e.Harmful));
     }
 
-    private static bool Valid(EffectSpec e) => e.Power is >= 1 and <= Battle.MaxPower && e.Kind switch
+    internal static bool Valid(EffectSpec e) => e.Power is >= 1 and <= Battle.MaxPower && e.Kind switch
     {
         EffectKind.Damage or EffectKind.Heal => e.Duration == 0 && e.Period == 0 && e.Stacks == 1,
         EffectKind.Buff or EffectKind.Debuff => e.Power <= MaxModifier && e.Period == 0 && Lasts(e),
@@ -273,7 +273,7 @@ public static class Abilities
     /// Aplica ou renova um efeito temporário. Renovar recomeça o prazo inteiro (não soma) e acrescenta um acúmulo até o teto
     /// da habilidade; o pulso já marcado fica, então renovar não adianta nem atrasa o dano periódico.
     /// </summary>
-    private static SpatialState Afflict(SpatialRules rules, SpatialState state, int i, int target, string ability, int index, EffectSpec spec, List<RpgEvent> events)
+    internal static SpatialState Afflict(SpatialRules rules, SpatialState state, int i, int target, string ability, int index, EffectSpec spec, List<RpgEvent> events)
     {
         var (actor, victim, now) = (state.Combatants[i], state.Combatants[target], state.Tick);
         var effects = victim.Effects!;
