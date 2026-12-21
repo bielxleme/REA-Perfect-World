@@ -124,6 +124,15 @@ public static class ResultCodecV2
         RpgError.DropUnreachable => "DROP_UNREACHABLE",
         RpgError.NothingToCollect => "NOTHING_TO_COLLECT",
         RpgError.GoldLimit => "GOLD_LIMIT",
+        RpgError.UnknownNpc => "UNKNOWN_NPC", // só no contrato 0.12.0, como os oito seguintes
+        RpgError.NoConversation => "NO_CONVERSATION",
+        RpgError.UnknownOption => "UNKNOWN_OPTION",
+        RpgError.ConditionNotMet => "CONDITION_NOT_MET",
+        RpgError.UnknownQuest => "UNKNOWN_QUEST",
+        RpgError.QuestUnavailable => "QUEST_UNAVAILABLE",
+        RpgError.QuestNotActive => "QUEST_NOT_ACTIVE",
+        RpgError.QuestIncomplete => "QUEST_INCOMPLETE",
+        RpgError.NoPendingReward => "NO_PENDING_REWARD",
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -327,6 +336,90 @@ public static class ResultCodecV2
         }
     }
 
+    /// <summary>LOTE-049-A (0.12.0): o tipo de um evento de conversa ou missão no rea.result.</summary>
+    private static string LoreType(RpgEvent item) => item switch
+    {
+        Talked => "talked",
+        Chose => "chose",
+        TalkEnded => "talk-ended",
+        QuestAccepted => "quest-accepted",
+        QuestProgressed => "quest-progressed",
+        QuestDelivered => "quest-delivered",
+        QuestRewarded => "quest-rewarded",
+        RewardWithheld => "reward-withheld",
+        _ => "quest-abandoned",
+    };
+
+    /// <summary>
+    /// LOTE-049-A (0.12.0): os campos próprios de um evento de conversa ou missão, sem o cabeçalho; falso se não for um deles. Usado
+    /// também pelo protocolo do cliente. <c>gold</c> é o saldo, em texto como no <c>collected</c>; <c>earned</c>, o Ouro da recompensa.
+    /// </summary>
+    public static bool LoreFields(Utf8JsonWriter writer, RpgEvent item)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        void Piles(string name, IReadOnlyList<(string Item, int Quantity)> piles)
+        {
+            writer.WriteStartArray(name);
+            foreach (var (id, quantity) in piles)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("item", id);
+                writer.WriteNumber("quantity", quantity);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
+        switch (item)
+        {
+            case Talked e:
+                writer.WriteString("npc", e.NpcId);
+                writer.WriteString("node", e.Node);
+                break;
+            case Chose e:
+                writer.WriteString("npc", e.NpcId);
+                writer.WriteString("node", e.Node);
+                writer.WriteString("option", e.OptionId);
+                break;
+            case TalkEnded e:
+                writer.WriteString("npc", e.NpcId);
+                writer.WriteString("reason", e.Reason);
+                break;
+            case QuestAccepted e:
+                writer.WriteString("quest", e.QuestId);
+                break;
+            case QuestProgressed e:
+                writer.WriteString("quest", e.QuestId);
+                writer.WriteNumber("objective", e.Objective);
+                writer.WriteNumber("value", e.Value);
+                break;
+            case QuestDelivered e:
+                writer.WriteString("quest", e.QuestId);
+                writer.WriteString("npc", e.NpcId);
+                Piles("taken", e.Taken);
+                break;
+            case QuestRewarded e:
+                writer.WriteString("quest", e.QuestId);
+                writer.WriteString("experience", Text(e.Experience));
+                writer.WriteNumber("earned", e.Gold);
+                Piles("items", e.Items);
+                writer.WriteString("gold", e.Balance.ToString(CultureInfo.InvariantCulture));
+                break;
+            case RewardWithheld e:
+                writer.WriteString("quest", e.QuestId);
+                writer.WriteString("reason", e.Reason);
+                break;
+            case QuestAbandoned e:
+                writer.WriteString("quest", e.QuestId);
+                break;
+            default:
+                return false;
+        }
+
+        return true;
+    }
+
     internal static void Event(Utf8JsonWriter writer, RpgEvent item)
     {
         writer.WriteStartObject();
@@ -435,6 +528,10 @@ public static class ResultCodecV2
             case Dropped or Collected or Expired or Released or Withheld:
                 Head(writer, item.GetType().Name.ToLowerInvariant(), item);
                 LootFields(writer, item);
+                break;
+            case Talked or Chose or TalkEnded or QuestAccepted or QuestProgressed or QuestDelivered or QuestRewarded or RewardWithheld or QuestAbandoned:
+                Head(writer, LoreType(item), item); // LOTE-049-A
+                LoreFields(writer, item);
                 break;
             default:
                 throw new ArgumentException($"unsupported event {item.GetType().Name}", nameof(item));

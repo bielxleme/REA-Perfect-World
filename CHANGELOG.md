@@ -1,5 +1,18 @@
 # Changelog
 
+## LOTE-049-A — NPCs, diálogos e missões (sobre `2107c7d`)
+
+- divisão: o LOTE-049 não tinha divisão registrada; o proprietário escolheu um sublote único, 049-A completo (`SRC-075`); cadeias, repetíveis, missões de classe e funções de NPC além de diálogo e missões ficam para lotes futuros;
+- Game Core:
+  - NPCs por configuração (identidade, posição, aparência, funções em lista) que ocupam espaço;
+  - interação por proximidade;
+  - diálogos por dados, com condições (nível, estado de missão, item) e consequências (aceitar, entregar, resgatar) conferidas e aplicadas pelo Core;
+  - missões com estados, objetivos de derrota, coleta e interação, e abandono;
+  - recompensas de XP, Ouro e itens pelos sistemas existentes, tudo ou nada: sem espaço ou acima do limite de Ouro, a recompensa fica guardada e é resgatada uma vez, nunca em parte nem duas vezes;
+- contratos `0.12.0` e save `0.11.0` com o diário; migração explícita do save `0.10.0` com backup (F7); versões anteriores preservadas;
+- cliente: NPCs com o humanoide e paletas próprias (`client/npc-looks.json`), nome e sinais `!`/`?`/`…`, aviso de interação, painel de diálogo (`T`, `1`–`6`, Esc) e diário (`J`), visual original; conteúdo original no Vale (Guardiã Ilda, Batedor Bento e três missões), agora o cenário padrão da região;
+- validação: Core 538 testes, persistência 142, fixtures novas, replay independente com testes de adulteração, ponta a ponta `tools/test_quests.py`, suíte Godot `quests` (79 verificações) e CI reproduzível PASS (114 etapas, após uma tentativa que falhou por 0,2 ms num limite de tempo de `godot-field-spatial`, fora do escopo, sem alterar o limite); nada baixado ou instalado; sem push; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. Decisões em [LOTE-049-A](decisions/LOT-049-A-DECISIONS.md); [registro](history/LOT-049-A-CONSOLIDATION.md).
+
 ## Encerramento documental do LOTE-048-C e R1 (sobre `1f1544a`)
 
 - aceite humano geral registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (`SRC-074`): equipamentos satisfatórios, ataque à distância aprovado, empunhadura inicial do cajado estranha e a corrigida no R1 natural, com evidências visuais do proprietário; nenhum resultado individual do roteiro foi inferido;

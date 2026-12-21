@@ -639,6 +639,99 @@ def persisting(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE-049-A (EXPERIMENTAL, conteúdo original de demonstração, sem balanceamento): dois NPCs perto do acampamento, dois diálogos e
+# três missões em cadeia (interação; combate e coleta; combate). Recompensas só com itens que o catálogo já tem.
+LORE_RANGE = 3_000_000
+NPCS = [
+    ("ilda", "Guardiã Ilda", ["dialogue", "quests"], (9.2, 42.6), 64, "dlg-ilda", "villager-warden"),
+    ("bento", "Batedor Bento", ["dialogue", "quests"], (19.0, 36.0), 192, "dlg-bento", "villager-scout"),
+]
+
+
+def option(name, text, when=(), then=(), next_node=None):
+    return {"id": name, "text": text, "when": list(when), "then": list(then), "next": next_node}
+
+
+def status(quest, *states):
+    return {"kind": "quest", "quest": quest, "is": list(states)}
+
+
+def act(kind, quest):
+    return {"kind": kind, "quest": quest}
+
+
+DIALOGUES = [
+    {"id": "dlg-ilda", "nodes": [
+        {"id": "start", "text": "Bem-vindo ao Vale. Sou Ilda e cuido do acampamento. Precisa de algo?", "options": [
+            option("ask-first", "Posso ajudar em alguma coisa?", [status("first-steps", "available")], [], "offer-first"),
+            option("deliver-gel", "Os slimes foram afastados e trouxe o gel.", [status("slime-trouble", "ready")], [act("deliver", "slime-trouble")], "thanks"),
+            option("deliver-golem", "A sentinela de pedra caiu.", [status("golem-watch", "ready")], [act("deliver", "golem-watch")], "thanks"),
+            option("claim-gel", "Vim buscar a recompensa do gel que ficou guardada.", [status("slime-trouble", "pending")], [act("claim", "slime-trouble")], "thanks"),
+            option("claim-golem", "Vim buscar a recompensa da sentinela.", [status("golem-watch", "pending")], [act("claim", "golem-watch")], "thanks"),
+            option("bye", "Até mais."),
+        ]},
+        {"id": "offer-first", "text": "Nosso batedor, Bento, foi ao prado a leste e não deu notícias. Pode ver se ele está bem?", "options": [
+            option("accept-first", "Vou procurá-lo.", [status("first-steps", "available")], [act("accept", "first-steps")], "accepted"),
+            option("decline", "Agora não."),
+        ]},
+        {"id": "accepted", "text": "Obrigada. Siga a trilha do prado; ele costuma ficar perto das pedras.", "options": [option("ok", "Certo.")]},
+        {"id": "thanks", "text": "Muito obrigada. O Vale fica mais tranquilo assim.", "options": [option("ok", "Disponha.")]},
+    ]},
+    {"id": "dlg-bento", "nodes": [
+        {"id": "start", "text": "Ah, olá! Estou de olho no que se move pelo prado.", "options": [
+            option("report", "A Ilda mandou saber de você.", [status("first-steps", "ready")], [act("deliver", "first-steps")], "slimes"),
+            option("ask-slimes", "O que está acontecendo no prado?", [status("slime-trouble", "available")], [], "slimes"),
+            option("ask-golem", "E aquela figura de pedra ao sul?", [status("golem-watch", "available")], [], "offer-golem"),
+            option("claim-first", "Vim buscar a recompensa que ficou guardada.", [status("first-steps", "pending")], [act("claim", "first-steps")], "thanks"),
+            option("bye", "Até logo."),
+        ]},
+        {"id": "slimes", "text": "Os slimes andam agitados. Derrote dois deles e junte gel; a Ilda sabe o que fazer com ele.", "options": [
+            option("accept-slimes", "Deixe comigo.", [status("slime-trouble", "available")], [act("accept", "slime-trouble")], "good"),
+            option("later", "Depois eu vejo."),
+        ]},
+        {"id": "offer-golem", "text": "Uma sentinela de pedra vigia o sul. Se estiver pronto, derrube-a e avise a Ilda.", "options": [
+            option("accept-golem", "Estou pronto.", [status("golem-watch", "available")], [act("accept", "golem-watch")], "good"),
+            option("later", "Ainda não."),
+        ]},
+        {"id": "good", "text": "Boa sorte. Cuidado por aí.", "options": [option("ok", "Obrigado.")]},
+        {"id": "thanks", "text": "Valeu! Até a próxima.", "options": [option("ok", "Até.")]},
+    ]},
+]
+
+
+def quest(name, title, summary, giver, receiver, objectives, experience, gold, items=(), level=1, requires=()):
+    return {"id": name, "name": title, "summary": summary, "giver": giver, "receiver": receiver, "level": level, "requires": list(requires),
+            "objectives": [{"kind": kind, "text": text, "targets": list(targets), "count": count} for kind, text, targets, count in objectives],
+            "reward": {"experience": experience, "gold": gold, "items": [{"item": item_id, "quantity": quantity} for item_id, quantity in items]}}
+
+
+QUESTS = [
+    quest("first-steps", "Notícias do Batedor", "A Guardiã Ilda quer saber do batedor Bento, que foi ao prado.", "ilda", "bento",
+          [("interact", "Encontrar o batedor Bento", ["bento"], 1)], 40, 15, [("tonic", 2)]),
+    quest("slime-trouble", "Gosma no Prado", "Bento pediu para afastar os slimes e levar gel à Guardiã Ilda.", "bento", "ilda",
+          [("defeat", "Derrotar slimes do prado", ["slime-a", "slime-b"], 2), ("collect", "Juntar gel de slime", ["slime-gel"], 16)],
+          150, 60, [("fury-draught", 2)], requires=["first-steps"]),
+    quest("golem-watch", "Sentinela de Pedra", "Derrubar a sentinela de pedra ao sul e avisar a Guardiã Ilda.", "bento", "ilda",
+          [("defeat", "Derrubar a sentinela de pedra", ["golem"], 1)], 300, 120, [("lucky-charm", 1)], level=2, requires=["first-steps"]),
+]
+
+
+def lore(npcs=NPCS, dialogues=DIALOGUES, quests=QUESTS, reach=LORE_RANGE):
+    """O bloco lore do 0.12.0."""
+    return json.loads(json.dumps({"id": "valley-lore", "version": "0.1.0", "range": reach,
+                                  "npcs": [{"id": name, "name": title, "roles": roles, "x": q(x), "y": q(y), "heading": heading, "dialogue": dialogue, "visual": visual}
+                                           for name, title, roles, (x, y), heading, dialogue, visual in npcs],
+                                  "dialogues": dialogues, "quests": quests}))
+
+
+def questing(document):
+    """O cenário 0.12.0 (LOTE-049-A): o 0.11.0 com NPCs, diálogos e missões; a migração confere que nada mais mudou."""
+    copy = json.loads(persisting(document))
+    copy["version"] = "0.12.0"
+    copy["lore"] = lore()
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -661,7 +754,8 @@ def main():
             and (CLIENT / "region-items-scenario.json").read_bytes() == carrying(document).encode() \
             and (CLIENT / "region-loot-scenario.json").read_bytes() == looting(document).encode() \
             and (CLIENT / "region-drops-scenario.json").read_bytes() == dropping(document).encode() \
-            and (CLIENT / "region-world-scenario.json").read_bytes() == persisting(document).encode()
+            and (CLIENT / "region-world-scenario.json").read_bytes() == persisting(document).encode() \
+            and (CLIENT / "region-quests-scenario.json").read_bytes() == questing(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -674,6 +768,7 @@ def main():
     (CLIENT / "region-loot-scenario.json").write_text(looting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-drops-scenario.json").write_text(dropping(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-world-scenario.json").write_text(persisting(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-quests-scenario.json").write_text(questing(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

@@ -8,8 +8,9 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://gear_autoplay.gd")   # LOTE-048-C; estende o world_autoplay.gd, que estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://quests_autoplay.gd")   # LOTE-049-A; estende o gear_autoplay.gd (LOTE-048-C), que estende o world_autoplay.gd, que estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
 const LootFx := preload("res://loot_fx.gd")
+const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
 const MODE_NAMES := {"idle": "repouso", "patrol": "patrulha", "chase": "perseguição", "attack": "ataque", "return": "retorno",
 	"defeated": "derrotada", "respawn": "ressurgindo"}
@@ -135,13 +136,18 @@ var _asking := ""                  # a operação que está sendo respondida, pa
 var _shapes := {}                  # malhas e tintas compartilhadas entre os drops
 var _paints := {}
 
+# LOTE-049-A (EXPERIMENTAL): no 0.12.0 há NPCs, conversas e missões; quem decide tudo é o Core (state.lore). A camada só
+# desenha e pede (quest_layer.gd); a aparência dos NPCs vem de npc-looks.json.
+var questing := false
+var quest_layer: Node
+
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
 var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-world-scenario.json"
+	default_scenario = "res://region-quests-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -154,7 +160,11 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	var persistent: bool = bridge.version == "0.11.0"
+	questing = bridge.version == "0.12.0"
+	if quest_layer != null:   # outra sessão: os NPCs voltam com o primeiro estado completo dela
+		quest_layer.queue_free()
+		quest_layer = null
+	var persistent: bool = questing or bridge.version == "0.11.0"
 	roaming = persistent or bridge.version == "0.10.0"
 	looted = roaming or bridge.version == "0.9.0"
 	_near_full = false
@@ -163,7 +173,12 @@ func reconnect(fault := "") -> bool:
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if persistent:   # LOTE-048-B-R2: save próprio; F7 migra o "drops" e, sem ele, o "loot" e o "items"
+	if questing:   # LOTE-049-A: save próprio; F7 migra o "world" e, sem ele, os anteriores, um de cada vez
+		if not options.has("slot"):
+			slot = "quests"
+		if not options.has("legacy-slot"):
+			legacy_slot = "world"
+	elif persistent:   # LOTE-048-B-R2: save próprio; F7 migra o "drops" e, sem ele, o "loot" e o "items"
 		if not options.has("slot"):
 			slot = "world"
 		if not options.has("legacy-slot"):
@@ -526,6 +541,8 @@ func _apply(events: Array) -> void:
 	_born.clear()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if questing and quest_layer != null and not broken and not paused and not views.is_empty() and quest_layer.handle_key(event):
+		return
 	if looted and inventory_panel != null and not broken and not paused and not views.is_empty() and _loot_input(event):
 		return
 	if stocked and inventory_panel != null and event is InputEventKey and event.pressed and not event.echo and not broken and not paused:
@@ -574,11 +591,35 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		_watch_auto(tag)
 		_watch_ground(tag)
 	# LOTE-048-B-R1/R2: sem o save mais novo para converter, o F7 tenta o da versão anterior, um de cada vez.
-	var older: String = {"drops": "loot", "loot": "items"}.get(legacy_slot, "")
+	if questing and reply["ok"] and reply.has("state") and reply["state"].has("lore"):
+		_show_lore(reply["state"]["lore"])
+	var older: String = {"world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
 	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
 		legacy_slot = older
 		_note("F7 tenta o save \"%s\"" % older)
 		migrate()
+
+# LOTE-049-A: a camada nasce com o primeiro estado que traz os NPCs e é atualizada a cada estado.
+func _show_lore(lore: Dictionary) -> void:
+	if quest_layer == null:
+		if not lore.has("npcs"):
+			return
+		quest_layer = QuestLayer.new()
+		add_child(quest_layer)
+		var looks := _read_json(str(options.get("npc-looks", ProjectSettings.globalize_path("res://npc-looks.json"))))
+		quest_layer.setup(model_script, looks)
+		quest_layer.ordered.connect(func(type: String, extra: Dictionary) -> void: command(type, extra))
+	var hero: Variant = views.get(hero_id)
+	quest_layer.show_lore(lore, hero["node"].position if hero != null else Vector3.ZERO)
+
+func _quest_event(event: Dictionary) -> void:
+	if quest_layer == null:
+		return
+	var text: String = quest_layer.on_event(event)
+	if text != "" and event["entity"] == hero_id:
+		_note(text)
+		if inventory_panel != null:
+			inventory_panel.say(text, event["type"] != "rewardwithheld")
 
 # LOTE-048-B-R2: os avisos do chão persistente, só quando a situação muda.
 func _watch_ground(tag: String) -> void:
@@ -862,7 +903,7 @@ func _save_refusal(code: String) -> String:
 		_:
 			why = {"SAVE_NEEDS_MIGRATION": "esse save é de uma versão anterior: F7 converte uma cópia, sem alterar o original",
 				"SAVE_ALREADY_DROPS": "esse save já está no formato novo", "SAVE_ALREADY_LOOT": "esse save já está no formato novo",
-				"SAVE_ALREADY_WORLD": "esse save já está no formato novo",
+				"SAVE_ALREADY_WORLD": "esse save já está no formato novo", "SAVE_ALREADY_QUESTS": "esse save já está no formato novo",
 				"SAVE_GROUND_FULL": "o chão desse save não cabe na capacidade do cenário: nada mudou e nada foi descartado",
 				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
 	return code if why.is_empty() else "%s (%s)" % [why, code]
@@ -871,16 +912,18 @@ func _save_refusal(code: String) -> String:
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
 	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
-	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0"]:
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0"]:
 		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0"]:
+		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
-		if version in ["0.10.0", "0.11.0"]:
+		if version in ["0.10.0", "0.11.0", "0.12.0"]:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
+		if version == "0.12.0":
+			text = text.replace(" inventário ·", " inventário · T falar · J missões ·")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
 	return text
@@ -889,7 +932,8 @@ func _note(text: String) -> void:
 	if looted and text.begins_with("recusado: SAVE_"):
 		text = "recusado: " + _save_refusal(text.trim_prefix("recusado: "))
 	elif gifted and text.begins_with("recusado: "):
-		text = "recusado: " + CODE_NAMES.get(text.trim_prefix("recusado: "), text.trim_prefix("recusado: "))
+		var code := text.trim_prefix("recusado: ")
+		text = "recusado: " + CODE_NAMES.get(code, QuestLayer.CODE_NAMES.get(code, code))
 	if inventory_panel != null and (text.begins_with("recusado: ") or text.begins_with("Core ") or text.begins_with("nada para ")):
 		inventory_panel.say(text.left(1).to_upper() + text.substr(1), false)
 	super(text.replace("save da grade", "save anterior"))
@@ -959,6 +1003,8 @@ func _move_views(delta: float) -> void:
 	_draw_abilities()
 	_draw_target()
 	_update_corpses(delta)
+	if quest_layer != null:
+		quest_layer.animate(delta)
 
 # Entrada da animação: o que o Core disse (chão, velocidade vertical) e a velocidade visual atual do personagem desenhado.
 func _animate(delta: float) -> void:
@@ -1101,6 +1147,8 @@ func _event(event: Dictionary) -> void:
 			_item_event(event)
 		"dropped", "collected", "expired", "released", "withheld":
 			_loot_event(event)
+		"talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "rewardwithheld", "questabandoned":
+			_quest_event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])
 			var target: Variant = views.get(event["target"])

@@ -39,7 +39,8 @@ SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
            "0.8.0": ("scenario-0.8.schema.json", "result-0.8.schema.json"),
            "0.9.0": ("scenario-0.9.schema.json", "result-0.9.schema.json"),
            "0.10.0": ("scenario-0.10.schema.json", "result-0.10.schema.json"),
-           "0.11.0": ("scenario-0.11.schema.json", "result-0.11.schema.json")}
+           "0.11.0": ("scenario-0.11.schema.json", "result-0.11.schema.json"),
+           "0.12.0": ("scenario-0.12.schema.json", "result-0.12.schema.json")}
 
 
 def no_remote(uri):
@@ -121,7 +122,8 @@ def save_validator():
             "0.7.0": validator("save-0.7.schema.json", ("scenario-0.8.schema.json", "result-0.8.schema.json")),
             "0.8.0": validator("save-0.8.schema.json", ("scenario-0.9.schema.json", "result-0.9.schema.json")),
             "0.9.0": validator("save-0.9.schema.json", ("scenario-0.10.schema.json", "result-0.10.schema.json")),
-            "0.10.0": validator("save-0.10.schema.json", ("scenario-0.11.schema.json", "result-0.11.schema.json"))}
+            "0.10.0": validator("save-0.10.schema.json", ("scenario-0.11.schema.json", "result-0.11.schema.json")),
+            "0.11.0": validator("save-0.11.schema.json", ("scenario-0.12.schema.json", "result-0.12.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -155,7 +157,7 @@ def check_save_file(path, schema):
         if version not in schema or not schema[version].is_valid(document):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
-        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0"):
+        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0"):
             found, counted = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
             checks += counted
@@ -320,6 +322,9 @@ def is_free(scenario, bodies, alive, name, x, y, z):
     if blocked(scenario["terrain"], physics, x, y, z):
         return False
     r = physics["radius"]
+    # LOTE-049-A (0.12.0): o corpo de um NPC bloqueia como o de uma entidade viva
+    if any(abs(n["x"] - x) < 2 * r and abs(n["y"] - y) < 2 * r for n in scenario.get("lore", {}).get("npcs", ())):
+        return False
     return not any(other != name and other in alive and abs(b["x"] - x) < 2 * r and abs(b["y"] - y) < 2 * r
                    for other, b in bodies.items())
 
@@ -395,6 +400,9 @@ def autonomy_of(scenario, bodies, random, state=None):
         if "loot" in scenario:  # LOTE-048-B: 0.9.0
             import validate_loot
             replay = validate_loot.Looting
+        if "lore" in scenario:  # LOTE-049-A: 0.12.0
+            import validate_quests
+            replay = validate_quests.Questing
         return replay(scenario, bodies, alive, Random(random), state)
     if "attacks" in scenario:
         import validate_combat
@@ -611,7 +619,7 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
-        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0"):
+        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0"):
             checks += 1
             scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
             failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]

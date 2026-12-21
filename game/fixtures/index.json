@@ -1114,6 +1114,89 @@
       "file": "invalid/v10-capacity-is-not-a-field.json",
       "code": "SCHEMA",
       "layer": "schema"
+    },
+    {
+      "file": "valid/quests-fight.json"
+    },
+    {
+      "file": "invalid/v12-no-lore.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v12-talk-without-npc.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v12-unknown-status.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v12-unknown-role.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v12-five-objectives.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v11-talk-is-not-a-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v12-npc-on-an-entity.json",
+      "code": "ENTITY_OVERLAP",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-npc-named-like-an-entity.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-accept-by-another-npc.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-unknown-requirement.json",
+      "code": "UNKNOWN_QUEST",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-unknown-npc.json",
+      "code": "UNKNOWN_NPC",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-talk-out-of-reach.json",
+      "code": "OUT_OF_RANGE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-choose-without-talk.json",
+      "code": "NO_CONVERSATION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-condition-not-met.json",
+      "code": "CONDITION_NOT_MET",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-abandon-not-active.json",
+      "code": "QUEST_NOT_ACTIVE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v12-claim-nothing-pending.json",
+      "code": "NO_PENDING_REWARD",
+      "layer": "semantic"
     }
   ]
 }

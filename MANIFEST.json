@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.73-lot048c",
+  "documentationVersion": "0.1.74-lot049a",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -588,6 +588,14 @@
       "reviewedOn": "2026-12-20",
       "result": "DOCUMENTATION_ONLY / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner authorized, over 1f1544a, the documentary closure of LOTE-048-C and R1. General opinion: equipment visuals satisfactory, ranged attack approved, the initial staff grip considered strange, the grip corrected in R1 considered natural; visual evidence presented by the owner. No individual result of the acceptance script inferred. Full reproducible CI of 048-C (106 steps) kept distinct from the targeted R1 tests (138 checks, zero divergences). Limitations, EXPERIMENTAL parameters and earlier environmental BLOCKED occurrences (memory availability) preserved. No functional code changed, no push, no new lot.",
       "auditPath": "history/LOT-048-C-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-075",
+      "kind": "lot-049-a-owner-authorization-npcs-dialogues-quests",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-20",
+      "result": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING: owner authorized LOTE-049 over 2107c7d (v0.1.73-lot048c); with no recorded division, the owner chose a single sub-lot, 049-A complete. Game Core: configuration-driven NPCs with combinable roles and proximity, data-driven dialogues with conditions (level, quest status, item) and consequences (accept, deliver, claim), quests with derived and stored states, defeat, collect and interact objectives, abandonment, and XP, gold and item rewards through the existing systems, all or nothing, kept pending when they do not fit and claimable once. Contracts 0.12.0 and save 0.11.0 with the journal; explicit migration from save 0.10.0 with backup; earlier versions preserved. Client: NPCs on the humanoid with their own palettes, names, markers, interaction prompt, dialogue panel and journal. Original demo content in the Vale. No trade, crafting, professions, daily rewards or new classes; nothing downloaded or installed. Parameters EXPERIMENTAL.",
+      "auditPath": "history/LOT-049-A-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1110,6 +1118,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-048-C-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-048-C-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-049-A",
+      "scope": "Front B NPCs, dialogues and quests: configuration-driven NPCs with proximity, data-driven dialogues with conditions and consequences, quests with objectives, abandonment and pending rewards decided in the Game Core, journal in save 0.11.0 with explicit migration, client NPC models, dialogue panel and journal",
+      "source": "SRC-075",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "evidencePath": "history/LOT-049-A-CONSOLIDATION.md",
+      "checkpointPath": "history/LOT-049-A-CONSOLIDATION.md"
     }
   ],
   "decisions": [

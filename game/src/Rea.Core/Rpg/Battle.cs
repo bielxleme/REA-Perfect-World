@@ -124,6 +124,31 @@ public static class Battle
         return (new BattleState(turn.Tick, turn.Random.State, [.. all.Values]), turn.Events);
     }
 
+    /// <summary>
+    /// Soma <paramref name="amount"/> (positivo) à experiência de <paramref name="actor"/>, com a regra de nível de sempre: subir
+    /// restaura vida e energia ao novo máximo (EXPERIMENTAL). O combate do B2 e as missões (LOTE-049-A) passam por aqui.
+    /// </summary>
+    public static Combatant Award(Rules rules, Combatant actor, BigInteger amount, long tick, string path, List<RpgEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(actor);
+        ArgumentNullException.ThrowIfNull(events);
+        var total = actor.Experience + amount;
+        var level = rules.Formulas.LevelFor(total);
+        actor = actor with { Experience = total };
+        events.Add(new Gained(tick, actor.Id, amount, total));
+        if (level > actor.Level)
+        {
+            // Subir de nível restaura vida e energia ao novo máximo (regra EXPERIMENTAL).
+            actor = actor with { Level = level };
+            var derived = Derive(rules, actor, path);
+            actor = actor with { Health = derived.MaxHealth, Energy = derived.MaxEnergy };
+            events.Add(new LeveledUp(tick, actor.Id, level));
+        }
+
+        return actor;
+    }
+
     /// <summary>Atributos efetivos e valores derivados; estouro de Int64 recusa com <paramref name="path"/>.</summary>
     public static Derived Derive(Rules rules, Combatant combatant, string path)
     {
@@ -493,20 +518,7 @@ public static class Battle
                 return;
             }
 
-            var total = actor.Experience + amount;
-            var level = rules.Formulas.LevelFor(total);
-            actor = actor with { Experience = total };
-            Events.Add(new Gained(Tick, actor.Id, amount, total));
-            if (level > actor.Level)
-            {
-                // Subir de nível restaura vida e energia ao novo máximo (regra EXPERIMENTAL).
-                actor = actor with { Level = level };
-                var derived = Derive(rules, actor, path);
-                actor = actor with { Health = derived.MaxHealth, Energy = derived.MaxEnergy };
-                Events.Add(new LeveledUp(Tick, actor.Id, level));
-            }
-
-            all[actor.Id] = actor;
+            all[actor.Id] = Award(rules, actor, amount, Tick, path, Events);
         }
 
         private ItemDefinition Owned(Combatant actor, string itemId)

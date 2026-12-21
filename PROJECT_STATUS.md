@@ -1,6 +1,6 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.73-lot048c (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.74-lot049a (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 20/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
@@ -23,6 +23,10 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-049-A — NPCs, diálogos e missões (20/12/2026, documentação `0.1.74-lot049a`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. Sublote único do LOTE-049, escolhido pelo proprietário (`SRC-075`). Game Core: NPCs configuráveis com funções combináveis e alcance de interação; diálogos por dados com condições (nível, estado de missão, item) e consequências (aceitar, entregar, resgatar); missões com estados derivados e guardados, objetivos de derrota, coleta e interação, abandono e recompensas de XP, Ouro e itens pelos sistemas existentes, tudo ou nada, guardadas quando não cabem e resgatáveis uma vez. Contratos `0.12.0` e save `0.11.0` com o diário; migração explícita do save `0.10.0` com backup; versões anteriores preservadas. Cliente: NPCs com o humanoide e paletas próprias, nome e sinais `!`/`?`/`…`, aviso de interação, painel de diálogo (`T`, `1`–`6`, Esc) e diário (`J`). Conteúdo original no Vale: Guardiã Ilda, Batedor Bento e três missões. Sem comércio, fabricação, profissões, recompensas diárias ou novas classes. Parâmetros `EXPERIMENTAL`. [Decisões](decisions/LOT-049-A-DECISIONS.md) · [registro](history/LOT-049-A-CONSOLIDATION.md).
 
 ## LOTE-048-C — equipamentos visíveis, ataques coerentes e painel do alvo (20/12/2026, documentação `0.1.73-lot048c`)
 

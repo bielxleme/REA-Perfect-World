@@ -102,6 +102,7 @@ def main():
     v9(add)
     v10(add)
     v11(add)
+    v12(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -780,6 +781,85 @@ def v11(add):
         add(name, persisting(edit), "SCHEMA", "schema")
     add("v11-capacity-below-reservation", persisting(capacity=7), "INVALID_DEFINITION", "semantic")
     add("v10-capacity-is-not-a-field", dropping(lambda d: d["loot"].update(capacity=100)), "SCHEMA", "schema")
+
+
+def lore_block():
+    """LOTE-049-A: a guardiã do pátio, perto do herói, e um batedor longe. Uma missão de derrota e coleta e outra, depois, de derrota."""
+    def option(name, when=(), then=(), next_node=None):
+        return {"id": name, "text": f"Opção {name}.", "when": list(when), "then": list(then), "next": next_node}
+
+    def status(quest, *states):
+        return {"kind": "quest", "quest": quest, "is": list(states)}
+
+    def quest(name, objectives, experience, gold, items=(), requires=()):
+        return {"id": name, "name": f"Missão {name}", "summary": "Missão de teste.", "giver": "warden", "receiver": "warden", "level": 1,
+                "requires": list(requires), "objectives": [{"kind": k, "text": f"{k} {c}", "targets": t, "count": c} for k, t, c in objectives],
+                "reward": {"experience": experience, "gold": gold, "items": [{"item": i, "quantity": q} for i, q in items]}}
+
+    return {"id": "yard-lore", "version": "0.1.0", "range": 2_500_000, "npcs": [
+        {"id": "warden", "name": "Guardiã", "roles": ["dialogue", "quests"], "x": 3_000_000, "y": 1_000_000, "heading": 128, "dialogue": "dlg-warden", "visual": "villager-warden"},
+        {"id": "scout", "name": "Batedor", "roles": ["dialogue"], "x": 7_000_000, "y": 1_000_000, "heading": 64, "dialogue": "dlg-scout", "visual": "villager-scout"}],
+        "dialogues": [
+            {"id": "dlg-warden", "nodes": [
+                {"id": "start", "text": "Olá.", "options": [
+                    option("take-cleanup", [status("cleanup", "available")], [{"kind": "accept", "quest": "cleanup"}], "after"),
+                    option("give-cleanup", [status("cleanup", "ready")], [{"kind": "deliver", "quest": "cleanup"}]),
+                    option("take-patrol", [status("patrol", "available")], [{"kind": "accept", "quest": "patrol"}]),
+                    option("veteran", [{"kind": "level", "min": 50}]),
+                    option("bye")]},
+                {"id": "after", "text": "Boa sorte.", "options": [option("ok")]}]},
+            {"id": "dlg-scout", "nodes": [{"id": "start", "text": "Psiu.", "options": [option("bye")]}]}],
+        "quests": [quest("cleanup", [("defeat", ["slime-a"], 1), ("collect", ["slime-gel"], 2)], 30, 7, [("tonic", 1)]),
+                   quest("patrol", [("defeat", ["slime-b"], 1)], 20, 3, requires=["cleanup"])]}
+
+
+def questing(edit=lambda d: None, commands=None, ticks=900, extra=()):
+    """LOTE-049-A: o pátio do 0.11.0 no 0.12.0, com a guardiã. O herói aceita, cumpre e entrega a primeira missão, aceita a segunda,
+    abandona, aceita de novo e a cumpre sem entregar; abre e fecha uma conversa."""
+
+    def change(document):
+        document["version"] = "0.12.0"
+        document["lore"] = lore_block()
+        edit(document)
+
+    talk = [at(2, "talk", npc="warden"), at(3, "choose", option="take-cleanup"), at(4, "choose", option="ok"),
+            at(300, "talk", npc="warden"), at(301, "choose", option="give-cleanup"), at(302, "talk", npc="warden"),
+            at(303, "choose", option="take-patrol"), at(320, "abandon", quest="patrol"), at(330, "talk", npc="warden"),
+            at(331, "choose", option="take-patrol"), at(340, "talk", npc="warden"), at(341, "leave")]
+    return persisting(change, commands, ticks, extra=[*extra, *talk] if commands is None else extra)
+
+
+def v12(add):
+    add("quests-fight", questing())
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    for name, edit in {
+        "v12-no-lore": lambda d: d.pop("lore"),
+        "v12-talk-without-npc": then(at(10, "talk")),
+        "v12-unknown-status": lambda d: d["lore"]["dialogues"][0]["nodes"][0]["options"][0]["when"][0].update({"is": ["finished"]}),
+        "v12-unknown-role": lambda d: d["lore"]["npcs"][0].update(roles=["dialogue", "trade"]),
+        "v12-five-objectives": lambda d: d["lore"]["quests"][0]["objectives"].extend([d["lore"]["quests"][0]["objectives"][0]] * 3),
+    }.items():
+        add(name, questing(edit), "SCHEMA", "schema")
+    add("v11-talk-is-not-a-command", persisting(then(at(10, "talk", npc="warden"))), "SCHEMA", "schema")
+    for name, code, edit in (
+        ("v12-npc-on-an-entity", "ENTITY_OVERLAP", lambda d: d["lore"]["npcs"][0].update(x=1_500_000, y=1_600_000)),
+        ("v12-npc-named-like-an-entity", "INVALID_DEFINITION", lambda d: d["lore"]["npcs"][1].update(id="friend")),
+        ("v12-accept-by-another-npc", "INVALID_DEFINITION", lambda d: d["lore"]["quests"][0].update(giver="scout")),
+        ("v12-unknown-requirement", "UNKNOWN_QUEST", lambda d: d["lore"]["quests"][0].update(requires=["patrol"])),
+    ):
+        add(name, questing(edit), code, "semantic")
+    for name, code, script in (
+        ("v12-unknown-npc", "UNKNOWN_NPC", [at(0, "talk", npc="nobody")]),
+        ("v12-talk-out-of-reach", "OUT_OF_RANGE", [at(0, "talk", npc="scout")]),
+        ("v12-choose-without-talk", "NO_CONVERSATION", [at(0, "choose", option="bye")]),
+        ("v12-condition-not-met", "CONDITION_NOT_MET", [at(0, "talk", npc="warden"), at(1, "choose", option="veteran")]),
+        ("v12-abandon-not-active", "QUEST_NOT_ACTIVE", [at(0, "abandon", quest="cleanup")]),
+        ("v12-claim-nothing-pending", "NO_PENDING_REWARD", [at(0, "claim", quest="cleanup")]),
+    ):
+        add(name, questing(commands=script, ticks=50), code, "semantic")
 
 
 def demo():

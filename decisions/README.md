@@ -25,6 +25,8 @@ O LOTE-048-B-R2 (`SRC-070`) acrescenta [o chão persistente sem perda de recompe
 
 O LOTE-048-C (`SRC-073`) registra [a aparência dos equipamentos, a origem do tiro e o painel do alvo](LOT-048-C-DECISIONS.md), só no cliente e sem alterar regras do Core.
 
+O LOTE-049-A (`SRC-075`) registra [os NPCs, os diálogos e as missões](LOT-049-A-DECISIONS.md) decididos no Game Core, com a recompensa guardada quando não cabe, o diário no save `0.11.0` e a migração explícita do mundo persistente.
+
 O encerramento do LOTE-048-B (`SRC-071`) consolida [a decisão final dos drops persistentes e sete diretrizes de gameplay para implementação futura](LOT-048-B-CLOSURE-DECISIONS.md). Os dois pontos que ficaram abertos (perda de XP na derrota e recompensas diárias) foram resolvidos pela `SRC-072`, no mesmo registro.
 
 ## Evidência posterior de laboratório

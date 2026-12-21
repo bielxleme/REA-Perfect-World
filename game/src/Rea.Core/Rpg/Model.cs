@@ -110,7 +110,8 @@ public sealed record Combatant(
     IReadOnlyList<ActiveEffect>? Effects = null,
     Inventory? Belongings = null,
     long Gold = 0,
-    bool AutoCollect = false)
+    bool AutoCollect = false,
+    Journal? Journal = null)
 {
     public bool Alive => Health > 0;
 }
@@ -287,6 +288,33 @@ public enum RpgError
 
     /// <summary>O saldo de Ouro chegaria ao teto; o Ouro fica no chão.</summary>
     GoldLimit,
+
+    /// <summary>Só no contrato 0.12.0 (LOTE-049-A): o NPC citado não existe.</summary>
+    UnknownNpc,
+
+    /// <summary>Só no contrato 0.12.0: escolha ou saída sem conversa aberta.</summary>
+    NoConversation,
+
+    /// <summary>Só no contrato 0.12.0: a opção não existe no ponto atual da conversa.</summary>
+    UnknownOption,
+
+    /// <summary>Só no contrato 0.12.0: a opção existe, mas suas condições não valem agora.</summary>
+    ConditionNotMet,
+
+    /// <summary>Só no contrato 0.12.0: a missão citada não existe.</summary>
+    UnknownQuest,
+
+    /// <summary>Só no contrato 0.12.0: a missão não pode ser aceita (requisito, já aceita ou concluída).</summary>
+    QuestUnavailable,
+
+    /// <summary>Só no contrato 0.12.0: a missão não está em andamento.</summary>
+    QuestNotActive,
+
+    /// <summary>Só no contrato 0.12.0: falta cumprir objetivo, ou quem recebe a entrega é outro NPC.</summary>
+    QuestIncomplete,
+
+    /// <summary>Só no contrato 0.12.0: não há recompensa pendente dessa missão.</summary>
+    NoPendingReward,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

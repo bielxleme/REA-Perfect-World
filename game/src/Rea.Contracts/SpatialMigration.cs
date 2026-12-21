@@ -418,6 +418,42 @@ public static class SpatialMigration
         return Rebased(old, start, source, drops, old.State.Dropped);
     }
 
+    /// <summary>
+    /// LOTE-049-A: leva uma sessão do chão persistente (cenário 0.11.0, save 0.10.0) para o mesmo cenário com NPCs, diálogos e missões
+    /// (<paramref name="target"/>, 0.12.0). Tudo o que havia segue igual (posições, inventários, Ouro, chão); cada personagem começa
+    /// com o diário vazio. Só a versão e o bloco <c>lore</c> podem mudar; um save mais antigo migra antes para o mundo persistente.
+    /// </summary>
+    public static SpatialSession ToQuests(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Lore is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_QUESTS", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Lore is null || start.Rules.Rewards is not { } rewards || old.Rules.Rewards is not { Capacity: > 0 }
+            || !JsonNode.DeepEquals(Plain(start.Definition), Plain(old.Definition)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var moved = Rebased(old, start, source, Carried(old, rewards), old.State.Dropped);
+        var origin = moved.Origin with
+        {
+            Combatants = [.. moved.Origin.Combatants.Select(c => c.Kind == Kind.Character ? c with { Journal = Journal.Empty } : c)],
+        };
+        return new SpatialSession(moved.Definition.ToArray(), moved.Scenario, moved.Rules, origin, origin, 0, source, [], []);
+
+        static JsonObject Plain(ReadOnlyMemory<byte> definition)
+        {
+            var plain = JsonNode.Parse(definition.Span)!.AsObject();
+            plain.Remove("version");
+            plain.Remove("lore");
+            return plain;
+        }
+    }
+
     /// <summary>O chão da sessão antiga com os prazos das regras novas: sem prazo fica sem prazo, com prazo fica com o que faltava.</summary>
     private static List<Drop> Carried(SpatialSession old, Rewards rewards) => [.. old.State.Drops!.Select(d =>
     {

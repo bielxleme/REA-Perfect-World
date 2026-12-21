@@ -38,8 +38,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-048-B-R2: o 0.10.0 com o chão persistente; o documento tem a mesma forma, com até 10.000 drops.</summary>
     public const string VersionWorld = "0.11.0";
 
+    /// <summary>LOTE-049-A: o 0.11.0 com o diário (<c>journal</c>) de cada personagem e nove eventos de conversa e missão.</summary>
+    public const string VersionQuests = "0.12.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -85,7 +88,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionWorld, ScenarioCodecV3.MaxBytes) ? VersionWorld
+        ScenarioCodecV3.DeclaresQuests(scenario) ? VersionQuests
+        : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionWorld, ScenarioCodecV3.MaxBytes) ? VersionWorld
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionFetch, ScenarioCodecV3.MaxBytes) ? VersionFetch
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionLoot, ScenarioCodecV3.MaxBytes) ? VersionLoot
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionItems, ScenarioCodecV3.MaxBytes) ? VersionItems
@@ -278,11 +282,65 @@ public static class ResultCodecV3
                 Fighter(w, rules, state, index);
                 Gifts(w, state, index);
                 Purse(w, rules, state, index);
+                Journal(w, rules, state, index);
             });
         }
 
         writer.WriteEndArray();
         Drops(writer, rules, state);
+    }
+
+    /// <summary>
+    /// LOTE-049-A: o diário de um personagem no 0.12.0 (nulo para criaturas): missões aceitas, na ordem do catálogo, com estado e
+    /// contadores, e a conversa aberta.
+    /// </summary>
+    public static void Journal(Utf8JsonWriter writer, SpatialRules rules, SpatialState state, int index)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        if (rules.Lore is null)
+        {
+            return;
+        }
+
+        if (state.Combatants[index].Journal is not { } journal)
+        {
+            writer.WriteNull("journal");
+            return;
+        }
+
+        writer.WriteStartObject("journal");
+        writer.WriteStartArray("quests");
+        foreach (var entry in journal.Quests)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", entry.Quest);
+            writer.WriteString("status", entry.Status.ToString().ToLowerInvariant());
+            writer.WriteStartArray("progress");
+            foreach (var value in entry.Progress)
+            {
+                writer.WriteNumberValue(value);
+            }
+
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        if (journal.Talk is { } talk)
+        {
+            writer.WriteStartObject("talk");
+            writer.WriteString("npc", talk.Npc);
+            writer.WriteString("node", talk.Node);
+            writer.WriteEndObject();
+        }
+        else
+        {
+            writer.WriteNull("talk");
+        }
+
+        writer.WriteEndObject();
     }
 
     /// <summary>LOTE-048-B: o saldo de Ouro (em texto, como a experiência) e a opção de coleta automática, no 0.9.0.</summary>

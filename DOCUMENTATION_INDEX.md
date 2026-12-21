@@ -242,6 +242,8 @@
 - [Encerramento do LOTE-048-B (R1 e R2): decisão final dos drops persistentes e diretrizes de gameplay futuras](decisions/LOT-048-B-CLOSURE-DECISIONS.md)
 - [Consolidação LOTE-048-C (equipamentos visíveis, ataques coerentes e painel do alvo; aceite humano pendente)](history/LOT-048-C-CONSOLIDATION.md)
 - [Decisões do LOTE-048-C](decisions/LOT-048-C-DECISIONS.md)
+- [Consolidação LOTE-049-A (NPCs, diálogos e missões; aceite humano pendente)](history/LOT-049-A-CONSOLIDATION.md)
+- [Decisões do LOTE-049-A](decisions/LOT-049-A-DECISIONS.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)

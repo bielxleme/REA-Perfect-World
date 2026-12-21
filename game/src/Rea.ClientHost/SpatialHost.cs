@@ -16,7 +16,7 @@ internal sealed class SpatialHost
     /// "0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B); "0.5.0" com comportamento
     /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A);
     /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B); "0.10.0" com a ida até um drop (LOTE-048-B-R1); "0.11.0" com o
-    /// chão persistente (LOTE-048-B-R2).
+    /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A).
     /// </summary>
     public string Version { get; }
 
@@ -52,7 +52,7 @@ internal sealed class SpatialHost
             {
                 case "advance":
                     return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null,
-                        _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true })), false);
+                        _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true }, _session.Rules.Lore is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -237,7 +237,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Combat.Wares is not null && loaded.Session.Rules.Combat.Wares is null)
             || (_session.Rules.Rewards is not null && loaded.Session.Rules.Rewards is null)
             || (_session.Rules.Rewards is { Fetch: true } && loaded.Session.Rules.Rewards is not { Fetch: true }) // LOTE-048-B-R1
-            || (_session.Rules.Rewards is { Capacity: > 0 } && loaded.Session.Rules.Rewards is not { Capacity: > 0 })) // LOTE-048-B-R2
+            || (_session.Rules.Rewards is { Capacity: > 0 } && loaded.Session.Rules.Rewards is not { Capacity: > 0 }) // LOTE-048-B-R2
+            || (_session.Rules.Lore is not null && loaded.Session.Rules.Lore is null)) // LOTE-049-A
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -259,7 +260,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Rewards is { Capacity: > 0 } ? store.MigrateToWorld(from, slot, _scenario)
+            var terrain = _session.Rules.Lore is not null ? store.MigrateToQuests(from, slot, _scenario)
+                : _session.Rules.Rewards is { Capacity: > 0 } ? store.MigrateToWorld(from, slot, _scenario)
                 : _session.Rules.Rewards is { Fetch: true } ? store.MigrateToDrops(from, slot, _scenario)
                 : _session.Rules.Rewards is not null ? store.MigrateToLoot(from, slot, _scenario)
                 : _session.Rules.Combat.Wares is not null ? store.MigrateToItems(from, slot, _scenario)
@@ -397,6 +399,11 @@ internal sealed class SpatialHost
             ResultCodecV3.Drops(writer, rules, state);
         }
 
+        if (rules.Lore is { } lore)
+        {
+            Lore(writer, lore, state, full);
+        }
+
         writer.WriteEndObject();
         writer.WriteStartArray("events");
         foreach (var e in events ?? [])
@@ -406,6 +413,143 @@ internal sealed class SpatialHost
 
         writer.WriteEndArray();
     }, Version);
+
+    /// <summary>
+    /// LOTE-049-A: o que a tela desenha dos NPCs, da conversa e das missões, do ponto de vista do primeiro personagem. Os estados,
+    /// os sinais, as opções que valem e os contadores vêm do Core; a tela não decide nada disso.
+    /// </summary>
+    private static void Lore(Utf8JsonWriter writer, Lore lore, SpatialState state, bool full)
+    {
+        var at = Viewer(state);
+        var actor = state.Combatants[at];
+        writer.WriteStartObject("lore");
+        writer.WriteNumber("range", lore.Range);
+        if (full)
+        {
+            writer.WriteStartArray("npcs");
+            foreach (var npc in lore.Npcs)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("id", npc.Id);
+                writer.WriteString("name", npc.Spec.Name);
+                writer.WriteStartArray("roles");
+                foreach (var role in npc.Spec.Roles)
+                {
+                    writer.WriteStringValue(role == NpcRole.Dialogue ? "dialogue" : "quests");
+                }
+
+                writer.WriteEndArray();
+                writer.WriteNumber("x", npc.Spec.X);
+                writer.WriteNumber("y", npc.Spec.Y);
+                writer.WriteNumber("z", npc.Z);
+                writer.WriteNumber("heading", npc.Spec.Heading);
+                writer.WriteString("visual", npc.Spec.Visual);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
+        writer.WriteString("viewer", actor.Id);
+        writer.WriteStartObject("markers");
+        foreach (var npc in lore.Npcs)
+        {
+            writer.WriteStartObject(npc.Id);
+            writer.WriteString("marker", Quests.Marker(lore, actor, npc));
+            writer.WriteBoolean("near", actor.Alive && Quests.Near(lore, state.Bodies[at], npc));
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndObject();
+        if (actor.Journal?.Talk is { } talk)
+        {
+            var node = Quests.NodeOf(lore, talk);
+            writer.WriteStartObject("talk");
+            writer.WriteString("npc", talk.Npc);
+            writer.WriteString("name", lore.NpcById[talk.Npc].Spec.Name);
+            writer.WriteString("node", node.Id);
+            writer.WriteString("text", node.Text);
+            writer.WriteStartArray("options");
+            foreach (var option in Quests.Offered(lore, actor, node))
+            {
+                writer.WriteStartObject();
+                writer.WriteString("id", option.Id);
+                writer.WriteString("text", option.Text);
+                writer.WriteBoolean("ends", option.Next is null);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+        else
+        {
+            writer.WriteNull("talk");
+        }
+
+        // O registro: tudo o que não está bloqueado, na ordem do catálogo.
+        writer.WriteStartArray("quests");
+        foreach (var quest in lore.Quests)
+        {
+            var status = Quests.StatusOf(lore, actor, quest);
+            if (status == "locked")
+            {
+                continue;
+            }
+
+            var entry = actor.Journal?.Find(quest.Id);
+            writer.WriteStartObject();
+            writer.WriteString("id", quest.Id);
+            writer.WriteString("name", quest.Name);
+            writer.WriteString("summary", quest.Summary);
+            writer.WriteString("status", status);
+            writer.WriteString("giver", lore.NpcById[quest.Giver].Spec.Name);
+            writer.WriteString("receiver", lore.NpcById[quest.Receiver].Spec.Name);
+            writer.WriteStartArray("objectives");
+            for (var k = 0; k < quest.Objectives.Count; k++)
+            {
+                var goal = quest.Objectives[k];
+                writer.WriteStartObject();
+                writer.WriteString("kind", goal.Kind.ToString().ToLowerInvariant());
+                writer.WriteString("text", goal.Text);
+                writer.WriteNumber("current", entry is null ? 0 : status is "pending" or "done" ? goal.Count : Quests.Current(actor, quest, entry, k));
+                writer.WriteNumber("count", goal.Count);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteStartObject("reward");
+            writer.WriteString("experience", quest.Reward.Experience.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            writer.WriteNumber("gold", quest.Reward.Gold);
+            writer.WriteStartArray("items");
+            foreach (var (item, quantity) in quest.Reward.Items)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("item", item);
+                writer.WriteNumber("quantity", quantity);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+    }
+
+    /// <summary>O primeiro personagem: o da tela.</summary>
+    private static int Viewer(SpatialState state)
+    {
+        var at = 0;
+        while (at < state.Combatants.Count - 1 && state.Combatants[at].Kind != Kind.Character)
+        {
+            at++;
+        }
+
+        return at;
+    }
 
     /// <summary>LOTE-048-B-R2: quantos drops vão para a tela e até onde (só a visão; a coleta vale para o chão todo).</summary>
     private const int Shown = 128;

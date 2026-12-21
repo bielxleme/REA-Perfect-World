@@ -179,7 +179,13 @@ public static class Field
         }
 
         var rewards = scenario.Loot is null ? null : Looting.Load(scenario, combatants, rules.Wares!);
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards),
+        if (scenario.Lore is not null && rewards is not { Capacity: > 0 })
+        {
+            throw new ArgumentException("npcs and quests need the 0.11.0 persistent world", nameof(scenario));
+        }
+
+        var lore = scenario.Lore is null ? null : Quests.Load(scenario, combatants, ordered, rules.Wares!); // LOTE-049-A
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)],
                 rewards is null ? null : []));
     }
@@ -377,6 +383,10 @@ public static class Field
                 return Looting.Apply(rules, state, at, loot, path);
             case LootCommand:
                 throw new ArgumentException("loot commands need the 0.9.0 reward tables", nameof(command));
+            case LoreCommand lore when rules.Lore is not null: // LOTE-049-A: conversa e missões, sem o intervalo entre ações
+                return Quests.Apply(rules, state, at, lore, path);
+            case LoreCommand:
+                throw new ArgumentException("conversations and quests need the 0.12.0 lore", nameof(command));
             case Equip or Unequip or UseItem when rules.Combat.Wares is not null:
                 throw new ArgumentException("0.8.0 items are instances, named by uid", nameof(command));
             case Attack when rules.Armory is not null:
@@ -407,6 +417,7 @@ public static class Field
         var (next, observed) = Behaviours.Observe(rules, state with { Random = after.Random, Combatants = after.Combatants, Bodies = bodies }, events);
         List<RpgEvent> produced = [.. observed];
         next = Looting.Reward(rules, next, observed, produced); // LOTE-048-B
+        next = Quests.Observe(rules, next, observed, produced); // LOTE-049-A: derrotas que contam para missões
         if (!retargeted)
         {
             return (Combat.Settle(next), produced);
@@ -445,7 +456,8 @@ public static class Field
         events.AddRange(produced);
         var ordered = rules.Armory is null ? decided : Looting.Pursue(rules, Combat.Pursue(rules, decided, events), events); // LOTE-048-B-R1: ida até um drop
         var closed = Tick(rules, ordered);
-        return rules.Rewards is null ? closed : Looting.Close(rules, closed, events); // LOTE-048-B: expiração e coleta automática
+        closed = rules.Rewards is null ? closed : Looting.Close(rules, closed, events); // LOTE-048-B: expiração e coleta automática
+        return rules.Lore is null ? closed : Quests.Close(rules, closed, events); // LOTE-049-A: conversa de quem se afastou
     }
 
     /// <summary>Fecha o tick: move todos os que andam e avança o contador.</summary>

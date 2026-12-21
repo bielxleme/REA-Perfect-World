@@ -40,18 +40,23 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-048-B-R2: o 0.9.0 com o chão persistente (cenário 0.11.0).</summary>
     public const string VersionWorld = "0.10.0";
+
+    /// <summary>LOTE-049-A: o 0.10.0 com o diário de cada personagem (missões e conversa aberta; cenário 0.12.0).</summary>
+    public const string VersionQuests = "0.11.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
     public static string? Declared(ReadOnlyMemory<byte> utf8) =>
-        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot, VersionFetch, VersionWorld }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes));
+        new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot, VersionFetch, VersionWorld }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes))
+        // LOTE-049-A: o cenário 0.12.0 dentro do save aninha mais fundo; lido com o limite do próprio save.
+        ?? (ScenarioCodecV2.Declares(utf8, VersionQuests, MaxBytes, 16) ? VersionQuests : null);
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -145,9 +150,9 @@ public static class SaveCodecV2
 
         var version = root.GetProperty("version").GetString();
         if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
-            && version != VersionLoot && version != VersionFetch && version != VersionWorld)
+            && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch} or {VersionWorld})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld} or {VersionQuests})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -173,7 +178,7 @@ public static class SaveCodecV2
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
             (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
-                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }));
+                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -189,7 +194,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -215,7 +220,8 @@ public static class SaveCodecV2
         var repertoire = start.Rules.Repertoire;
         var fighters = armory is null ? null : new List<Fighter>(initial.Combatants.Count);
         string[] fields = [.. start.Rules.Physics is null ? Place : PlacePhysics, .. minds is null ? [] : new[] { "mind" }, .. armory is null ? [] : new[] { "fighter" },
-            .. repertoire is null ? [] : new[] { "abilities", "effects" }, .. rewards is null ? [] : new[] { "gold", "autoCollect" }];
+            .. repertoire is null ? [] : new[] { "abilities", "effects" }, .. rewards is null ? [] : new[] { "gold", "autoCollect" },
+            .. start.Rules.Lore is null ? [] : new[] { "journal" }];
         var wait = Math.Max(start.Rules.Settings.Recovery, Math.Max(armory?.LongestInterval ?? 0, repertoire?.LongestRecovery ?? 0));
         for (var i = 0; i < initial.Combatants.Count; i++)
         {
@@ -225,6 +231,7 @@ public static class SaveCodecV2
             var known = repertoire is null ? initial.Combatants[i] : ReadGifts(repertoire, wares, initial.Combatants, i, entity, tick, path);
             known = wares is null ? known : known with { Belongings = ReadInventory(wares, known, entity.GetProperty("inventory"), tick, $"{path}/inventory") };
             known = rewards is null ? known : ReadPurse(known, entity);
+            known = start.Rules.Lore is not { } lore ? known : known with { Journal = ReadJournal(lore, known, entity.GetProperty("journal"), $"{path}/journal") };
             combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, known, ids, entity, path, fields));
             Check(wares is null || combatants[i].Belongings!.Holdings.All(h => h.Place.Slot is null || wares.Types[h.Instance.Item].Level <= combatants[i].Level), "equipment level");
             minds?.Add(ReadMind(start.Rules.Autonomy!.Behaviours[i], combatants[i], entity.GetProperty("mind"), tick, $"{path}/mind"));
@@ -268,6 +275,12 @@ public static class SaveCodecV2
             Check((victim.Effects ?? []).All(e => e.Spec.Kind != EffectKind.Dot || combatants.Any(c => c.Id == e.Source && c.Alive)), "the source of a periodic effect");
         }
 
+        // LOTE-049-A: uma conversa aberta é com um NPC por perto e de quem está de pé; o fim do tick a teria fechado.
+        for (var i = 0; start.Rules.Lore is { } lore && i < combatants.Count; i++)
+        {
+            Check(combatants[i].Journal?.Talk is not { } talk || (combatants[i].Alive && Quests.Near(lore, bodies[i], lore.NpcById[talk.Npc])), "conversation");
+        }
+
         var (drops, dropped) = rewards is null ? (null, 0L) : ReadDrops(start.Rules, combatants, item, tick);
         return new SpatialState(tick, random, combatants, bodies, minds, fighters, drops, dropped);
 
@@ -294,6 +307,63 @@ public static class SaveCodecV2
         Check(flag.ValueKind is JsonValueKind.True or JsonValueKind.False, "autoCollect");
         Check(owner.Kind == Kind.Character || (gold == 0 && flag.ValueKind == JsonValueKind.False), "a creature holds no gold");
         return owner with { Gold = gold, AutoCollect = flag.GetBoolean() };
+    }
+
+    /// <summary>
+    /// LOTE-049-A: o diário de uma origem. Criatura não tem; o de um personagem só cita missões do catálogo, uma vez, na ordem dele, com
+    /// requisitos concluídos, nível bastante e contadores dentro do pedido (a coleta não guarda contador). A conversa cita um ponto do
+    /// diálogo do NPC.
+    /// </summary>
+    private static Journal? ReadJournal(Lore lore, Combatant owner, JsonElement item, string path)
+    {
+        if (owner.Kind != Kind.Character)
+        {
+            Check(item.ValueKind == JsonValueKind.Null, "a creature has no journal");
+            return null;
+        }
+
+        Require(item, path, "quests", "talk");
+        var last = -1;
+        var entries = ListOf(item, "quests", path, 0, Quests.MaxQuests, (entry, at) =>
+        {
+            Require(entry, at, "id", "status", "progress");
+            var id = Id(entry.GetProperty("id"), $"{at}/id");
+            Check(lore.QuestById.TryGetValue(id, out var quest), "unknown quest");
+            var index = Quests.IndexOf(lore, id);
+            Check(index > last, "quest order");
+            last = index;
+            var status = OneOf(entry.GetProperty("status"), $"{at}/status", "active", "pending", "done") switch
+            {
+                "active" => QuestStatus.Active,
+                "pending" => QuestStatus.Pending,
+                _ => QuestStatus.Done,
+            };
+            var progress = ListOf(entry, "progress", at, quest!.Objectives.Count, quest.Objectives.Count, (value, place) => (int)Integer(value, place, 0, Quests.MaxCount));
+            for (var k = 0; k < progress.Count; k++)
+            {
+                var goal = quest.Objectives[k];
+                Check(progress[k] <= goal.Count && (goal.Kind != ObjectiveKind.Collect || progress[k] == 0), "quest progress");
+            }
+
+            return (Entry: new QuestEntry(id, status, progress), Quest: quest);
+        });
+        foreach (var (entry, quest) in entries)
+        {
+            Check(owner.Level >= quest.Level && quest.Requires.All(r => entries.Any(e => e.Entry.Quest == r && e.Entry.Status == QuestStatus.Done)), "quest requirements");
+        }
+
+        var talk = item.GetProperty("talk");
+        Conversation? open = null;
+        if (talk.ValueKind != JsonValueKind.Null)
+        {
+            Require(talk, $"{path}/talk", "npc", "node");
+            var npc = Id(talk.GetProperty("npc"), $"{path}/talk/npc");
+            var node = Id(talk.GetProperty("node"), $"{path}/talk/node");
+            Check(lore.NpcById.TryGetValue(npc, out var who) && lore.Dialogues[who.Spec.Dialogue].Nodes.Any(n => n.Id == node), "conversation");
+            open = new Conversation(npc, node);
+        }
+
+        return new Journal([.. entries.Select(e => e.Entry)], open);
     }
 
     /// <summary>LOTE-048-B: o chão de um segmento novo. Cada drop confere com a tabela, o mundo e os prazos.</summary>

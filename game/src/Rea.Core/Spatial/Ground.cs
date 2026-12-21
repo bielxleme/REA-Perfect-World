@@ -113,7 +113,8 @@ public static class Ground
             return false;
         }
 
-        return !Overlaps(combatants, bodies, index, x, y, physics.Radius);
+        // LOTE-049-A (0.12.0): o corpo de um NPC bloqueia como o de uma entidade viva; sem NPCs, nada muda.
+        return !Overlaps(combatants, bodies, index, x, y, physics.Radius) && rules.Lore?.Blocks(x, y, physics.Radius) != true;
     }
 
     public static bool Overlaps(IReadOnlyList<Combatant> combatants, IReadOnlyList<Body> bodies, int index, long x, long y, long r)

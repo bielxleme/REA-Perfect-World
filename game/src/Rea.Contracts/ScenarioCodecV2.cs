@@ -38,7 +38,8 @@ public static class ScenarioCodecV2
     /// <summary>Verdadeiro se o documento é JSON válido e declara a versão 0.2.0.</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) => Declares(utf8, Version, ScenarioCodec.MaxBytes);
 
-    internal static bool Declares(ReadOnlyMemory<byte> utf8, string expected, int maxBytes)
+    /// <param name="depth">8 em todas as versões; 12 só no cenário 0.12.0 (LOTE-049-A), cujo bloco lore aninha diálogos.</param>
+    internal static bool Declares(ReadOnlyMemory<byte> utf8, string expected, int maxBytes, int depth = 8)
     {
         if (utf8.Length > maxBytes)
         {
@@ -47,7 +48,7 @@ public static class ScenarioCodecV2
 
         try
         {
-            using var document = JsonDocument.Parse(utf8, Options(8));
+            using var document = JsonDocument.Parse(utf8, Options(depth));
             var root = document.RootElement;
             return root.ValueKind == JsonValueKind.Object
                 && root.TryGetProperty("version", out var version)

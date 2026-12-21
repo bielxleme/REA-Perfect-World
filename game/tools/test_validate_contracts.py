@@ -203,6 +203,41 @@ class WorldReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class QuestReplayTests(unittest.TestCase):
+    """LOTE-049-A: o replay independente do 0.12.0 acusa recompensa inventada, entrega repetida, progresso falso ou NPC trocado."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "quests-fight.result.json"
+        scenario, document = v.load(path.with_name("quests-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def first(document, kind):
+            return next(e for e in document["events"] if e["type"] == kind)
+
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        def again(scenario):
+            scenario["commands"].append({"tick": 305, "type": "choose", "entity": "hero", "option": "give-cleanup"})
+            scenario["commands"].sort(key=lambda c: c["tick"])
+
+        for name, edit in {
+            "a bigger reward": lambda s, d: s["lore"]["quests"][0]["reward"].update(gold=8),
+            "a reward that vanished": lambda s, d: d["events"].remove(first(d, "quest-rewarded")),
+            "a second delivery": lambda s, d: again(s),
+            "progress without a defeat": lambda s, d: hero(d)["journal"]["quests"][1].update(progress=[0]),
+            "a journal that forgets": lambda s, d: hero(d)["journal"]["quests"].pop(0),
+            "an npc moved out of reach": lambda s, d: s["lore"]["npcs"][0].update(x=6_000_000),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

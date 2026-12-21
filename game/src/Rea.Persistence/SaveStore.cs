@@ -173,6 +173,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-world",
             (payload, source) => SpatialMigration.ToWorld(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
 
+    /// <summary>
+    /// LOTE-049-A: converte um save do mundo persistente (0.10.0) em outro slot, com NPCs, diálogos e missões (cenário 0.12.0); tudo
+    /// segue igual, cada personagem começa com o diário vazio, a origem fica e há backup.
+    /// </summary>
+    public Migrated MigrateToQuests(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-quests",
+            (payload, source) => SpatialMigration.ToQuests(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
+
     /// <param name="sourceVersion">Nulo quando há mais de uma origem: vale a versão que o próprio save declara.</param>
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string? sourceVersion)
