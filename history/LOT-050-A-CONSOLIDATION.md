@@ -91,3 +91,13 @@ Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-d
 - Não altera vida, energia, recargas, efeitos, regras de derrota, contagem, ponto seguro, contratos, save, previsão, autoridade do Core ou determinismo.
 
 **Validação direcionada:** suíte Godot `vitality`, 46 verificações, 0 divergências; uma queda e uma volta confirmadas. A CI reproduzível completa permanece pendente de execução manual do proprietário.
+
+## R2 — aproximação para habilidades dependentes de alvo
+
+**Estado:** `IMPLEMENTED / TARGETED_CORE_VALIDATION_PASSED / REPRODUCIBLE_CI_PENDING / HUMAN_ACCEPTANCE_PENDING`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
+
+- Reutiliza a ordem e a navegação determinística do ataque básico. Uma habilidade dependente de alvo, pedida fora de alcance ou sem linha de visão, permanece pendente sem custo enquanto o Core busca posição válida e recalcula a rota conforme o alvo se move.
+- Se alcance ou visada se perderem durante a conjuração, o impacto é registrado como falho, sem custo nem recarga, e a mesma intenção volta à navegação. Alvo derrotado, inválido, inalcançável ou ressurgido segue a liberação/cancelamento já autoritativa; movimento manual ou `X` continuam cancelando a ordem.
+- Habilidades autocentradas não entram nessa rota. Não houve mudança de contrato, save, parâmetros, autoridade do Core, obstáculos, determinismo, custo ou regras de impacto.
+
+**Validação direcionada:** `AbilityTests` compilado e aprovado com o SDK validado `10.0.405`, incluindo o caso em que o alvo sai do alcance durante a preparação e a habilidade se aproxima, conjura e cobra uma única vez. A CI reproduzível completa permanece pendente de execução manual do proprietário.

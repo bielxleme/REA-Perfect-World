@@ -166,18 +166,20 @@ public static class Abilities
     }
 
     /// <summary>
-    /// Começa a habilidade pendente e a tira da ordem: depois disto, só outro pedido a repete. Instantânea, o impacto é já.
-    /// Se algo deixou de valer desde o pedido, ela é descartada sem custo.
+    /// Começa a habilidade pendente sem perder a intenção da ordem: se o alvo sair de alcance ou da vista antes do impacto,
+    /// a aproximação pode encontrar uma posição válida outra vez. Instantânea, o impacto é já. Se algo deixou de valer desde
+    /// o pedido, ela é descartada sem custo.
     /// </summary>
     internal static SpatialState Begin(SpatialRules rules, SpatialState state, int i, Ability ability, int target, List<RpgEvent> events)
     {
         var (fighter, body, now) = (state.Fighters![i], state.Bodies[i], state.Tick);
         var (actor, victim) = (state.Combatants[i].Id, state.Combatants[target].Id);
-        var order = fighter.Order!.Attack is null ? null : fighter.Order with { WayX = -1, WayY = -1, Ability = null };
+        var order = fighter.Order with { WayX = -1, WayY = -1 };
         if (Refusal(state, i, ability) is { } error)
         {
             events.Add(new Invoked(now + 1, actor, victim, ability.Id, "cancelled", now, Reason(error)));
-            return state with { Fighters = Combat.With(state.Fighters, i, fighter with { Order = order }) };
+            var discarded = fighter.Order!.Attack is null ? null : fighter.Order with { WayX = -1, WayY = -1, Ability = null };
+            return state with { Fighters = Combat.With(state.Fighters, i, fighter with { Order = discarded }) };
         }
 
         var impact = checked(now + ability.Cast);
@@ -208,9 +210,24 @@ public static class Abilities
         var target = Field.Find(state, fighter.Target!);
         var (actor, victim) = (state.Combatants[i].Id, state.Combatants[target].Id);
         var miss = Reason(Refusal(state, i, ability)) ?? (target == i ? null : Combat.Miss(rules, state, i, target, fighter.TargetLife, ability.Range));
+        var retry = miss is "range" or "sight" && fighter.Order?.Ability == ability.Id;
+        if (retry)
+        {
+            // A habilidade ainda não saiu: não cobra, não inicia recarga e volta à navegação já validada em Combat.Pursue.
+            // Mantém a mesma vida do alvo para que derrota ou ressurgimento cancelem a intenção normalmente.
+            events.Add(new Invoked(now + 1, actor, victim, ability.Id, "miss", now, miss));
+            var order = fighter.Order! with { WayX = -1, WayY = -1, LastX = state.Bodies[i].X, LastY = state.Bodies[i].Y, Stalls = 0 };
+            return state with
+            {
+                Fighters = Combat.With(state.Fighters, i, fighter.Idle() with { Order = order }),
+                Bodies = Combat.With(state.Bodies, i, state.Bodies[i] with { Moving = false }),
+            };
+        }
+
         var until = checked(now + ability.Recovery);
         events.Add(new Invoked(now + 1, actor, victim, ability.Id, miss is null ? "impact" : "miss", until, miss));
-        fighter = fighter with { Stage = Stage.Recovery, Until = until };
+        var orderAfterImpact = fighter.Order?.Attack is null ? null : fighter.Order with { WayX = -1, WayY = -1, Ability = null };
+        fighter = fighter with { Stage = Stage.Recovery, Until = until, Order = orderAfterImpact };
         if (miss is null && ability.Cooldown > 0)
         {
             var cooldowns = (fighter.Cooldowns ?? []).Append(new Cooldown(ability.Id, checked(now + ability.Cooldown)));

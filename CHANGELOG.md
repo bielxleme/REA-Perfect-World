@@ -16,6 +16,8 @@
 
 **R1 — derrota visual:** só no cliente, o modelo humanoide já apresentado é preservado no ponto da queda, cai e fica visível durante a contagem; ao `revived` autoritativo, o corpo é removido e o modelo é recriado no ponto seguro com aparência, equipamentos e transparência vindos do estado atual. Sem alteração de regras, contratos, saves, previsão ou autoridade do Core. Suíte direcionada `vitality`: 46 verificações, 0 divergências; CI reproduzível completa pendente de execução manual.
 
+**R2 — aproximação para habilidades:** a ordem pendente de uma habilidade dependente de alvo reutiliza a navegação e os obstáculos do ataque básico, recalcula a rota e só inicia quando houver alcance e visada. Perda transitória dessas condições no impacto devolve a intenção à busca, sem custo ou recarga; derrota, invalidação, ressurgimento, alvo inalcançável, movimento manual e `X` preservam os cancelamentos autoritativos. Habilidades autocentradas não aproximam. Sem contrato, save ou alteração de regra; `AbilityTests` direcionado aprovado. CI reproduzível completa pendente de execução manual.
+
 ## GD5 esclarecido, GD6–GD8 e adoção das regras de governança P1–P3 (sobre `8803805`)
 
 - GD5 esclarecido: não existe desgaste com o jogo fechado; durante a jogabilidade offline a durabilidade funciona normalmente (`SRC-078`);

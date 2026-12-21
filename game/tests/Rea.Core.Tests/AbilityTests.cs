@@ -402,7 +402,7 @@ public sealed class AbilityTests
     }
 
     [Fact]
-    public void An_impact_that_fails_charges_nothing()
+    public void A_target_that_leaves_range_during_windup_is_approached_again_without_duplicate_cost()
     {
         var s = World(5, 5, [new("slime", 6.2, 5)]);
         var energy = Of(s, "hero").Energy;
@@ -413,13 +413,13 @@ public sealed class AbilityTests
         bodies[at] = bodies[at] with { X = 10 * M };
         var events = new List<RpgEvent>();
         var state = session with { Bodies = bodies };
-        for (var i = 0; i < 20; i++)
+        for (var i = 0; i < 400; i++)
         {
             state = Field.Advance(s.Rules, state, events);
         }
 
-        Assert.Equal(["miss:range"], Stages(events));
-        Assert.Equal((energy, 0), (state.Combatants[0].Energy, (state.Fighters![0].Cooldowns ?? []).Count));
+        Assert.Equal(["miss:range", "windup", "impact"], Stages(events));
+        Assert.Equal((energy - 3, 1), (state.Combatants[0].Energy, (state.Fighters![0].Cooldowns ?? []).Count));
     }
 
     [Fact]
