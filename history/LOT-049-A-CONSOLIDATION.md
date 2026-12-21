@@ -63,6 +63,16 @@ Uma tentativa anterior, no mesmo dia e com o mesmo código, **falhou** na etapa 
 
 Implementação própria; **nada baixado, instalado ou importado**. GOV-005 reaproveitada: o humanoide, os validadores, as suítes e os geradores existentes foram estendidos, e nenhuma ferramenta nova foi desenvolvida. Textos, nomes e paletas são originais.
 
+## R1 — aviso legível e clique nas opções (sobre `d43b56b`)
+
+Parecer humano do 049-A: satisfatório, com duas ressalvas e evidências visuais do proprietário: o aviso para falar com `T` sobreposto à barra de habilidades; as opções do diálogo respondiam às teclas, mas não ao clique.
+
+- **Aviso e conversa:** antes ficavam a distâncias fixas do fundo. Agora `client/quest_layer.gd` os posiciona centrados 8 px acima da barra de habilidades (`region.gd` informa a barra), recalculando a cada quadro porque a barra cresce com a conjuração. Sem barra, ficam a 120 px do fundo. O diário rola antes de alcançar a barra, o aviso ou a conversa, e as missões concluídas ocupam uma linha.
+- **Clique:** a cada estado do Core os botões eram apagados e recriados. Com um estado chegando entre o pressionar e o soltar, o botão pressionado já não existia e o clique se perdia; as teclas não dependiam dele. Agora a conversa e o diário (`Abandonar`, `Resgatar recompensa`) só são refeitos quando o conteúdo muda. Os painéis param o mouse: um clique sobre eles não chega à escolha de alvo, ao ataque nem à coleta.
+- **Testes** (suíte Godot `quests`, 155 verificações, 0 divergências): cliques enviados pelo viewport, com dois ticks do Core entre pressionar e soltar, em `report`, `ask-slimes`, `accept-slimes` e `Abandonar`. A cada clique se confere que só o pedido esperado saiu (contagem de comandos da cena): nenhum alvo, ataque, habilidade ou coleta. Clique no fundo dos painéis não pede nada. Um estado igual não refaz os botões. `1`–`6` e Esc seguem testados. Aviso, conversa e diário ficam dentro da janela, fora da barra e sem se cobrir em 1152×648, 1920×1080, 1280×720, 1024×576 e 800×600. Suíte `abilities` sem divergências (103). Validação independente do banco da interface: 415/415. Validação documental.
+
+Sem alteração de Core, contratos, saves, missões ou recompensas. A CI reproduzível completa não foi repetida: só testes direcionados. Tag não movida. Aceite humano do R1 **pendente**. Limitação: a legibilidade foi conferida por geometria em modo headless, não por imagens; tamanhos menores que 800×600 não foram verificados; a conversa não é afastada do painel do alvo, no topo.
+
 ## Limitações
 
 Ver [as limitações das decisões](../decisions/LOT-049-A-DECISIONS.md#limitações-conhecidas):

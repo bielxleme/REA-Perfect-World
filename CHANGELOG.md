@@ -1,5 +1,11 @@
 # Changelog
 
+## LOTE-049-A-R1 — aviso legível e clique nas opções (sobre `d43b56b`)
+
+- ajuste exclusivo do cliente após o parecer humano do 049-A (satisfatório, com duas ressalvas): o aviso para falar com `T` e o painel de conversa ficam centrados logo acima da barra de habilidades, sem sobreposição, recalculados a cada quadro; o diário rola em vez de descer sobre a barra, o aviso ou a conversa, e missões concluídas aparecem numa linha;
+- clique nas opções: a causa era o painel ser refeito a cada estado do Core, perdendo o clique entre o pressionar e o soltar; os botões da conversa e do diário só são refeitos quando o conteúdo muda, e os painéis param o mouse, sem acionar alvo, ataque, habilidade ou coleta atrás deles; `1`–`6` e Esc preservados;
+- testes: suíte Godot `quests` com cliques pelo viewport e estados chegando com o botão segurado, e posições conferidas em cinco tamanhos de janela (155 verificações, 0 divergências); suíte `abilities` (103, 0); validação independente do banco da interface (415/415); sem alteração de Core, contratos, saves, missões ou recompensas; tag `v0.1.74-lot049a` não movida; sem push; aguarda novo aceite humano. [Registro](history/LOT-049-A-CONSOLIDATION.md).
+
 ## LOTE-049-A — NPCs, diálogos e missões (sobre `2107c7d`)
 
 - divisão: o LOTE-049 não tinha divisão registrada; o proprietário escolheu um sublote único, 049-A completo (`SRC-075`); cadeias, repetíveis, missões de classe e funções de NPC além de diálogo e missões ficam para lotes futuros;

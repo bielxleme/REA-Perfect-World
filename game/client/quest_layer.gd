@@ -4,7 +4,11 @@ extends Node
 # desenhado como veio; o que o jogador faz vira um comando (talk, choose, leave, abandon, claim) pelo sinal `ordered`.
 #
 # Contrato com a cena (region.gd): setup(model_script, looks), com os NPCs sob a própria camada (liberá-la os leva junto); show_lore(lore, hero_at) a cada estado;
-# handle_key(event) -> bool; on_event(event) -> String (texto para a nota, ou ""); animate(delta).
+# handle_key(event) -> bool; on_event(event) -> String (texto para a nota, ou ""); animate(delta). `avoid` (opcional) é o
+# controle que o aviso e a conversa não podem cobrir (a barra de habilidades); eles ficam logo acima dele.
+#
+# LOTE-049-A-R1: os painéis param o clique (nada atrás deles recebe o mouse) e só são refeitos quando o que mostram muda;
+# antes, cada estado do Core recriava os botões e o clique se perdia entre o pressionar e o soltar.
 
 signal ordered(type: String, extra: Dictionary)
 
@@ -23,13 +27,18 @@ const LORE_EVENTS := ["talked", "chose", "talkended", "questaccepted", "questpro
 	"rewardwithheld", "questabandoned"]
 const NAME_HEIGHT := 2.05
 const MARK_HEIGHT := 2.45
+const GAP := 8.0                   # px entre o aviso (ou a conversa) e o controle evitado
+const EDGE := 12.0                 # px mínimos até a borda da janela
+const FLOOR_LIFT := 120.0          # px do fundo quando não há controle a evitar
+const MIN_SCROLL := 60.0           # px mínimos da lista do diário numa janela muito baixa
 
 var talk_key: Key = KEY_T
 var journal_key: Key = KEY_J
 var npcs := {}                     # id -> {"spec", "node", "model", "name", "mark"}
 var lore := {}                     # o último state.lore
 var stats := {"talked": 0, "chose": 0, "ended": 0, "accepted": 0, "progressed": 0, "delivered": 0, "rewarded": 0, "withheld": 0, "abandoned": 0,
-	"options": 0, "journal": 0}
+	"options": 0, "journal": 0, "clicked": 0}
+var avoid: Control                 # region.gd: a barra de habilidades
 var dialogue: PanelContainer
 var journal: PanelContainer
 var prompt: Label
@@ -38,6 +47,9 @@ var _speaker: Label
 var _line: Label
 var _choices: VBoxContainer
 var _entries: VBoxContainer
+var _scroll: ScrollContainer
+var _shown_talk := ""              # assinatura da conversa desenhada: refaz os botões só quando ela muda
+var _shown_journal := ""
 var _world: Node3D
 var _model_script: Script
 var _looks := {}
@@ -50,7 +62,8 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	_looks = looks
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	dialogue = _panel(layer, Control.PRESET_CENTER_BOTTOM, 150)
+	dialogue = _panel(layer, 10)   # o lugar vem de _place()
+	dialogue.name = "Dialogue"
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(460, 0)
 	dialogue.add_child(box)
@@ -69,7 +82,8 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	hint.modulate = Color(1, 1, 1, 0.6)
 	box.add_child(hint)
 	dialogue.visible = false
-	journal = _panel(layer, Control.PRESET_TOP_LEFT, 10)
+	journal = _panel(layer, 10)
+	journal.name = "Journal"
 	journal.position.y = 150
 	var page := VBoxContainer.new()
 	page.custom_minimum_size = Vector2(360, 0)
@@ -78,20 +92,23 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	title.text = "Missões (%s fecha)" % OS.get_keycode_string(journal_key)
 	title.add_theme_font_size_override("font_size", 18)
 	page.add_child(title)
+	_scroll = ScrollContainer.new()   # muitas missões ou janela baixa: o diário rola em vez de descer sobre a barra
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(_scroll)
 	_entries = VBoxContainer.new()
-	page.add_child(_entries)
+	_entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_entries)
 	journal.visible = false
 	prompt = Label.new()
+	prompt.name = "Prompt"
 	prompt.add_theme_font_size_override("font_size", 18)
 	prompt.add_theme_color_override("font_outline_color", Color.BLACK)
 	prompt.add_theme_constant_override("outline_size", 6)
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(prompt)
-	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 120)
-	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	prompt.visible = false
 
-func _panel(layer: CanvasLayer, preset: Control.LayoutPreset, margin: int) -> PanelContainer:
+func _panel(layer: CanvasLayer, margin: int) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.09, 0.12, 0.88)
@@ -100,12 +117,35 @@ func _panel(layer: CanvasLayer, preset: Control.LayoutPreset, margin: int) -> Pa
 	style.set_corner_radius_all(6)
 	style.set_content_margin_all(10)
 	panel.add_theme_stylebox_override("panel", style)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP   # um clique no painel não escolhe alvo, não ataca nem coleta atrás dele
 	layer.add_child(panel)
-	panel.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, margin)
-	var centered := preset == Control.PRESET_CENTER_BOTTOM
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH if centered else Control.GROW_DIRECTION_END
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if centered else Control.GROW_DIRECTION_END
+	panel.position = Vector2(margin, margin)
 	return panel
+
+# O aviso e a conversa ficam centrados logo acima do controle evitado; o diário rola antes de chegar lá. Chamado a cada
+# quadro (a barra muda de altura com a barra de conjuração) e depois de cada estado.
+func _place() -> void:
+	if dialogue == null:
+		return
+	var view := get_viewport().get_visible_rect().size
+	var floor_y := view.y - FLOOR_LIFT
+	if avoid != null and is_instance_valid(avoid) and avoid.is_visible_in_tree():
+		floor_y = avoid.get_global_rect().position.y - GAP
+	for item: Control in [prompt, dialogue]:
+		if item.visible:
+			item.reset_size()
+			item.position = Vector2(roundf((view.x - item.size.x) / 2.0), maxf(EDGE, floor_y - item.size.y))
+	if journal.visible:   # termina acima da barra e do aviso ou da conversa que dividam a mesma faixa horizontal
+		var bottom := floor_y
+		var span := journal.get_global_rect()
+		for item: Control in [prompt, dialogue]:
+			var rect := item.get_global_rect()
+			if item.visible and rect.position.x < span.end.x and rect.end.x > span.position.x:
+				bottom = minf(bottom, rect.position.y - GAP)
+		var chrome := journal.get_combined_minimum_size().y - _scroll.custom_minimum_size.y
+		var room := maxf(bottom - journal.position.y - chrome, MIN_SCROLL)
+		_scroll.custom_minimum_size.y = clampf(_entries.get_combined_minimum_size().y, 0.0, room)
+		journal.reset_size()
 
 # Um estado do Core: NPCs (só nos completos), sinais, conversa aberta e diário.
 func show_lore(incoming: Dictionary, hero_at: Vector3) -> void:
@@ -130,6 +170,7 @@ func show_lore(incoming: Dictionary, hero_at: Vector3) -> void:
 		prompt.text = "%s — falar com %s" % [OS.get_keycode_string(talk_key), npcs[nearest]["spec"]["name"]]
 	if journal.visible:
 		_fill_journal()
+	_place()
 
 func _make_npc(spec: Dictionary) -> void:
 	var node := Node3D.new()
@@ -162,11 +203,17 @@ func _tag(text: String, height: float, size: int, color: Color) -> Label3D:
 func animate(delta: float) -> void:
 	for view in npcs.values():
 		view["model"].drive({"grounded": true, "speed": 0.0, "vz": 0.0}, delta)
+	_place()
 
 func _show_dialogue(talk: Variant) -> void:
 	dialogue.visible = talk is Dictionary
 	if not dialogue.visible:
+		_shown_talk = ""
 		return
+	var signature := JSON.stringify([talk["npc"], talk["name"], talk["text"], talk["options"]])
+	if signature == _shown_talk:
+		return   # o mesmo nó: os botões ficam, e um clique em andamento chega ao botão que foi pressionado
+	_shown_talk = signature
 	_speaker.text = talk["name"]
 	_line.text = talk["text"]
 	for child in _choices.get_children():
@@ -179,13 +226,17 @@ func _show_dialogue(talk: Variant) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
 		var id: String = option["id"]
-		button.pressed.connect(func() -> void: choose(id))
+		button.pressed.connect(func() -> void: _clicked(id))
 		_choices.add_child(button)
 		index += 1
 
 func choose(option: String) -> void:
 	stats["options"] += 1
 	ordered.emit("choose", {"option": option})
+
+func _clicked(option: String) -> void:
+	stats["clicked"] += 1
+	choose(option)
 
 func talk_to_nearest() -> bool:
 	if nearest == "":
@@ -198,14 +249,25 @@ func toggle_journal() -> void:
 	if journal.visible:
 		stats["journal"] += 1
 		_fill_journal()
+	_place()
 
 func _fill_journal() -> void:
+	var signature := JSON.stringify(lore.get("quests", []))
+	if signature == _shown_journal and _entries.get_child_count() > 0:
+		return   # nada mudou: os botões ficam, e o clique em "Abandonar" ou "Resgatar" não se perde
+	_shown_journal = signature
 	for child in _entries.get_children():
 		_entries.remove_child(child)
 		child.queue_free()
 	var listed := 0
 	for quest in lore.get("quests", []):
 		listed += 1
+		if quest["status"] == "done":   # LOTE-049-A-R1: concluída numa linha, para o que ainda pede ação caber sem rolar
+			var line := Label.new()
+			line.text = "%s — %s" % [quest["name"], STATUS_NAMES["done"]]
+			line.modulate = Color(1, 1, 1, 0.7)
+			_entries.add_child(line)
+			continue
 		var text := "%s — %s\n%s\nDe %s · entregar a %s" % [quest["name"], STATUS_NAMES[quest["status"]], quest["summary"], quest["giver"], quest["receiver"]]
 		for objective in quest["objectives"]:
 			var check := "✔" if int(objective["current"]) >= int(objective["count"]) else "·"
@@ -222,19 +284,22 @@ func _fill_journal() -> void:
 		_entries.add_child(entry)
 		var id: String = quest["id"]
 		if quest["status"] in ["active", "ready"]:
-			_entries.add_child(_action("Abandonar", func() -> void: ordered.emit("abandon", {"quest": id})))
+			_entries.add_child(_action("Abandonar", "abandon", id))
 		elif quest["status"] == "pending":
-			_entries.add_child(_action("Resgatar recompensa", func() -> void: ordered.emit("claim", {"quest": id})))
+			_entries.add_child(_action("Resgatar recompensa", "claim", id))
 	if listed == 0:
 		var empty := Label.new()
 		empty.text = "Nenhuma missão por enquanto."
 		_entries.add_child(empty)
 
-func _action(text: String, act: Callable) -> Button:
+func _action(text: String, type: String, quest: String) -> Button:
 	var button := Button.new()
 	button.text = text
+	button.name = "%s-%s" % [type, quest]
 	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(act)
+	button.pressed.connect(func() -> void:
+		stats["clicked"] += 1
+		ordered.emit(type, {"quest": quest}))
 	return button
 
 # Teclas: T fala com o NPC mais próximo ao alcance, J abre o diário; com a conversa aberta, 1-6 escolhe e Esc encerra.

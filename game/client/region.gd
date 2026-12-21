@@ -140,6 +140,7 @@ var _paints := {}
 # desenha e pede (quest_layer.gd); a aparência dos NPCs vem de npc-looks.json.
 var questing := false
 var quest_layer: Node
+var asked := {}                    # tipo de comando -> quantos a cena pediu nesta execução (só contagem)
 
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
@@ -236,6 +237,7 @@ func attack_of(style: String) -> String:
 	return ""
 
 func command(type: String, extra := {}) -> bool:
+	asked[type] = int(asked.get(type, 0)) + 1   # LOTE-049-A-R1: as suítes conferem que um clique num painel não pediu outra coisa
 	if combat and type == "attack" and not extra.has("attack"):
 		extra = {"attack": attack_of("melee")}
 	var taken := super(type, extra)
@@ -609,6 +611,7 @@ func _show_lore(lore: Dictionary) -> void:
 		var looks := _read_json(str(options.get("npc-looks", ProjectSettings.globalize_path("res://npc-looks.json"))))
 		quest_layer.setup(model_script, looks)
 		quest_layer.ordered.connect(func(type: String, extra: Dictionary) -> void: command(type, extra))
+	quest_layer.avoid = ability_bar   # LOTE-049-A-R1: o aviso e a conversa ficam acima da barra, sem cobri-la
 	var hero: Variant = views.get(hero_id)
 	quest_layer.show_lore(lore, hero["node"].position if hero != null else Vector3.ZERO)
 
