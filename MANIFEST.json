@@ -604,6 +604,14 @@
       "reviewedOn": "2026-12-21",
       "result": "DOCUMENTATION_ONLY / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS: owner authorized, over 39deb85, the documentary closure of LOTE-049-A and R1. General opinion satisfactory, including the R1 fixes of the interaction prompt and of mouse clicks on dialogue options; visual evidence presented by the owner. No individual result of NQ01-NQ14 inferred. Full reproducible CI of 049-A (114 steps) kept distinct from the targeted R1 tests (155 checks of the quests suite, zero divergences). Limitations and earlier occurrences preserved. Three gameplay decisions recorded as APPROVED / NOT_IMPLEMENTED: hybrid classes, proficiencies and weapons (GD1); base classes with alternative specializations, one active at a time (GD2); four main attributes with expandable secondary and derived attributes (GD3). Conflicts reported, not resolved: attribute name Intelecto versus Inteligência in DEC-005 (C1) and one active specialization versus simultaneous specializations in REQ-LOTE006 (C2). No functional code changed, no push, no new lot.",
       "auditPath": "decisions/LOT-049-A-CLOSURE-DECISIONS.md"
+    },
+    {
+      "id": "SRC-077",
+      "kind": "lot-049-a-closure-owner-conflict-resolution-sets-durability-governance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-21",
+      "result": "DOCUMENTATION_ONLY: owner authorized, over 6efea3a, the documentary consolidation of: C1 resolved, Intelecto (INT) as the official name of the fourth fundamental attribute, recorded as a nomenclature update of DEC-005 with its functional content preserved (APPROVED); C2 resolved, class specializations with several unlockable and one active at a time, professions and contracts simultaneous, other specializations configurable per activity, clarifying REQ-LOTE006 item 1 without changing it (APPROVED / NOT_IMPLEMENTED); GD4 equipment sets and GD5 durability and repair (APPROVED / NOT_IMPLEMENTED, values and formulas pending). Documentary investigation of the recurring edits outside the GateGuard first-touch check (LOTE-034-R1, LOTE-048-B, LOTE-049-A-R1) with a prevention proposal P1-P4 (PROPOSED, not adopted; the tool was not modified). No functional code changed, no push, no new lot.",
+      "auditPath": "decisions/LOT-049-A-CLOSURE-DECISIONS.md"
     }
   ],
   "provenance": {

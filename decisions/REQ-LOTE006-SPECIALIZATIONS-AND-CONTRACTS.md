@@ -17,5 +17,18 @@
 8. **Segurança, liquidação e reputação:** custódia de garantias (*escrow*), liquidação atômica no `Economy Ledger`, proteção de direitos adquiridos e separação estrita entre economias offline e online (`mode_id`).
 9. **Integração com bots autônomos:** bots capazes de assumir especializações, ofertar/cumprir contratos e aprender com resultados ([REA Bot Learning](REQ-LOTE006-REA-BOT-LEARNING.md)).
 
+## Esclarecimento do encerramento do LOTE-049-A (`SRC-077`)
+
+Em 21/12/2026, o proprietário definiu o escopo da expressão "múltiplas especializações simultâneas" do item 1. O texto do item não foi alterado.
+
+| Tipo | Regra |
+|---|---|
+| Especializações de classe | várias desbloqueáveis, uma ativa por vez (GD2) |
+| Profissões | várias simultaneamente |
+| Contratos | vários simultaneamente, conforme requisitos |
+| Demais especializações | configuráveis conforme a atividade |
+
+O item 1 continua valendo para profissões, contratos e demais especializações. A restrição de uma ativa por vez vale só para as de classe. Estado: `APPROVED / NOT_IMPLEMENTED`. [Registro](LOT-049-A-CLOSURE-DECISIONS.md).
+
 ## 2. Lacunas Documentais Preservadas
 - Fórmulas definitivas de balanceamento de sorte, taxas contratuais e pesos de reputação permanecem pendentes de simulação no `Simulation Lab` após a aprovação do `PW Reference`.

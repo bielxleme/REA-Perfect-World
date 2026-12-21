@@ -1,5 +1,13 @@
 # Changelog
 
+## Resolução de C1 e C2, conjuntos, durabilidade e governança do GateGuard (sobre `6efea3a`)
+
+- C1: Intelecto (INT) é o nome oficial do quarto atributo; alteração de nomenclatura anexada ao `DEC-005`, conteúdo funcional e texto recuperado preservados (`SRC-077`);
+- C2: especializações de classe com várias desbloqueáveis e uma ativa por vez; profissões e contratos simultâneos, conforme requisitos; demais especializações configuráveis; esclarecimento anexado ao requisito do LOTE-006, sem alterá-lo;
+- GD4 (conjuntos de equipamentos) e GD5 (durabilidade e reparação, sem destruição permanente nem reparação exclusiva paga) `APPROVED / NOT_IMPLEMENTED`; valores e fórmulas sujeitos a avaliação; compatíveis com `DEC-008`, `DEC-017`, LOTE-048-B e `REQ-MONETIZATION`;
+- governança: três ocorrências de gravação pelo shell fora da verificação de primeiro contato do GateGuard (LOTE-034-R1, 048-B, 049-A-R1), causa documentada e proposta de prevenção P1–P4 `PROPOSED`, não adotada; ferramenta não modificada e código validado não revertido;
+- só documentação; sem push; tag anotada local `v0.1.74-lot049a` atualizada após reconfirmar a ausência no remoto; nenhum lote iniciado. [Decisões](decisions/LOT-049-A-CLOSURE-DECISIONS.md).
+
 ## Encerramento documental do LOTE-049-A e R1, e decisões de gameplay (sobre `39deb85`)
 
 - aceite humano geral registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (`SRC-076`): satisfatório, incluindo a correção do aviso de interação e dos cliques nos diálogos; evidências visuais do proprietário; nenhum resultado individual de NQ01–NQ14 inferido;

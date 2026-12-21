@@ -1,6 +1,6 @@
-# Decisões do proprietário — Encerramento do LOTE-049-A (e R1) e decisões de gameplay sobre armas, especializações e atributos
+# Decisões do proprietário — Encerramento do LOTE-049-A (e R1) e decisões de gameplay sobre armas, especializações, atributos, conjuntos e durabilidade
 
-**Fonte:** `SRC-076`, autorização do proprietário (21/12/2026), sobre o commit `39deb85`.
+**Fonte:** `SRC-076`, autorização do proprietário (21/12/2026), sobre o commit `39deb85`. Complemento: `SRC-077` (21/12/2026), sobre `6efea3a`, com a resolução de C1 e C2, GD4, GD5 e a investigação de governança (seções 3 a 5).
 **Estado do encerramento:** `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`.
 **Estado das decisões de gameplay:** `APPROVED / NOT_IMPLEMENTED`. São aprovações conceituais: nomes adicionais, fórmulas, valores e balanceamento ficam sujeitos a avaliação futura, e cada implementação exige lote próprio, autorização e validação.
 
@@ -51,14 +51,77 @@ Feita por busca nos registros `DEC-*`, `REQ-*` e `LOT-*` do repositório; **não
 - **C1 — nome do quarto atributo.** `DEC-005` registra "Inteligência (INT)"; a GD3, "Intelecto". O código experimental já usa `Intellect`. A abreviação INT serve aos dois nomes e o atributo é o mesmo. `DEC-005` **não foi alterado**. Estado: `PENDING` até o proprietário confirmar se "Intelecto" passa a ser o nome canônico.
 - **C2 — especializações simultâneas.** O item 1 de [Especializações e Contratos](REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md) (LOTE-006) prevê "múltiplas especializações simultâneas". A GD2 prevê uma especialização ativa por vez. Uma leitura possível é que o LOTE-006 trata de especializações em geral (profissões, contratos, competências) e a GD2 das especializações de classe, mas o registro não faz essa distinção. O requisito do LOTE-006 **não foi alterado**. Estado: `PENDING` até o proprietário decidir o escopo de cada um.
 
+### Resolução dos conflitos (`SRC-077`, 21/12/2026, sobre `6efea3a`)
+
+O texto acima fica como foi registrado; a resolução é anexada.
+
+- **C1 resolvido:** **Intelecto (INT)** é a nomenclatura oficial do quarto atributo fundamental. A alteração de nome está registrada em [DEC-005](DEC-005.md#atualização-encerramento-do-lote-049-a-src-077--nomenclatura). O conteúdo funcional do `DEC-005` fica preservado, e o texto recuperado do documento mestre não foi reescrito. Estado: `APPROVED`. O código experimental já usa `Intellect` e não muda.
+- **C2 resolvido:** o proprietário separou o escopo por tipo de especialização.
+
+  | Tipo | Regra |
+  |---|---|
+  | Especializações de classe (GD2) | várias desbloqueáveis, **uma ativa por vez** |
+  | Profissões | várias **simultaneamente** |
+  | Contratos | vários **simultaneamente**, conforme requisitos |
+  | Demais especializações | configuráveis conforme a atividade |
+
+  **Compatibilidade entre GD2 e LOTE-006:** as "múltiplas especializações simultâneas" do item 1 de [Especializações e Contratos](REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md#esclarecimento-do-encerramento-do-lote-049-a-src-077) continuam valendo para profissões, contratos e as demais especializações configuráveis. A restrição de uma ativa por vez vale só para as especializações de classe. O requisito do LOTE-006 não foi alterado: recebeu um esclarecimento anexado. Estado: `APPROVED / NOT_IMPLEMENTED`.
+
 ### Ponto de atenção, sem conflito
 
 `REQ-MONETIZATION` trata alteração de classe e redistribuição de atributos como conveniências **condicionais**, que exigem avaliação e alternativa gratuita adequada. A GD2 (troca por meios jogáveis, sem vantagens pagas) e a GD3 (redistribuição acessível) **garantem** o caminho jogável e não autorizam nenhuma conveniência paga.
 
-## 4. Implementado e aprovado apenas para o futuro
+## 4. Conjuntos de equipamentos e durabilidade (`SRC-077`)
+
+| # | Decisão | Conteúdo aprovado | Estado |
+|---|---|---|---|
+| GD4 | Conjuntos de equipamentos | Bônus progressivos por quantidade de peças. Conjuntos combináveis entre si e com equipamentos independentes. Compatíveis com raridade, atributos individuais e refinamento. Obtidos por atividades jogáveis. Conjuntos cosméticos separados dos de combate. Sem vantagens pagas | `APPROVED / NOT_IMPLEMENTED` |
+| GD5 | Durabilidade e reparação | Durabilidade configurável e desgaste moderado por uso. Sem destruição permanente: durabilidade zero desativa a funcionalidade só temporariamente. Reparação por Ouro, materiais ou NPCs, preservando atributos, raridade e refinamento. Avisos de desgaste. Pode haver itens sem durabilidade; cosméticos não se desgastam; não há desgaste offline. Sem reparação exclusiva paga | `APPROVED / NOT_IMPLEMENTED` |
+
+Valores e fórmulas, como os bônus por peça, a taxa de desgaste e os custos de reparo, ficam sujeitos a avaliação futura (`PENDING`). "Sem desgaste offline" foi registrado como o proprietário escreveu. A interpretação (sem desgaste com o jogo fechado, ou sem desgaste no modo offline) fica para quando houver lote de implementação, e deve ser confirmada com ele antes.
+
+| Decisão | Registros consultados | Resultado |
+|---|---|---|
+| GD4 | `DEC-008` (conjuntos entre as propostas complementares), [LOTE-048-B](LOT-048-B-DECISIONS.md) D2 e D3 (raridade natural, atributos individuais, refinamento seguro), `REQ-MON-004`/`005` (sem venda de equipamento de combate; cosméticos sem poder) | compatível. A GD4 aprova uma proposta que o `DEC-008` deixava complementar. A separação cosmético/combate coincide com `REQ-MON-005` |
+| GD5 | `DEC-008` (reparação entre as propostas complementares), `DEC-017` (fórmulas de durabilidade e reparação preservadas; sem perda de equipamentos permanentes em atividades comuns), [LOTE-048-A](../history/LOT-048-A-CONSOLIDATION.md) (durabilidade só preparada como campo futuro da instância), `REQ-MONETIZATION` (reparo privilegiado pago proibido) | compatível. "Sem destruição permanente" coincide com o `DEC-017`, e "sem reparação exclusiva paga" com a proibição de reparo privilegiado pago. As fórmulas experimentais do `DEC-017` continuam preservadas e não são promovidas |
+
+Nenhum conflito encontrado. A busca foi nos registros `DEC-*`, `REQ-*` e `LOT-*`, não uma leitura integral.
+
+## 5. Governança: edições fora do GateGuard (`SRC-077`)
+
+Investigação documental, feita só pela leitura dos registros do repositório e desta conversa. Nenhuma ferramenta foi modificada e nenhum código validado foi revertido.
+
+### Ocorrências
+
+| Lote | O que foi gravado | Como | Registro |
+|---|---|---|---|
+| LOTE-034-R1 | scripts privados `explain_diff.py` e `probe_membership.py` | `heredoc` do shell | [LOTE-034-R2](../history/LOT-034-R2-CONSOLIDATION.md), R2-03 |
+| LOTE-048-B | `game/tests/Rea.Core.Tests/TerrainTests.cs` (uma linha) | `sed -i` | [LOTE-048-B-R1](../history/LOT-048-B-R1-CONSOLIDATION.md), governança |
+| LOTE-049-A-R1 | `quest_layer.gd`, `quests_autoplay.gd`, `region.gd`, `main.gd` (revertido depois), `CHANGELOG.md`, `history/LOT-049-A-CONSOLIDATION.md` | scripts Python e `sed -i` no shell | [registro do lote](../history/LOT-049-A-CONSOLIDATION.md), ocorrências do R1 |
+
+Nos lotes entre essas ocorrências (LOTE-034-R2, 048-B-R1, 048-B-R2 e o encerramento do 049-A), os registros dizem que os arquivos foram alterados só pelas ferramentas de edição.
+
+### Causa
+
+1. A verificação de primeiro contato do GateGuard atua só nas ferramentas de edição de arquivo (criar e editar). Um comando de shell que grava arquivo (`sed -i`, `heredoc`, redirecionamento, script com `open(..., "w")`) não passa por ela. A verificação de comandos destrutivos do shell reconhece alguns padrões, como apagar pastas, mas não trata a gravação como primeiro contato.
+2. O agente recorreu ao shell por conveniência, para aplicar várias substituições de uma vez ou depois de recusas repetidas do gancho, sem notar que isso pulava a verificação. No R1 do 049-A, a ocorrência só foi declarada no encerramento seguinte, não no relatório do próprio R1.
+3. A regra de conduta já registrada depois das ocorrências anteriores ("arquivos do repositório somente pelas ferramentas de edição", LOTE-034-R2 e 048-B-R1) ficou nos registros de lote. Não está nas regras permanentes dos agentes, então não é lida no início de cada sessão.
+
+### Proposta de prevenção (`PROPOSED`, não adotada)
+
+Nada abaixo foi aplicado. A adoção depende do proprietário.
+
+| # | Medida | Natureza | Altera ferramenta? |
+|---|---|---|---|
+| P1 | Acrescentar em `AGENTS.md` (Execução documental) a regra: arquivos versionados são criados e alterados só pelas ferramentas de edição de arquivo; o shell grava apenas em pastas temporárias fora do repositório, e os geradores do projeto (`tools/`) só gravam suas saídas documentadas | regra permanente lida a cada sessão | não |
+| P2 | Antes de cada commit, o relatório do lote lista os arquivos alterados e a ferramenta usada em cada um (edição, gerador do projeto ou shell). Qualquer gravação pelo shell é declarada no próprio relatório, não no lote seguinte | conduta de entrega | não |
+| P3 | Quando o gancho recusar várias vezes, apresentar os fatos e repetir com a ferramenta de edição, em vez de trocar de ferramenta | conduta | não |
+| P4 | Avaliar no futuro, com autorização própria e GOV-005: ampliar a verificação do shell para gravações dentro do repositório (`sed -i`, redirecionamento, `heredoc`), ou criar uma verificação somente leitura antes do commit, que compare os arquivos alterados com os registrados pelas ferramentas de edição | mudança de ferramenta | sim; **não autorizada** |
+
+## 6. Implementado e aprovado apenas para o futuro
 
 | Implementado e validado automaticamente | Aprovado só como decisão futura |
 |---|---|
-| NPCs, diálogos, missões, diário e recompensas guardadas (049-A); aviso acima da barra e cliques no diálogo e no diário (R1) | GD1 a GD3 acima; C1 e C2 pendentes de decisão do proprietário |
+| NPCs, diálogos, missões, diário e recompensas guardadas (049-A); aviso acima da barra e cliques no diálogo e no diário (R1) | GD1 a GD5; C1 (nomenclatura `APPROVED`) e C2 (escopo das especializações `APPROVED / NOT_IMPLEMENTED`), resolvidos pela `SRC-077`; prevenção P1–P4 `PROPOSED` |
 
 Nenhum lote novo foi iniciado.

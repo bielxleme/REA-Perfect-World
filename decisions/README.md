@@ -27,7 +27,7 @@ O LOTE-048-C (`SRC-073`) registra [a aparência dos equipamentos, a origem do ti
 
 O LOTE-049-A (`SRC-075`) registra [os NPCs, os diálogos e as missões](LOT-049-A-DECISIONS.md) decididos no Game Core, com a recompensa guardada quando não cabe, o diário no save `0.11.0` e a migração explícita do mundo persistente.
 
-O encerramento do LOTE-049-A e R1 (`SRC-076`) registra [o aceite humano geral e três decisões de gameplay](LOT-049-A-CLOSURE-DECISIONS.md) sobre armas e classes, especializações e atributos, `APPROVED / NOT_IMPLEMENTED`, com dois conflitos reportados ao proprietário (nome do quarto atributo e especializações simultâneas) sem alterar `DEC-005` nem o requisito do LOTE-006.
+O encerramento do LOTE-049-A e R1 (`SRC-076`) registra [o aceite humano geral e três decisões de gameplay](LOT-049-A-CLOSURE-DECISIONS.md) sobre armas e classes, especializações e atributos, `APPROVED / NOT_IMPLEMENTED`, com dois conflitos reportados ao proprietário (nome do quarto atributo e especializações simultâneas) sem alterar `DEC-005` nem o requisito do LOTE-006. A `SRC-077` resolveu os dois: anexou ao `DEC-005` a nomenclatura Intelecto (INT) e ao requisito do LOTE-006 o escopo por tipo de especialização. Também acrescentou os conjuntos de equipamentos (GD4) e a durabilidade e reparação (GD5), `APPROVED / NOT_IMPLEMENTED`, e uma proposta de prevenção das edições fora do GateGuard.
 
 O encerramento do LOTE-048-B (`SRC-071`) consolida [a decisão final dos drops persistentes e sete diretrizes de gameplay para implementação futura](LOT-048-B-CLOSURE-DECISIONS.md). Os dois pontos que ficaram abertos (perda de XP na derrota e recompensas diárias) foram resolvidos pela `SRC-072`, no mesmo registro.
 
