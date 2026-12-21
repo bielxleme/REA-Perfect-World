@@ -38,6 +38,9 @@ var history := {}         # tick -> posição prevista, para conferir com o Core
 var compared := 0
 var divergences := 0
 var defeats := 0           # o Core parou o personagem porque ele caiu: imprevisível aqui, contado à parte
+# LOTE-050-A: no 0.13.0 o Core devolve o caído ao ponto seguro; o salto da volta também é imprevisível e contado à parte.
+var returns := 0
+var _down := false
 # LOTE-045-B: terreno e física do cenário 0.4.0, os mesmos números do Core (Rea.Core/Spatial/Ground.cs). Vazios no 0.3.0.
 var terrain := {}
 var physics := {}
@@ -78,6 +81,7 @@ func reset(hero: Dictionary, at: int, world: Dictionary) -> void:
 	confirmed = _body(hero)
 	body = confirmed
 	confirmed_tick = at
+	_down = not hero.get("alive", true)
 	sent_tick = at
 	tick = at
 	driven = _ordered(hero)
@@ -207,7 +211,15 @@ func confirm(hero: Dictionary, at: int) -> bool:
 			history.erase(old)
 			_loose_at.erase(old)
 	var matches: bool = expected != null and expected == confirmed
-	if not hero.get("alive", true):
+	var back: bool = _down and hero.get("alive", true)
+	_down = not hero.get("alive", true)
+	if back:
+		# De pé de novo, onde o Core o pôs: a posição é a dele, como na queda.
+		if not matches:
+			returns += 1
+		matches = true
+		body = confirmed
+	elif not hero.get("alive", true):
 		# Caído, não há o que prever: os ticks seguem sem comandos e a posição é a do Core.
 		if not matches:
 			defeats += 1
@@ -223,7 +235,7 @@ func confirm(hero: Dictionary, at: int) -> bool:
 		driven_fixes += 1
 	elif not matches:
 		divergences += 1
-	if not matches or unsent.is_empty() or not hero.get("alive", true):
+	if not matches or back or unsent.is_empty() or not hero.get("alive", true):
 		body = confirmed
 		tick = at
 		driven = _ordered(hero)

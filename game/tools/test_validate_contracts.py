@@ -238,6 +238,40 @@ class QuestReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class VitalityReplayTests(unittest.TestCase):
+    """LOTE-050-A: o replay independente do 0.13.0 acusa volta grátis, energia ou recarga recuperadas na queda, ponto trancado,
+    regeneração que muda em combate e modificador ignorado."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "vitality-fight.result.json"
+        scenario, document = v.load(path.with_name("vitality-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def first(document, kind):
+            return next(e for e in document["events"] if e["type"] == kind)
+
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        for name, edit in {
+            "a return with full life": lambda s, d: first(d, "revived").update(health=1250),
+            "a return before the delay": lambda s, d: first(d, "revived").update(tick=93),
+            "energy refilled by the defeat": lambda s, d: hero(d).update(energy=hero(d)["maxEnergy"] - 1),
+            "a cooldown cleared by the defeat": lambda s, d: hero(d)["fighter"].update(cooldowns=hero(d)["fighter"]["cooldowns"][1:]),
+            "a locked haven used": lambda s, d: s["vitality"]["havens"][1].update(unlocked=True),
+            "a faster regeneration": lambda s, d: s["vitality"]["regeneration"].update(life=5),
+            "a modifier ignored": lambda s, d: s["abilities"]["entries"][-1]["effects"][0].update(power=200),
+            "a haven forgotten": lambda s, d: hero(d)["vitals"].update(havens=[]),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

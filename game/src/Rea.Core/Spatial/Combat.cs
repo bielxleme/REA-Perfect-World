@@ -174,7 +174,10 @@ public static class Combat
         return Settle(Quests.Observe(rules, state, observed, events)); // LOTE-049-A: e conta para as missões de quem derrubou
     }
 
-    /// <summary>Quem caiu larga o golpe, a ordem e as recargas; a contagem de vidas fica.</summary>
+    /// <summary>
+    /// Quem caiu larga o golpe, a ordem e as recargas; a contagem de vidas fica. LOTE-050-A: o personagem que volta a um ponto seguro
+    /// (com <see cref="Vitals"/>, só no 0.13.0) guarda as recargas, que seguem correndo: cair não as zera.
+    /// </summary>
     internal static SpatialState Settle(SpatialState state)
     {
         if (state.Fighters is not { } fighters)
@@ -184,10 +187,11 @@ public static class Combat
 
         for (var i = 0; i < fighters.Count; i++)
         {
+            var keeps = state.Combatants[i].Vitals is not null;
             if (!state.Combatants[i].Alive && (fighters[i].Stage != Stage.None || fighters[i].Order is not null || fighters[i].Fetch is not null
-                || fighters[i].Cooldowns is { Count: > 0 }))
+                || (!keeps && fighters[i].Cooldowns is { Count: > 0 })))
             {
-                fighters = With(fighters, i, Fighter.Fresh with { Life = fighters[i].Life });
+                fighters = With(fighters, i, Fighter.Fresh with { Life = fighters[i].Life, Cooldowns = keeps ? fighters[i].Cooldowns : null });
             }
         }
 

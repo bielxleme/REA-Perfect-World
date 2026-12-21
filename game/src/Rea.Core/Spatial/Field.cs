@@ -185,7 +185,30 @@ public static class Field
         }
 
         var lore = scenario.Lore is null ? null : Quests.Load(scenario, combatants, ordered, rules.Wares!); // LOTE-049-A
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore),
+        if (scenario.Vitality is not null && lore is null)
+        {
+            throw new ArgumentException("regeneration and safe havens need the 0.12.0 lore", nameof(scenario));
+        }
+
+        // LOTE-050-A: um modificador da regeneração só existe com ela; nos contratos anteriores ele não teria efeito nenhum.
+        for (var index = 0; scenario.Vitality is null && index < (scenario.Abilities?.Entries.Count ?? 0); index++)
+        {
+            if (scenario.Abilities!.Entries[index].Effects.Any(Recovers))
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/abilities/entries/{index}");
+            }
+        }
+
+        for (var index = 0; scenario.Vitality is null && index < (scenario.Items?.Entries.Count ?? 0); index++)
+        {
+            if (scenario.Items!.Entries[index].Effects.Any(Recovers))
+            {
+                throw Fail(RpgError.InvalidDefinition, $"/items/entries/{index}");
+            }
+        }
+
+        var vitality = scenario.Vitality is null ? null : Vitalities.Load(scenario, combatants); // LOTE-050-A
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)],
                 rewards is null ? null : []));
     }
@@ -457,7 +480,8 @@ public static class Field
         var ordered = rules.Armory is null ? decided : Looting.Pursue(rules, Combat.Pursue(rules, decided, events), events); // LOTE-048-B-R1: ida até um drop
         var closed = Tick(rules, ordered);
         closed = rules.Rewards is null ? closed : Looting.Close(rules, closed, events); // LOTE-048-B: expiração e coleta automática
-        return rules.Lore is null ? closed : Quests.Close(rules, closed, events); // LOTE-049-A: conversa de quem se afastou
+        closed = rules.Lore is null ? closed : Quests.Close(rules, closed, events); // LOTE-049-A: conversa de quem se afastou
+        return rules.Vitality is null ? closed : Vitalities.Tick(rules, closed, events); // LOTE-050-A: regeneração e volta ao ponto seguro
     }
 
     /// <summary>Fecha o tick: move todos os que andam e avança o contador.</summary>
@@ -510,6 +534,8 @@ public static class Field
     }
 
     private static RpgViolation Fail(RpgError error, string path) => new(error, path);
+
+    private static bool Recovers(EffectSpec e) => e.Kind is EffectKind.Buff or EffectKind.Debuff && e.Stat == Stat.Recovery;
 
     private sealed class Plane(SpatialRules rules, SpatialState state) : ISpace
     {

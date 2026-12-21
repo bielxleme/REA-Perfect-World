@@ -111,9 +111,21 @@ public sealed record Combatant(
     Inventory? Belongings = null,
     long Gold = 0,
     bool AutoCollect = false,
-    Journal? Journal = null)
+    Journal? Journal = null,
+    Vitals? Vitals = null)
 {
     public bool Alive => Health > 0;
+}
+
+/// <summary>
+/// LOTE-050-A (só no 0.13.0, só personagens): <see cref="Revive"/> é o tick em que o personagem caído volta (0 enquanto está de pé
+/// ou antes de o Core marcar a volta); <see cref="Havens"/>, os pontos seguros desbloqueados, na ordem do catálogo. Igualdade por valor.
+/// </summary>
+public sealed record Vitals(long Revive, IReadOnlyList<string> Havens)
+{
+    public bool Equals(Vitals? other) => other is not null && Revive == other.Revive && Havens.SequenceEqual(other.Havens);
+
+    public override int GetHashCode() => HashCode.Combine(Revive, Havens.Count);
 }
 
 /// <summary>Valores derivados pelas fórmulas, já convertidos para Int64 com verificação.</summary>
@@ -177,6 +189,9 @@ public sealed record Defeated(long Tick, string EntityId, string By) : RpgEvent(
 
 /// <summary>LOTE-046-C: a criatura voltou à origem com vida e energia cheias (só no espaço com comportamento).</summary>
 public sealed record Respawned(long Tick, string EntityId) : RpgEvent(Tick, EntityId);
+
+/// <summary>LOTE-050-A: o personagem caído voltou no ponto seguro <see cref="Haven"/> com <see cref="Health"/> de vida; a energia é a de antes.</summary>
+public sealed record Revived(long Tick, string EntityId, string Haven, long Health) : RpgEvent(Tick, EntityId);
 
 /// <summary>
 /// LOTE-047-A: uma fase de um ataque. <see cref="Stage"/>: <c>windup</c> (o impacto será em <see cref="Until"/>), <c>impact</c>

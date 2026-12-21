@@ -8,6 +8,8 @@ Escreve em game/client:
                         com parâmetros EXPERIMENTAIS; o perfil é só configuração, independente do modelo visual.
   region-combat-scenario.json  o anterior em rea.scenario 0.6.0 (LOTE-047-A): o catálogo `attacks` e os ataques de cada
                         entidade, com tempos e alcances EXPERIMENTAIS.
+  region-vitality-scenario.json  o cenário de missões em rea.scenario 0.13.0 (LOTE-050-A): o bloco `vitality`, com regeneração,
+                        retorno e um ponto seguro ao lado da Guardiã Ilda; valores EXPERIMENTAIS.
   region-art.json       manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.
@@ -732,6 +734,28 @@ def questing(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE-050-A (EXPERIMENTAL, valores provisórios e sem balanceamento): regeneração de ~1 vida/s e ~0,67 energia/s, a mesma em combate e
+# fora dele; retorno 5 s depois da queda, com 50% da vida máxima e a energia de antes; um só ponto seguro, ao lado da Guardiã Ilda.
+REGENERATION = {"interval": 90, "life": 3, "energy": 2}
+REVIVAL = {"delay": 150, "life": 500}
+HAVENS = [("ilda-camp", "Acampamento da Ilda", (10.6, 43.4), 192, True)]
+
+
+def vitality(havens=HAVENS):
+    """O bloco vitality do 0.13.0."""
+    return {"id": "valley-vitality", "version": "0.1.0", "regeneration": dict(REGENERATION), "revival": dict(REVIVAL),
+            "havens": [{"id": name, "name": title, "x": q(x), "y": q(y), "heading": heading, "unlocked": unlocked}
+                       for name, title, (x, y), heading, unlocked in havens]}
+
+
+def vitalizing(document):
+    """O cenário 0.13.0 (LOTE-050-A): o 0.12.0 com regeneração e o ponto seguro; a migração confere que nada mais mudou."""
+    copy = json.loads(questing(document))
+    copy["version"] = "0.13.0"
+    copy["vitality"] = vitality()
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -755,7 +779,8 @@ def main():
             and (CLIENT / "region-loot-scenario.json").read_bytes() == looting(document).encode() \
             and (CLIENT / "region-drops-scenario.json").read_bytes() == dropping(document).encode() \
             and (CLIENT / "region-world-scenario.json").read_bytes() == persisting(document).encode() \
-            and (CLIENT / "region-quests-scenario.json").read_bytes() == questing(document).encode()
+            and (CLIENT / "region-quests-scenario.json").read_bytes() == questing(document).encode() \
+            and (CLIENT / "region-vitality-scenario.json").read_bytes() == vitalizing(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -769,6 +794,7 @@ def main():
     (CLIENT / "region-drops-scenario.json").write_text(dropping(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-world-scenario.json").write_text(persisting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-quests-scenario.json").write_text(questing(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-vitality-scenario.json").write_text(vitalizing(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## LOTE-050-A — regeneração natural, derrota e volta ao ponto seguro (sobre `b9c74ea`)
+
+- divisão do LOTE-050 (`SRC-079`): 050-A (regeneração e derrota) e 050-B (integração, rastreador de missões, kit mínimo, salvamento automático e `journey`, unindo o 050-B e o 050-C propostos); só o 050-A foi feito; o 050-B está aprovado no escopo e não foi iniciado;
+- Game Core:
+  - regeneração natural da vida e da energia de todo personagem de pé, na mesma taxa dentro e fora do combate;
+  - novo atributo de efeito `recovery`, que só reforços e enfraquecimentos específicos mudam;
+  - derrota com hora marcada para a volta; caído, o personagem não age nem regenera;
+  - volta ao ponto seguro desbloqueado mais próximo, com 50% da vida e a mesma energia; a volta espera se o ponto estiver ocupado;
+  - recargas, reforços e enfraquecimentos continuam no tempo; XP, nível, itens, Ouro e missões ficam intocados;
+- contratos `0.13.0` e save `0.12.0` com a vitalidade de cada personagem; migração explícita do save `0.11.0` com backup (F7); versões anteriores preservadas;
+- cliente: slot `vitality`, contagem até a volta no título e no painel, avisos de queda e de volta, a vista vai ao ponto sem deslizar; o *Acampamento da Ilda* no Vale, agora o cenário padrão da região;
+- validação: Core 564 testes, persistência 146, fixture `vitality-fight` com golden e 12 inválidas, replay independente com 8 adulterações detectadas, ponta a ponta `tools/test_vitality.py`, suíte Godot `vitality` (41 verificações, 0 divergências, depois de corrigir em `client/prediction.gd` uma divergência da previsão no salto da volta) e CI reproduzível PASS (121 etapas; a linha de base `b9c74ea` deu PASS com 114); o piso de memória não foi reduzido;
+- nada baixado ou instalado; sem push; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. [Decisões](decisions/LOT-050-A-DECISIONS.md) · [registro](history/LOT-050-A-CONSOLIDATION.md).
+
 ## GD5 esclarecido, GD6–GD8 e adoção das regras de governança P1–P3 (sobre `8803805`)
 
 - GD5 esclarecido: não existe desgaste com o jogo fechado; durante a jogabilidade offline a durabilidade funciona normalmente (`SRC-078`);

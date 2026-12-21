@@ -3,12 +3,13 @@ extends "res://terrain.gd"
 # saves) sobre o cenário "Vale dos Primeiros Passos". LOTE-046-C: por padrão region-behavior-scenario.json (0.5.0, com o
 # comportamento das criaturas decidido no Core); LOTE-047-A: o padrão passou a region-combat-scenario.json (0.6.0, ciclo de
 # ataque); LOTE-047-B: region-abilities-scenario.json (0.7.0, habilidades);
-# LOTE-048-A: region-items-scenario.json (0.8.0, itens por instância). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
+# LOTE-048-A: region-items-scenario.json (0.8.0, itens por instância); LOTE-050-A: region-vitality-scenario.json (0.13.0,
+# regeneração, derrota e volta ao ponto seguro). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://quests_autoplay.gd")   # LOTE-049-A; estende o gear_autoplay.gd (LOTE-048-C), que estende o world_autoplay.gd, que estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://vitality_autoplay.gd")   # LOTE-050-A; estende o quests_autoplay.gd (LOTE-049-A), que estende o gear_autoplay.gd (LOTE-048-C), que estende o world_autoplay.gd, que estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
 const LootFx := preload("res://loot_fx.gd")
 const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
@@ -140,6 +141,11 @@ var _paints := {}
 # desenha e pede (quest_layer.gd); a aparência dos NPCs vem de npc-looks.json.
 var questing := false
 var quest_layer: Node
+# LOTE-050-A (EXPERIMENTAL): no 0.13.0 a regeneração, a derrota e a volta ao ponto seguro são do Core (vitals de cada
+# personagem e state.vitality). A cena só mostra a contagem até a volta e põe a vista no ponto quando o Core a anuncia.
+var vital := false
+var havens := {}                   # id -> nome do ponto seguro, do primeiro estado completo
+var vitality_stats := {"defeats": 0, "returns": 0, "snapped": 0}
 var asked := {}                    # tipo de comando -> quantos a cena pediu nesta execução (só contagem)
 
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
@@ -148,7 +154,7 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-quests-scenario.json"
+	default_scenario = "res://region-vitality-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -161,7 +167,9 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	questing = bridge.version == "0.12.0"
+	vital = bridge.version == "0.13.0"
+	havens = {}
+	questing = vital or bridge.version == "0.12.0"
 	if quest_layer != null:   # outra sessão: os NPCs voltam com o primeiro estado completo dela
 		quest_layer.queue_free()
 		quest_layer = null
@@ -174,7 +182,12 @@ func reconnect(fault := "") -> bool:
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if questing:   # LOTE-049-A: save próprio; F7 migra o "world" e, sem ele, os anteriores, um de cada vez
+	if vital:   # LOTE-050-A: save próprio; F7 migra o "quests" e, sem ele, os anteriores, um de cada vez
+		if not options.has("slot"):
+			slot = "vitality"
+		if not options.has("legacy-slot"):
+			legacy_slot = "quests"
+	elif questing:   # LOTE-049-A: save próprio; F7 migra o "world" e, sem ele, os anteriores, um de cada vez
 		if not options.has("slot"):
 			slot = "quests"
 		if not options.has("legacy-slot"):
@@ -595,11 +608,60 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 	# LOTE-048-B-R1/R2: sem o save mais novo para converter, o F7 tenta o da versão anterior, um de cada vez.
 	if questing and reply["ok"] and reply.has("state") and reply["state"].has("lore"):
 		_show_lore(reply["state"]["lore"])
-	var older: String = {"world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
+	if vital and reply["ok"] and reply.has("state"):
+		_watch_vitality(reply)
+	var older: String = {"quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
 	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
 		legacy_slot = older
 		_note("F7 tenta o save \"%s\"" % older)
 		migrate()
+
+# LOTE-050-A: a volta é um salto do Core para o ponto seguro. A previsão recomeça dali e a vista vai direto, sem deslizar
+# do lugar da queda; a vida, a energia e a posição são as do estado que o Core mandou.
+func _watch_vitality(reply: Dictionary) -> void:
+	for haven in reply["state"].get("vitality", {}).get("havens", []):
+		havens[haven["id"]] = haven
+	for event in reply.get("events", []):
+		if event["entity"] != hero_id:
+			continue
+		if event["type"] == "defeated":
+			vitality_stats["defeats"] += 1
+			_note("Você caiu. Volta em %d s no %s" % [ceili(float(state["vitality"]["delay"]) / 30.0), _haven_name(entity(hero_id))])
+		elif event["type"] == "revived":
+			vitality_stats["returns"] += 1
+			_note("Você voltou ao %s com %d de vida" % [havens.get(event["haven"], {}).get("name", event["haven"]), int(event["health"])])
+			actions.clear()
+			predictor.reset(entity(hero_id), int(state["tick"]), state["world"])
+			before = predictor.position()
+			error = Vector3.ZERO
+			var view: Variant = views.get(hero_id)
+			if view != null:
+				view["node"].position = before
+				view["model_last"] = null
+				vitality_stats["snapped"] += 1
+
+# Ticks até a volta marcada pelo Core; -1 de pé (ou sem vitalidade).
+func revival_left(hero: Dictionary) -> int:
+	var vitals: Variant = hero.get("vitals")
+	if hero.get("alive", true) or not vitals is Dictionary or int(vitals["revive"]) == 0:
+		return -1
+	return maxi(0, int(vitals["revive"]) - int(state["tick"]))
+
+# O ponto desbloqueado mais próximo do corpo, como o Core escolhe (empate pelo id); só para o aviso.
+func _haven_name(hero: Dictionary) -> String:
+	var best := ""
+	var gap := INF
+	var vitals: Variant = hero.get("vitals")
+	if not vitals is Dictionary:
+		return "ponto seguro"
+	for haven in havens.values():
+		if not haven["id"] in vitals["havens"]:
+			continue
+		var d := Vector2(float(haven["x"]) - float(hero["x"]), float(haven["y"]) - float(hero["y"])).length_squared()
+		if d < gap or (d == gap and String(haven["id"]) < best):
+			best = haven["id"]
+			gap = d
+	return havens.get(best, {}).get("name", "ponto seguro")
 
 # LOTE-049-A: a camada nasce com o primeiro estado que traz os NPCs e é atualizada a cada estado.
 func _show_lore(lore: Dictionary) -> void:
@@ -870,6 +932,12 @@ func _update_hud() -> void:
 		inventory_panel.refresh(entity(hero_id), _now())
 	if looted and not entity(hero_id).is_empty():
 		_loot_hud(entity(hero_id))
+	if vital and not entity(hero_id).is_empty():
+		var left := revival_left(entity(hero_id))
+		if left >= 0:   # caído: a volta é automática; o R continua reiniciando a sessão inteira
+			title.text = title.text.replace("  (derrotado: R)", "  (derrotado: volta em %d s)" % ceili(left / 30.0))
+			info.text += "\nDerrotado: volta em %d s no %s, com metade da vida" % [ceili(left / 30.0), _haven_name(entity(hero_id))]
+			return
 	var fighter: Variant = entity(hero_id).get("fighter")
 	if fighter is Dictionary:
 		if fighter["stage"] != "none" and fighter.get("ability") != null:
@@ -907,6 +975,7 @@ func _save_refusal(code: String) -> String:
 			why = {"SAVE_NEEDS_MIGRATION": "esse save é de uma versão anterior: F7 converte uma cópia, sem alterar o original",
 				"SAVE_ALREADY_DROPS": "esse save já está no formato novo", "SAVE_ALREADY_LOOT": "esse save já está no formato novo",
 				"SAVE_ALREADY_WORLD": "esse save já está no formato novo", "SAVE_ALREADY_QUESTS": "esse save já está no formato novo",
+				"SAVE_ALREADY_VITALITY": "esse save já está no formato novo",
 				"SAVE_GROUND_FULL": "o chão desse save não cabe na capacidade do cenário: nada mudou e nada foi descartado",
 				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
 	return code if why.is_empty() else "%s (%s)" % [why, code]
@@ -915,17 +984,17 @@ func _save_refusal(code: String) -> String:
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
 	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
-	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0"]:
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0"]:
 		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0"]:
+		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
-		if version in ["0.10.0", "0.11.0", "0.12.0"]:
+		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0"]:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
-		if version == "0.12.0":
+		if version in ["0.12.0", "0.13.0"]:
 			text = text.replace(" inventário ·", " inventário · T falar · J missões ·")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])

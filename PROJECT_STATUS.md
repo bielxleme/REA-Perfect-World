@@ -1,8 +1,8 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.74-lot049a (consolidada localmente; publicação manual pendente)
+**Versão formal:** 0.1.75-lot050a (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
-**Atualizado em:** 20/12/2026
+**Atualizado em:** 21/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
 ### Cabeçalho histórico (LOTE-020)
@@ -23,6 +23,17 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 ## LOTE-043 — estratégia híbrida e construção própria (18/12/2026, documentação `0.1.61-lot043`)
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
+
+## LOTE-050-A — regeneração natural, derrota e volta ao ponto seguro (21/12/2026, documentação `0.1.75-lot050a`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. Primeiro sublote do LOTE-050 (`SRC-079`), a consolidação da primeira região jogável. O 050-B, que une o 050-B e o 050-C propostos (integração, rastreador de missões, kit mínimo, salvamento automático que preserva os saves manuais, `journey`), está aprovado no escopo e **não foi iniciado**.
+
+Game Core:
+- regeneração natural na mesma taxa dentro e fora do combate, mudada só pelo novo atributo de efeito `recovery`;
+- derrota com volta automática ao ponto seguro desbloqueado mais próximo, com 50% da vida;
+- energia, recargas, efeitos, XP, nível, itens, Ouro e missões preservados.
+
+Contratos `0.13.0` e save `0.12.0` com a vitalidade por personagem; migração explícita do save `0.11.0` com backup; versões anteriores preservadas. Cliente: contagem até a volta, avisos e salto da vista. No Vale, o *Acampamento da Ilda*, num cenário que passa a ser o padrão. Parte das diretrizes G1 e G2 implementada; parâmetros `EXPERIMENTAL`. CI reproduzível PASS (121 etapas), com a suíte Godot `vitality` sem divergências. [Decisões](decisions/LOT-050-A-DECISIONS.md) · [registro](history/LOT-050-A-CONSOLIDATION.md).
 
 ## LOTE-049-A — NPCs, diálogos e missões (20/12/2026, documentação `0.1.74-lot049a`)
 

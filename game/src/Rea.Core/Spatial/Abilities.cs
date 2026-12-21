@@ -331,7 +331,8 @@ public static class Abilities
 
     /// <summary>
     /// Quem caiu perde os próprios efeitos, e os danos periódicos que aplicou acabam com ele: nada antigo alcança uma vida nova
-    /// nem dá experiência a quem já caiu.
+    /// nem dá experiência a quem já caiu. LOTE-050-A: o personagem com <see cref="Vitals"/> (só no 0.13.0) perde só os danos
+    /// periódicos sobre ele; os modificadores, bons e ruins, seguem até o prazo, e cair não serve para limpar uma penalidade.
     /// </summary>
     internal static SpatialState Settle(SpatialState state)
     {
@@ -343,7 +344,9 @@ public static class Abilities
 
         return state with { Combatants = [.. state.Combatants.Select(c => c.Effects!.Any(e => Over(c, e)) ? c with { Effects = [.. c.Effects!.Where(e => !Over(c, e))] } : c)] };
 
-        bool Over(Combatant c, ActiveEffect e) => !c.Alive || (e.Spec.Kind == EffectKind.Dot && dead.Contains(e.Source));
+        bool Over(Combatant c, ActiveEffect e) => e.Spec.Kind == EffectKind.Dot
+            ? !c.Alive || dead.Contains(e.Source)
+            : !c.Alive && c.Vitals is null;
     }
 
     private static SpatialState Replace(SpatialState state, int i, ActiveEffect old, ActiveEffect? now)

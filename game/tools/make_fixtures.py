@@ -103,6 +103,7 @@ def main():
     v10(add)
     v11(add)
     v12(add)
+    v13(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -860,6 +861,77 @@ def v12(add):
         ("v12-claim-nothing-pending", "NO_PENDING_REWARD", [at(0, "claim", quest="cleanup")]),
     ):
         add(name, questing(commands=script, ticks=50), code, "semantic")
+
+
+def vitality_block():
+    """LOTE-050-A: regeneração rápida para caber na fixture, volta em 2 s com metade da vida e dois pontos seguros: o desbloqueado ao
+    oeste e um trancado perto do herói, que nunca é usado."""
+    return {"id": "yard-vitality", "version": "0.1.0", "regeneration": {"interval": 30, "life": 4, "energy": 2},
+            "revival": {"delay": 60, "life": 500},
+            "havens": [{"id": "yard-camp", "name": "Acampamento", "x": 1_000_000, "y": 3_500_000, "heading": 0, "unlocked": True},
+                       {"id": "yard-gate", "name": "Portão", "x": 1_500_000, "y": 700_000, "heading": 64, "unlocked": False}]}
+
+
+SECOND_WIND = {"id": "second-wind", "name": "Fôlego", "description": "Regenera mais rápido por um tempo.", "level": 1, "learned": True, "cost": 2,
+               "cast": 0, "recovery": 8, "cooldown": 450, "target": "self", "range": 0, "radius": 0,
+               "effects": [{"kind": "buff", "stat": "recovery", "power": 100, "duration": 300, "stacks": 1}], "animation": "channel", "visual": "second-wind"}
+
+
+def vitalizing(edit=lambda d: None, commands=None, ticks=600):
+    """LOTE-050-A: o pátio do 0.12.0 no 0.13.0. O slime-a, forte e reativo, derruba o herói que o ataca; o herói volta no acampamento
+    com metade da vida, a energia, a recarga e o reforço de antes, e com o Fôlego regenera o dobro."""
+
+    def change(document):
+        document["version"] = "0.13.0"
+        document["vitality"] = vitality_block()
+        document["abilities"]["entries"].append(copy.deepcopy(SECOND_WIND))
+        document["entities"][0]["abilities"].append("second-wind")
+        document["entities"][1]["attributes"]["strength"] = 5000
+        document["entities"][1]["behavior"]["profile"] = "reactive"
+        edit(document)
+
+    script = [at(0, "talk", npc="warden"), at(1, "choose", option="take-cleanup"), at(2, "choose", option="ok"),
+              at(3, "ability", ability="fortify"), at(12, "target", target="slime-a"), at(13, "attack", attack="slash"),
+              at(260, "ability", ability="second-wind"), at(300, "steer", heading=0), at(330, "stop")]
+    return questing(change, script if commands is None else commands, ticks)
+
+
+def v13(add):
+    add("vitality-fight", vitalizing())
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    def haven(index, **values):
+        return lambda d: d["vitality"]["havens"][index].update(values)
+
+    for name, edit in {
+        "v13-no-vitality": lambda d: d.pop("vitality"),
+        "v13-interval-zero": lambda d: d["vitality"]["regeneration"].update(interval=0),
+        "v13-return-without-life": lambda d: d["vitality"]["revival"].update(life=0),
+        "v13-return-above-full": lambda d: d["vitality"]["revival"].update(life=1001),
+        "v13-no-havens": lambda d: d["vitality"].update(havens=[]),
+    }.items():
+        add(name, vitalizing(edit), "SCHEMA", "schema")
+
+    def recovering(document):
+        document["abilities"]["entries"].append(copy.deepcopy(SECOND_WIND))
+        document["entities"][0]["abilities"].append("second-wind")
+
+    add("v12-recovery-is-not-a-stat", questing(recovering), "SCHEMA", "schema")
+    add("v12-vitality-is-not-a-field", questing(lambda d: d.update(vitality=vitality_block())), "SCHEMA", "schema")
+    for name, code, edit in (
+        ("v13-no-unlocked-haven", "INVALID_DEFINITION", haven(0, unlocked=False)),
+        ("v13-duplicate-haven", "INVALID_DEFINITION", haven(1, id="yard-camp")),
+        ("v13-haven-on-an-npc", "ENTITY_OVERLAP", haven(0, x=3_000_000, y=1_200_000)),
+        ("v13-haven-outside", "ENTITY_OUT_OF_BOUNDS", haven(0, x=7_900_000)),
+    ):
+        add(name, vitalizing(edit), code, "semantic")
+    add("v13-defeated-hero-acts", vitalizing(then(at(DEFEAT + 5, "stop"))), "ENTITY_DEFEATED", "semantic")
+
+
+# O tick em que o slime-a derruba o herói na fixture vitality-fight (conferido no golden): antes da volta, ele não age.
+DEFEAT = 34
 
 
 def demo():

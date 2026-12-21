@@ -245,6 +245,8 @@
 - [Consolidação LOTE-049-A e R1 (NPCs, diálogos e missões; aceite humano com ressalvas)](history/LOT-049-A-CONSOLIDATION.md)
 - [Decisões do LOTE-049-A](decisions/LOT-049-A-DECISIONS.md)
 - [Encerramento do LOTE-049-A e R1: aceite humano e decisões de armas e classes, especializações, atributos, conjuntos, durabilidade, armazém, montarias e exploração; governança do GateGuard](decisions/LOT-049-A-CLOSURE-DECISIONS.md)
+- [Consolidação LOTE-050-A (regeneração natural, derrota e volta ao ponto seguro; aceite humano pendente)](history/LOT-050-A-CONSOLIDATION.md)
+- [Decisões do LOTE-050-A](decisions/LOT-050-A-DECISIONS.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)

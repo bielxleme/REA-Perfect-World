@@ -41,8 +41,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-049-A: o 0.11.0 com o diário (<c>journal</c>) de cada personagem e nove eventos de conversa e missão.</summary>
     public const string VersionQuests = "0.12.0";
 
+    /// <summary>LOTE-050-A: o 0.12.0 com <c>vitals</c> em cada entidade (retorno e pontos seguros) e o evento <c>revived</c>.</summary>
+    public const string VersionVitality = "0.13.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -88,7 +91,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV3.DeclaresQuests(scenario) ? VersionQuests
+        ScenarioCodecV3.DeclaresVitality(scenario) ? VersionVitality
+        : ScenarioCodecV3.DeclaresQuests(scenario) ? VersionQuests
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionWorld, ScenarioCodecV3.MaxBytes) ? VersionWorld
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionFetch, ScenarioCodecV3.MaxBytes) ? VersionFetch
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionLoot, ScenarioCodecV3.MaxBytes) ? VersionLoot
@@ -283,11 +287,44 @@ public static class ResultCodecV3
                 Gifts(w, state, index);
                 Purse(w, rules, state, index);
                 Journal(w, rules, state, index);
+                Vitals(w, rules, state, index);
             });
         }
 
         writer.WriteEndArray();
         Drops(writer, rules, state);
+    }
+
+    /// <summary>
+    /// LOTE-050-A: o retorno de um personagem no 0.13.0 (nulo para criaturas): o tick da volta (0 de pé ou antes de marcada) e os
+    /// pontos seguros desbloqueados, na ordem do catálogo.
+    /// </summary>
+    public static void Vitals(Utf8JsonWriter writer, SpatialRules rules, SpatialState state, int index)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+        if (rules.Vitality is null)
+        {
+            return;
+        }
+
+        if (state.Combatants[index].Vitals is not { } vitals)
+        {
+            writer.WriteNull("vitals");
+            return;
+        }
+
+        writer.WriteStartObject("vitals");
+        writer.WriteNumber("revive", vitals.Revive);
+        writer.WriteStartArray("havens");
+        foreach (var haven in vitals.Havens)
+        {
+            writer.WriteStringValue(haven);
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
     }
 
     /// <summary>

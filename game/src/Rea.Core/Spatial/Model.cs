@@ -32,7 +32,7 @@ public sealed record Physics(long Gravity, long JumpSpeed, long MaxFall, long St
 /// <summary><see cref="Terrain"/> e <see cref="Physics"/> só existem nos cenários 0.4.0; sem eles vale o LOTE-045-A, inalterado.</summary>
 /// <remarks><see cref="Armory"/> (LOTE-047-A) só existe no 0.6.0: com ele, o ataque tem fases (<c>Combat.cs</c>).</remarks>
 public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null, Autonomy? Autonomy = null,
-    Armory? Armory = null, Repertoire? Repertoire = null, Rewards? Rewards = null, Lore? Lore = null);
+    Armory? Armory = null, Repertoire? Repertoire = null, Rewards? Rewards = null, Lore? Lore = null, Vitality? Vitality = null);
 
 /// <summary>
 /// Posição e intenção de uma entidade. <see cref="RestX"/> e <see cref="RestY"/> guardam a fração de unidade ainda
@@ -101,4 +101,5 @@ public sealed record SpatialScenario(
     ItemCatalog? Items = null,
     IReadOnlyList<InventorySpec>? Stored = null,
     LootSpec? Loot = null,
-    LoreSpec? Lore = null);
+    LoreSpec? Lore = null,
+    VitalitySpec? Vitality = null);

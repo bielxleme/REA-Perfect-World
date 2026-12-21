@@ -98,7 +98,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="rea-ci-") as temp:
         temp = Path(temp)
         results = []
-        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight", "items-fight", "loot-fight", "drops-fight", "world-fight", "quests-fight"):  # contratos 0.1.0 a 0.12.0 (e a região do 045-C)
+        for scenario in ("walk", "battle", "field", "terrain-field", "region-walk", "behaviour-fight", "combat-fight", "abilities-fight", "items-fight", "loot-fight", "drops-fight", "world-fight", "quests-fight", "vitality-fight"):  # contratos 0.1.0 a 0.13.0 (e a região do 045-C)
             runs = []
             for number in (1, 2):
                 out = step(f"headless-{scenario}-{number}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/valid/{scenario}.json"], show=False)
@@ -112,7 +112,8 @@ def main():
                      "v6-cast-through-a-wall", "v6-attack-not-known", "v7-on-cooldown", "v7-effect-with-code", "v8-no-room-to-unequip", "v8-level-too-low", "v8-more-than-fits",
                      "v9-inventory-full", "v9-drop-out-of-reach", "v9-nothing-to-collect", "v9-unknown-drop",
                      "v10-unknown-drop", "v10-fetch-without-room", "v11-capacity-below-reservation",
-                     "v12-npc-on-an-entity", "v12-talk-out-of-reach", "v12-condition-not-met", "v12-claim-nothing-pending"):
+                     "v12-npc-on-an-entity", "v12-talk-out-of-reach", "v12-condition-not-met", "v12-claim-nothing-pending",
+                     "v13-no-unlocked-haven", "v13-haven-on-an-npc", "v13-defeated-hero-acts"):
             out = step(f"headless-rejects-{name}", [dotnet, dll(GAME, "Rea.Headless"), f"fixtures/invalid/{name}.json"], expected=2)
             rejected = temp / f"rejected-{name}.json"
             rejected.write_bytes(out)
@@ -168,6 +169,10 @@ def main():
         quests = temp / "quests"
         step("quests-end-to-end", [python, "-I", "-B", "tools/test_quests.py", dotnet, quests])
         results += [quests / "quests-result.json", quests / "quests-saves.db", quests / "quests-migration.db"]
+        # LOTE-050-A: regeneração, derrota e volta ao ponto seguro (protocolo 0.13.0): jornada, saves caído e migração das missões.
+        vitality = temp / "vitality"
+        step("vitality-end-to-end", [python, "-I", "-B", "tools/test_vitality.py", dotnet, vitality])
+        results += [vitality / "vitality-result.json", vitality / "vitality-saves.db", vitality / "vitality-migration.db"]
         engine = os.environ.get("REA_GODOT")
         if engine:
             # LOTE-041-R4: "robustness" salva/carrega pela interface (P05) e simula falhas do host (P04).
@@ -242,10 +247,15 @@ def main():
                                  "--scenario", GAME / "client" / "region-world-scenario.json",
                                  "--slot", "full", "--saves", world / "world-gui.db"])
             results.append(world / "world-gui.db")
-            # LOTE-049-A: o padrão da cena passou a ser o cenário 0.12.0 (NPCs, conversa e diário); o de cima é pedido explicitamente.
+            # LOTE-049-A: NPCs, conversa e diário; desde o LOTE-050-A o cenário 0.12.0 é pedido explicitamente.
             step("godot-quests", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
-                                  "--report", quests / "godot-quests.json", "--suite", "quests", "--saves", quests / "quests-gui.db"])
+                                  "--report", quests / "godot-quests.json", "--suite", "quests",
+                                  "--scenario", GAME / "client" / "region-quests-scenario.json", "--saves", quests / "quests-gui.db"])
             results.append(quests / "quests-gui.db")
+            # LOTE-050-A: o padrão da cena passou a ser o cenário 0.13.0 (derrota, contagem e volta ao acampamento).
+            step("godot-vitality", [engine, "--headless", "--path", GAME / "client", "res://region.tscn", "--", "--dotnet", dotnet,
+                                    "--report", vitality / "godot-vitality.json", "--suite", "vitality", "--saves", vitality / "vitality-gui.db"])
+            results.append(vitality / "vitality-gui.db")
         else:
             print("SKIP godot: REA_GODOT is not set; the graphical client was not exercised")
         step("independent-validation", [python, "-I", "-B", "tools/validate_contracts.py", *results])

@@ -16,7 +16,7 @@ internal sealed class SpatialHost
     /// "0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B); "0.5.0" com comportamento
     /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A);
     /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B); "0.10.0" com a ida até um drop (LOTE-048-B-R1); "0.11.0" com o
-    /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A).
+    /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A); "0.13.0" com regeneração e pontos seguros (LOTE-050-A).
     /// </summary>
     public string Version { get; }
 
@@ -238,7 +238,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Rewards is not null && loaded.Session.Rules.Rewards is null)
             || (_session.Rules.Rewards is { Fetch: true } && loaded.Session.Rules.Rewards is not { Fetch: true }) // LOTE-048-B-R1
             || (_session.Rules.Rewards is { Capacity: > 0 } && loaded.Session.Rules.Rewards is not { Capacity: > 0 }) // LOTE-048-B-R2
-            || (_session.Rules.Lore is not null && loaded.Session.Rules.Lore is null)) // LOTE-049-A
+            || (_session.Rules.Lore is not null && loaded.Session.Rules.Lore is null) // LOTE-049-A
+            || (_session.Rules.Vitality is not null && loaded.Session.Rules.Vitality is null)) // LOTE-050-A
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -260,7 +261,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Lore is not null ? store.MigrateToQuests(from, slot, _scenario)
+            var terrain = _session.Rules.Vitality is not null ? store.MigrateToVitality(from, slot, _scenario)
+                : _session.Rules.Lore is not null ? store.MigrateToQuests(from, slot, _scenario)
                 : _session.Rules.Rewards is { Capacity: > 0 } ? store.MigrateToWorld(from, slot, _scenario)
                 : _session.Rules.Rewards is { Fetch: true } ? store.MigrateToDrops(from, slot, _scenario)
                 : _session.Rules.Rewards is not null ? store.MigrateToLoot(from, slot, _scenario)
@@ -370,6 +372,7 @@ internal sealed class SpatialHost
                 ResultCodecV3.Fighter(w, rules, state, index);
                 ResultCodecV3.Gifts(w, state, index);
                 ResultCodecV3.Purse(w, rules, state, index);
+                ResultCodecV3.Vitals(w, rules, state, index); // LOTE-050-A
                 if (rules.Armory is { } armory)
                 {
                     w.WriteStartArray("attacks");
@@ -404,6 +407,11 @@ internal sealed class SpatialHost
             Lore(writer, lore, state, full);
         }
 
+        if (rules.Vitality is { } vitality)
+        {
+            Vitality(writer, vitality, full);
+        }
+
         writer.WriteEndObject();
         writer.WriteStartArray("events");
         foreach (var e in events ?? [])
@@ -413,6 +421,39 @@ internal sealed class SpatialHost
 
         writer.WriteEndArray();
     }, Version);
+
+    /// <summary>
+    /// LOTE-050-A: as taxas, para a tela mostrar a espera e o retorno, e (no estado completo) os pontos seguros, para desenhá-los.
+    /// Quando e onde alguém volta é só do Core.
+    /// </summary>
+    private static void Vitality(Utf8JsonWriter writer, Vitality vitality, bool full)
+    {
+        writer.WriteStartObject("vitality");
+        writer.WriteNumber("interval", vitality.Regeneration.Interval);
+        writer.WriteNumber("life", vitality.Regeneration.Life);
+        writer.WriteNumber("energy", vitality.Regeneration.Energy);
+        writer.WriteNumber("delay", vitality.Revival.Delay);
+        writer.WriteNumber("returnLife", vitality.Revival.Life);
+        if (full)
+        {
+            writer.WriteStartArray("havens");
+            foreach (var (spec, z) in vitality.Havens)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("id", spec.Id);
+                writer.WriteString("name", spec.Name);
+                writer.WriteNumber("x", spec.X);
+                writer.WriteNumber("y", spec.Y);
+                writer.WriteNumber("z", z);
+                writer.WriteNumber("heading", spec.Heading);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
+        writer.WriteEndObject();
+    }
 
     /// <summary>
     /// LOTE-049-A: o que a tela desenha dos NPCs, da conversa e das missões, do ponto de vista do primeiro personagem. Os estados,

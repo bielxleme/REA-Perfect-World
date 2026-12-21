@@ -181,6 +181,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-quests",
             (payload, source) => SpatialMigration.ToQuests(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
 
+    /// <summary>
+    /// LOTE-050-A: converte um save com missões (0.11.0) em outro slot, com regeneração e pontos seguros (cenário 0.13.0); vida, energia,
+    /// recargas, diário, itens e Ouro seguem iguais, a origem fica e há backup.
+    /// </summary>
+    public Migrated MigrateToVitality(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-vitality",
+            (payload, source) => SpatialMigration.ToVitality(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
+
     /// <param name="sourceVersion">Nulo quando há mais de uma origem: vale a versão que o próprio save declara.</param>
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string? sourceVersion)

@@ -1197,6 +1197,69 @@
       "file": "invalid/v12-claim-nothing-pending.json",
       "code": "NO_PENDING_REWARD",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/vitality-fight.json"
+    },
+    {
+      "file": "invalid/v13-no-vitality.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-interval-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-return-without-life.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-return-above-full.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-no-havens.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v12-recovery-is-not-a-stat.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v12-vitality-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-no-unlocked-haven.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v13-duplicate-haven.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v13-haven-on-an-npc.json",
+      "code": "ENTITY_OVERLAP",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v13-haven-outside.json",
+      "code": "ENTITY_OUT_OF_BOUNDS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v13-defeated-hero-acts.json",
+      "code": "ENTITY_DEFEATED",
+      "layer": "semantic"
     }
   ]
 }

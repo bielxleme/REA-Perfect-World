@@ -43,20 +43,24 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-049-A: o 0.10.0 com o diário de cada personagem (missões e conversa aberta; cenário 0.12.0).</summary>
     public const string VersionQuests = "0.11.0";
+
+    /// <summary>LOTE-050-A: o 0.11.0 com o retorno de cada personagem (hora da volta e pontos seguros; cenário 0.13.0).</summary>
+    public const string VersionVitality = "0.12.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
     public static string? Declared(ReadOnlyMemory<byte> utf8) =>
         new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot, VersionFetch, VersionWorld }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes))
         // LOTE-049-A: o cenário 0.12.0 dentro do save aninha mais fundo; lido com o limite do próprio save.
-        ?? (ScenarioCodecV2.Declares(utf8, VersionQuests, MaxBytes, 16) ? VersionQuests : null);
+        ?? (ScenarioCodecV2.Declares(utf8, VersionQuests, MaxBytes, 16) ? VersionQuests : null)
+        ?? (ScenarioCodecV2.Declares(utf8, VersionVitality, MaxBytes, 16) ? VersionVitality : null); // LOTE-050-A
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -150,9 +154,9 @@ public static class SaveCodecV2
 
         var version = root.GetProperty("version").GetString();
         if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
-            && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests)
+            && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests && version != VersionVitality)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld} or {VersionQuests})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld}, {VersionQuests} or {VersionVitality})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -194,7 +198,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld || from == VersionQuests) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -221,7 +225,7 @@ public static class SaveCodecV2
         var fighters = armory is null ? null : new List<Fighter>(initial.Combatants.Count);
         string[] fields = [.. start.Rules.Physics is null ? Place : PlacePhysics, .. minds is null ? [] : new[] { "mind" }, .. armory is null ? [] : new[] { "fighter" },
             .. repertoire is null ? [] : new[] { "abilities", "effects" }, .. rewards is null ? [] : new[] { "gold", "autoCollect" },
-            .. start.Rules.Lore is null ? [] : new[] { "journal" }];
+            .. start.Rules.Lore is null ? [] : new[] { "journal" }, .. start.Rules.Vitality is null ? [] : new[] { "vitals" }];
         var wait = Math.Max(start.Rules.Settings.Recovery, Math.Max(armory?.LongestInterval ?? 0, repertoire?.LongestRecovery ?? 0));
         for (var i = 0; i < initial.Combatants.Count; i++)
         {
@@ -232,6 +236,7 @@ public static class SaveCodecV2
             known = wares is null ? known : known with { Belongings = ReadInventory(wares, known, entity.GetProperty("inventory"), tick, $"{path}/inventory") };
             known = rewards is null ? known : ReadPurse(known, entity);
             known = start.Rules.Lore is not { } lore ? known : known with { Journal = ReadJournal(lore, known, entity.GetProperty("journal"), $"{path}/journal") };
+            known = start.Rules.Vitality is not { } vitality ? known : known with { Vitals = ReadVitals(vitality, known, entity.GetProperty("vitals"), tick, $"{path}/vitals") };
             combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, known, ids, entity, path, fields));
             Check(wares is null || combatants[i].Belongings!.Holdings.All(h => h.Place.Slot is null || wares.Types[h.Instance.Item].Level <= combatants[i].Level), "equipment level");
             minds?.Add(ReadMind(start.Rules.Autonomy!.Behaviours[i], combatants[i], entity.GetProperty("mind"), tick, $"{path}/mind"));
@@ -268,10 +273,14 @@ public static class SaveCodecV2
                 "order target");
         }
 
-        // Um dano periódico não sobrevive a quem o aplicou, nem efeito algum a quem caiu.
+        // Um dano periódico não sobrevive a quem o aplicou, nem efeito algum a quem caiu. LOTE-050-A: o personagem que volta a um ponto
+        // seguro guarda os modificadores até o prazo; só o dano periódico sobre ele acaba.
         foreach (var victim in combatants)
         {
-            Check(victim.Alive || victim.Effects is not { Count: > 0 }, "a defeated entity has no effects");
+            Check(victim.Alive || victim.Effects is not { Count: > 0 } || (victim.Vitals is not null && victim.Effects.All(e => e.Spec.Kind != EffectKind.Dot)),
+                "a defeated entity has no effects");
+            Check(victim.Vitals is not { } vitals || (victim.Alive ? vitals.Revive == 0 : vitals.Revive <= checked(tick + start.Rules.Vitality!.Revival.Delay)),
+                "revival");
             Check((victim.Effects ?? []).All(e => e.Spec.Kind != EffectKind.Dot || combatants.Any(c => c.Id == e.Source && c.Alive)), "the source of a periodic effect");
         }
 
@@ -307,6 +316,26 @@ public static class SaveCodecV2
         Check(flag.ValueKind is JsonValueKind.True or JsonValueKind.False, "autoCollect");
         Check(owner.Kind == Kind.Character || (gold == 0 && flag.ValueKind == JsonValueKind.False), "a creature holds no gold");
         return owner with { Gold = gold, AutoCollect = flag.GetBoolean() };
+    }
+
+    /// <summary>
+    /// LOTE-050-A: o retorno de uma origem. Criatura não tem; o personagem cita pontos seguros do catálogo, ao menos um, uma vez e na
+    /// ordem dele. A hora da volta nunca é anterior ao começo nem passa do tick mais a espera (conferido depois, com a vida lida).
+    /// </summary>
+    private static Vitals? ReadVitals(Vitality vitality, Combatant owner, JsonElement item, long tick, string path)
+    {
+        if (owner.Kind != Kind.Character)
+        {
+            Check(item.ValueKind == JsonValueKind.Null, "a creature has no vitals");
+            return null;
+        }
+
+        Require(item, path, "revive", "havens");
+        var revive = Integer(item.GetProperty("revive"), $"{path}/revive", 0, checked(tick + vitality.Revival.Delay));
+        var havens = ListOf(item, "havens", path, 1, Vitalities.MaxHavens, Id);
+        var order = havens.Select(h => vitality.Havens.ToList().FindIndex(k => k.Spec.Id == h)).ToList();
+        Check(order.All(k => k >= 0) && order.Zip(order.Skip(1)).All(p => p.First < p.Second), "havens");
+        return new Vitals(revive, havens);
     }
 
     /// <summary>

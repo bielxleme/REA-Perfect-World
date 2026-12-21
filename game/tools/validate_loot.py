@@ -25,7 +25,7 @@ MERGE = 2 * contracts.UNIT
 
 class Looting(Carrying):
     def __init__(self, scenario, bodies, alive, random, state=None):
-        self.fetching = scenario["version"] in ("0.10.0", "0.11.0", "0.12.0")  # antes: o combate já cria os estados ao ser construído
+        self.fetching = scenario["version"] in ("0.10.0", "0.11.0", "0.12.0", "0.13.0")  # antes: o combate já cria os estados ao ser construído
         self.capacity = scenario["loot"].get("capacity", 0)  # 0: a regra anterior, com MAX_DROPS
         super().__init__(scenario, bodies, alive, random, state)
         loot = scenario["loot"]

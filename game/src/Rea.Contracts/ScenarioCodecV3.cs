@@ -53,6 +53,12 @@ public static class ScenarioCodecV3
     /// </summary>
     public const string VersionQuests = "0.12.0";
 
+    /// <summary>
+    /// LOTE-050-A (EXPERIMENTAL): o 0.12.0 com o bloco <c>vitality</c> (regeneração natural, retorno depois da derrota e pontos
+    /// seguros) e o modificador <c>recovery</c>, que só existe nesta versão.
+    /// </summary>
+    public const string VersionVitality = "0.13.0";
+
     /// <summary>Uma fala ou o texto de uma opção (LOTE-049-A).</summary>
     public const int MaxText = 240;
 
@@ -90,13 +96,13 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.12.0).</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.13.0).</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
         ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionCombat, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionAbilities, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionItems, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionLoot, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionFetch, MaxBytes)
-        || ScenarioCodecV2.Declares(utf8, VersionWorld, MaxBytes) || DeclaresQuests(utf8);
+        || ScenarioCodecV2.Declares(utf8, VersionWorld, MaxBytes) || DeclaresQuests(utf8) || DeclaresVitality(utf8);
 
     /// <summary>Profundidade máxima do JSON do 0.12.0: o bloco lore chega a 11 níveis (opção, condição, lista de estados).</summary>
     public const int LoreDepth = 12;
@@ -104,8 +110,11 @@ public static class ScenarioCodecV3
     /// <summary>LOTE-049-A: o documento declara 0.12.0 (lido com a profundidade do bloco lore).</summary>
     public static bool DeclaresQuests(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionQuests, MaxBytes, LoreDepth);
 
+    /// <summary>LOTE-050-A: o documento declara 0.13.0 (o bloco lore continua lá, com a mesma profundidade).</summary>
+    public static bool DeclaresVitality(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionVitality, MaxBytes, LoreDepth);
+
     /// <summary>As versões anteriores seguem lidas com profundidade 8, como antes.</summary>
-    private static int Depth(ReadOnlyMemory<byte> utf8) => DeclaresQuests(utf8) ? LoreDepth : 8;
+    private static int Depth(ReadOnlyMemory<byte> utf8) => DeclaresQuests(utf8) || DeclaresVitality(utf8) ? LoreDepth : 8;
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
     public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false, bool abilities = false, bool items = false, bool loot = false,
@@ -129,7 +138,8 @@ public static class ScenarioCodecV3
     private static SpatialScenario Read(JsonElement root)
     {
         var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
-        var told = named == VersionQuests; // LOTE-049-A
+        var vital = named == VersionVitality; // LOTE-050-A
+        var told = vital || named == VersionQuests; // LOTE-049-A
         var persistent = told || named == VersionWorld;
         var roaming = persistent || named == VersionFetch;
         var looted = roaming || named == VersionLoot;
@@ -140,8 +150,8 @@ public static class ScenarioCodecV3
         var physics = behaving || named == VersionPhysics;
         Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands",
             .. physics ? new[] { "terrain", "physics" } : [], .. fighting ? new[] { "attacks" } : [], .. gifted ? new[] { "abilities" } : [],
-            .. looted ? new[] { "loot" } : [], .. told ? new[] { "lore" } : []]);
-        Const(root, "version", told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
+            .. looted ? new[] { "loot" } : [], .. told ? new[] { "lore" } : [], .. vital ? new[] { "vitality" } : []]);
+        Const(root, "version", vital ? VersionVitality : told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -186,6 +196,11 @@ public static class ScenarioCodecV3
             return spec;
         }, !stocked);
 
+        if (!vital)
+        {
+            Unrecovered(abilities, items);
+        }
+
         return new SpatialScenario(
             combat,
             settings,
@@ -202,7 +217,60 @@ public static class ScenarioCodecV3
             items,
             stocked ? stored : null,
             looted ? ReadLoot(root.GetProperty("loot"), roaming, persistent) : null,
-            told ? ReadLore(root.GetProperty("lore")) : null);
+            told ? ReadLore(root.GetProperty("lore")) : null,
+            vital ? ReadVitality(root.GetProperty("vitality")) : null);
+    }
+
+    /// <summary>LOTE-050-A: o modificador <c>recovery</c> só existe no 0.13.0; antes dele, o valor nunca foi aceito.</summary>
+    private static void Unrecovered(AbilityCatalog? abilities, ItemCatalog? items)
+    {
+        foreach (var (entries, prefix) in new[] { (abilities?.Entries.Select(a => a.Effects).ToList(), "/abilities/entries"), (items?.Entries.Select(i => i.Effects).ToList(), "/items/entries") })
+        {
+            for (var i = 0; i < (entries?.Count ?? 0); i++)
+            {
+                for (var k = 0; k < entries![i].Count; k++)
+                {
+                    if (entries[i][k].Kind is EffectKind.Buff or EffectKind.Debuff && entries[i][k].Stat == Stat.Recovery)
+                    {
+                        throw Invalid($"{prefix}/{i}/effects/{k}/stat");
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Regeneração, retorno e pontos seguros (LOTE-050-A, EXPERIMENTAL): só a forma e os limites de cada campo; o que depende do
+    /// terreno, dos NPCs ou de mais de um campo é do Core (<see cref="Vitalities"/>).
+    /// </summary>
+    private static VitalitySpec ReadVitality(JsonElement item)
+    {
+        Require(item, "/vitality", "id", "version", "regeneration", "revival", "havens");
+        var version = OneOf(item.GetProperty("version"), "/vitality/version", VersionCatalog);
+        var regeneration = item.GetProperty("regeneration");
+        Require(regeneration, "/vitality/regeneration", "interval", "life", "energy");
+        var revival = item.GetProperty("revival");
+        Require(revival, "/vitality/revival", "delay", "life");
+        return new VitalitySpec(Id(item.GetProperty("id"), "/vitality/id"), version,
+            new Regeneration(
+                (int)Integer(regeneration.GetProperty("interval"), "/vitality/regeneration/interval", 1, Vitalities.MaxInterval),
+                Integer(regeneration.GetProperty("life"), "/vitality/regeneration/life", 0, Vitalities.MaxAmount),
+                Integer(regeneration.GetProperty("energy"), "/vitality/regeneration/energy", 0, Vitalities.MaxAmount)),
+            new Revival(
+                (int)Integer(revival.GetProperty("delay"), "/vitality/revival/delay", 0, Vitalities.MaxDelay),
+                Integer(revival.GetProperty("life"), "/vitality/revival/life", 1, Vitalities.Permille)),
+            ListOf(item, "havens", "/vitality", 1, Vitalities.MaxHavens, (haven, path) =>
+            {
+                Require(haven, path, "id", "name", "x", "y", "heading", "unlocked");
+                var unlocked = haven.GetProperty("unlocked");
+                return new HavenSpec(
+                    Id(haven.GetProperty("id"), $"{path}/id"),
+                    Label(haven.GetProperty("name"), $"{path}/name", MaxName),
+                    Integer(haven.GetProperty("x"), $"{path}/x", 0, Simulation.MaxWorldSide * Motion.Unit),
+                    Integer(haven.GetProperty("y"), $"{path}/y", 0, Simulation.MaxWorldSide * Motion.Unit),
+                    (int)Integer(haven.GetProperty("heading"), $"{path}/heading", 0, Motion.Headings - 1),
+                    unlocked.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => throw Invalid($"{path}/unlocked") });
+            }));
     }
 
     /// <summary>
@@ -495,7 +563,7 @@ public static class ScenarioCodecV3
             default:
                 Require(item, path, "kind", "stat", "power", "duration", "stacks");
                 return new EffectSpec(kind == "buff" ? EffectKind.Buff : EffectKind.Debuff, Value("power", Abilities.MaxModifier),
-                    OneOf(item.GetProperty("stat"), $"{path}/stat", "attack", "defense") == "attack" ? Stat.Attack : Stat.Defense,
+                    OneOf(item.GetProperty("stat"), $"{path}/stat", "attack", "defense", "recovery") switch { "attack" => Stat.Attack, "defense" => Stat.Defense, _ => Stat.Recovery },
                     (int)Value("duration", Abilities.MaxDuration), 0, (int)Value("stacks", Abilities.MaxStacks));
         }
     }

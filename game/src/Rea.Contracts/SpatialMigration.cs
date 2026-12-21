@@ -454,6 +454,44 @@ public static class SpatialMigration
         }
     }
 
+    /// <summary>
+    /// LOTE-050-A: leva uma sessão com missões (cenário 0.12.0, save 0.11.0) para o mesmo cenário com regeneração e pontos seguros
+    /// (<paramref name="target"/>, 0.13.0). Tudo o que havia segue igual (posições, vida, energia, recargas, diário, inventários, Ouro,
+    /// chão); cada personagem recebe os pontos desbloqueados no começo e nenhuma volta marcada: um personagem caído no save antigo
+    /// recebe a hora da volta no primeiro tick. Só a versão e o bloco <c>vitality</c> podem mudar; um save mais antigo migra antes
+    /// para as missões.
+    /// </summary>
+    public static SpatialSession ToVitality(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Vitality is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_VITALITY", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Vitality is not { } vitality || start.Rules.Rewards is not { } rewards || old.Rules.Lore is null
+            || !JsonNode.DeepEquals(Plain(start.Definition), Plain(old.Definition)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var moved = Rebased(old, start, source, Carried(old, rewards), old.State.Dropped);
+        var origin = moved.Origin with
+        {
+            Combatants = [.. moved.Origin.Combatants.Select(c => c.Kind == Kind.Character ? c with { Vitals = new Vitals(0, vitality.Initial) } : c)],
+        };
+        return new SpatialSession(moved.Definition.ToArray(), moved.Scenario, moved.Rules, origin, origin, 0, source, [], []);
+
+        static JsonObject Plain(ReadOnlyMemory<byte> definition)
+        {
+            var plain = JsonNode.Parse(definition.Span)!.AsObject();
+            plain.Remove("version");
+            plain.Remove("vitality");
+            return plain;
+        }
+    }
+
     /// <summary>O chão da sessão antiga com os prazos das regras novas: sem prazo fica sem prazo, com prazo fica com o que faltava.</summary>
     private static List<Drop> Carried(SpatialSession old, Rewards rewards) => [.. old.State.Drops!.Select(d =>
     {

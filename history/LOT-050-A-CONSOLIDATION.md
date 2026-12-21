@@ -1,0 +1,83 @@
+# LOTE-050-A — Regeneração natural, derrota e volta ao ponto seguro
+
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Base:** `b9c74ea` (tag `v0.1.74-lot049a`, publicada e confirmada no remoto pelo proprietário). Tag nova: `v0.1.75-lot050a` (anotada, local). Sem push.
+**Fonte:** `SRC-079`, autorização do proprietário (21/12/2026). O LOTE-050 consolida a primeira região jogável:
+- **050-A**, este lote: regeneração e derrota.
+- **050-B**, que une o 050-B e o 050-C propostos: **não iniciado**.
+
+**Parâmetros e valores:** `EXPERIMENTAL`.
+**Decisões:** [LOTE-050-A](../decisions/LOT-050-A-DECISIONS.md).
+
+## Escopo e resultado
+
+| Pedido | Resultado |
+|---|---|
+| Volta por pontos seguros desbloqueados; nesta etapa um ponto perto da Ilda, sem checkpoints | catálogo `vitality.havens` (1–16 pontos, `unlocked`) e lista por personagem `vitals.havens` no save; no Vale, *Acampamento da Ilda*; sem desbloqueio durante o jogo |
+| Volta com 50% da vida máxima, sem recuperar a energia | `revival.life = 500` (por mil, ROUND_HALF_UP, mínimo 1); energia intocada |
+| Recargas, missões, XP, nível, itens e Ouro preservados; derrota sem recuperar recursos nem tirar penalidades | recargas continuam correndo; reforços e enfraquecimentos continuam até expirar; XP, nível, itens, Ouro, diário e coleta automática intocados; só os danos contínuos terminam, como antes |
+| Regeneração com a mesma taxa dentro e fora do combate, modificável por efeitos específicos | pulso fixo (`interval`, `life`, `energy`) para todo personagem de pé; novo atributo de efeito `recovery`, aceito só no `0.13.0` |
+| Contratos anteriores preservados e migração segura | contratos `0.13.0` e save `0.12.0`; os anteriores aceitos como antes; `MigrateToVitality` do `0.11.0`, numa cópia com backup `pre-vitality` |
+
+**Não alterado:** combate, habilidades, itens, drops, chão persistente, NPCs, diálogos e missões, além das regras dos contratos `0.1.0`–`0.12.0` e dos saves `0.1.0`–`0.11.0`. As criaturas continuam caindo e ressurgindo pelas regras do LOTE-046-C. Nada do 050-B foi feito: rastreador, kit, salvamento automático, confirmação do `R` e `journey`.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `src/Rea.Core/Spatial/Vitality.cs` | regras, carga e validação dos pontos, fase de regeneração e volta no fim do tick |
+| `src/Rea.Core/Rpg/{Model,Effects}.cs` | `Vitals` por personagem, evento `Revived`, atributo de efeito `Recovery` |
+| `src/Rea.Core/Spatial/{Field,Combat,Abilities,Model}.cs` | ligação da fase ao tick; o caído com vitalidade mantém recargas e efeitos |
+| `src/Rea.Contracts/{ScenarioCodecV3,ResultCodecV2,ResultCodecV3,SaveCodecV2,SpatialMigration}.cs` | contratos `0.13.0`, save `0.12.0`, migração das missões |
+| `src/Rea.Persistence/SaveStore.cs` | `MigrateToVitality` (backup `pre-vitality`) |
+| `src/Rea.ClientHost/{Program,SpatialHost}.cs` | evento `revived`; `vitals` por entidade; estado `vitality`; F7 e `SAVE_NEEDS_MIGRATION` |
+| `contracts/{scenario,result,client-response}-0.13.schema.json`, `contracts/save-0.12.schema.json` | esquemas novos, derivados por `tools/derive_contracts_0_13.py` |
+| `client/region.gd`, `client/prediction.gd`, `client/vitality_autoplay.gd` | slot `vitality`, contagem até a volta, avisos, salto da vista; a previsão aceita o salto da volta; suíte Godot `vitality` |
+| `client/region-vitality-scenario.json`, `tools/make_region.py` | cenário padrão da região com o ponto seguro |
+| `tools/make_fixtures.py`, `fixtures/` | fixture `vitality-fight` com golden; 12 inválidas; índice |
+| `tools/validate_vitality.py`, `tools/validate_contracts.py`, `tools/validate_loot.py`, `tools/test_validate_contracts.py` | replay independente do `0.13.0` e testes de adulteração |
+| `tools/test_vitality.py`, `tools/ci.py` | ponta a ponta com o host real; etapas `vitality-end-to-end`, `godot-vitality` e `headless-vitality-fight`; `godot-quests` passa a pedir o cenário `0.12.0` |
+| `tests/Rea.Core.Tests/{VitalityTests,TerrainTests}.cs`, `tests/Rea.Persistence.Tests/VitalitySaveTests.cs` e o `.csproj` | testes do Core, dos saves e do golden |
+
+## Validação
+
+| Verificação | Resultado |
+|---|---|
+| Core (`Rea.Core.Tests`) | 564 testes, 0 falhas. `VitalityTests` (12) cobre:<br>- versões e pontos iniciais;<br>- mesma taxa em combate e fora dele, sem passar do máximo;<br>- o modificador `recovery` (reforço, enfraquecimento, anulação; ataque e defesa não contam) e a recusa dele sem o bloco;<br>- derrota e volta da fixture: hora marcada, recusa enquanto caído, energia, recargas, reforço, XP, Ouro, itens e diário iguais, 50% da vida, alvos limpos e replay;<br>- enfraquecimento mantido e dano contínuo encerrado;<br>- espera com o ponto ocupado;<br>- ponto mais próximo e desempate pelo id;<br>- pontos inválidos; ponto sobre bloco.<br>Mais o golden `vitality-fight` em `TerrainTests` |
+| Persistência (`Rea.Persistence.Tests`) | 146 testes, 0 falhas. `VitalitySaveTests` (4) cobre:<br>- salvar caído e carregar, com segmento novo, dando a mesma volta;<br>- seis adulterações recusadas (hora impossível, ponto repetido, fora de ordem, desconhecido, lista vazia, vitalidade numa criatura);<br>- migração das missões com backup e conflito;<br>- recusas `SAVE_OTHER_SCENARIO`, `SAVE_ALREADY_VITALITY` e `SCHEMA` |
+| Fixtures | `vitality-fight` válida com golden: o herói cai no tick 34, volta no 94 com 625 de 1.250 e regenera em dobro sob o *Fôlego*. 12 inválidas, cada uma com o código e o caminho esperados, conferidos no Headless:<br>- 7 de esquema, 2 delas do `0.12.0` com `recovery` ou com o bloco;<br>- 4 de definição;<br>- 1 de regra (`ENTITY_DEFEATED`) |
+| Validador independente | replay em Python do golden (424/424 verificações). 8 adulterações detectadas: volta com vida cheia, volta antes da hora, energia recuperada, recarga apagada, ponto trancado usado, regeneração maior, modificador ignorado, ponto esquecido. `test_validate_contracts.py`: 33 testes, 0 falhas |
+| Ponta a ponta (`tools/test_vitality.py`) | Jornada no Vale pelo host real:<br>- missão aceita;<br>- o golem derruba o herói parado (tick 644);<br>- recusa enquanto caído;<br>- volta no tick 794, no acampamento, com 55 de 110;<br>- energia, Ouro, XP, nível, itens e missões iguais;<br>- três pulsos de regeneração em repouso.<br>Também: três processos iguais, replay no Headless, saves em combate, caído e depois da volta, e migração com backup e diário mantido. Validação independente dos artefatos: 500/500 |
+| Suíte Godot `vitality` | 41 verificações, 0 divergências. Confere:<br>- contrato, slot e migração;<br>- ponto seguro vindo do Core;<br>- o golem derruba o herói parado;<br>- contagem e nome do ponto no título e no painel; herói fora da tela;<br>- volta: o herói está no acampamento, a vista também, sem deslizar; uma queda, uma volta, um salto;<br>- metade da vida e a mesma energia;<br>- previsão sem divergência na volta e ao andar depois;<br>- salvar, reiniciar e carregar.<br>A suíte `quests`, agora com o cenário `0.12.0` explícito: 155 verificações, 0 divergências |
+| CI reproduzível | **PASS**, 121 etapas (ver abaixo) |
+
+## CI reproduzível e linha de base
+
+| Execução | Resultado |
+|---|---|
+| Linha de base `b9c74ea` (cópia limpa por `git archive`, fora do repositório) | primeira tentativa recusada (`BLOCKED`, 1.304 MiB livres); depois que o proprietário liberou memória, **PASS**, 114 etapas, build reproduzível |
+| Lote, 1ª execução | interrompida pelo Claude Code por pouca memória no sistema, na etapa `loot-end-to-end`; as 82 etapas anteriores tinham passado. Não foi falha da CI |
+| Lote, 2ª execução | **PASS**, 121 etapas. O relatório da suíte `vitality` mostrou **uma divergência** da previsão em 523 comparações, que a suíte não conferia: no tick da volta, a previsão do cliente ainda tinha o herói no lugar da queda |
+| Correção | `client/prediction.gd` passa a tratar o salto da volta como já tratava a queda: posição do Core, contada à parte (`returns`), sem divergência. A suíte `vitality` passou a exigir zero divergências na volta e ao andar depois |
+| Lote, 3ª execução, sobre a correção | **PASS**, 121 etapas, entre elas `vitality-end-to-end`, `godot-vitality`, `godot-quests` e `headless-vitality-fight`. Build reproduzível a partir de dois diretórios. Validação independente: 1.809/1.809, cobrindo goldens, saves, migrações e bancos da interface |
+
+Perfil Econômico preservado, sem reduzir nenhum limite. Na execução final, a menor memória livre foi de 4.502 MiB.
+
+## Procedência
+
+Implementação própria; **nada baixado, instalado ou importado**. GOV-005: o Core, os validadores, as suítes, o cliente e os geradores existentes foram estendidos, e nenhum extrator, editor ou conversor foi desenvolvido. Nomes e textos são originais.
+
+## Limitações
+
+Ver [as limitações das decisões](../decisions/LOT-050-A-DECISIONS.md#limitações-conhecidas):
+- cair com menos de 50% devolve 50%, ponto aberto para o proprietário;
+- pontos só do catálogo;
+- espera sem limite com o ponto ocupado;
+- estado do primeiro personagem;
+- regeneração sem atributos, classes ou equipamentos;
+- sem animação de queda ou de volta;
+- nome `recovery` partilhado com a habilidade de cura.
+
+## Aceite humano
+
+Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-de-aceite-humano-cliente-com-janela). Resultado: **pendente**.

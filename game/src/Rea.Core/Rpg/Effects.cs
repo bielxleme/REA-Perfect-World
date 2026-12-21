@@ -25,6 +25,9 @@ public enum Stat
 {
     Attack,
     Defense,
+
+    /// <summary>LOTE-050-A (só no 0.13.0): a regeneração natural de vida e de energia, a mesma em combate e fora dele.</summary>
+    Recovery,
 }
 
 /// <summary>

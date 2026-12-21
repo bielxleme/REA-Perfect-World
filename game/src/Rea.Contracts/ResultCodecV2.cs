@@ -336,6 +336,20 @@ public static class ResultCodecV2
         }
     }
 
+    /// <summary>LOTE-050-A (0.13.0): os campos próprios do <c>revived</c>, sem o cabeçalho; falso se não for ele. Usado também pelo cliente.</summary>
+    public static bool VitalityFields(Utf8JsonWriter writer, RpgEvent item)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        if (item is not Revived e)
+        {
+            return false;
+        }
+
+        writer.WriteString("haven", e.Haven);
+        writer.WriteNumber("health", e.Health);
+        return true;
+    }
+
     /// <summary>LOTE-049-A (0.12.0): o tipo de um evento de conversa ou missão no rea.result.</summary>
     private static string LoreType(RpgEvent item) => item switch
     {
@@ -460,6 +474,10 @@ public static class ResultCodecV2
                 break;
             case Respawned e:
                 Head(writer, "respawned", e);
+                break;
+            case Revived e: // LOTE-050-A (0.13.0)
+                Head(writer, "revived", e);
+                VitalityFields(writer, e);
                 break;
             case Swung e:
                 Head(writer, "swung", e);
