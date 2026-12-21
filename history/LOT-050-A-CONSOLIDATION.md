@@ -75,9 +75,19 @@ Ver [as limitações das decisões](../decisions/LOT-050-A-DECISIONS.md#limitaç
 - espera sem limite com o ponto ocupado;
 - estado do primeiro personagem;
 - regeneração sem atributos, classes ou equipamentos;
-- sem animação de queda ou de volta;
+- R1 acrescenta queda visual e corpo no chão; ainda não há animação própria de volta;
 - nome `recovery` partilhado com a habilidade de cura.
 
 ## Aceite humano
 
 Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-de-aceite-humano-cliente-com-janela). Resultado: **pendente**.
+
+## R1 — derrota visual
+
+**Estado:** `IMPLEMENTED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
+
+- Reutiliza o humanoide articulado: ao evento autoritativo `defeated`, o modelo que já está desenhado — inclusive aparência, equipamentos e transparência — é separado só para apresentação, cai e permanece no ponto da derrota durante a contagem já decidida pelo Core.
+- A entidade lógica continua invisível enquanto está derrotada. No evento autoritativo `revived`, o corpo visual é removido e o humanoide é recriado no ponto seguro a partir do estado atual do Core; equipamentos voltam a ser lidos normalmente.
+- Não altera vida, energia, recargas, efeitos, regras de derrota, contagem, ponto seguro, contratos, save, previsão, autoridade do Core ou determinismo.
+
+**Validação direcionada:** suíte Godot `vitality`, 46 verificações, 0 divergências; uma queda e uma volta confirmadas. A CI reproduzível completa permanece pendente de execução manual do proprietário.

@@ -14,6 +14,8 @@
 - validação: Core 564 testes, persistência 146, fixture `vitality-fight` com golden e 12 inválidas, replay independente com 8 adulterações detectadas, ponta a ponta `tools/test_vitality.py`, suíte Godot `vitality` (41 verificações, 0 divergências, depois de corrigir em `client/prediction.gd` uma divergência da previsão no salto da volta) e CI reproduzível PASS (121 etapas; a linha de base `b9c74ea` deu PASS com 114); o piso de memória não foi reduzido;
 - nada baixado ou instalado; sem push; estado `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`. [Decisões](decisions/LOT-050-A-DECISIONS.md) · [registro](history/LOT-050-A-CONSOLIDATION.md).
 
+**R1 — derrota visual:** só no cliente, o modelo humanoide já apresentado é preservado no ponto da queda, cai e fica visível durante a contagem; ao `revived` autoritativo, o corpo é removido e o modelo é recriado no ponto seguro com aparência, equipamentos e transparência vindos do estado atual. Sem alteração de regras, contratos, saves, previsão ou autoridade do Core. Suíte direcionada `vitality`: 46 verificações, 0 divergências; CI reproduzível completa pendente de execução manual.
+
 ## GD5 esclarecido, GD6–GD8 e adoção das regras de governança P1–P3 (sobre `8803805`)
 
 - GD5 esclarecido: não existe desgaste com o jogo fechado; durante a jogabilidade offline a durabilidade funciona normalmente (`SRC-078`);

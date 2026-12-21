@@ -33,7 +33,7 @@ Game Core:
 - derrota com volta automática ao ponto seguro desbloqueado mais próximo, com 50% da vida;
 - energia, recargas, efeitos, XP, nível, itens, Ouro e missões preservados.
 
-Contratos `0.13.0` e save `0.12.0` com a vitalidade por personagem; migração explícita do save `0.11.0` com backup; versões anteriores preservadas. Cliente: contagem até a volta, avisos e salto da vista. No Vale, o *Acampamento da Ilda*, num cenário que passa a ser o padrão. Parte das diretrizes G1 e G2 implementada; parâmetros `EXPERIMENTAL`. CI reproduzível PASS (121 etapas), com a suíte Godot `vitality` sem divergências. [Decisões](decisions/LOT-050-A-DECISIONS.md) · [registro](history/LOT-050-A-CONSOLIDATION.md).
+Contratos `0.13.0` e save `0.12.0` com a vitalidade por personagem; migração explícita do save `0.11.0` com backup; versões anteriores preservadas. Cliente: contagem até a volta, avisos e salto da vista. O R1 acrescenta só a apresentação da derrota: o humanoide, com aparência/equipamentos/transparência preservados, cai e permanece no chão até a volta; o corpo é removido no ressurgimento e o modelo é recriado a partir do estado do Core. Regras, contratos e saves inalterados; validação direcionada `vitality` 46 verificações, 0 divergências. No Vale, o *Acampamento da Ilda*, num cenário que passa a ser o padrão. Parte das diretrizes G1 e G2 implementada; parâmetros `EXPERIMENTAL`. A CI reproduzível completa do refinamento aguarda execução manual. [Decisões](decisions/LOT-050-A-DECISIONS.md) · [registro](history/LOT-050-A-CONSOLIDATION.md).
 
 ## LOTE-049-A — NPCs, diálogos e missões (20/12/2026, documentação `0.1.74-lot049a`)
 

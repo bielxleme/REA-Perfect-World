@@ -38,7 +38,7 @@ const STRIDE_WALK := 1.35                 # m por ciclo (dois passos) na caminha
 const STRIDE_RUN := 2.4
 const LANDING_SECONDS := 0.28
 const HURT_SECONDS := 0.35
-const STATES := ["idle", "walk", "run", "jump", "fall"]
+const STATES := ["idle", "walk", "run", "jump", "fall", "defeat"]
 const ATTACHMENT_POINTS := ["hand_r", "hand_l", "back", "hip_r", "hip_l", "head_top", "chest_front", "foot_r", "foot_l"]
 const JOINTS := ["hips", "spine", "chest", "neck", "head", "shoulder_l", "elbow_l", "wrist_l", "shoulder_r", "elbow_r", "wrist_r",
 	"hip_l", "knee_l", "ankle_l", "hip_r", "knee_r", "ankle_r"]
@@ -52,7 +52,7 @@ var joints := {}                          # nome -> Node3D
 var attachments := {}                     # nome -> Node3D
 var materials := {}                       # categoria -> StandardMaterial3D
 var colors := {}                          # categoria -> Color (sem transparência nem realce)
-var weights := {"idle": 1.0, "walk": 0.0, "run": 0.0, "jump": 0.0, "fall": 0.0}
+var weights := {"idle": 1.0, "walk": 0.0, "run": 0.0, "jump": 0.0, "fall": 0.0, "defeat": 0.0}
 var grounded_weight := 1.0
 var phase := 0.0                          # fase do passo (rad)
 var clock := 0.0                          # relógio da respiração
@@ -72,6 +72,7 @@ var grip := "none"                        # empunhadura (LOTE-048-C): só desenh
 var weapon_tip: Node3D                    # ponta da arma empunhada, se houver
 var weapon_pivot: Node3D                  # o suporte da arma na mão: a animação o vira ao mirar com o cajado
 var _weapon_base := Vector3.ZERO
+var defeat := 0.0                         # LOTE-050-A-R1: só apresentação; o Core já decidiu a queda
 
 func build(parent: Node3D, look: Dictionary = {}) -> Node3D:
 	var palette: Dictionary = PALETTE.duplicate(true)
@@ -209,6 +210,8 @@ func emitter_point() -> Vector3:
 	return attachments["hand_l"].global_position
 
 func state_name() -> String:
+	if defeat > 0.5:
+		return "defeat"
 	var best := "idle"
 	for key in STATES:
 		if weights[key] > weights[best]:
@@ -224,7 +227,7 @@ static func targets(grounded: bool, speed: float, vz: float) -> Dictionary:
 	var running := smoothstep(RUN_FROM, RUN_FULL, speed)
 	var rising := smoothstep(-1.5, 1.5, vz)
 	return {"idle": g * (1.0 - walking), "walk": g * walking * (1.0 - running), "run": g * running,
-		"jump": (1.0 - g) * rising, "fall": (1.0 - g) * (1.0 - rising)}
+		"jump": (1.0 - g) * rising, "fall": (1.0 - g) * (1.0 - rising), "defeat": 0.0}
 
 func drive(input: Dictionary, delta: float) -> void:
 	delta = clampf(delta, 0.0, 0.1)
@@ -232,13 +235,16 @@ func drive(input: Dictionary, delta: float) -> void:
 	var speed := maxf(0.0, float(input.get("speed", 0.0)))
 	var vz := float(input.get("vz", 0.0))
 	var ease := 1.0 - exp(-BLEND_RATE * delta)
-	var want := targets(grounded, speed, vz)
+	var fallen := bool(input.get("defeated", false))
+	var want := {"idle": 0.0, "walk": 0.0, "run": 0.0, "jump": 0.0, "fall": 0.0, "defeat": 1.0} if fallen else targets(grounded, speed, vz)
 	var total := 0.0
 	for key in STATES:
 		weights[key] = lerpf(weights[key], want[key], ease)
 		total += weights[key]
 	for key in STATES:
 		weights[key] /= maxf(total, 0.0001)
+	defeat = move_toward(defeat, 1.0 if fallen else 0.0, delta / 0.55)
+	root.rotation.x = -(PI / 2.0) * smoothstep(0.0, 1.0, defeat)
 	grounded_weight = lerpf(grounded_weight, 1.0 if grounded else 0.0, 1.0 - exp(-GROUND_RATE * delta))
 	if not grounded:
 		air_time += delta
@@ -255,7 +261,7 @@ func drive(input: Dictionary, delta: float) -> void:
 			land_time = -1.0
 		else:
 			landing = land_strength * sin(PI * land_time / LANDING_SECONDS)
-	attack_u = clampf(float(input.get("attack_u", -1.0)), -1.0, 1.0)
+	attack_u = -1.0 if fallen else clampf(float(input.get("attack_u", -1.0)), -1.0, 1.0)
 	attack_style = String(input.get("attack_style", attack_style))
 	if hurt_time >= 0.0:
 		hurt_time += delta
@@ -301,6 +307,11 @@ func _pose(state: String) -> Dictionary:
 				"hip_l": Vector3(-0.28, 0, 0.1), "knee_l": Vector3(0.38, 0, 0), "hip_r": Vector3(-0.12, 0, -0.1), "knee_r": Vector3(0.22, 0, 0),
 				"shoulder_l": Vector3(-0.25, 0, 0.95), "shoulder_r": Vector3(-0.25, 0, -0.95),
 				"elbow_l": Vector3(-0.3, 0, 0), "elbow_r": Vector3(-0.3, 0, 0)}
+		"defeat":
+			return {"spine": Vector3(0.3, 0, 0), "chest": Vector3(0.2, 0, 0), "head": Vector3(-0.1, 0, 0),
+				"hip_l": Vector3(-0.45, 0, 0.15), "knee_l": Vector3(0.8, 0, 0), "hip_r": Vector3(0.1, 0, -0.15), "knee_r": Vector3(0.55, 0, 0),
+				"shoulder_l": Vector3(-0.8, 0, 0.7), "shoulder_r": Vector3(-0.55, 0, -0.7),
+				"elbow_l": Vector3(-0.45, 0, 0), "elbow_r": Vector3(-0.45, 0, 0)}
 	return {}
 
 func react() -> void:

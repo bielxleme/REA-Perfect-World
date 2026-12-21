@@ -4,8 +4,8 @@ extends "res://quests_autoplay.gd"
 # mostra o que ele disse.
 #
 # --suite vitality (cenário padrão da região, 0.13.0; requer --saves): o contrato e o slot novos; o herói vai até o golem e
-#   fica parado até cair; caído, a contagem até a volta e o nome do acampamento aparecem e o herói some; na volta, o aviso
-#   diz onde e com quanta vida, e a vista aparece no ponto seguro de uma vez, sem deslizar do lugar da queda; salvar,
+#   fica parado até cair; caído, a contagem até a volta e o nome do acampamento aparecem e o corpo permanece visível no chão;
+#   na volta, o corpo é removido e a vista aparece no ponto seguro de uma vez, sem deslizar do lugar da queda; salvar,
 #   reiniciar e carregar trazem a vitalidade de volta.
 
 var vitality_extra := {}
@@ -51,7 +51,13 @@ func _vitality() -> void:
 	_expect(left > 0 and left <= int(main.state["vitality"]["delay"]), "a volta está marcada: faltam %d ticks" % left)
 	_expect("volta em" in main.title.text and "Derrotado: volta em" in main.info.text and "Acampamento da Ilda" in main.info.text,
 		"caído, a tela diz quando e onde volta: %s / %s" % [main.title.text, main.info.text])
-	_expect(_said("Você caiu") and not main.views[main.hero_id]["node"].visible, "o aviso da queda e o herói fora da tela")
+	await _frames(24)
+	var body: Dictionary = main.hero_corpse
+	_expect(_said("Você caiu"), "o aviso da queda")
+	_expect(not main.views[main.hero_id]["node"].visible, "a vista lógica está oculta")
+	_expect(body.has("model") and body.has("holder"), "o corpo foi separado do herói: " + str(body.keys()))
+	_expect(body["holder"].visible, "o corpo no chão continua visível")
+	_expect(body["model"].state_name() == "defeat", "o humanoide caiu: " + body["model"].state_name())
 	var at_fall := int(_hero()["energy"])
 	_expect(at_fall >= energy or at_fall < int(_hero()["maxEnergy"]), "a energia caída é a da luta: %d" % at_fall)
 
@@ -65,6 +71,7 @@ func _vitality() -> void:
 	_expect(_at(hero).distance_to(spot) < 0.001, "o Core pôs o herói no acampamento: %s" % _at(hero))
 	_expect(view.visible and Vector2(view.position.x, view.position.z).distance_to(spot) < 0.6 and view.position.distance_to(fallen) > 5.0,
 		"a vista está no acampamento, não deslizando da queda: %s (caiu em %s)" % [view.position, fallen])
+	_expect(main.hero_corpse.is_empty() and main.views[main.hero_id]["model"] != null, "o corpo ficou na queda e o herói voltou com o modelo")
 	_expect(main.vitality_stats["snapped"] == 1 and main.vitality_stats["returns"] == 1 and main.vitality_stats["defeats"] == 1,
 		"uma queda, uma volta, um salto da vista: %s" % [main.vitality_stats])
 	var half := maxi(1, (int(hero["maxHealth"]) * int(main.state["vitality"]["returnLife"]) * 2 + 1000) / 2000)

@@ -41,6 +41,7 @@ const SLOPE_LIMIT := 0.35
 var creature_scripts: Dictionary = CREATURE_CATEGORIES.duplicate()   # categoria -> script; substituível
 var creature_looks := {}
 var corpses: Array = []
+var hero_corpse := {}                  # LOTE-050-A-R1: o modelo do jogador permanece no lugar da queda até a volta
 var creature_stats := {"installed": 0, "attack": 0, "hurt": 0, "defeat": 0, "corpses": 0, "revived": 0, "respawned": 0}
 var _looks_loaded := false
 
@@ -1242,8 +1243,16 @@ func _event(event: Dictionary) -> void:
 				combat_stats["reactions"] += 1
 		"defeated":
 			var view: Variant = views.get(event["entity"])
-			if view != null and view.has("creature"):
+			if event["entity"] == hero_id and vital and view != null:
+				_fall_hero(view)
+			elif view != null and view.has("creature"):
 				_spawn_corpse(view)
+		"revived":
+			if event["entity"] == hero_id and vital:
+				_remove_hero_corpse()
+				var view: Variant = views.get(hero_id)
+				if view != null:
+					_install_model(view)   # aparência e equipamento são relidos do estado autoritativo atual
 		"respawned":   # ressurge já na origem: a vista não desliza do lugar da derrota até lá
 			var view: Variant = views.get(event["entity"])
 			if view != null:
@@ -1268,6 +1277,31 @@ func _spawn_corpse(view: Dictionary) -> void:
 	creature_stats["defeat"] += 1
 	creature_stats["corpses"] += 1
 
+# O corpo do jogador é o próprio modelo, sem cópia: conserva aparência, equipamento e transparência no local onde o Core o derrubou.
+# Nada aqui altera o estado, a contagem ou as regras de volta; na volta o modelo é refeito a partir do estado do Core.
+func _fall_hero(view: Dictionary) -> void:
+	if not hero_corpse.is_empty():
+		return
+	var model: Variant = view.get("model")
+	if model == null:
+		return
+	var holder := Node3D.new()
+	holder.name = "HeroFallen"
+	add_child(holder)
+	holder.position = view["node"].position
+	model.root.reparent(holder, true)
+	view["model"] = null
+	view["model_last"] = null
+	hero_corpse = {"model": model, "holder": holder}
+
+func _remove_hero_corpse() -> void:
+	if hero_corpse.is_empty():
+		return
+	var holder: Variant = hero_corpse.get("holder")
+	if holder != null and is_instance_valid(holder):
+		holder.queue_free()
+	hero_corpse = {}
+
 # Inclinação do terreno desenhado atrás de quem olha para `yaw` (a maior das amostras, para o corpo não atravessar o chão).
 # Só lê a altura; não move nem decide nada.
 func ground_slope_behind(at: Vector3, yaw: float) -> float:
@@ -1280,6 +1314,10 @@ func ground_slope_behind(at: Vector3, yaw: float) -> float:
 	return clampf(slope, -SLOPE_LIMIT, SLOPE_LIMIT)
 
 func _update_corpses(delta: float) -> void:
+	if not hero_corpse.is_empty():
+		var hero_model: Variant = hero_corpse.get("model")
+		if hero_model != null:
+			hero_model.drive({"grounded": true, "speed": 0.0, "vz": 0.0, "defeated": true}, delta)
 	for i in range(corpses.size() - 1, -1, -1):
 		var c: Dictionary = corpses[i]
 		c["age"] += delta
