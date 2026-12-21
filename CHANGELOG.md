@@ -1,5 +1,13 @@
 # Changelog
 
+## Encerramento documental do LOTE-049-A e R1, e decisões de gameplay (sobre `39deb85`)
+
+- aceite humano geral registrado como `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (`SRC-076`): satisfatório, incluindo a correção do aviso de interação e dos cliques nos diálogos; evidências visuais do proprietário; nenhum resultado individual de NQ01–NQ14 inferido;
+- distinguidas a CI reproduzível completa do 049-A (114 etapas) e os testes direcionados do R1 (155 verificações da suíte `quests`, zero divergências); limitações e ocorrências anteriores preservadas, e as do R1 registradas (memória abaixo do piso, iterações dos testes, edições do R1 por scripts no shell sem a verificação de primeiro contato do GateGuard);
+- três decisões de gameplay `APPROVED / NOT_IMPLEMENTED`: armas e classes (sistema híbrido, a arma define o ataque básico), especializações (uma ativa por vez, troca jogável, sem vantagens pagas) e atributos (Força, Vitalidade, Agilidade e Intelecto, secundários expansíveis, distribuição manual e automática, SimLab); nomes adicionais, fórmulas, valores e balanceamento seguem sujeitos a avaliação;
+- conflitos reportados, sem alterar os registros anteriores: "Intelecto" contra "Inteligência" em `DEC-005` (C1) e uma especialização ativa contra "múltiplas especializações simultâneas" do LOTE-006 (C2), ambos `PENDING` para o proprietário. [Decisões](decisions/LOT-049-A-CLOSURE-DECISIONS.md);
+- só documentação; sem push; tag anotada local `v0.1.74-lot049a` atualizada após confirmar a ausência no remoto; nenhum outro lote iniciado.
+
 ## LOTE-049-A-R1 — aviso legível e clique nas opções (sobre `d43b56b`)
 
 - ajuste exclusivo do cliente após o parecer humano do 049-A (satisfatório, com duas ressalvas): o aviso para falar com `T` e o painel de conversa ficam centrados logo acima da barra de habilidades, sem sobreposição, recalculados a cada quadro; o diário rola em vez de descer sobre a barra, o aviso ou a conversa, e missões concluídas aparecem numa linha;

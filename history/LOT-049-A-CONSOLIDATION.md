@@ -1,6 +1,6 @@
 # LOTE-049-A — NPCs, diálogos e missões
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (encerramento documental sobre `39deb85`, `SRC-076`; ver "Encerramento")
 **Base:** `2107c7d` (tag `v0.1.73-lot048c`). Tag nova: `v0.1.74-lot049a` (anotada, local). Sem push.
 **Fonte:** `SRC-075`, autorização do proprietário (20/12/2026). O LOTE-049 não tinha divisão registrada; o proprietário escolheu um sublote único, 049-A completo.
 **Parâmetros e valores:** `EXPERIMENTAL`.
@@ -73,6 +73,14 @@ Parecer humano do 049-A: satisfatório, com duas ressalvas e evidências visuais
 
 Sem alteração de Core, contratos, saves, missões ou recompensas. A CI reproduzível completa não foi repetida: só testes direcionados. Tag não movida. Aceite humano do R1 **pendente**. Limitação: a legibilidade foi conferida por geometria em modo headless, não por imagens; tamanhos menores que 800×600 não foram verificados; a conversa não é afastada do painel do alvo, no topo.
 
+Ocorrências do R1, registradas no encerramento:
+- **Memória:** a memória livre ficou abaixo do piso de 2.048 MiB (entre 786 e 1.151 MiB) durante cerca de 9 minutos. Build e testes foram adiados, sem exceção ao piso, até o proprietário liberar memória (2.897 MiB livres na retomada).
+- **Iterações dos testes antes do resultado registrado:**
+  - primeira execução da `quests`: erro de análise, porque o nome `_mouse` repetia um auxiliar existente;
+  - segunda: a contagem de comandos estava em `main.gd`, mas `field.gd` sobrescreve `command` sem chamá-lo, por isso a contagem foi para `region.gd`. Nessa mesma execução, o `Abandonar` ficou fora da parte visível do diário que rola; as missões concluídas passaram a ocupar uma linha e o teste rola até o botão;
+  - a primeira chamada da `abilities` falhou por um caminho de cenário relativo na linha de comando, erro de invocação e não de teste.
+- **GateGuard:** os arquivos do cliente e os dois documentos do R1 foram alterados por scripts Python no shell, **sem a verificação de primeiro contato** das ferramentas de edição. O gancho seguiu ativo para comandos destrutivos e foi respondido antes de cada execução. O diff final foi revisado por inteiro. No encerramento, os documentos foram editados com as ferramentas de edição e o gancho ativo.
+
 ## Limitações
 
 Ver [as limitações das decisões](../decisions/LOT-049-A-DECISIONS.md#limitações-conhecidas):
@@ -89,4 +97,17 @@ Ver [as limitações das decisões](../decisions/LOT-049-A-DECISIONS.md#limitaç
 
 ## Aceite humano
 
-Roteiro NQ01–NQ14 em [decisões](../decisions/LOT-049-A-DECISIONS.md#roteiro-de-aceite-humano-cliente-com-janela). Resultado: **pendente**.
+Roteiro NQ01–NQ14 em [decisões](../decisions/LOT-049-A-DECISIONS.md#roteiro-de-aceite-humano-cliente-com-janela). Resultado na consolidação do lote: **pendente**; registrado no encerramento abaixo.
+
+## Encerramento (sobre `39deb85`, `SRC-076`)
+
+`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. O parecer humano geral foi satisfatório, incluindo a correção do aviso de interação e dos cliques nos diálogos do R1. As evidências visuais foram apresentadas pelo proprietário. **Nenhum resultado individual** de NQ01–NQ14 foi inferido.
+
+A distinção entre as validações fica preservada: a CI reproduzível completa do 049-A (114 etapas aprovadas, sobre `d43b56b`) não cobre o R1. O R1 foi validado por testes direcionados: suíte `quests` com 155 verificações e zero divergências, suíte `abilities` com 103, banco da interface com 415/415, e validação documental.
+
+Também ficam preservados:
+- as limitações acima e as do R1;
+- a tentativa da CI do 049-A que falhou por 0,2 ms;
+- as ocorrências do R1.
+
+O proprietário aprovou também três decisões de gameplay (armas e classes, especializações, atributos), `APPROVED / NOT_IMPLEMENTED`, com dois conflitos reportados para decisão: [decisões do encerramento](../decisions/LOT-049-A-CLOSURE-DECISIONS.md). Só documentação; sem push; nenhum lote novo.

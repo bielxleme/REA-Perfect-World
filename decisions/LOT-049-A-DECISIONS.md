@@ -77,7 +77,7 @@ Abrir `res://region.tscn`, cujo cenário padrão agora é o do Vale com missões
 | NQ13 | `F7` com um save do mundo persistente | cópia convertida, diário vazio, original intacto |
 | NQ14 | Pedir *Sentinela de Pedra* no nível 1 | a opção não aparece até o nível 2 |
 
-Resultado do aceite humano: **pendente**.
+Resultado do aceite humano: `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS` (parecer geral, `SRC-076`: satisfatório, incluindo a correção do aviso de interação e dos cliques nos diálogos do R1; evidências visuais do proprietário). **Resultados individuais de NQ01–NQ14 não inferidos.** [Encerramento](LOT-049-A-CLOSURE-DECISIONS.md).
 
 ## Estados preservados
 
