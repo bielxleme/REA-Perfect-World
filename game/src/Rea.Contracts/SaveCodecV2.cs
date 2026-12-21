@@ -267,9 +267,9 @@ public static class SaveCodecV2
             Check(actor.Alive || (fighter.Stage == Stage.None && fighter.Order is null && fighter.Fetch is null), "a defeated entity does not fight");
             // Só personagem vai até um drop, e nunca junto com uma ordem de ataque. O drop pode já ter sumido: o Core encerra.
             Check(fighter.Fetch is null || (actor.Kind == Kind.Character && fighter.Order is null), "fetch");
-            Check(fighter.Target is null || (OnSelf(fighter.Ability) ? Own(i, fighter.Target, fighter.TargetLife) : Opponent(actor, fighter.Target, fighter.TargetLife)),
+            Check(fighter.Target is null || (OnSelf(fighter.Ability, fighter.Target, i) ? Own(i, fighter.Target, fighter.TargetLife) : Opponent(actor, fighter.Target, fighter.TargetLife)),
                 "attack target");
-            Check(fighter.Order is not { } order || (order.Attack is null && OnSelf(order.Ability) ? Own(i, order.Target, order.Life) : Opponent(actor, order.Target, order.Life)),
+            Check(fighter.Order is not { } order || (order.Attack is null && OnSelf(order.Ability, order.Target, i) ? Own(i, order.Target, order.Life) : Opponent(actor, order.Target, order.Life)),
                 "order target");
         }
 
@@ -293,7 +293,7 @@ public static class SaveCodecV2
         var (drops, dropped) = rewards is null ? (null, 0L) : ReadDrops(start.Rules, combatants, item, tick);
         return new SpatialState(tick, random, combatants, bodies, minds, fighters, drops, dropped);
 
-        bool OnSelf(string? ability) => ability is not null && repertoire!.Abilities[ability].Aim == Aim.Self;
+        bool OnSelf(string? ability, string target, int i) => ability is not null && Abilities.SelfCentred(repertoire!.Abilities[ability], target, combatants[i].Id);
 
         bool Own(int i, string id, long life) => id == combatants[i].Id && life == fighters![i].Life;
 

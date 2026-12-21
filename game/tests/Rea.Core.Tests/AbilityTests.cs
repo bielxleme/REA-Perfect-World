@@ -245,6 +245,23 @@ public sealed class AbilityTests
     }
 
     [Fact]
+    public void A_hybrid_area_is_self_centred_without_a_selection_and_approaches_a_selected_enemy()
+    {
+        var immediate = World(5, 5, [new("near", 6.2, 5)]);
+        var health = Of(immediate, "near").Health;
+        var here = Use(immediate, "shock-wave", 30);
+        Assert.Equal(["windup", "impact"], Stages(here));
+        Assert.Equal(health - Assert.Single(here.OfType<Damaged>()).Amount, Of(immediate, "near").Health);
+        Assert.Equal(5 * M, immediate.State.Bodies[Field.Find(immediate.State, "hero")].X);
+
+        var distant = World(3, 10, [new("far", 14, 10)], Box(8, 8, 8.4, 12));
+        var events = Use(distant, "shock-wave", 400, "far");
+        Assert.Equal(["windup", "impact"], Stages(events));
+        Assert.Equal("far", Assert.Single(events.OfType<Damaged>()).TargetId);
+        Assert.True(distant.State.Bodies[Field.Find(distant.State, "hero")].X > 10 * M);
+    }
+
+    [Fact]
     public void A_wall_protects_from_a_target_and_from_an_area()
     {
         var wall = Box(6.8, 0, 7.2, 24);

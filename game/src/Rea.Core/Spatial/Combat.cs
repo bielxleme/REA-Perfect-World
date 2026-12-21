@@ -220,7 +220,8 @@ public static class Combat
         }
 
         // Uma habilidade pendente sai antes do ataque, se ainda vale para ele.
-        var pending = old?.Ability is { } ability && (rules.Repertoire!.Abilities[ability].Aim == Aim.Self || (old.Target == name && old.Life == life)) ? ability : null;
+        var pending = old?.Ability is { } ability && (Abilities.SelfCentred(rules.Repertoire!.Abilities[ability], old.Target, state.Combatants[at].Id)
+            || (old.Target == name && old.Life == life)) ? ability : null;
         return state with { Fighters = With(state.Fighters, at, fighter with { Order = new Order(attack, name, life, -1, -1, body.X, body.Y, 0, pending) }) };
     }
 
@@ -293,7 +294,7 @@ public static class Combat
         var (fighter, body, now) = (state.Fighters![i], state.Bodies[i], state.Tick);
         var order = fighter.Order!;
         var ability = order.Ability is { } pending ? rules.Repertoire!.Abilities[pending] : null;
-        if (ability?.Aim == Aim.Self)
+        if (ability is not null && Abilities.SelfCentred(ability, order.Target, state.Combatants[i].Id))
         {
             return !body.Grounded ? state
                 : fighter.Stage == Stage.None ? Abilities.Begin(rules, state, i, ability, i, events)
@@ -322,7 +323,7 @@ public static class Combat
             return body.Moving ? state with { Bodies = With(state.Bodies, i, body with { Moving = false }) } : state;
         }
 
-        var range = ability?.Range ?? rules.Armory!.Profiles[order.Attack!].Range;
+        var range = ability is null ? rules.Armory!.Profiles[order.Attack!].Range : Abilities.Reach(ability);
         // Com alguém andando, entra no alcance com folga, para o alvo não sair dele na preparação; travado, golpeia de onde está.
         var closing = (body.Moving || prey.Moving) && order.Stalls == 0 && !Within(body, prey, range - Math.Min(range / 3, Slack));
         if (!closing && CanHit(rules, body, prey, range))

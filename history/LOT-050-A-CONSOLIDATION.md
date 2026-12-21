@@ -84,20 +84,26 @@ Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-d
 
 ## R1 — derrota visual
 
-**Estado:** `IMPLEMENTED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_PENDING`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
+**Estado:** `IMPLEMENTED / AUTOMATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
 
 - Reutiliza o humanoide articulado: ao evento autoritativo `defeated`, o modelo que já está desenhado — inclusive aparência, equipamentos e transparência — é separado só para apresentação, cai e permanece no ponto da derrota durante a contagem já decidida pelo Core.
 - A entidade lógica continua invisível enquanto está derrotada. No evento autoritativo `revived`, o corpo visual é removido e o humanoide é recriado no ponto seguro a partir do estado atual do Core; equipamentos voltam a ser lidos normalmente.
 - Não altera vida, energia, recargas, efeitos, regras de derrota, contagem, ponto seguro, contratos, save, previsão, autoridade do Core ou determinismo.
 
-**Validação direcionada:** suíte Godot `vitality`, 46 verificações, 0 divergências; uma queda e uma volta confirmadas. A CI reproduzível completa permanece pendente de execução manual do proprietário.
+**Validação direcionada:** suíte Godot `vitality`, 46 verificações, 0 divergências; uma queda e uma volta confirmadas. O proprietário aprovou o R1, sem inferir medições ou resultados individuais adicionais. A CI reproduzível completa permanece pendente de execução manual do proprietário.
 
 ## R2 — aproximação para habilidades dependentes de alvo
 
-**Estado:** `IMPLEMENTED / TARGETED_CORE_VALIDATION_PASSED / REPRODUCIBLE_CI_PENDING / HUMAN_ACCEPTANCE_PENDING`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
+**Estado:** `IMPLEMENTED / TARGETED_CORE_VALIDATION_PASSED / REPRODUCIBLE_CI_PENDING / HUMAN_ACCEPTANCE_PENDING`. Fontes: `SRC-079`, adendo `SRC-080`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
 
 - Reutiliza a ordem e a navegação determinística do ataque básico. Uma habilidade dependente de alvo, pedida fora de alcance ou sem linha de visão, permanece pendente sem custo enquanto o Core busca posição válida e recalcula a rota conforme o alvo se move.
 - Se alcance ou visada se perderem durante a conjuração, o impacto é registrado como falho, sem custo nem recarga, e a mesma intenção volta à navegação. Alvo derrotado, inválido, inalcançável ou ressurgido segue a liberação/cancelamento já autoritativa; movimento manual ou `X` continuam cancelando a ordem.
 - Habilidades autocentradas não entram nessa rota. Não houve mudança de contrato, save, parâmetros, autoridade do Core, obstáculos, determinismo, custo ou regras de impacto.
 
-**Validação direcionada:** `AbilityTests` compilado e aprovado com o SDK validado `10.0.405`, incluindo o caso em que o alvo sai do alcance durante a preparação e a habilidade se aproxima, conjura e cobra uma única vez. A CI reproduzível completa permanece pendente de execução manual do proprietário.
+### Refinamento — Onda de Impacto híbrida
+
+- A configuração atual já distingue a Onda de Impacto: `target: self`, raio não nulo e efeito nocivo. Essa combinação é agora híbrida, sem novo campo de contrato: sem alvo selecionado, a onda é conjurada no local atual; com inimigo válido selecionado, ele serve somente de guia para a aproximação.
+- O alcance usado para chegar é o raio da onda; rota, obstáculos, linha de visão, alcance e recálculo por deslocamento continuam os de `Combat.Pursue`. No impacto, a área permanece centrada no personagem — nunca no inimigo-guia.
+- Cura, fortificação e toda habilidade autocentrada sem área nociva permanecem no comportamento atual. Movimento manual e `X` cancelam; a ordem não cobra energia nem cria recarga até o impacto aceito.
+
+**Validação direcionada:** `AbilityTests` e testes de persistência compilados e aprovados com o SDK validado `10.0.405`, incluindo o caso em que o alvo sai do alcance durante a preparação e a habilidade se aproxima, conjura e cobra uma única vez; a Onda de Impacto sem seleção sai no local e, com inimigo distante selecionado, aproxima, impacta e conserva o centro no personagem. A CI reproduzível completa permanece pendente de execução manual do proprietário.

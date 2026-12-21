@@ -44,6 +44,19 @@ public static class Abilities
     public const long MaxModifier = 500;
     public const long MaxRadius = 15 * Motion.Unit;
 
+    /// <summary>
+    /// Uma área nociva configurada sobre quem usa também pode aproveitar um inimigo selecionado para chegar perto dele.
+    /// Continua centrada em quem usa: sem seleção, sai imediatamente no local; com seleção válida, só guia a aproximação.
+    /// Não acrescenta campo, contrato ou save — é a combinação já configurável de alvo próprio, raio e efeito nocivo.
+    /// </summary>
+    public static bool Hybrid(Ability ability) => ability.Aim == Aim.Self && ability.Radius > 0 && ability.Effects.Any(effect => effect.Harmful);
+
+    /// <summary>Alcance que vale para selecionar uma posição de impacto. A área híbrida mede do usuário até o alvo-guia.</summary>
+    public static long Reach(Ability ability) => Hybrid(ability) ? ability.Radius : ability.Range;
+
+    /// <summary>Uma ordem de área híbrida só é autocentrada quando cita o próprio usuário.</summary>
+    public static bool SelfCentred(Ability ability, string target, string owner) => ability.Aim == Aim.Self && (!Hybrid(ability) || target == owner);
+
     public static bool Valid(Ability a)
     {
         ArgumentNullException.ThrowIfNull(a);
@@ -153,14 +166,17 @@ public static class Abilities
         }
 
         var (body, old) = (state.Bodies[at], fighter.Order);
-        var target = ability.Aim == Aim.Self ? at : Combat.Prey(state, at, path);
+        // A área híbrida é livre sem seleção; uma seleção existente é conferida pela mesma regra de alvo do ataque.
+        var target = ability.Aim == Aim.Enemy || (Hybrid(ability) && state.Combatants[at].Target is not null)
+            ? Combat.Prey(state, at, path) : at;
         var (name, life) = (state.Combatants[target].Id, state.Fighters[target].Life);
-        if (old is not null && old.Ability == id && (ability.Aim == Aim.Self || (old.Target == name && old.Life == life)))
+        var selfCentred = target == at;
+        if (old is not null && old.Ability == id && (selfCentred || (old.Target == name && old.Life == life)))
         {
             return state;
         }
 
-        var keeps = old?.Attack is not null && (ability.Aim == Aim.Self || (old.Target == name && old.Life == life));
+        var keeps = old?.Attack is not null && (selfCentred || (old.Target == name && old.Life == life));
         var order = keeps ? old! with { WayX = -1, WayY = -1, Stalls = 0, Ability = id } : new Order(null, name, life, -1, -1, body.X, body.Y, 0, id);
         return state with { Fighters = Combat.With(state.Fighters, at, fighter with { Order = order }) };
     }
@@ -209,7 +225,7 @@ public static class Abilities
         var ability = rules.Repertoire!.Abilities[fighter.Ability!];
         var target = Field.Find(state, fighter.Target!);
         var (actor, victim) = (state.Combatants[i].Id, state.Combatants[target].Id);
-        var miss = Reason(Refusal(state, i, ability)) ?? (target == i ? null : Combat.Miss(rules, state, i, target, fighter.TargetLife, ability.Range));
+        var miss = Reason(Refusal(state, i, ability)) ?? (target == i ? null : Combat.Miss(rules, state, i, target, fighter.TargetLife, Reach(ability)));
         var retry = miss is "range" or "sight" && fighter.Order?.Ability == ability.Id;
         if (retry)
         {
@@ -270,7 +286,8 @@ public static class Abilities
     /// </summary>
     private static List<int> Reached(SpatialRules rules, SpatialState state, int i, int target, Ability ability, bool harmful)
     {
-        var center = harmful ? target : i;
+        // A área híbrida se aproxima pelo alvo, mas o círculo e seus efeitos continuam centrados no personagem.
+        var center = ability.Aim == Aim.Self ? i : harmful ? target : i;
         var wide = ability.Radius > 0 && (harmful || ability.Aim == Aim.Self);
         var reached = new List<int>();
         for (var j = 0; j < state.Combatants.Count; j++)
