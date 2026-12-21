@@ -23,6 +23,9 @@
 3. O gerador pode atualizar índices e extrações mecânicas, mas nunca altera decisões aprovadas automaticamente.
 4. Mantenha cada commit restrito a uma unidade coerente de trabalho e revise arquivos sensíveis antes de publicar.
 5. Ao trabalhar em outra conversa ou agente, devolva um relatório com fontes usadas, arquivos modificados, testes e lacunas.
+6. Crie e altere arquivos versionados somente pelas ferramentas de edição de arquivo. O shell grava apenas em pastas temporárias fora do repositório (`sed -i`, `heredoc`, redirecionamento e scripts que gravam no repositório são proibidos), e os geradores do projeto (`tools/`) só gravam suas saídas documentadas (`SRC-078`, P1 aprovada).
+7. Antes de cada commit, registre no relatório os arquivos alterados agrupados pela ferramenta utilizada (edição de arquivo, gerador autorizado ou shell), distinguindo as saídas de geradores autorizados; declare qualquer gravação pelo shell no próprio relatório, não no lote seguinte (P2 aprovada).
+8. Se o GateGuard recusar uma ação, não contorne a recusa com ferramenta alternativa (shell, script, subagente): apresente os fatos e repita com a ferramenta de edição, ou relate o bloqueio ao proprietário (P3 aprovada). A ampliação técnica da verificação (P4) segue `PROPOSED` e exige autorização própria e avaliação conforme GOV-005.
 
 ## GOV-003 — integração adaptativa
 

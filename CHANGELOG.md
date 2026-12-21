@@ -1,5 +1,13 @@
 # Changelog
 
+## GD5 esclarecido, GD6–GD8 e adoção das regras de governança P1–P3 (sobre `8803805`)
+
+- GD5 esclarecido: não existe desgaste com o jogo fechado; durante a jogabilidade offline a durabilidade funciona normalmente (`SRC-078`);
+- GD6 (armazém), GD7 (montarias e transportes) e GD8 (exploração) `APPROVED / NOT_IMPLEMENTED`; nomes, valores, custos e restrições sujeitos a avaliação; compatíveis com `DEC-017`, `DEC-020`, `REQ-MONETIZATION` e o backlog (o auto-route pelo mapa mundial segue apenas `PROPOSED`);
+- governança: P1, P2 e P3 `APPROVED` e incorporadas ao `AGENTS.md` (arquivos versionados só pelas ferramentas de edição; relatório com arquivos agrupados pela ferramenta; sem contornar recusas do GateGuard); P4 mantida `PROPOSED` para avaliação técnica futura;
+- ocorrências do LOTE-034-R1, 048-B e 049-A-R1 preservadas; investigação não declarada exaustiva; GateGuard e código funcional não modificados;
+- só documentação; sem push; tag anotada local `v0.1.74-lot049a` atualizada após confirmar a ausência no remoto; nenhum lote iniciado. [Decisões](decisions/LOT-049-A-CLOSURE-DECISIONS.md).
+
 ## Resolução de C1 e C2, conjuntos, durabilidade e governança do GateGuard (sobre `6efea3a`)
 
 - C1: Intelecto (INT) é o nome oficial do quarto atributo; alteração de nomenclatura anexada ao `DEC-005`, conteúdo funcional e texto recuperado preservados (`SRC-077`);

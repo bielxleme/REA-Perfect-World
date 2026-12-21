@@ -1,6 +1,6 @@
 # Decisões do proprietário — Encerramento do LOTE-049-A (e R1) e decisões de gameplay sobre armas, especializações, atributos, conjuntos e durabilidade
 
-**Fonte:** `SRC-076`, autorização do proprietário (21/12/2026), sobre o commit `39deb85`. Complemento: `SRC-077` (21/12/2026), sobre `6efea3a`, com a resolução de C1 e C2, GD4, GD5 e a investigação de governança (seções 3 a 5).
+**Fonte:** `SRC-076`, autorização do proprietário (21/12/2026), sobre o commit `39deb85`. Complemento: `SRC-077` (21/12/2026), sobre `6efea3a`, com a resolução de C1 e C2, GD4, GD5 e a investigação de governança (seções 3 a 5). Complemento: `SRC-078` (21/12/2026), sobre `8803805`, com o esclarecimento do GD5, GD6 a GD8 e a resolução da prevenção P1–P4 (seções 4, 7 e 8).
 **Estado do encerramento:** `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`.
 **Estado das decisões de gameplay:** `APPROVED / NOT_IMPLEMENTED`. São aprovações conceituais: nomes adicionais, fórmulas, valores e balanceamento ficam sujeitos a avaliação futura, e cada implementação exige lote próprio, autorização e validação.
 
@@ -80,6 +80,8 @@ O texto acima fica como foi registrado; a resolução é anexada.
 
 Valores e fórmulas, como os bônus por peça, a taxa de desgaste e os custos de reparo, ficam sujeitos a avaliação futura (`PENDING`). "Sem desgaste offline" foi registrado como o proprietário escreveu. A interpretação (sem desgaste com o jogo fechado, ou sem desgaste no modo offline) fica para quando houver lote de implementação, e deve ser confirmada com ele antes.
 
+**Esclarecimento do GD5 (`SRC-078`, 21/12/2026, sobre `8803805`):** o texto acima fica como foi registrado; o esclarecimento é anexado. **Não existe desgaste enquanto o jogo estiver fechado.** Durante a jogabilidade offline, a durabilidade funciona normalmente. Isso resolve a interpretação que ficara pendente: a frase "não há desgaste offline" significa sem desgaste com o jogo fechado, não ausência de desgaste no modo offline. Estado: `APPROVED / NOT_IMPLEMENTED`; valores e fórmulas seguem `PENDING`.
+
 | Decisão | Registros consultados | Resultado |
 |---|---|---|
 | GD4 | `DEC-008` (conjuntos entre as propostas complementares), [LOTE-048-B](LOT-048-B-DECISIONS.md) D2 e D3 (raridade natural, atributos individuais, refinamento seguro), `REQ-MON-004`/`005` (sem venda de equipamento de combate; cosméticos sem poder) | compatível. A GD4 aprova uma proposta que o `DEC-008` deixava complementar. A separação cosmético/combate coincide com `REQ-MON-005` |
@@ -122,6 +124,39 @@ Nada abaixo foi aplicado. A adoção depende do proprietário.
 
 | Implementado e validado automaticamente | Aprovado só como decisão futura |
 |---|---|
-| NPCs, diálogos, missões, diário e recompensas guardadas (049-A); aviso acima da barra e cliques no diálogo e no diário (R1) | GD1 a GD5; C1 (nomenclatura `APPROVED`) e C2 (escopo das especializações `APPROVED / NOT_IMPLEMENTED`), resolvidos pela `SRC-077`; prevenção P1–P4 `PROPOSED` |
+| NPCs, diálogos, missões, diário e recompensas guardadas (049-A); aviso acima da barra e cliques no diálogo e no diário (R1) | GD1 a GD5; C1 (nomenclatura `APPROVED`) e C2 (escopo das especializações `APPROVED / NOT_IMPLEMENTED`), resolvidos pela `SRC-077`; prevenção P1–P4 `PROPOSED` na `SRC-077`. A `SRC-078` acrescenta GD6 a GD8 (`APPROVED / NOT_IMPLEMENTED`), aprova P1–P3 e mantém P4 `PROPOSED` (seções 7 e 8) |
 
 Nenhum lote novo foi iniciado.
+
+## 7. Armazém, montarias, transportes e exploração (`SRC-078`)
+
+| # | Decisão | Conteúdo aprovado | Estado |
+|---|---|---|---|
+| GD6 | Armazém | Armazéns pessoais e compartilhados. Transferência de Ouro e itens conforme as regras de vinculação (livre, ao perfil ou ao personagem). Expansão jogável, pesquisa, filtros e organização. Persistência offline e proteção contra perdas e duplicações | `APPROVED / NOT_IMPLEMENTED` |
+| GD7 | Montarias e transportes | Montarias terrestres, voadoras e aquáticas progressivas. Características e restrições configuráveis. Desbloqueio por atividades jogáveis. Separação entre funcionalidade e aparência cosmética. Sem vantagens pagas de movimentação | `APPROVED / NOT_IMPLEMENTED` |
+| GD8 | Exploração | Descoberta progressiva do mapa, minimapa, marcadores, pontos de interesse e teletransporte entre locais desbloqueados. Custos e restrições configuráveis. Preservar a relevância da exploração e o offline-first | `APPROVED / NOT_IMPLEMENTED` |
+
+Nomes, fórmulas, valores, custos, restrições e balanceamento ficam sujeitos a avaliação futura (`PENDING`). São aprovações conceituais: cada implementação exige lote próprio, autorização e validação. Nenhum código foi alterado.
+
+| Decisão | Registros consultados | Resultado |
+|---|---|---|
+| GD6 | `DEC-017` (sem perda de equipamentos permanentes em atividades comuns), `REQ-MONETIZATION`, GD5 acima (durabilidade), `LOTE-048-A` (inventário por espaços, instâncias com identidade) | compatível. O armazém não existia no código; o `LOTE-048-A` o deixou fora do escopo. A vinculação "livre, ao perfil ou ao personagem" é o termo do proprietário e não cria identificadores novos |
+| GD7 | [DEC-020](DEC-020.md) (montarias, voo e transporte, Mobility Studio), `REQ-MONETIZATION` (montarias e voo como categorias cosméticas, sem alterar velocidade ou movimento) | compatível. "Sem vantagens pagas de movimentação" coincide com a fronteira sem P2W de `REQ-MONETIZATION`; a separação entre funcionalidade e aparência já é a regra do `DEC-020` e de `REQ-MON-005` |
+| GD8 | `BACKLOG-FUTURE-DISCUSSIONS` (movimentação pelo minimapa preservada; auto-route pelo mapa mundial segue apenas proposta), [Especializações e Contratos](REQ-LOTE006-SPECIALIZATIONS-AND-CONTRACTS.md) (pistas com marcadores e áreas no mapa e minimapa) | compatível. A GD8 aprova o teletransporte entre locais **desbloqueados**; isso não aprova o auto-route pelo mapa mundial, que continua `PROPOSED` no backlog |
+
+Nenhum conflito encontrado. A busca foi nos registros `DEC-*`, `REQ-*` e `LOT-*` por termos (armazém, montaria, teletransporte, minimapa), não uma leitura integral.
+
+## 8. Governança: resolução da proposta de prevenção (`SRC-078`)
+
+O texto da seção 5 fica como foi registrado, inclusive as ocorrências e a causa; a resolução é anexada.
+
+| # | Medida | Estado |
+|---|---|---|
+| P1 | Regra permanente em `AGENTS.md` (Execução documental): arquivos versionados são criados e alterados só pelas ferramentas de edição de arquivo; o shell grava apenas em pastas temporárias fora do repositório, e os geradores do projeto (`tools/`) só gravam suas saídas documentadas | `APPROVED` e incorporada ao `AGENTS.md` |
+| P2 | Antes de cada commit, o relatório do lote registra os arquivos alterados **agrupados pela ferramenta utilizada** (edição de arquivo, gerador autorizado do projeto ou shell), distinguindo as saídas de geradores autorizados. Qualquer gravação pelo shell é declarada no próprio relatório | `APPROVED` e incorporada ao `AGENTS.md` |
+| P3 | Quando o GateGuard recusar uma ação, não contornar a recusa com ferramentas alternativas (shell, script, subagente); apresentar os fatos e repetir com a ferramenta de edição, ou relatar o bloqueio ao proprietário | `APPROVED` e incorporada ao `AGENTS.md` |
+| P4 | Avaliar no futuro, com autorização própria e [GOV-005](../governance/GOV-005.md), ampliar a verificação do shell para gravações dentro do repositório ou criar uma verificação somente leitura antes do commit | `PROPOSED`, para avaliação técnica futura; **não autorizada** |
+
+**Preservação.** As ocorrências do LOTE-034-R1, 048-B e 049-A-R1 (seção 5) e as dos demais lotes ficam preservadas como registradas. **A investigação não é declarada exaustiva:** baseou-se na leitura dos registros do repositório e das conversas disponíveis, e outras gravações pelo shell podem existir em lotes não verificados.
+
+**Limites.** O GateGuard não foi modificado e nenhum código funcional foi alterado. Como esta alteração é só documental, não há saída de gerador a distinguir além do que o índice e o manifesto registram.

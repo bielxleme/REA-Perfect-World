@@ -612,6 +612,14 @@
       "reviewedOn": "2026-12-21",
       "result": "DOCUMENTATION_ONLY: owner authorized, over 6efea3a, the documentary consolidation of: C1 resolved, Intelecto (INT) as the official name of the fourth fundamental attribute, recorded as a nomenclature update of DEC-005 with its functional content preserved (APPROVED); C2 resolved, class specializations with several unlockable and one active at a time, professions and contracts simultaneous, other specializations configurable per activity, clarifying REQ-LOTE006 item 1 without changing it (APPROVED / NOT_IMPLEMENTED); GD4 equipment sets and GD5 durability and repair (APPROVED / NOT_IMPLEMENTED, values and formulas pending). Documentary investigation of the recurring edits outside the GateGuard first-touch check (LOTE-034-R1, LOTE-048-B, LOTE-049-A-R1) with a prevention proposal P1-P4 (PROPOSED, not adopted; the tool was not modified). No functional code changed, no push, no new lot.",
       "auditPath": "decisions/LOT-049-A-CLOSURE-DECISIONS.md"
+    },
+    {
+      "id": "SRC-078",
+      "kind": "lot-049-a-closure-owner-warehouse-mounts-exploration-governance-adoption",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-21",
+      "result": "DOCUMENTATION_ONLY: owner authorized, over 8803805, the documentary consolidation of: GD5 clarification (no wear while the game is closed; durability works normally during offline play); GD6 warehouse, GD7 mounts and transports, GD8 exploration (APPROVED / NOT_IMPLEMENTED, values pending); governance P1-P3 approved and incorporated into AGENTS.md (versioned files only through the edit tools; files grouped by tool in the pre-commit report; no bypass of GateGuard refusals through alternative tools), P4 kept PROPOSED for future technical evaluation. Earlier occurrences preserved; the investigation is not declared exhaustive. GateGuard not modified, no functional code changed, no push, no new lot.",
+      "auditPath": "decisions/LOT-049-A-CLOSURE-DECISIONS.md"
     }
   ],
   "provenance": {
