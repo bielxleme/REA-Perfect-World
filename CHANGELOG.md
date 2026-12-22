@@ -24,6 +24,8 @@
 
 **Aceite humano do R2:** o proprietário considerou o comportamento final satisfatório. Registro geral `HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`, sem inferir resultados individuais. A margem de 1 m permanece `EXPERIMENTAL`; evidências automatizadas e ocorrências anteriores foram preservadas. A CI reproduzível completa permanece `PENDING`.
 
+**R2 corretivo — regressão de ordem pendente:** a CI manual sobre `cf94657` compilou com 0 avisos/erros, mas revelou duas falhas do golden `abilities-fight`, ambas manifestas como `LEVEL_TOO_LOW` no comando 23. A comparação controlada com `fe69770` localizou a primeira divergência no tick 169: o impacto de `power-strike` apagava `rime`, já solicitada como ordem posterior. `Abilities.Land` passa a limpar somente a habilidade que terminou, preservando a substituta. Não houve alteração de fixture, requisitos, recompensas, contratos, saves ou parâmetros `EXPERIMENTAL`. Build oficial 0/0; Core 565/565; `AbilityTests` 27/27; persistência 146/146; Godot `vitality` 71/71, sem divergências. CI reproduzível completa continua `PENDING`; sem tag movida, push ou 050-B.
+
 ## GD5 esclarecido, GD6–GD8 e adoção das regras de governança P1–P3 (sobre `8803805`)
 
 - GD5 esclarecido: não existe desgaste com o jogo fechado; durante a jogabilidade offline a durabilidade funciona normalmente (`SRC-078`);

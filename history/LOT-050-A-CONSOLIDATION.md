@@ -130,3 +130,13 @@ O novo aceite registrou dois comportamentos: ciclos de preparação/reinício co
 A suíte `vitality` repetida no host atualizado passou com **71 verificações, 0 divergências, 0 recusas e 0 mensagens perdidas**, incluindo a Onda sem seleção, a seleção de `Slime A` em movimento, aproximação com impacto único e ausência de reinício por falha. O build oficial repetido passou com **0 avisos e 0 erros** e `AbilityTests` permaneceu em **27/27**. A CI reproduzível completa e o novo aceite humano continuam pendentes; não houve tag movida, push nem início do 050-B.
 
 **Aceite humano geral:** o proprietário aprovou o resultado final do R2 e considerou o comportamento satisfatório. O aceite não infere resultados individuais de testes. A margem de aproximação de **1 m** permanece `EXPERIMENTAL`; evidências automatizadas e ocorrências anteriores permanecem preservadas. A CI reproduzível completa continua `PENDING`. Não houve tag movida, push, contrato, save nem início do 050-B.
+
+### Regressão da CI manual após o aceite
+
+**Estado:** `CORRECTED / DIRECTED_VALIDATION_PASSED / REPRODUCIBLE_CI_PENDING`. Fonte: `SRC-085`. A CI manual sobre `cf94657` compilou sem avisos nem erros, mas `Rea.Core.Tests` reportou duas falhas no golden `abilities-fight`: `Terrain_fixtures_match_the_committed_golden_results` e `Fixture_has_the_declared_verdict`, ambas terminando em `LEVEL_TOO_LOW` em `/commands/23/ability`.
+
+- A comparação somente de execução com a base validada `fe69770` localizou a primeira divergência no tick `169`, não no comando `23`: `rime`, solicitada enquanto `power-strike` ainda era conjurada, era substituída por um ataque básico antes de iniciar. A perda de dano e XP acumulada tornou `lasting-wound` inelegível no comando posterior.
+- **Causa comprovada:** ao aterrar uma habilidade, `Abilities.Land` apagava incondicionalmente a habilidade pendente da ordem. Assim, uma ordem posterior válida, que substituía a habilidade em conjuração, era descartada. A correção só consome a ordem cujo id acabou de impactar e preserva a ordem substituta para o tick seguinte.
+- Nenhuma fixture antiga, requisito, recompensa, custo, nível, contrato, save, margem `EXPERIMENTAL` de 1 m nem comportamento de aproximação R2 foi alterado para aprovar testes.
+
+**Validação dirigida após a correção:** build oficial `Release` com **0 avisos / 0 erros**; `Rea.Core.Tests` **565/565**; `AbilityTests` **27/27**; `Rea.Persistence.Tests` **146/146**; integração headless Godot → host recompilado → Core, suíte `vitality`, **71 verificações**, **0 divergências**, **0 recusas**, **0 mensagens perdidas** e **0 atrasadas**. A CI reproduzível completa não foi executada e permanece `PENDING`; sem tag movida, push ou início do 050-B.

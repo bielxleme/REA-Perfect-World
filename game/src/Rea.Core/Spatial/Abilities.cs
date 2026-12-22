@@ -256,7 +256,12 @@ public static class Abilities
 
         var until = checked(now + ability.Recovery);
         events.Add(new Invoked(now + 1, actor, victim, ability.Id, miss is null ? "impact" : "miss", until, miss));
-        var orderAfterImpact = fighter.Order?.Attack is null ? null : fighter.Order with { WayX = -1, WayY = -1, Ability = null };
+        // Uma ordem posterior pode ter substituído a habilidade enquanto esta ainda era conjurada.
+        // Só consome a ordem que acabou de impactar; a substituta permanece pendente para o próximo tick.
+        var pending = fighter.Order;
+        var orderAfterImpact = pending is null ? null
+            : pending.Ability != ability.Id ? pending with { WayX = -1, WayY = -1 }
+            : pending.Attack is null ? null : pending with { WayX = -1, WayY = -1, Ability = null };
         fighter = fighter with { Stage = Stage.Recovery, Until = until, Order = orderAfterImpact };
         if (miss is null && ability.Cooldown > 0)
         {
