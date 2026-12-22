@@ -488,6 +488,15 @@ public static class SpatialMigration
             var plain = JsonNode.Parse(definition.Span)!.AsObject();
             plain.Remove("version");
             plain.Remove("vitality");
+            if (plain["abilities"]?["entries"] is JsonArray entries)
+            {
+                foreach (var entry in entries)
+                {
+                    entry?.AsObject().Remove("approachSelectedTarget");
+                    entry?.AsObject().Remove("approachMargin");
+                }
+            }
+
             return plain;
         }
     }

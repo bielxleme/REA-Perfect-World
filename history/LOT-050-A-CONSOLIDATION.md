@@ -140,3 +140,13 @@ A suíte `vitality` repetida no host atualizado passou com **71 verificações, 
 - Nenhuma fixture antiga, requisito, recompensa, custo, nível, contrato, save, margem `EXPERIMENTAL` de 1 m nem comportamento de aproximação R2 foi alterado para aprovar testes.
 
 **Validação dirigida após a correção:** build oficial `Release` com **0 avisos / 0 erros**; `Rea.Core.Tests` **565/565**; `AbilityTests` **27/27**; `Rea.Persistence.Tests` **146/146**; integração headless Godot → host recompilado → Core, suíte `vitality`, **71 verificações**, **0 divergências**, **0 recusas**, **0 mensagens perdidas** e **0 atrasadas**. A CI reproduzível completa não foi executada e permanece `PENDING`; sem tag movida, push ou início do 050-B.
+
+### Revisão retomada de migração e validadores
+
+**Estado:** `CHECKPOINTED / DIRECTED_VALIDATION_PASSED / REPRODUCIBLE_CI_PENDING`. Fonte: `SRC-086`. Após interrupção externa, as sete alterações não consolidadas foram preservadas no checkpoint Git local `refs/checkpoints/lot-050-a-r2-migration-validator` (`126ac46f9736fe1d104c115e0acf22fd7abdea13`), sem mudar branch ou tag.
+
+- A migração de definição de `0.13.0` para contratos anteriores remove exclusivamente `approachSelectedTarget` e `approachMargin`, campos aditivos que não existem nas versões antigas; todas as demais entradas e definições permanecem inalteradas. `VitalitySaveTests` passou **4/4**.
+- `validate_abilities.py` e `validate_combat.py` foram reconciliados com o Core: seleção-guia híbrida explícita, alcance pelo raio, margem configurada, retorno a busca após perda transitória de alcance/visada, preservação de ordem substituta e área ainda centrada no usuário. `test_validate_contracts.py` passou **34/34** e a validação independente dos contratos passou **424/424**, incluindo cenários anteriores.
+- A cópia temporária do gerador `derive_contracts_0_13.py` reproduziu byte a byte os quatro schemas versionados (`scenario`, `result`, `save` e `client-response`). O proprietário já havia executado `make_region.py --check` com sucesso para este mesmo estado; essa execução foi reaproveitada, sem repetição.
+
+Build oficial repetido: **0 avisos / 0 erros**. A CI reproduzível completa não foi executada; a tag `v0.1.75-lot050a` não foi movida, não houve push e o LOTE-050-B continua não iniciado.

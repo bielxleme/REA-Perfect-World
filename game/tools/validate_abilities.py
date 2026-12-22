@@ -224,9 +224,25 @@ class Casting(Fighting):
         ok = target in self.alive and self.kind[target] != self.kind[name] and squared(self.bodies[name], self.bodies[target]) <= PURSUIT ** 2
         return target, [] if ok else [f"{name} accepted an invalid order at {tick}"]
 
-    def fits(self, order, target):
+    @staticmethod
+    def hybrid_ability(ability):
+        return ability["target"] == "self" and bool(ability.get("approachSelectedTarget", False))
+
+    @classmethod
+    def ability_reach(cls, ability):
+        return ability["radius"] if cls.hybrid_ability(ability) else ability["range"]
+
+    @classmethod
+    def ability_margin(cls, ability):
+        return ability.get("approachMargin", 0) if cls.hybrid_ability(ability) else 0
+
+    @classmethod
+    def self_centred(cls, ability, target, owner):
+        return ability["target"] == "self" and (not cls.hybrid_ability(ability) or target == owner)
+
+    def fits(self, order, name, target):
         """A habilidade pendente de ``order`` ainda vale ao lado de um ataque a ``target``."""
-        return self.catalog[order["ability"]]["target"] == "self" or (order["target"], order["life"]) == (target, self.fighters[target]["life"])
+        return self.self_centred(self.catalog[order["ability"]], order["target"], name) or (order["target"], order["life"]) == (target, self.fighters[target]["life"])
 
     def order(self, tick, name, attack):
         target, problems = self.valid_prey(tick, name)
@@ -234,7 +250,7 @@ class Casting(Fighting):
             problems.append(f"{name} used an unknown attack at {tick}")
         old = self.fighters[name]["order"]
         if not (old and (old["attack"], old["target"], old["life"]) == (attack, target, self.fighters[target]["life"])):
-            pending = old["ability"] if old and old["ability"] and self.fits(old, target) else None
+            pending = old["ability"] if old and old["ability"] and self.fits(old, name, target) else None
             self.fighters[name]["order"] = self.fresh_order(name, attack, target, pending)
         return problems
 
@@ -255,11 +271,14 @@ class Casting(Fighting):
 
     def invoke(self, tick, name, wanted):
         ability, f = self.catalog[wanted], self.fighters[name]
-        target, problems = (name, []) if ability["target"] == "self" else self.valid_prey(tick, name)
+        chosen = self.targets[name]
+        guided = self.hybrid_ability(ability) and chosen in self.alive and self.kind[chosen] != self.kind[name]
+        target, problems = self.valid_prey(tick, name) if (ability["target"] == "enemy" or guided) else (name, [])
         if self.refusal(tick, name, ability) or (f["stage"] == "windup" and f["ability"] == wanted):
             problems.append(f"{name} accepted {wanted} at {tick}: {self.refusal(tick, name, ability)}")
         old = f["order"]
-        same = old and (ability["target"] == "self" or (old["target"], old["life"]) == (target, self.fighters[target]["life"]))
+        self_centred = target == name
+        same = old and (self_centred or (old["target"], old["life"]) == (target, self.fighters[target]["life"]))
         if same and old["ability"] == wanted:
             return problems
         if same and old["attack"]:
@@ -279,7 +298,7 @@ class Casting(Fighting):
 
     def follow(self, tick, index, name):
         order = self.fighters[name]["order"]
-        if not (order["ability"] and self.catalog[order["ability"]]["target"] == "self"):
+        if not (order["ability"] and self.self_centred(self.catalog[order["ability"]], order["target"], name)):
             super().follow(tick, index, name)
         elif self.bodies[name]["grounded"]:
             if self.fighters[name]["stage"] == "none":
@@ -288,17 +307,26 @@ class Casting(Fighting):
                 self.bodies[name]["moving"] = False
 
     def distance(self, order):
-        return self.catalog[order["ability"]]["range"] if order["ability"] else super().distance(order)
+        return self.ability_reach(self.catalog[order["ability"]]) if order["ability"] else super().distance(order)
+
+    def closing_margin(self, order, distance):
+        if order.get("ability"):
+            configured = self.ability_margin(self.catalog[order["ability"]])
+            if configured > 0:
+                return configured
+        return super().closing_margin(order, distance)
 
     def start(self, tick, name, target):
         f, body, prey = self.fighters[name], self.bodies[name], self.bodies[target]
-        ability, order = self.catalog[f["order"]["ability"]], f["order"]
-        f["order"] = dict(order, wayX=-1, wayY=-1, ability=None) if order["attack"] else None
+        ability, pending_order = self.catalog[f["order"]["ability"]], f["order"]
+        order = dict(pending_order, wayX=-1, wayY=-1)
         problem = self.refusal(tick, name, ability)
         if problem:
             self.note(tick + 1, "ability", name, target=target, ability=ability["id"], stage="cancelled", until=tick, reason=problem)
+            f["order"] = dict(pending_order, wayX=-1, wayY=-1, ability=None) if pending_order["attack"] else None
             return
-        f.update(stage="windup", attack=None, ability=ability["id"], target=target, targetLife=self.fighters[target]["life"], until=tick + ability["cast"])
+        f.update(stage="windup", attack=None, ability=ability["id"], target=target, targetLife=self.fighters[target]["life"],
+                 until=tick + ability["cast"], order=order)
         body["moving"] = False
         if target != name:
             body["heading"] = toward(prey["x"] - body["x"], prey["y"] - body["y"])
@@ -310,10 +338,20 @@ class Casting(Fighting):
     def land(self, tick, name):
         f, body = self.fighters[name], self.bodies[name]
         ability, target = self.catalog[f["ability"]], f["target"]
+        miss = self.refusal(tick, name, ability) or (None if target == name else self.miss(name, target, f["targetLife"], self.ability_reach(ability)))
+        if miss in ("range", "sight") and f["order"] and f["order"]["ability"] == ability["id"]:
+            self.note(tick + 1, "ability", name, target=target, ability=ability["id"], stage="miss", until=tick, reason=miss)
+            retry_order = dict(f["order"], wayX=-1, wayY=-1, lastX=body["x"], lastY=body["y"], stalls=0)
+            self.fighters[name] = self.blank(f["life"], retry_order, f)
+            body["moving"] = False
+            return
         until = tick + ability["recovery"]
-        miss = self.refusal(tick, name, ability) or (None if target == name else self.miss(name, target, f["targetLife"], ability["range"]))
         self.note(tick + 1, "ability", name, target=target, ability=ability["id"], stage="miss" if miss else "impact", until=until, reason=miss)
-        f.update(stage="recovery", until=until)
+        pending = f["order"]
+        order_after = (None if pending is None
+                       else dict(pending, wayX=-1, wayY=-1) if pending["ability"] != ability["id"]
+                       else (dict(pending, wayX=-1, wayY=-1, ability=None) if pending["attack"] else None))
+        f.update(stage="recovery", until=until, order=order_after)
         body["readyAt"] = max(body["readyAt"], until)
         if miss:
             return
@@ -330,7 +368,7 @@ class Casting(Fighting):
                     self.afflict(tick, name, victim, ability["id"], index, effect)
 
     def reached(self, name, target, ability, harmful):
-        center = target if harmful else name
+        center = name if ability["target"] == "self" else (target if harmful else name)
         wide = ability["radius"] > 0 and (harmful or ability["target"] == "self")
         return [other for other in self.ids if other in self.alive and (self.kind[other] != self.kind[name]) == harmful
                 and (other == center or (wide and self.can_hit(self.bodies[center], self.bodies[other], ability["radius"])))]

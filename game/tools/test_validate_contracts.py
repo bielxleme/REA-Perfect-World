@@ -53,6 +53,35 @@ class AbilityReplayTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertNotEqual(self.problems(edit), [])
 
+    def test_hybrid_shock_wave_approach_margin_and_local_cast(self):
+        scenario = v.load(v.ROOT / "client" / "region-vitality-scenario.json")
+        shock = next(a for a in scenario["abilities"]["entries"] if a["id"] == "shock-wave")
+        self.assertTrue(shock["approachSelectedTarget"])
+        self.assertEqual(shock["approachMargin"], 1_000_000)
+
+        # 1. Sem alvo selecionado: conjura no local imediatamente.
+        local = dict(scenario, ticks=25, commands=[{"tick": 0, "type": "ability", "entity": "hero", "ability": "shock-wave"}])
+        bodies = v.start_bodies(local)
+        start_xy = (bodies["hero"]["x"], bodies["hero"]["y"])
+        auto = v.autonomy_of(local, bodies, local["seed"])
+        problems, _ = v.replay_motion(local, bodies, 0, local["seed"], local["commands"], local["ticks"], [], auto=auto)
+        self.assertEqual(problems, [])
+        self.assertEqual((bodies["hero"]["x"], bodies["hero"]["y"]), start_xy)
+        self.assertTrue(any(e.get("ability") == "shock-wave" and e.get("stage") == "impact" and e.get("target") == "hero" for e in auto.events))
+
+        # 2. Com inimigo distante selecionado: aproxima respeitando a margem experimental de 1 m antes do windup e atinge o alvo.
+        guided = dict(scenario, ticks=260, commands=[
+            {"tick": 0, "type": "target", "entity": "hero", "target": "slime-a"},
+            {"tick": 1, "type": "ability", "entity": "hero", "ability": "shock-wave"},
+        ])
+        gbodies = v.start_bodies(guided)
+        gauto = v.autonomy_of(guided, gbodies, guided["seed"])
+        gproblems, _ = v.replay_motion(guided, gbodies, 0, guided["seed"], guided["commands"], guided["ticks"], [], auto=gauto)
+        self.assertEqual(gproblems, [])
+        self.assertNotEqual((gbodies["hero"]["x"], gbodies["hero"]["y"]), start_xy)
+        self.assertTrue(any(e.get("ability") == "shock-wave" and e.get("stage") == "impact" and e.get("target") == "slime-a" for e in gauto.events))
+        self.assertTrue(any(e.get("type") == "damaged" and e.get("skill") == "shock-wave" and e.get("target") == "slime-a" for e in gauto.events))
+
 
 class ItemReplayTests(unittest.TestCase):
     """LOTE-048-A: o replay independente do 0.8.0 acusa item, quantidade, lugar, bônus ou evento que não devia estar lá."""

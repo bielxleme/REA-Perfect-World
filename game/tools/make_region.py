@@ -736,9 +736,11 @@ def questing(document):
 
 # LOTE-050-A (EXPERIMENTAL, valores provisórios e sem balanceamento): regeneração de ~1 vida/s e ~0,67 energia/s, a mesma em combate e
 # fora dele; retorno 5 s depois da queda, com 50% da vida máxima e a energia de antes; um só ponto seguro, ao lado da Guardiã Ilda.
+# LOTE-050-A-R2 (EXPERIMENTAL): no 0.13.0, a Onda de Impacto usa o alvo válido selecionado só como guia de aproximação, com 1 m de margem.
 REGENERATION = {"interval": 90, "life": 3, "energy": 2}
 REVIVAL = {"delay": 150, "life": 500}
 HAVENS = [("ilda-camp", "Acampamento da Ilda", (10.6, 43.4), 192, True)]
+SHOCK_WAVE_APPROACH_MARGIN = 1.0
 
 
 def vitality(havens=HAVENS):
@@ -748,10 +750,22 @@ def vitality(havens=HAVENS):
                        for name, title, (x, y), heading, unlocked in havens]}
 
 
+def hybrid_ability(entry, margin=SHOCK_WAVE_APPROACH_MARGIN):
+    """Acrescenta a configuração híbrida do 0.13.0 logo após `radius`, preservando a ordem determinística das chaves."""
+    out = {}
+    for key, value in entry.items():
+        out[key] = value
+        if key == "radius":
+            out["approachSelectedTarget"] = True
+            out["approachMargin"] = q(margin)
+    return out
+
+
 def vitalizing(document):
-    """O cenário 0.13.0 (LOTE-050-A): o 0.12.0 com regeneração e o ponto seguro; a migração confere que nada mais mudou."""
+    """O cenário 0.13.0 (LOTE-050-A / R2): o 0.12.0 com regeneração, ponto seguro e aproximação híbrida da Onda de Impacto."""
     copy = json.loads(questing(document))
     copy["version"] = "0.13.0"
+    copy["abilities"]["entries"] = [hybrid_ability(a) if a["id"] == "shock-wave" else a for a in copy["abilities"]["entries"]]
     copy["vitality"] = vitality()
     return json.dumps(copy, indent=2) + "\n"
 

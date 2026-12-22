@@ -676,6 +676,13 @@
       "reviewedOn": "2026-12-22",
       "result": "Manual CI on cf94657 built with zero warnings/errors but Rea.Core.Tests had two abilities-fight golden failures, ending LEVEL_TOO_LOW at /commands/23/ability. Controlled comparison with fe69770 found the first divergence at tick 169: landing power-strike discarded the later queued rime order. Land now clears only the ability that landed. Official build passed 0/0; Core 565/565; AbilityTests 27/27; Persistence 146/146; Godot vitality 71 checks with zero divergences, refusals, dropped or late messages. Full reproducible CI remains PENDING; no tag move, push or 050-B.",
       "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-086",
+      "kind": "lot-050-a-r2-interrupted-work-review-migration-and-independent-validator",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "result": "Seven interrupted changes were preserved in a local checkpoint before review. 0.13.0-to-earlier definition migration removes only approachSelectedTarget and approachMargin. Official build passed 0/0; VitalitySaveTests 4/4; independent validator tests 34/34 and contract validation 424/424. A temporary generator run reproduced all four versioned schemas byte-for-byte. make_region.py --check PASS was reported by the owner for this same state and was reused. Full reproducible CI remains PENDING; no tag move, push or 050-B.",
+      "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1218,7 +1225,7 @@
     {
       "id": "LOT-050-A",
       "scope": "Front B natural regeneration, defeat and return to a safe point: same base rate in and out of combat changed only by recovery effects, timed return to the nearest unlocked haven with half life and nothing else recovered (energy, cooldowns, effects, experience, level, items, gold and quests kept), vitals in save 0.12.0 with explicit migration of quests saves, client countdown and view snap; R1 presentation-only humanoid fall, visible body during countdown and removal/recreation at authoritative return; R2 deterministic target-dependent ability approach and retry after a transient range or line-of-sight miss, plus an explicit hybrid self-targeted harmful area whose optional experimental margin starts approach early against a moving selected enemy while the effect remains actor-centred, without contract or save change",
-      "source": "SRC-085",
+      "source": "SRC-086",
       "status": "LOCAL_CONSOLIDATED / INTEGRATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS / REPRODUCIBLE_CI_PENDING",
       "evidencePath": "history/LOT-050-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-050-A-CONSOLIDATION.md"

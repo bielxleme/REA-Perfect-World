@@ -139,6 +139,9 @@ class Fighting(Autonomy):
     def distance(self, order):
         return self.profiles[order["attack"]]["range"]
 
+    def closing_margin(self, order, distance):
+        return min(distance // 3, SLACK)
+
     def follow(self, tick, index, name):
         f, body = self.fighters[name], self.bodies[name]
         order, target = f["order"], f["order"]["target"]
@@ -155,7 +158,8 @@ class Fighting(Autonomy):
             body["moving"] = False
             return
         distance = self.distance(order)
-        closing = (body["moving"] or prey["moving"]) and order["stalls"] == 0 and squared(body, prey) > (distance - min(distance // 3, SLACK)) ** 2
+        limit = max(0, distance - self.closing_margin(order, distance))
+        closing = (body["moving"] or prey["moving"]) and order["stalls"] == 0 and squared(body, prey) > limit ** 2
         if not closing and self.can_hit(body, prey, distance):
             if order.get("ability"):  # LOTE-047-B
                 self.start(tick, name, target)

@@ -57,6 +57,19 @@ s = json.loads(text(load("scenario-0.12.schema.json")).replace("0.12.0", "0.13.0
 s["title"] = ("rea.scenario 0.13.0 (EXPERIMENTAL, somente dados sintéticos; LOTE-050-A): o 0.12.0 com o bloco vitality (regeneração natural, "
               "retorno depois da derrota e pontos seguros) e o modificador recovery. As versões anteriores são preservadas")
 recovering(s)
+ability_props = {}
+for key, value in s["$defs"]["ability"]["properties"].items():
+    ability_props[key] = value
+    if key == "radius":
+        ability_props["approachSelectedTarget"] = {
+            "description": "EXPERIMENTAL: a área nociva autocentrada usa a seleção somente como guia de aproximação; sem seleção, permanece local.",
+            "type": "boolean",
+        }
+        ability_props["approachMargin"] = {
+            "description": "EXPERIMENTAL: folga em unidades antes do alcance real, usada somente pela aproximação de uma área autocentrada híbrida contra alvo móvel.",
+            **whole(0, 15 * UNIT),
+        }
+s["$defs"]["ability"]["properties"] = ability_props
 s["$defs"]["haven"] = strict({"id": ID, "name": label(40), "x": whole(0, 1000 * UNIT), "y": whole(0, 1000 * UNIT), "heading": whole(0, 255),
                               "unlocked": {"type": "boolean"}})
 s["properties"]["vitality"] = strict({

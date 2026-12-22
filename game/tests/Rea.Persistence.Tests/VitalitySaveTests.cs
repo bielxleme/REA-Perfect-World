@@ -51,11 +51,14 @@ public sealed class VitalitySaveTests : IDisposable
         }
     }
 
-    /// <summary>A definição das missões no 0.13.0: a mesma, com o bloco de vitalidade da fixture.</summary>
+    /// <summary>A definição das missões no 0.13.0: a mesma, com o bloco de vitalidade da fixture e a aproximação híbrida da Onda de Impacto.</summary>
     private static byte[] Target(SpatialSession old)
     {
         var target = JsonNode.Parse(old.Definition.Span)!.AsObject();
         target["version"] = "0.13.0";
+        var shockWave = target["abilities"]!["entries"]!.AsArray().First(a => (string)a!["id"]! == "shock-wave")!.AsObject();
+        shockWave["approachSelectedTarget"] = true;
+        shockWave["approachMargin"] = 1_000_000;
         target["vitality"] = JsonNode.Parse(Fixture("vitality-fight.json"))!["vitality"]!.DeepClone();
         return Encoding.UTF8.GetBytes(target.ToJsonString());
     }
