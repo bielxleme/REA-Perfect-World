@@ -683,6 +683,14 @@
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "result": "Seven interrupted changes were preserved in a local checkpoint before review. 0.13.0-to-earlier definition migration removes only approachSelectedTarget and approachMargin. Official build passed 0/0; VitalitySaveTests 4/4; independent validator tests 34/34 and contract validation 424/424. A temporary generator run reproduced all four versioned schemas byte-for-byte. make_region.py --check PASS was reported by the owner for this same state and was reused. Full reproducible CI remains PENDING; no tag move, push or 050-B.",
       "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-087",
+      "kind": "lot-050-a-r1-godot-humanoid-ci-divergence-and-directed-correction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-22",
+      "result": "Reproducible CI on cdf1e6e passed 101 earlier steps but godot-humanoid reported one missing defeat state in 157 checks. The locomotion route was not changed: it now has separate public-contract coverage for defeated, dominant defeat weight and visual fall. The exact godot-humanoid suite passed 159 checks with zero divergences, refusals, dropped or late messages and 3,001 random ticks without divergence. Full reproducible CI remains PENDING; no tag move, push or 050-B.",
+      "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
     }
   ],
   "provenance": {

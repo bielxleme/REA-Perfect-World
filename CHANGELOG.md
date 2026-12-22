@@ -28,6 +28,8 @@
 
 **R2 complementar — migração e validador:** as sete alterações interrompidas foram preservadas em checkpoint local antes da revisão. A migração para versões anteriores remove exclusivamente `approachSelectedTarget` e `approachMargin`; o validador independente reproduz a seleção híbrida, alcance, margem, área e ordem substituta do Core. Build oficial 0/0; `VitalitySaveTests` 4/4; testes do validador 34/34; contratos 424/424. Uma geração temporária reproduziu byte a byte os quatro schemas versionados; `make_region.py --check` já havia sido aprovado pelo proprietário para este estado e não foi repetido. CI reproduzível completa permanece `PENDING`; sem tag movida, push ou 050-B.
 
+**R1 corretivo — cobertura da derrota visual:** a CI reproduzível sobre `cdf1e6e` passou 101 etapas antes de `godot-humanoid` revelar que a rota de locomoção ainda exigia o estado visual `defeat`. A rota não foi alterada: a suíte passou a cobrir a derrota separadamente pelo contrato público `defeated`, peso dominante e queda visual. `godot-humanoid` passou 159 verificações, sem divergências, recusas, mensagens perdidas ou atrasadas, e com 3.001 ticks aleatórios sem divergência. A CI reproduzível completa continua `PENDING`; sem tag movida, push ou 050-B.
+
 ## GD5 esclarecido, GD6–GD8 e adoção das regras de governança P1–P3 (sobre `8803805`)
 
 - GD5 esclarecido: não existe desgaste com o jogo fechado; durante a jogabilidade offline a durabilidade funciona normalmente (`SRC-078`);

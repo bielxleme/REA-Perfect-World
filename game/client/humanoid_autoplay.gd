@@ -193,6 +193,13 @@ func _transitions() -> void:
 			model.drive({"grounded": step[0], "speed": step[1], "vz": step[2]}, FRAME)
 			_note_step(model)
 			seen[model.state_name()] = true
+	# A derrota não pertence ao percurso de locomoção acima: ela só vem do estado autoritativo
+	# de vitalidade. Exercitamos o mesmo contrato público do modelo separadamente, para que o
+	# estado visual introduzido no LOTE-050-A-R1 continue coberto sem alterar a rota normal.
+	_hsettle(model, {"grounded": true, "speed": 0.0, "vz": 0.0, "defeated": true}, 45)
+	seen[model.state_name()] = true
+	_expect(model.state_name() == "defeat" and model.weights["defeat"] > 0.9, "derrota visual pelo estado autoritativo")
+	_expect(model.root.rotation.x < -1.5, "o humanoide cai visualmente")
 	_expect(pose_step_worst <= MAX_POSE_STEP, "transição suave: o maior passo entre quadros foi %.3f" % pose_step_worst)
 	_expect(pose_step_worst > 0.001, "a pose se mexe")
 	for state in Humanoid.STATES:

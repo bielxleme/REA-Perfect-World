@@ -150,3 +150,13 @@ A suíte `vitality` repetida no host atualizado passou com **71 verificações, 
 - A cópia temporária do gerador `derive_contracts_0_13.py` reproduziu byte a byte os quatro schemas versionados (`scenario`, `result`, `save` e `client-response`). O proprietário já havia executado `make_region.py --check` com sucesso para este mesmo estado; essa execução foi reaproveitada, sem repetição.
 
 Build oficial repetido: **0 avisos / 0 erros**. A CI reproduzível completa não foi executada; a tag `v0.1.75-lot050a` não foi movida, não houve push e o LOTE-050-B continua não iniciado.
+
+### Divergência `godot-humanoid` da CI reproduzível
+
+**Estado:** `CORRECTED / DIRECTED_VALIDATION_PASSED / REPRODUCIBLE_CI_PENDING`. Fonte: `SRC-087`. A CI reproduzível sobre `cdf1e6e` passou pelas 101 etapas anteriores e parou na suíte `godot-humanoid`: 157 verificações e uma divergência, `o percurso passou por defeat`.
+
+- **Causa comprovada:** o R1 acrescentou o estado exclusivamente visual `defeat` a `Humanoid.STATES`, mas a verificação de transições ainda exigia que o percurso normal de locomoção passasse por todos os estados. Esse percurso cobre repouso, caminhada, corrida, salto e queda; ele não recebe um evento autoritativo de vitalidade e, portanto, não pode entrar legitimamente em derrota. Não houve regressão do Core, das regras de derrota, do balanceamento ou da rota do cenário.
+- **Correção:** a suíte preserva integralmente o percurso original e adiciona uma verificação isolada do mesmo contrato público do modelo: com `defeated: true`, o humanoide alcança `defeat`, concentra o peso desse estado e cai visualmente. A validação de integração de vitalidade permanece separada e continua sendo a evidência da apresentação durante a contagem e da remoção no ressurgimento.
+- **Ocorrência operacional:** quatro processos `godot.exe --headless --suite vitality` antigos (21/12/2026) foram reconfirmados pelo proprietário e encerrados exclusivamente após autorização. Duas tentativas iniciais não produziram relatório porque a invocação local usava `--path game`; a CI usa `--path game/client`. O erro operacional foi corrigido sem alterar produto ou teste. A execução exata com o caminho da CI passou com **159 verificações**, **0 divergências**, **0 recusas**, **0 mensagens perdidas** e **0 atrasadas**; 3.001 ticks aleatórios compararam 781 estados sem divergência.
+
+O checkpoint local anterior à investigação adicional foi preservado em `refs/checkpoints/lot-050-a-godot-humanoid-defeat-coverage` (`0c1d3442539976b8b8aec9a89732d330b5f2ebe3`). A CI reproduzível completa não foi repetida, a tag `v0.1.75-lot050a` não foi movida, não houve push e o LOTE-050-B continua não iniciado.
