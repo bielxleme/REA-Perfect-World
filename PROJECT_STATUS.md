@@ -1,6 +1,7 @@
 # Estado documental — REA Perfect World
 
 **Versão formal:** 0.1.75-lot050a (consolidada localmente; publicação manual pendente)
+**Incremento local posterior:** `CI-RES-01-A` (`IMPLEMENTED / TARGETED_TESTS_PASSED / FULL_CI_PENDING`, sobre `v0.1.75-lot050a` sem alterar a tag; entrega B planejada). [Decisão e roteiro](decisions/CI-RES-01-A.md).
 **Publicação:** não realizada para este lote.
 **Atualizado em:** 22/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.

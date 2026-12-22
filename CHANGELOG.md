@@ -1,5 +1,13 @@
 # Changelog
 
+## Entrega CI-RES-01-A — CI manual retomável e pausa segura por memória (sobre `v0.1.75-lot050a`)
+
+- adicionados `game/tools/ci_resume.py`, `game/tools/ci.ps1` e `game/tools/test_ci_resume.py`, com integração retrocompatível em `game/tools/ci.py` e zero dependências novas;
+- checkpoints atômicos verificáveis por etapa em `%LOCALAPPDATA%\Rea\ci-state` (fora do repositório, `P1`), lock de concorrência por kernel (`coordinator.guard`), limpeza de saídas parciais (`active-step.json`) e invalidação `fail-closed` para retomada apenas com insumos/ferramentas/dependências/artefatos inalterados;
+- pausa segura por memória insuficiente preservando integralmente o perfil `ECONOMIC` (`2048/1024 MiB`), comandos PowerShell `start|pause|resume|status|reset`, relatórios compactos (`summary.compact.json`) e logs completos em `logs/`;
+- `test_ci_resume.py` adicionado como 122ª etapa (`ci-resume-tests`), preservando integralmente as 121 etapas anteriores e `--reproducible`; entrega B (invalidação seletiva, órfãos avançado e perfil ultraeconômico) mantida apenas planejada;
+- testes direcionados: `test_ci_resume.py` 6/6 PASS e smoke check `ci.ps1 status|reset` PASS; CI completa pendente de execução manual pelo proprietário; sem alteração da tag `v0.1.75-lot050a` e sem push. [Decisão e roteiro](decisions/CI-RES-01-A.md).
+
 ## Encerramento documental do LOTE-050-A, R1 e R2, decisões GD9–GD29 e prioridade de CI retomável (sobre `9443932`)
 
 - CI reproduzível completa executada manualmente pelo proprietário sobre `94439326dcdaa6f71615f535442b44201f61633b` (`SRC-088`): **PASS em 121 etapas**, Core `565/565`, Persistência `146/146`, SimLab `53/53`, validação independente `1.809/1.809`, SimLab independente `644/644`, Godot Vitality `71` verificações e `0` divergências, build reproduzível com `0` avisos e `0` erros, tempo acumulado `1.794,7 s`, memória livre mínima `3.292 MiB`, pico por job `398,9 MiB`, `0` processos remanescentes e nenhum pacote vulnerável detectado;

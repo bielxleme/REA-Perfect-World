@@ -1,0 +1,222 @@
+"""Autotestes da infraestrutura de CI retomavel (CI-RES-01-A).
+
+Uso: python -I -B game/tools/test_ci_resume.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.dont_write_bytecode = True
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import ci_resume  # noqa: E402
+import contained  # noqa: E402
+
+
+def _synthetic_plan(art: Path, fail_on_s2: list[bool]) -> list[ci_resume.StepSpec]:
+    s1_out = art / "s1" / "data.json"
+    s2_out = art / "s2" / "state.db"
+    s3_out = art / "s3" / "final.txt"
+
+    def _run_step(step_id: str):
+        if step_id == "s1":
+            s1_out.parent.mkdir(parents=True, exist_ok=True)
+            s1_out.write_text('{"ok":1}', encoding="utf-8")
+            return 0, b"sdk 10.0.405\n", b""
+        if step_id == "s2":
+            s2_out.parent.mkdir(parents=True, exist_ok=True)
+            s2_out.write_bytes(b"partial-db")
+            Path(str(s2_out) + "-wal").write_bytes(b"stale-wal")
+            if fail_on_s2[0]:
+                return 1, b"", b"simulated failure in s2\n"
+            return 0, b"s2 ok\n", b""
+        if step_id == "s3":
+            assert s1_out.is_file() and s2_out.is_file()
+            s3_out.parent.mkdir(parents=True, exist_ok=True)
+            s3_out.write_text("done", encoding="utf-8")
+            return 0, b"s3 ok\n", b""
+        raise AssertionError(step_id)
+
+    return [
+        ci_resume.StepSpec(1, "s1", lambda: ["s1"], declared_outputs=(s1_out,)),
+        ci_resume.StepSpec(2, "s2", lambda: ["s2"], declared_outputs=(s2_out,)),
+        ci_resume.StepSpec(3, "s3", lambda: ["s3"], declared_outputs=(s3_out,)),
+    ]
+
+
+class CiResumeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="rea-ci-resume-test-"))
+
+    def tearDown(self) -> None:
+        import shutil
+
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_state_dir_inside_repo_is_refused(self) -> None:
+        inside = ci_resume.REPO_ROOT / "game" / "artifacts-bad"
+        with self.assertRaisesRegex(contained.Blocked, "outside repository"):
+            ci_resume.ensure_outside_repo(inside)
+
+    def test_resume_after_failure_skips_completed_and_cleans_partial_artifacts(self) -> None:
+        executed: list[str] = []
+        fail_flag = [True]
+
+        def runner(args, cwd):
+            step_id = args[0]
+            executed.append(step_id)
+            if step_id == "s1":
+                p = self.state_art / "s1" / "data.json"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('{"ok":1}', encoding="utf-8")
+                return 0, b"10.0.405\n", b"", {"seconds": 0.1, "cpu_seconds": 0.05, "free_mib_lowest": 4000, "peak_job_mib": 10.0, "peak_supervisor_mib": 8.0, "leftover_processes": 0}
+            if step_id == "s2":
+                p = self.state_art / "s2" / "state.db"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"db-bytes")
+                Path(str(p) + "-wal").write_bytes(b"wal-bytes")
+                if fail_flag[0]:
+                    return 2, b"", b"boom\n", {"seconds": 0.1}
+                return 0, b"s2-ok\n", b"", {"seconds": 0.2, "cpu_seconds": 0.1, "free_mib_lowest": 3900, "peak_job_mib": 12.0, "peak_supervisor_mib": 8.0, "leftover_processes": 0}
+            p = self.state_art / "s3" / "final.txt"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("ok", encoding="utf-8")
+            return 0, b"s3-ok\n", b"", {"seconds": 0.1, "cpu_seconds": 0.05, "free_mib_lowest": 3950, "peak_job_mib": 11.0, "peak_supervisor_mib": 8.0, "leftover_processes": 0}
+
+        def builder(tools, art, rep, repro):
+            self.state_art = art
+            return _synthetic_plan(art, fail_flag)
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="src-1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="deps-1"), \
+             mock.patch.object(ci_resume, "available_memory_mb", create=True):
+            code, summary = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code, ci_resume.EXIT_FAIL)
+            self.assertEqual(summary["status"], "FAILED")
+            self.assertEqual(executed, ["s1", "s2"])
+            self.assertFalse((self.state_art / "s2" / "state.db").exists())
+            self.assertFalse((self.state_art / "s2" / "state.db-wal").exists())
+
+            fail_flag[0] = False
+            executed.clear()
+            code2, summary2 = ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code2, ci_resume.EXIT_PASS)
+            self.assertEqual(executed, ["s2", "s3"])
+            self.assertEqual((summary2["cached"], summary2["ran"], summary2["done"]), (1, 2, 3))
+
+            run_dir = self.tmp / "runs" / summary2["run_id"]
+            self.assertLess(len((run_dir / "summary.compact.json").read_bytes()), 2048)
+            self.assertTrue((run_dir / "report-full.json").is_file())
+            self.assertTrue((run_dir / "logs" / "002-s2.out").is_file())
+
+    def test_fail_closed_when_source_or_artifact_changes(self) -> None:
+        def runner(args, cwd):
+            step_id = args[0]
+            if step_id == "s1":
+                p = self.state_art / "s1" / "data.json"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('{"ok":1}', encoding="utf-8")
+                return 0, b"ok", b"", {"seconds": 0.1}
+            return 1, b"", b"stop", {"seconds": 0.1}
+
+        def builder(tools, art, rep, repro):
+            self.state_art = art
+            return _synthetic_plan(art, [True])
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="hash-A"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="deps-1"):
+            code, _ = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code, ci_resume.EXIT_FAIL)
+
+        # Mudanca no hash de codigo bloqueia retomada
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="hash-B"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="deps-1"):
+            with self.assertRaisesRegex(contained.Blocked, "source_tree_hash"):
+                ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+
+        # Adulteracao de artefato de checkpoint anterior bloqueia retomada
+        (self.state_art / "s1" / "data.json").write_text('{"tampered":1}', encoding="utf-8")
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="hash-A"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="deps-1"):
+            with self.assertRaisesRegex(contained.Blocked, "missing or altered artifact"):
+                ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+
+    def test_low_memory_pre_step_and_during_step_pause_safely(self) -> None:
+        def runner(args, cwd):
+            step_id = args[0]
+            if step_id == "s1":
+                p = self.state_art / "s1" / "data.json"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("1", encoding="utf-8")
+                return 0, b"ok", b"", {"seconds": 0.1}
+            raise contained.Blocked("BLOCKED: free memory fell to 900 MiB (floor 1024)")
+
+        def builder(tools, art, rep, repro):
+            self.state_art = art
+            return _synthetic_plan(art, [False])
+
+        # Queda durante s2 pausa com EXIT_PAUSED (76) e preserva s1
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0):
+            code, summary = ci_resume.run_ci(mode="start", state_dir=self.tmp, memory_wait_seconds=0, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code, ci_resume.EXIT_PAUSED)
+            self.assertEqual(summary["status"], "PAUSED")
+            self.assertEqual(summary["reason"], "LOW_MEMORY_DURING_STEP")
+            self.assertEqual(summary["done"], 1)
+
+        # Memoria insuficiente antes de retomar s2 pausa sem perder s1
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=1500.0):
+            code2, summary2 = ci_resume.run_ci(mode="resume", state_dir=self.tmp, memory_wait_seconds=0, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code2, ci_resume.EXIT_PAUSED)
+            self.assertIn("LOW_MEMORY_PRE_STEP", summary2["reason"])
+            self.assertEqual(summary2["done"], 1)
+
+    def test_cooperative_pause_and_concurrency_lock(self) -> None:
+        with ci_resume.StateLock(self.tmp):
+            with self.assertRaisesRegex(contained.Blocked, "already running"):
+                with ci_resume.StateLock(self.tmp):
+                    pass
+
+        def runner(args, cwd):
+            step_id = args[0]
+            if step_id == "s1":
+                p = self.state_art / "s1" / "data.json"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("1", encoding="utf-8")
+                ci_resume.request_pause(self.tmp, immediate=False)
+                return 0, b"ok", b"", {"seconds": 0.1}
+            return 0, b"ok", b"", {"seconds": 0.1}
+
+        def builder(tools, art, rep, repro):
+            self.state_art = art
+            return _synthetic_plan(art, [False])
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0):
+            code, summary = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code, ci_resume.EXIT_PAUSED)
+            self.assertEqual(summary["done"], 1)
+
+    def test_full_plan_preserves_121_steps_and_adds_122nd(self) -> None:
+        tools = {"python": "python.exe", "dotnet": "dotnet.exe", "godot": "godot.exe", "pydeps": None}
+        specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
+        self.assertEqual(len(specs), 122)
+        ids = [s.step_id for s in specs]
+        self.assertIn("ci-resume-tests", ids)
+        self.assertEqual(ids[0], "sdk")
+        self.assertEqual(ids[-2:], ["clean-restore", "clean-build"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

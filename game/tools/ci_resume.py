@@ -1,0 +1,1170 @@
+"""Motor retomavel da CI local (CI-RES-01-A).
+
+Reutiliza primitivas de `toolkit.core.foundation`, `toolkit.batch.processor` e `game/tools/contained.py`
+sem dependencias externas adicionais. Persiste estado, checkpoints e artefatos fora do repositorio.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+sys.dont_write_bytecode = True
+
+TOOLS_DIR = Path(__file__).resolve().parent
+GAME_ROOT = TOOLS_DIR.parent
+REPO_ROOT = GAME_ROOT.parent
+
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+import contained  # noqa: E402
+from toolkit.core.foundation import canonical, file_hash, load_json, sha256, verify_file_hash  # noqa: E402
+
+EXIT_PASS = 0
+EXIT_FAIL = 1
+EXIT_BLOCKED = 75
+EXIT_PAUSED = 76
+
+ASSEMBLIES = (
+    "Rea.Core",
+    "Rea.Contracts",
+    "Rea.Headless",
+    "Rea.Persistence",
+    "Rea.SaveTool",
+    "Rea.SimLab",
+    "Rea.SimTool",
+    "Rea.ClientHost",
+)
+TEST_ASSEMBLIES = ("Rea.Core.Tests", "Rea.Persistence.Tests", "Rea.SimLab.Tests")
+PROJECTS = 11
+HEADLESS_SCENARIOS = (
+    "walk",
+    "battle",
+    "field",
+    "terrain-field",
+    "region-walk",
+    "behaviour-fight",
+    "combat-fight",
+    "abilities-fight",
+    "items-fight",
+    "loot-fight",
+    "drops-fight",
+    "world-fight",
+    "quests-fight",
+    "vitality-fight",
+)
+INVALID_FIXTURES = (
+    "leaves-world",
+    "v2-not-enough-energy",
+    "v3-attack-too-soon",
+    "v4-jump-in-the-air",
+    "v4-overlapping-entities",
+    "v6-cast-through-a-wall",
+    "v6-attack-not-known",
+    "v7-on-cooldown",
+    "v7-effect-with-code",
+    "v8-no-room-to-unequip",
+    "v8-level-too-low",
+    "v8-more-than-fits",
+    "v9-inventory-full",
+    "v9-drop-out-of-reach",
+    "v9-nothing-to-collect",
+    "v9-unknown-drop",
+    "v10-unknown-drop",
+    "v10-fetch-without-room",
+    "v11-capacity-below-reservation",
+    "v12-npc-on-an-entity",
+    "v12-talk-out-of-reach",
+    "v12-condition-not-met",
+    "v12-claim-nothing-pending",
+    "v13-no-unlocked-haven",
+    "v13-haven-on-an-npc",
+    "v13-defeated-hero-acts",
+)
+IGNORED_TREE_DIRS = frozenset({"bin", "obj", ".venv", "artifacts", "__pycache__", ".godot", ".git"})
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def default_state_dir() -> Path:
+    override = os.environ.get("REA_CI_STATE")
+    if override:
+        return Path(override).expanduser().resolve(strict=False)
+    local_app = os.environ.get("LOCALAPPDATA")
+    base = Path(local_app) if local_app else (Path.home() / "AppData" / "Local")
+    return (base / "Rea" / "ci-state").resolve(strict=False)
+
+
+def ensure_outside_repo(path: Path, repo_root: Path = REPO_ROOT) -> Path:
+    resolved = path.resolve(strict=False)
+    repo_resolved = repo_root.resolve(strict=False)
+    try:
+        resolved.relative_to(repo_resolved)
+    except ValueError:
+        return resolved
+    raise contained.Blocked(f"BLOCKED: ci-state directory must stay outside repository: {resolved}")
+
+
+def atomic_write_bytes(destination: Path, data: bytes) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    tmp = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.tmp")
+    with tmp.open("wb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(tmp, destination)
+
+
+def atomic_write_json(destination: Path, value: Any) -> None:
+    atomic_write_bytes(destination, json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+
+
+def read_json(path: Path) -> Any:
+    return load_json(path.read_text(encoding="utf-8"))
+
+
+class StateLock:
+    """Lock exclusivo no kernel sobre `coordinator.guard` (liberado pelo SO em crash/reinicio)."""
+
+    def __init__(self, state_dir: Path) -> None:
+        self.path = state_dir / "coordinator.guard"
+        self.handle: int | None = None
+
+    def acquire(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        handle = os.open(self.path, os.O_CREAT | os.O_RDWR)
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                msvcrt.locking(handle, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            os.close(handle)
+            raise contained.Blocked("BLOCKED: another CI coordinator is already running for this state_dir") from error
+        self.handle = handle
+
+    def release(self) -> None:
+        if self.handle is None:
+            return
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                try:
+                    os.lseek(self.handle, 0, os.SEEK_SET)
+                    msvcrt.locking(self.handle, msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+            else:
+                import fcntl
+
+                fcntl.flock(self.handle, fcntl.LOCK_UN)
+        finally:
+            os.close(self.handle)
+            self.handle = None
+
+    def __enter__(self) -> "StateLock":
+        self.acquire()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.release()
+
+
+def _find_conventional_python() -> str:
+    candidates = [
+        os.environ.get("REA_PYTHON"),
+        getattr(sys, "_base_executable", None),
+        sys.executable,
+    ]
+    for candidate in candidates:
+        if candidate and not contained.packaged_path(candidate) and Path(candidate).is_file():
+            return str(Path(candidate).resolve())
+    local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    for pattern in ("Programs/Python/Python313/python.exe", "Programs/Python/Python312/python.exe"):
+        probe = local_app / pattern
+        if probe.is_file():
+            return str(probe.resolve())
+    for root in (Path("C:/Python313/python.exe"), Path("C:/Python312/python.exe")):
+        if root.is_file():
+            return str(root.resolve())
+    raise contained.Blocked("BLOCKED: conventional python.exe not found; set REA_PYTHON")
+
+
+def _find_dotnet() -> str:
+    candidates = [
+        os.environ.get("REA_DOTNET"),
+        shutil.which("dotnet"),
+        r"C:\Program Files\dotnet\dotnet.exe",
+    ]
+    for candidate in candidates:
+        if candidate and Path(candidate).is_file():
+            return str(Path(candidate).resolve())
+    raise contained.Blocked("BLOCKED: dotnet.exe not found; set REA_DOTNET")
+
+
+def _find_godot() -> str | None:
+    candidate = os.environ.get("REA_GODOT") or shutil.which("godot")
+    if candidate and Path(candidate).is_file():
+        return str(Path(candidate).resolve())
+    return None
+
+
+def resolve_tools() -> dict[str, str | None]:
+    python_exe = _find_conventional_python()
+    dotnet_exe = _find_dotnet()
+    godot_exe = _find_godot()
+    pydeps = os.environ.get("REA_PYDEPS")
+    os.environ["REA_PYTHON"] = python_exe
+    os.environ["REA_DOTNET"] = dotnet_exe
+    if godot_exe:
+        os.environ["REA_GODOT"] = godot_exe
+    os.environ.update({
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+        "DOTNET_NOLOGO": "1",
+        "TESTINGPLATFORM_TELEMETRY_OPTOUT": "1",
+        "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+        "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+        "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+        "MSBUILDDISABLENODEREUSE": "1",
+        "DOTNET_gcServer": "0",
+        "DOTNET_ROOT": str(Path(dotnet_exe).parent),
+    })
+    return {
+        "python": python_exe,
+        "dotnet": dotnet_exe,
+        "godot": godot_exe,
+        "pydeps": str(Path(pydeps).resolve()) if pydeps else None,
+    }
+
+
+def compute_source_tree_hash(repo_root: Path = REPO_ROOT) -> str:
+    entries: list[list[Any]] = []
+    for base_name in ("game", "toolkit"):
+        base_dir = repo_root / base_name
+        if not base_dir.exists():
+            continue
+        for current, dirs, files in os.walk(base_dir):
+            dirs[:] = sorted(d for d in dirs if d not in IGNORED_TREE_DIRS)
+            for filename in sorted(files):
+                full = Path(current) / filename
+                rel = full.relative_to(repo_root).as_posix()
+                entries.append([rel, full.stat().st_size, file_hash(full)])
+    return sha256(entries)
+
+
+def compute_tools_fingerprint(tools: dict[str, str | None]) -> dict[str, Any]:
+    fp: dict[str, Any] = {}
+    for name in ("python", "dotnet", "godot"):
+        path_str = tools.get(name)
+        if path_str and Path(path_str).is_file():
+            fp[name] = {"path": contained.same_file(path_str), "sha256": file_hash(Path(path_str))}
+        else:
+            fp[name] = None
+    return fp
+
+
+def compute_deps_fingerprint(game_root: Path = GAME_ROOT, pydeps: str | None = None) -> str:
+    items: list[list[str]] = []
+    fixed = (
+        game_root / "global.json",
+        game_root / "Directory.Build.props",
+        game_root / "Rea.slnx",
+        game_root / "tools" / "requirements.lock",
+    )
+    for p in fixed:
+        if p.is_file():
+            items.append([p.relative_to(game_root).as_posix(), file_hash(p)])
+    for pattern in ("*.csproj", "packages.lock.json"):
+        for p in sorted(game_root.rglob(pattern)):
+            if any(part in IGNORED_TREE_DIRS for part in p.parts):
+                continue
+            items.append([p.relative_to(game_root).as_posix(), file_hash(p)])
+    if pydeps and Path(pydeps).is_dir():
+        for p in sorted(Path(pydeps).rglob("RECORD")):
+            items.append([f"pydeps/{p.relative_to(pydeps).as_posix()}", file_hash(p)])
+    return sha256(items)
+
+
+def compute_env_fingerprint(reproducible: bool, godot_enabled: bool) -> str:
+    return sha256({
+        "reproducible": reproducible,
+        "godot_enabled": godot_enabled,
+        "platform": platform.system(),
+        "machine": platform.machine(),
+        "profile": "economic",
+    })
+
+
+def read_git_head(repo_root: Path = REPO_ROOT) -> str:
+    git_dir = repo_root / ".git"
+    head_file = git_dir / "HEAD"
+    if not head_file.is_file():
+        return "unknown"
+    head = head_file.read_text(encoding="utf-8").strip()
+    if head.startswith("ref: "):
+        ref_path = git_dir / head[5:].strip()
+        if ref_path.is_file():
+            return ref_path.read_text(encoding="utf-8").strip()[:12]
+    return head[:12]
+
+
+def dll_path(root: Path, project: str, folder: str = "src") -> Path:
+    return root / folder / project / "bin" / "Release" / "net10.0" / f"{project}.dll"
+
+
+def assembly_digests(root: Path) -> dict[str, str]:
+    return {name: file_hash(dll_path(root, name)) for name in ASSEMBLIES}
+
+
+def build_output_paths(root: Path = GAME_ROOT) -> list[Path]:
+    paths = [dll_path(root, name) for name in ASSEMBLIES]
+    paths += [dll_path(root, name, "tests") for name in TEST_ASSEMBLIES]
+    return paths
+
+
+@dataclass
+class StepSpec:
+    index: int
+    step_id: str
+    args_fn: Callable[[], list[Any]]
+    cwd: Path = GAME_ROOT
+    expected: int = 0
+    declared_outputs: tuple[Path, ...] = ()
+    post_hook: Callable[[bytes, bytes], None] | None = None
+    skip_reason: str | None = None
+
+
+def _clean_declared_outputs(paths: tuple[Path, ...]) -> None:
+    for path in paths:
+        if path.is_file():
+            path.unlink()
+        for suffix in ("-wal", "-shm", "-journal"):
+            sidecar = Path(str(path) + suffix)
+            if sidecar.is_file():
+                sidecar.unlink()
+
+
+def _check_control(run_dir: Path) -> str | None:
+    ctrl_path = run_dir / "control.json"
+    if not ctrl_path.is_file():
+        return None
+    try:
+        data = read_json(ctrl_path)
+    except Exception:
+        return None
+    return data.get("action")
+
+
+def _clear_control(run_dir: Path) -> None:
+    ctrl_path = run_dir / "control.json"
+    if ctrl_path.is_file():
+        ctrl_path.unlink()
+
+
+def wait_for_memory_if_needed(
+    run_dir: Path,
+    manifest: dict[str, Any],
+    memory_wait_seconds: int,
+    poll_interval: float = 5.0,
+) -> bool:
+    """Garante piso >= 2048 MiB (ECONOMIC) antes da etapa. Retorna False se pausou por memoria ou control."""
+    floor = contained.ECONOMIC.start_free_mb
+    free = contained.free_mb()
+    if free >= floor:
+        return True
+    if memory_wait_seconds <= 0:
+        manifest["status"] = "PAUSED"
+        manifest["reason"] = f"LOW_MEMORY_PRE_STEP ({free:.0f} MiB < {floor} MiB)"
+        atomic_write_json(run_dir / "manifest.json", manifest)
+        return False
+
+    manifest["status"] = "WAITING_MEMORY"
+    manifest["reason"] = f"LOW_MEMORY_PRE_STEP ({free:.0f} MiB < {floor} MiB)"
+    atomic_write_json(run_dir / "manifest.json", manifest)
+
+    deadline = time.monotonic() + memory_wait_seconds
+    consecutive_ok = 0
+    while True:
+        action = _check_control(run_dir)
+        if action in ("pause_after_step", "pause_now", "stop"):
+            _clear_control(run_dir)
+            manifest["status"] = "PAUSED"
+            manifest["reason"] = f"USER_PAUSE_WHILE_WAITING_MEMORY ({action})"
+            atomic_write_json(run_dir / "manifest.json", manifest)
+            return False
+        free = contained.free_mb()
+        if free >= floor:
+            consecutive_ok += 1
+            if consecutive_ok >= 2:
+                manifest["status"] = "RUNNING"
+                manifest["reason"] = ""
+                atomic_write_json(run_dir / "manifest.json", manifest)
+                return True
+        else:
+            consecutive_ok = 0
+        if time.monotonic() >= deadline:
+            manifest["status"] = "PAUSED"
+            manifest["reason"] = f"LOW_MEMORY_PRE_STEP ({free:.0f} MiB < {floor} MiB after {memory_wait_seconds}s)"
+            atomic_write_json(run_dir / "manifest.json", manifest)
+            return False
+        time.sleep(min(poll_interval, max(0.1, deadline - time.monotonic())))
+
+
+def build_step_plan(
+    tools: dict[str, str | None],
+    artifacts_dir: Path,
+    repro_dir: Path,
+    reproducible: bool,
+    game_root: Path = GAME_ROOT,
+) -> list[StepSpec]:
+    dotnet = tools["dotnet"]
+    python = tools["python"]
+    engine = tools.get("godot")
+    assert dotnet and python
+
+    RESTORE_FLAGS = ["-m:1", "-nodeReuse:false"]
+    BUILD_FLAGS = ["-c", "Release", "--nologo", "-m:1", "-nodeReuse:false", "-p:UseSharedCompilation=false"]
+
+    specs: list[StepSpec] = []
+    idx = 0
+
+    def add(
+        step_id: str,
+        args_fn: Callable[[], list[Any]],
+        *,
+        cwd: Path = game_root,
+        expected: int = 0,
+        declared_outputs: tuple[Path, ...] = (),
+        post_hook: Callable[[bytes, bytes], None] | None = None,
+        skip_reason: str | None = None,
+    ) -> None:
+        nonlocal idx
+        idx += 1
+        specs.append(
+            StepSpec(
+                index=idx,
+                step_id=step_id,
+                args_fn=args_fn,
+                cwd=cwd,
+                expected=expected,
+                declared_outputs=declared_outputs,
+                post_hook=post_hook,
+                skip_reason=skip_reason,
+            )
+        )
+
+    add("sdk", lambda: [dotnet, "--version"])
+    add("restore", lambda: [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel", *RESTORE_FLAGS])
+
+    projects = re.findall(r'<Project Path="([^"]+)"', (game_root / "Rea.slnx").read_text(encoding="utf-8"))
+    vuln_dir = artifacts_dir / "vuln"
+    vuln_outputs: list[Path] = []
+    for project in projects:
+        stem = Path(project).stem
+        out_file = vuln_dir / f"{stem}.json"
+        vuln_outputs.append(out_file)
+
+        def _make_vuln_hook(target: Path) -> Callable[[bytes, bytes], None]:
+            def _hook(out: bytes, _: bytes) -> None:
+                part = json.loads(out)
+                if part.get("problems") or len(part.get("projects", [])) != 1:
+                    raise SystemExit(f"CI failed: vulnerability audit incomplete for {target.stem}: {part.get('problems')}")
+                vulnerable = [
+                    pkg["id"]
+                    for proj in part["projects"]
+                    for fw in proj.get("frameworks", [])
+                    for kind in ("topLevelPackages", "transitivePackages")
+                    for pkg in fw.get(kind, [])
+                    if pkg.get("vulnerabilities")
+                ]
+                if vulnerable:
+                    raise SystemExit(f"CI failed: vulnerable packages {sorted(set(vulnerable))}")
+                atomic_write_bytes(target, out)
+
+            return _hook
+
+        add(
+            f"vulnerabilities {stem}",
+            lambda p=project: [dotnet, "list", p, "package", "--vulnerable", "--include-transitive", "--format", "json"],
+            declared_outputs=(out_file,),
+            post_hook=_make_vuln_hook(out_file),
+        )
+
+    add(
+        "build",
+        lambda: [dotnet, "build", "Rea.slnx", "--no-restore", "--no-incremental", *BUILD_FLAGS],
+        declared_outputs=tuple(build_output_paths(game_root)),
+    )
+    add("tests", lambda: [dotnet, dll_path(game_root, "Rea.Core.Tests", "tests")])
+    add("persistence-tests", lambda: [dotnet, dll_path(game_root, "Rea.Persistence.Tests", "tests")])
+    add("simlab-tests", lambda: [dotnet, dll_path(game_root, "Rea.SimLab.Tests", "tests")])
+    add("contained-tests", lambda: [python, "-I", "-B", "tools/test_contained.py"])
+    add("ci-resume-tests", lambda: [python, "-I", "-B", "tools/test_ci_resume.py"])
+    add("validator-tests", lambda: [python, "-I", "-B", "tools/test_validate_contracts.py"])
+
+    headless_dir = artifacts_dir / "headless"
+    validation_results: list[Path] = []
+    for scenario in HEADLESS_SCENARIOS:
+        r1 = headless_dir / f"{scenario}-run1.json"
+        r2 = headless_dir / f"{scenario}-run2.json"
+
+        def _write_out(target: Path) -> Callable[[bytes, bytes], None]:
+            return lambda out, _: atomic_write_bytes(target, out)
+
+        def _compare_pair(p1: Path, p2: Path, name: str) -> Callable[[bytes, bytes], None]:
+            def _hook(out: bytes, _: bytes) -> None:
+                atomic_write_bytes(p2, out)
+                if p1.read_bytes() != p2.read_bytes():
+                    raise SystemExit(f"CI failed: two processes gave different results for {name}")
+
+            return _hook
+
+        add(
+            f"headless-{scenario}-1",
+            lambda s=scenario: [dotnet, dll_path(game_root, "Rea.Headless"), f"fixtures/valid/{s}.json"],
+            declared_outputs=(r1,),
+            post_hook=_write_out(r1),
+        )
+        add(
+            f"headless-{scenario}-2",
+            lambda s=scenario: [dotnet, dll_path(game_root, "Rea.Headless"), f"fixtures/valid/{s}.json"],
+            declared_outputs=(r2,),
+            post_hook=_compare_pair(r1, r2, scenario),
+        )
+        validation_results.extend([r1, r2])
+
+    for name in INVALID_FIXTURES:
+        rej = headless_dir / f"rejected-{name}.json"
+        add(
+            f"headless-rejects-{name}",
+            lambda n=name: [dotnet, dll_path(game_root, "Rea.Headless"), f"fixtures/invalid/{n}.json"],
+            expected=2,
+            declared_outputs=(rej,),
+            post_hook=lambda out, _, t=rej: atomic_write_bytes(t, out),
+        )
+        validation_results.append(rej)
+
+    saves = artifacts_dir / "saves"
+    add(
+        "interruption",
+        lambda: [python, "-I", "-B", "tools/test_interruption.py", dotnet, saves],
+        declared_outputs=(saves / "resume.json", saves / "interrupted.db", saves / "migrated.db", saves / "converted.db"),
+    )
+    validation_results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db", saves / "converted.db"]
+
+    client = artifacts_dir / "client"
+    add("client-end-to-end", lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client], declared_outputs=(client / "client-result.json",))
+    validation_results.append(client / "client-result.json")
+
+    field = artifacts_dir / "field"
+    add("spatial-end-to-end", lambda: [python, "-I", "-B", "tools/test_spatial.py", dotnet, field], declared_outputs=(field / "field-result.json", field / "field-saves.db"))
+    validation_results += [field / "field-result.json", field / "field-saves.db"]
+
+    terrain = artifacts_dir / "terrain"
+    add("terrain-end-to-end", lambda: [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain], declared_outputs=(terrain / "terrain-result.json", terrain / "terrain-saves.db", terrain / "terrain-migration.db"))
+    validation_results += [terrain / "terrain-result.json", terrain / "terrain-saves.db", terrain / "terrain-migration.db"]
+
+    region = artifacts_dir / "region"
+    add("region-end-to-end", lambda: [python, "-I", "-B", "tools/test_region.py", dotnet, region], declared_outputs=(region / "region-result.json", region / "region-saves.db"))
+    validation_results += [region / "region-result.json", region / "region-saves.db"]
+
+    behaviour = artifacts_dir / "behaviour"
+    add("behaviour-end-to-end", lambda: [python, "-I", "-B", "tools/test_behaviour.py", dotnet, behaviour], declared_outputs=(behaviour / "behaviour-result.json", behaviour / "behaviour-saves.db", behaviour / "behaviour-migration.db"))
+    validation_results += [behaviour / "behaviour-result.json", behaviour / "behaviour-saves.db", behaviour / "behaviour-migration.db"]
+
+    combat = artifacts_dir / "combat"
+    add("combat-end-to-end", lambda: [python, "-I", "-B", "tools/test_combat.py", dotnet, combat], declared_outputs=(combat / "combat-result.json", combat / "combat-saves.db", combat / "combat-migration.db"))
+    validation_results += [combat / "combat-result.json", combat / "combat-saves.db", combat / "combat-migration.db"]
+
+    abilities = artifacts_dir / "abilities"
+    add("abilities-end-to-end", lambda: [python, "-I", "-B", "tools/test_abilities.py", dotnet, abilities], declared_outputs=(abilities / "abilities-result.json", abilities / "abilities-saves.db", abilities / "abilities-migration.db"))
+    validation_results += [abilities / "abilities-result.json", abilities / "abilities-saves.db", abilities / "abilities-migration.db"]
+
+    items = artifacts_dir / "items"
+    add("items-end-to-end", lambda: [python, "-I", "-B", "tools/test_items.py", dotnet, items], declared_outputs=(items / "items-result.json", items / "items-saves.db", items / "items-migration.db"))
+    validation_results += [items / "items-result.json", items / "items-saves.db", items / "items-migration.db"]
+
+    loot = artifacts_dir / "loot"
+    add("loot-end-to-end", lambda: [python, "-I", "-B", "tools/test_loot.py", dotnet, loot], declared_outputs=(loot / "loot-result.json", loot / "loot-saves.db", loot / "loot-migration.db"))
+    validation_results += [loot / "loot-result.json", loot / "loot-saves.db", loot / "loot-migration.db"]
+
+    drops = artifacts_dir / "drops"
+    add("drops-end-to-end", lambda: [python, "-I", "-B", "tools/test_drops.py", dotnet, drops], declared_outputs=(drops / "drops-result.json", drops / "drops-saves.db", drops / "drops-migration.db"))
+    validation_results += [drops / "drops-result.json", drops / "drops-saves.db", drops / "drops-migration.db"]
+
+    world = artifacts_dir / "world"
+    add("world-end-to-end", lambda: [python, "-I", "-B", "tools/test_world.py", dotnet, world], declared_outputs=(world / "world-result.json", world / "world-saves.db", world / "world-migration.db"))
+    validation_results += [world / "world-result.json", world / "world-saves.db", world / "world-migration.db"]
+
+    quests = artifacts_dir / "quests"
+    add("quests-end-to-end", lambda: [python, "-I", "-B", "tools/test_quests.py", dotnet, quests], declared_outputs=(quests / "quests-result.json", quests / "quests-saves.db", quests / "quests-migration.db"))
+    validation_results += [quests / "quests-result.json", quests / "quests-saves.db", quests / "quests-migration.db"]
+
+    vitality = artifacts_dir / "vitality"
+    add("vitality-end-to-end", lambda: [python, "-I", "-B", "tools/test_vitality.py", dotnet, vitality], declared_outputs=(vitality / "vitality-result.json", vitality / "vitality-saves.db", vitality / "vitality-migration.db"))
+    validation_results += [vitality / "vitality-result.json", vitality / "vitality-saves.db", vitality / "vitality-migration.db"]
+
+    godot_skip = None if engine else "REA_GODOT is not set"
+
+    def add_godot(step_id: str, args_fn: Callable[[], list[Any]], outs: tuple[Path, ...] = ()) -> None:
+        add(step_id, args_fn, declared_outputs=outs, skip_reason=godot_skip)
+
+    robustness = ["--suite", "robustness", "--saves", client / "gui-saves.db", "--expected", client / "gui-recover-expected.json"]
+    for name, extra, outs in (
+        ("first", [], (client / "godot-first.json",)),
+        ("second", ["--appearance", client / "other-appearance.json"], (client / "godot-second.json",)),
+        ("robustness", robustness, (client / "godot-robustness.json", client / "gui-saves.db")),
+        ("movement", ["--suite", "movement"], (client / "godot-movement.json",)),
+    ):
+        add_godot(
+            f"godot-{name}",
+            lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "res://main.tscn", "--", "--dotnet", dotnet, "--report", client / f"godot-{n}.json", *ex],
+            outs,
+        )
+    add_godot("client-godot-check", lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"])
+
+    persistence = ["--suite", "persistence", "--saves", field / "field-gui.db", "--expected", field / "field-gui-expected.json"]
+    for name, extra, outs in (
+        ("first", [], (field / "godot-field-first.json",)),
+        ("second", ["--appearance", client / "other-appearance.json"], (field / "godot-field-second.json",)),
+        ("spatial", ["--suite", "spatial"], (field / "godot-field-spatial.json",)),
+        ("persistence", persistence, (field / "godot-field-persistence.json", field / "field-gui.db")),
+    ):
+        add_godot(
+            f"godot-field-{name}",
+            lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "res://field.tscn", "--", "--dotnet", dotnet, "--report", field / f"godot-field-{n}.json", *ex],
+            outs,
+        )
+    add_godot("spatial-godot-check", lambda: [python, "-I", "-B", "tools/test_spatial.py", dotnet, field, "--godot"])
+
+    gui = ["--suite", "terrain-persistence", "--saves", terrain / "terrain-gui.db", "--expected", terrain / "terrain-gui-expected.json"]
+    for name, extra, outs in (
+        ("terrain", ["--suite", "terrain", "--scenario", terrain / "terrain-static-scenario.json", "--static", "1"], (terrain / "godot-terrain.json",)),
+        ("terrain-persistence", gui, (terrain / "godot-terrain-persistence.json", terrain / "terrain-gui.db")),
+    ):
+        add_godot(
+            f"godot-{name}",
+            lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "--", "--dotnet", dotnet, "--report", terrain / f"godot-{n}.json", *ex],
+            outs,
+        )
+    add_godot("terrain-godot-check", lambda: [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain, "--godot"])
+
+    region_gui = ["--suite", "region-persistence", "--saves", region / "region-gui.db", "--scenario", game_root / "client" / "region-scenario.json"]
+    for name, extra, outs in (
+        ("region", ["--suite", "region", "--scenario", region / "region-static-scenario.json", "--static", "1"], (region / "godot-region.json",)),
+        ("humanoid", ["--suite", "humanoid", "--scenario", region / "region-static-scenario.json", "--static", "1", "--random-ticks", "3000"], (region / "godot-humanoid.json",)),
+        ("creatures", ["--suite", "creatures", "--scenario", region / "region-fight-scenario.json", "--static", "1", "--fight", "1", "--random-ticks", "3000", "--saves", region / "region-creatures.db"], (region / "godot-creatures.json", region / "region-creatures.db")),
+        ("region-persistence", region_gui, (region / "godot-region-persistence.json", region / "region-gui.db")),
+    ):
+        add_godot(
+            f"godot-{name}",
+            lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", region / f"godot-{n}.json", *ex],
+            outs,
+        )
+    add_godot("region-godot-check", lambda: [python, "-I", "-B", "tools/test_region.py", dotnet, region, "--godot"])
+
+    add_godot("godot-behaviour", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", behaviour / "godot-behaviour.json", "--suite", "behaviour", "--scenario", game_root / "client" / "region-behavior-scenario.json", "--saves", behaviour / "behaviour-gui.db"], (behaviour / "godot-behaviour.json", behaviour / "behaviour-gui.db"))
+    add_godot("godot-combat", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", combat / "godot-combat.json", "--suite", "combat", "--scenario", game_root / "client" / "region-combat-scenario.json", "--saves", combat / "combat-gui.db"], (combat / "godot-combat.json", combat / "combat-gui.db"))
+    add_godot("godot-abilities", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", abilities / "godot-abilities.json", "--suite", "abilities", "--scenario", game_root / "client" / "region-abilities-scenario.json", "--saves", abilities / "abilities-gui.db"], (abilities / "godot-abilities.json", abilities / "abilities-gui.db"))
+    add_godot("godot-items", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", items / "godot-items.json", "--suite", "items", "--scenario", game_root / "client" / "region-items-scenario.json", "--saves", items / "items-gui.db"], (items / "godot-items.json", items / "items-gui.db"))
+    add_godot("godot-gear", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", items / "godot-gear.json", "--suite", "gear", "--scenario", game_root / "client" / "region-items-scenario.json", "--saves", items / "gear-gui.db"], (items / "godot-gear.json", items / "gear-gui.db"))
+    add_godot("godot-loot", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", loot / "godot-loot.json", "--suite", "loot", "--scenario", game_root / "client" / "region-loot-scenario.json", "--saves", loot / "loot-gui.db"], (loot / "godot-loot.json", loot / "loot-gui.db"))
+    add_godot("godot-drops", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", drops / "godot-drops.json", "--suite", "drops", "--scenario", game_root / "client" / "region-drops-scenario.json", "--saves", drops / "drops-gui.db"], (drops / "godot-drops.json", drops / "drops-gui.db"))
+    add_godot("godot-drops-crowd", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", drops / "godot-drops-crowd.json", "--suite", "drops-crowd", "--scenario", drops / "drops-crowd-scenario.json", "--saves", drops / "drops-crowd-gui.db"], (drops / "godot-drops-crowd.json", drops / "drops-crowd-gui.db"))
+    add_godot("godot-world", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", world / "godot-world.json", "--suite", "world", "--scenario", game_root / "client" / "region-world-scenario.json", "--slot", "full", "--saves", world / "world-gui.db"], (world / "godot-world.json", world / "world-gui.db"))
+    add_godot("godot-quests", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", quests / "godot-quests.json", "--suite", "quests", "--scenario", game_root / "client" / "region-quests-scenario.json", "--saves", quests / "quests-gui.db"], (quests / "godot-quests.json", quests / "quests-gui.db"))
+    add_godot("godot-vitality", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", vitality / "godot-vitality.json", "--suite", "vitality", "--saves", vitality / "vitality-gui.db"], (vitality / "godot-vitality.json", vitality / "vitality-gui.db"))
+
+    if engine:
+        validation_results.extend([
+            behaviour / "behaviour-gui.db",
+            combat / "combat-gui.db",
+            abilities / "abilities-gui.db",
+            items / "items-gui.db",
+            items / "gear-gui.db",
+            loot / "loot-gui.db",
+            drops / "drops-gui.db",
+            world / "world-gui.db",
+            quests / "quests-gui.db",
+            vitality / "vitality-gui.db",
+        ])
+
+    add("independent-validation", lambda: [python, "-I", "-B", "tools/validate_contracts.py", *validation_results])
+
+    lab = artifacts_dir / "simlab"
+    add("simlab-end-to-end", lambda: [python, "-I", "-B", "tools/test_simlab.py", dotnet, lab], declared_outputs=(lab / "report.json", lab / "replay-0-3.json", lab / "headless-0-3.json"))
+    add(
+        "independent-simlab-validation",
+        lambda: [
+            python, "-I", "-B", "tools/validate_simlab.py", "simlab/duel-basic.json",
+            lab / "report.json", "--replay", "0", "3", lab / "replay-0-3.json", "--replay", "0", "3", lab / "headless-0-3.json",
+        ],
+    )
+
+    if reproducible:
+        copy = repro_dir / "other-path" / "game"
+
+        def _prep_and_restore() -> list[Any]:
+            if copy.exists():
+                shutil.rmtree(copy)
+            shutil.copytree(game_root, copy, ignore=shutil.ignore_patterns(*IGNORED_TREE_DIRS))
+            return [dotnet, "restore", "Rea.slnx", "--locked-mode", "--disable-parallel", *RESTORE_FLAGS]
+
+        def _verify_repro(_: bytes, __: bytes) -> None:
+            first, second = assembly_digests(game_root), assembly_digests(copy)
+            if first != second:
+                raise SystemExit(f"CI failed: build is not reproducible: {second}")
+
+        add("clean-restore", _prep_and_restore, cwd=copy)
+        add(
+            "clean-build",
+            lambda: [dotnet, "build", "Rea.slnx", "--no-restore", *BUILD_FLAGS],
+            cwd=copy,
+            declared_outputs=tuple(build_output_paths(copy)),
+            post_hook=_verify_repro,
+        )
+
+    return specs
+
+
+def checkpoint_filename(spec: StepSpec) -> str:
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", spec.step_id)
+    return f"{spec.index:03d}-{safe_id}.json"
+
+
+def verify_checkpoint(cp_path: Path, spec: StepSpec) -> dict[str, Any]:
+    data = read_json(cp_path)
+    if data.get("step_index") != spec.index or data.get("step_id") != spec.step_id:
+        raise contained.Blocked(f"BLOCKED: checkpoint mismatch at {cp_path.name}")
+    if data.get("skipped"):
+        return data
+    digests = data.get("output_digests", {})
+    for out_path in spec.declared_outputs:
+        key = str(out_path)
+        expected = digests.get(key)
+        if not expected or not out_path.is_file() or not verify_file_hash(out_path, expected):
+            raise contained.Blocked(f"BLOCKED: missing or altered artifact for step {spec.index} ({spec.step_id}): {out_path}")
+    return data
+
+
+def _build_compact_summary(
+    manifest: dict[str, Any],
+    steps_records: list[dict[str, Any]],
+    cached_count: int,
+    ran_count: int,
+    failed_step: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    measures_list = [r.get("measures", {}) for r in steps_records if not r.get("skipped") and r.get("measures")]
+    elapsed_s = round(sum(m.get("seconds", 0.0) for m in measures_list), 1)
+    cpu_s = round(sum(m.get("cpu_seconds", 0.0) for m in measures_list), 2)
+    min_free = min((m.get("free_mib_lowest") for m in measures_list if "free_mib_lowest" in m), default=None)
+    max_job = max((m.get("peak_job_mib") for m in measures_list if "peak_job_mib" in m), default=None)
+    max_sup = max((m.get("peak_supervisor_mib") for m in measures_list if "peak_supervisor_mib" in m), default=None)
+    leftovers = sum(m.get("leftover_processes", 0) for m in measures_list)
+    summary: dict[str, Any] = {
+        "run_id": manifest["run_id"],
+        "status": manifest["status"],
+        "reason": manifest.get("reason", ""),
+        "profile": manifest["profile"],
+        "reproducible": manifest["reproducible"],
+        "git_head": manifest["git_head"],
+        "done": len(steps_records),
+        "total": manifest["total_steps"],
+        "cached": cached_count,
+        "ran": ran_count,
+        "elapsed_s": elapsed_s,
+        "cpu_s": cpu_s,
+        "min_free_mib": min_free,
+        "max_job_mib": max_job,
+        "max_sup_mib": max_sup,
+        "leftovers": leftovers,
+    }
+    if failed_step:
+        summary["failed_step"] = failed_step
+    return summary
+
+
+def _write_reports(
+    run_dir: Path,
+    manifest: dict[str, Any],
+    steps_records: list[dict[str, Any]],
+    cached_count: int,
+    ran_count: int,
+    sdk_version: str = "",
+    failed_step: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    compact = _build_compact_summary(manifest, steps_records, cached_count, ran_count, failed_step)
+    atomic_write_json(run_dir / "summary.compact.json", compact)
+    atomic_write_json(
+        run_dir / "report-full.json",
+        {
+            "sdk": sdk_version,
+            "result": manifest["status"],
+            "manifest": manifest,
+            "steps": steps_records,
+        },
+    )
+    return compact
+
+
+def _validate_manifest_for_resume(
+    manifest: dict[str, Any],
+    *,
+    source_hash: str,
+    env_fp: str,
+    tools_fp: dict[str, Any],
+    deps_fp: str,
+    reproducible: bool,
+) -> None:
+    checks = (
+        ("source_tree_hash", manifest.get("source_tree_hash") == source_hash),
+        ("env_fingerprint", manifest.get("env_fingerprint") == env_fp),
+        ("tools_fingerprint", manifest.get("tools_fingerprint") == tools_fp),
+        ("deps_fingerprint", manifest.get("deps_fingerprint") == deps_fp),
+        ("reproducible", manifest.get("reproducible") == reproducible),
+        ("profile", manifest.get("profile") == "economic"),
+    )
+    mismatches = [name for name, ok in checks if not ok]
+    if mismatches:
+        raise contained.Blocked(
+            "BLOCKED: cannot resume because inputs changed ("
+            + ", ".join(mismatches)
+            + "); run reset or start a new run"
+        )
+
+
+def _format_compact_line(compact: dict[str, Any]) -> str:
+    base = (
+        f"CI {compact['status']} run={compact['run_id']} "
+        f"steps={compact['done']}/{compact['total']} cached={compact['cached']} ran={compact['ran']} "
+        f"elapsed={compact['elapsed_s']}s min_free={compact['min_free_mib']}MiB max_job={compact['max_job_mib']}MiB"
+    )
+    if compact.get("reason"):
+        base += f" reason={compact['reason']}"
+    return base
+
+
+def _cleanup_active_step(run_dir: Path, specs_by_index: dict[int, StepSpec]) -> None:
+    active_path = run_dir / "active-step.json"
+    if not active_path.is_file():
+        return
+    active = read_json(active_path)
+    idx = active.get("step_index")
+    if idx in specs_by_index:
+        _clean_declared_outputs(specs_by_index[idx].declared_outputs)
+    active_path.unlink(missing_ok=True)
+
+
+def run_ci(
+    *,
+    mode: str = "start",
+    reproducible: bool = False,
+    state_dir: Path | None = None,
+    compact_output: bool = True,
+    memory_wait_seconds: int = 60,
+    step_runner: Callable[[list[Any], Path], tuple[int, bytes, bytes, dict[str, Any]]] | None = None,
+    plan_builder: Callable[[dict[str, str | None], Path, Path, bool], list[StepSpec]] | None = None,
+) -> tuple[int, dict[str, Any]]:
+    resolved_state = ensure_outside_repo(state_dir or default_state_dir())
+    tools = resolve_tools()
+    runner = step_runner or (lambda args, cwd: contained.run(args, cwd, contained.ECONOMIC))
+    builder = plan_builder or (lambda t, art, rep, repro: build_step_plan(t, art, rep, repro, GAME_ROOT))
+
+    source_hash = compute_source_tree_hash()
+    tools_fp = compute_tools_fingerprint(tools)
+    deps_fp = compute_deps_fingerprint(GAME_ROOT, tools.get("pydeps"))
+    godot_enabled = bool(tools.get("godot"))
+    env_fp = compute_env_fingerprint(reproducible, godot_enabled)
+
+    with StateLock(resolved_state):
+        current_ptr = resolved_state / "current-run.json"
+        if mode == "start":
+            if current_ptr.is_file():
+                ptr = read_json(current_ptr)
+                prev_dir = resolved_state / "runs" / ptr["run_id"]
+                prev_manifest_path = prev_dir / "manifest.json"
+                if prev_manifest_path.is_file():
+                    prev_status = read_json(prev_manifest_path).get("status")
+                    if prev_status in ("PAUSED", "WAITING_MEMORY", "FAILED", "BLOCKED", "RUNNING"):
+                        raise contained.Blocked(
+                            f"BLOCKED: existing run {ptr['run_id']} has status {prev_status}; use resume or reset first"
+                        )
+            run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
+            run_dir = resolved_state / "runs" / run_id
+            artifacts_dir = run_dir / "artifacts"
+            repro_dir = run_dir / "repro-copy"
+            cp_dir = run_dir / "checkpoints"
+            logs_dir = run_dir / "logs"
+            for d in (artifacts_dir, cp_dir, logs_dir):
+                d.mkdir(parents=True, exist_ok=True)
+            specs = builder(tools, artifacts_dir, repro_dir, reproducible)
+            manifest = {
+                "run_id": run_id,
+                "created_at": utc_now(),
+                "status": "RUNNING",
+                "reason": "",
+                "profile": "economic",
+                "reproducible": reproducible,
+                "godot_enabled": godot_enabled,
+                "git_head": read_git_head(),
+                "source_tree_hash": source_hash,
+                "env_fingerprint": env_fp,
+                "tools_fingerprint": tools_fp,
+                "deps_fingerprint": deps_fp,
+                "total_steps": len(specs),
+            }
+            atomic_write_json(run_dir / "manifest.json", manifest)
+            atomic_write_json(current_ptr, {"run_id": run_id})
+        elif mode == "resume":
+            if not current_ptr.is_file():
+                raise contained.Blocked("BLOCKED: no active or paused CI run found; use start")
+            ptr = read_json(current_ptr)
+            run_id = ptr["run_id"]
+            run_dir = resolved_state / "runs" / run_id
+            manifest = read_json(run_dir / "manifest.json")
+            if manifest.get("status") == "PASSED":
+                compact = read_json(run_dir / "summary.compact.json")
+                print(_format_compact_line(compact))
+                return EXIT_PASS, compact
+            reproducible = bool(manifest["reproducible"])
+            env_fp = compute_env_fingerprint(reproducible, godot_enabled)
+            _validate_manifest_for_resume(
+                manifest,
+                source_hash=source_hash,
+                env_fp=env_fp,
+                tools_fp=tools_fp,
+                deps_fp=deps_fp,
+                reproducible=reproducible,
+            )
+            artifacts_dir = run_dir / "artifacts"
+            repro_dir = run_dir / "repro-copy"
+            cp_dir = run_dir / "checkpoints"
+            logs_dir = run_dir / "logs"
+            specs = builder(tools, artifacts_dir, repro_dir, reproducible)
+            specs_by_index = {s.index: s for s in specs}
+            _cleanup_active_step(run_dir, specs_by_index)
+            manifest["status"] = "RUNNING"
+            manifest["reason"] = ""
+            atomic_write_json(run_dir / "manifest.json", manifest)
+        else:
+            raise ValueError(f"unsupported run mode: {mode}")
+
+        steps_records: list[dict[str, Any]] = []
+        cached_count = 0
+        ran_count = 0
+        sdk_version = ""
+
+        for spec in specs:
+            cp_path = cp_dir / checkpoint_filename(spec)
+            if cp_path.is_file():
+                rec = verify_checkpoint(cp_path, spec)
+                steps_records.append(rec)
+                cached_count += 1
+                if spec.step_id == "sdk":
+                    out_log = Path(rec.get("stdout_log", ""))
+                    if out_log.is_file():
+                        sdk_version = out_log.read_text(encoding="utf-8", errors="replace").strip()
+                continue
+
+            action = _check_control(run_dir)
+            if action in ("pause_after_step", "pause_now", "stop"):
+                _clear_control(run_dir)
+                manifest["status"] = "PAUSED"
+                manifest["reason"] = f"USER_PAUSE ({action})"
+                atomic_write_json(run_dir / "manifest.json", manifest)
+                compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version)
+                print(_format_compact_line(compact))
+                return EXIT_PAUSED, compact
+
+            if spec.skip_reason is not None:
+                rec = {
+                    "step_index": spec.index,
+                    "step_id": spec.step_id,
+                    "skipped": True,
+                    "skip_reason": spec.skip_reason,
+                    "completed_at": utc_now(),
+                }
+                atomic_write_json(cp_path, rec)
+                steps_records.append(rec)
+                continue
+
+            if not wait_for_memory_if_needed(run_dir, manifest, memory_wait_seconds):
+                compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version)
+                print(_format_compact_line(compact))
+                return EXIT_PAUSED, compact
+
+            _clean_declared_outputs(spec.declared_outputs)
+            atomic_write_json(
+                run_dir / "active-step.json",
+                {"step_index": spec.index, "step_id": spec.step_id, "started_at": utc_now()},
+            )
+
+            out_log = logs_dir / f"{spec.index:03d}-{re.sub(r'[^A-Za-z0-9._-]+', '_', spec.step_id)}.out"
+            err_log = logs_dir / f"{spec.index:03d}-{re.sub(r'[^A-Za-z0-9._-]+', '_', spec.step_id)}.err"
+
+            try:
+                args = spec.args_fn()
+                code, out, err, measures = runner(args, spec.cwd)
+                atomic_write_bytes(out_log, out)
+                atomic_write_bytes(err_log, err)
+                if code != spec.expected:
+                    raise SystemExit(f"CI failed at {spec.step_id} (exit {code}, expected {spec.expected})")
+                if b"SCRIPT ERROR" in out + err:
+                    raise SystemExit(f"CI failed at {spec.step_id}: script error in the output")
+                if spec.post_hook is not None:
+                    spec.post_hook(out, err)
+            except contained.Blocked as blocked:
+                _clean_declared_outputs(spec.declared_outputs)
+                (run_dir / "active-step.json").unlink(missing_ok=True)
+                msg = contained.describe(blocked)
+                low_mem = "free memory fell" in msg or "the Economic profile needs" in msg
+                manifest["status"] = "PAUSED" if low_mem else "BLOCKED"
+                manifest["reason"] = "LOW_MEMORY_DURING_STEP" if low_mem else msg[:300]
+                atomic_write_json(run_dir / "manifest.json", manifest)
+                failed = {"step_index": spec.index, "step_id": spec.step_id, "error": msg[:400]}
+                compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version, failed)
+                print(_format_compact_line(compact))
+                return (EXIT_PAUSED if low_mem else EXIT_BLOCKED), compact
+            except (SystemExit, Exception) as exc:
+                _clean_declared_outputs(spec.declared_outputs)
+                (run_dir / "active-step.json").unlink(missing_ok=True)
+                manifest["status"] = "FAILED"
+                manifest["reason"] = str(exc)[:300]
+                atomic_write_json(run_dir / "manifest.json", manifest)
+                tail = ""
+                if err_log.is_file() or out_log.is_file():
+                    raw = (err_log.read_bytes() if err_log.is_file() else b"") + (out_log.read_bytes() if out_log.is_file() else b"")
+                    lines = contained.text(raw).strip().splitlines()[-20:]
+                    tail = "\n".join(lines)
+                failed = {
+                    "step_index": spec.index,
+                    "step_id": spec.step_id,
+                    "error": str(exc)[:400],
+                    "out_log": str(out_log),
+                    "err_log": str(err_log),
+                }
+                compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version, failed)
+                print(_format_compact_line(compact))
+                if tail:
+                    print(tail)
+                return EXIT_FAIL, compact
+
+            if spec.step_id == "sdk":
+                sdk_version = contained.text(out).strip()
+
+            output_digests = {}
+            for p in spec.declared_outputs:
+                if not p.is_file():
+                    raise contained.Blocked(f"BLOCKED: declared output missing after step {spec.step_id}: {p}")
+                output_digests[str(p)] = file_hash(p)
+
+            rec = {
+                "step_index": spec.index,
+                "step_id": spec.step_id,
+                "exit": code,
+                "measures": measures,
+                "output_digests": output_digests,
+                "stdout_log": str(out_log),
+                "stderr_log": str(err_log),
+                "completed_at": utc_now(),
+            }
+            atomic_write_json(cp_path, rec)
+            (run_dir / "active-step.json").unlink(missing_ok=True)
+            steps_records.append(rec)
+            ran_count += 1
+
+            if not compact_output:
+                print(f"== [{spec.index:03d}/{manifest['total_steps']}] {spec.step_id}: exit {code} {measures}")
+            elif ran_count == 1 or spec.index % 20 == 0 or spec.index == manifest["total_steps"]:
+                print(f"== [{spec.index:03d}/{manifest['total_steps']}] {spec.step_id}: OK ({measures.get('seconds', 0)}s)")
+
+            if _check_control(run_dir) in ("pause_after_step", "pause_now", "stop"):
+                _clear_control(run_dir)
+                manifest["status"] = "PAUSED"
+                manifest["reason"] = "USER_PAUSE_AFTER_STEP"
+                atomic_write_json(run_dir / "manifest.json", manifest)
+                compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version)
+                print(_format_compact_line(compact))
+                return EXIT_PAUSED, compact
+
+        manifest["status"] = "PASSED"
+        manifest["reason"] = ""
+        atomic_write_json(run_dir / "manifest.json", manifest)
+        compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version)
+        print(_format_compact_line(compact))
+        if not compact_output:
+            print(json.dumps({"sdk": sdk_version, "result": "PASS", "steps": steps_records}))
+        return EXIT_PASS, compact
+
+
+def request_pause(state_dir: Path | None = None, *, immediate: bool = False) -> dict[str, Any]:
+    resolved_state = ensure_outside_repo(state_dir or default_state_dir())
+    current_ptr = resolved_state / "current-run.json"
+    if not current_ptr.is_file():
+        raise contained.Blocked("BLOCKED: no active CI run to pause")
+    ptr = read_json(current_ptr)
+    run_dir = resolved_state / "runs" / ptr["run_id"]
+    action = "pause_now" if immediate else "pause_after_step"
+    payload = {"action": action, "requested_at": utc_now()}
+    atomic_write_json(run_dir / "control.json", payload)
+    return {"run_id": ptr["run_id"], **payload}
+
+
+def query_status(state_dir: Path | None = None) -> dict[str, Any]:
+    resolved_state = ensure_outside_repo(state_dir or default_state_dir())
+    current_ptr = resolved_state / "current-run.json"
+    if not current_ptr.is_file():
+        return {"status": "IDLE", "state_dir": str(resolved_state)}
+    ptr = read_json(current_ptr)
+    run_dir = resolved_state / "runs" / ptr["run_id"]
+    summary_path = run_dir / "summary.compact.json"
+    if summary_path.is_file():
+        data = read_json(summary_path)
+        data["state_dir"] = str(resolved_state)
+        return data
+    manifest_path = run_dir / "manifest.json"
+    if manifest_path.is_file():
+        m = read_json(manifest_path)
+        return {
+            "run_id": m["run_id"],
+            "status": m["status"],
+            "done": 0,
+            "total": m["total_steps"],
+            "state_dir": str(resolved_state),
+        }
+    return {"status": "IDLE", "state_dir": str(resolved_state)}
+
+
+def reset_state(state_dir: Path | None = None) -> dict[str, Any]:
+    resolved_state = ensure_outside_repo(state_dir or default_state_dir())
+    with StateLock(resolved_state):
+        current_ptr = resolved_state / "current-run.json"
+        removed_run = None
+        if current_ptr.is_file():
+            removed_run = read_json(current_ptr).get("run_id")
+            current_ptr.unlink()
+        runs_dir = resolved_state / "runs"
+        if runs_dir.is_dir():
+            shutil.rmtree(runs_dir)
+    return {"status": "RESET", "removed_run": removed_run, "state_dir": str(resolved_state)}
