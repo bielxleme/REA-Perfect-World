@@ -432,9 +432,11 @@ public static class ScenarioCodecV3
 
     private static Ability ReadAbility(JsonElement item, string path)
     {
-        Require(item, path, "id", "name", "description", "level", "learned", "cost", "cast", "recovery", "cooldown", "target", "range", "radius",
-            "effects", "animation", "visual");
+        var required = new[] { "id", "name", "description", "level", "learned", "cost", "cast", "recovery", "cooldown", "target", "range", "radius",
+            "effects", "animation", "visual" };
+        Allow(item, path, required, [.. required, "approachSelectedTarget", "approachMargin"]);
         long Value(string name, long minimum, long maximum) => Integer(item.GetProperty(name), $"{path}/{name}", minimum, maximum);
+        long OptionalValue(string name, long minimum, long maximum) => item.TryGetProperty(name, out var value) ? Integer(value, $"{path}/{name}", minimum, maximum) : 0;
         var learned = item.GetProperty("learned");
         var ability = new Ability(
             Id(item.GetProperty("id"), $"{path}/id"),
@@ -451,7 +453,11 @@ public static class ScenarioCodecV3
             Value("radius", 0, Abilities.MaxRadius),
             ListOf(item, "effects", path, 1, Abilities.MaxEffects, ReadEffect),
             Id(item.GetProperty("animation"), $"{path}/animation"),
-            Id(item.GetProperty("visual"), $"{path}/visual"));
+            Id(item.GetProperty("visual"), $"{path}/visual"),
+            item.TryGetProperty("approachSelectedTarget", out var approach) && approach.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? approach.GetBoolean()
+                : approach.ValueKind is JsonValueKind.Undefined ? false : throw Invalid($"{path}/approachSelectedTarget"),
+            OptionalValue("approachMargin", 0, Abilities.MaxRadius));
         // O que depende de mais de um campo: alcance conforme o alvo, e efeito nocivo sem em quem cair.
         return Abilities.Valid(ability) ? ability : throw Invalid(path);
     }

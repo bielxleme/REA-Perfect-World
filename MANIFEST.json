@@ -636,6 +636,38 @@
       "reviewedOn": "2026-12-21",
       "result": "Owner approved R1 visual defeat and authorized the R2 refinement over 4d0202a: a configured self-targeted harmful area may execute in place without a selected target, or use a valid selected enemy solely to approach by its radius; the effect remains centred on the actor. Manual movement and X cancellation, cost, cooldown, range, collision, line of sight, determinism and non-targeted self abilities remain unchanged. No contract or save change; R2 human acceptance and full reproducible CI remain pending; no push or 050-B.",
       "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-081",
+      "kind": "lot-050-a-r2-owner-rejection-and-integrated-correction-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-21",
+      "result": "Owner reported that a distant selected Slime A caused Shock Wave to cast locally and authorized an end-to-end correction: confirm the updated host, client key 3 selection flow, Core processing and vitality scenario; preserve no-target Shock Wave plus recovery and fortify. Investigation confirmed the Godot process had loaded a pre-refinement Rea.Core.dll. The host was rebuilt with the validated SDK; client prediction now uses the radius for the hybrid order; a real-click plus key-3 Godot vitality run passed 65 checks with zero mismatches. The isolated AbilityTests execution is BLOCKED by a missing testhost.dll, so it is not promoted as validation. Human acceptance and full reproducible CI remain pending; no push or 050-B.",
+      "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-082",
+      "kind": "lot-050-a-r2-owner-manual-ci-failure-and-correction-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-21",
+      "result": "Owner reported two manual CI build failures at the nullable pending-order dereference, with sufficient memory, and authorized correction without weakening nullability. The final code uses an explicit pending-order guard. The hybrid behavior is now explicit per ability through optional EXPERIMENTAL approachSelectedTarget, default false; only Shock Wave is enabled. Official CI build passed with zero warnings and errors; AbilityTests passed 27 of 27; the rebuilt-host Godot vitality integration passed 65 checks with zero mismatches. Full reproducible CI and renewed human acceptance remain pending; no tag, push, or 050-B.",
+      "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-083",
+      "kind": "lot-050-a-r2-owner-caveats-and-hybrid-margin-correction-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-22",
+      "result": "Owner reported repeated Shock Wave windup/retry cycles against a moving slime and INVALID_TARGET without a visible selection. The correction adds optional EXPERIMENTAL approachMargin only for the configured hybrid self area, while an ineligible stale selection falls back to the local mode for a new request. Official CI build passed with zero warnings and errors; AbilityTests passed 27 of 27; rebuilt-host Godot vitality integration passed 71 checks with zero mismatches, refusals, dropped, or late messages. Full reproducible CI and renewed human acceptance remain pending; no tag, push, or 050-B.",
+      "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-084",
+      "kind": "lot-050-a-r2-human-acceptance-recorded",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-22",
+      "result": "Owner approved the final R2 behavior as satisfactory. Record general human acceptance without inferring individual test outcomes. Preserve the 1 m approachMargin as EXPERIMENTAL, automated evidence and prior occurrences; reproducible CI remains pending; no tag move, push, or 050-B.",
+      "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
     }
   ],
   "provenance": {
@@ -1177,9 +1209,9 @@
     },
     {
       "id": "LOT-050-A",
-      "scope": "Front B natural regeneration, defeat and return to a safe point: same base rate in and out of combat changed only by recovery effects, timed return to the nearest unlocked haven with half life and nothing else recovered (energy, cooldowns, effects, experience, level, items, gold and quests kept), vitals in save 0.12.0 with explicit migration of quests saves, client countdown and view snap; R1 presentation-only humanoid fall, visible body during countdown and removal/recreation at authoritative return; R2 deterministic target-dependent ability approach and retry after a transient range or line-of-sight miss, plus hybrid self-targeted harmful area behavior (selected enemy guides approach, actor remains effect center), without contract or save change",
-      "source": "SRC-079",
-      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING",
+      "scope": "Front B natural regeneration, defeat and return to a safe point: same base rate in and out of combat changed only by recovery effects, timed return to the nearest unlocked haven with half life and nothing else recovered (energy, cooldowns, effects, experience, level, items, gold and quests kept), vitals in save 0.12.0 with explicit migration of quests saves, client countdown and view snap; R1 presentation-only humanoid fall, visible body during countdown and removal/recreation at authoritative return; R2 deterministic target-dependent ability approach and retry after a transient range or line-of-sight miss, plus an explicit hybrid self-targeted harmful area whose optional experimental margin starts approach early against a moving selected enemy while the effect remains actor-centred, without contract or save change",
+      "source": "SRC-084",
+      "status": "LOCAL_CONSOLIDATED / INTEGRATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS / REPRODUCIBLE_CI_PENDING",
       "evidencePath": "history/LOT-050-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-050-A-CONSOLIDATION.md"
     }

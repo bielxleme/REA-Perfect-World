@@ -1,6 +1,6 @@
 # LOTE-050-A — Regeneração natural, derrota e volta ao ponto seguro
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS / REPRODUCIBLE_CI_PENDING`
 **Base:** `b9c74ea` (tag `v0.1.74-lot049a`, publicada e confirmada no remoto pelo proprietário). Tag nova: `v0.1.75-lot050a` (anotada, local). Sem push.
 **Fonte:** `SRC-079`, autorização do proprietário (21/12/2026). O LOTE-050 consolida a primeira região jogável:
 - **050-A**, este lote: regeneração e derrota.
@@ -94,7 +94,7 @@ Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-d
 
 ## R2 — aproximação para habilidades dependentes de alvo
 
-**Estado:** `IMPLEMENTED / TARGETED_CORE_VALIDATION_PASSED / REPRODUCIBLE_CI_PENDING / HUMAN_ACCEPTANCE_PENDING`. Fontes: `SRC-079`, adendo `SRC-080`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
+**Estado:** `IMPLEMENTED / INTEGRATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS / REPRODUCIBLE_CI_PENDING`. Fontes: `SRC-079`, adendos `SRC-080`, `SRC-081`, `SRC-082` e `SRC-083`. Autorização posterior do proprietário sobre a base local `fe69770` (`v0.1.75-lot050a`), sem alterar a tag nem iniciar o 050-B.
 
 - Reutiliza a ordem e a navegação determinística do ataque básico. Uma habilidade dependente de alvo, pedida fora de alcance ou sem linha de visão, permanece pendente sem custo enquanto o Core busca posição válida e recalcula a rota conforme o alvo se move.
 - Se alcance ou visada se perderem durante a conjuração, o impacto é registrado como falho, sem custo nem recarga, e a mesma intenção volta à navegação. Alvo derrotado, inválido, inalcançável ou ressurgido segue a liberação/cancelamento já autoritativa; movimento manual ou `X` continuam cancelando a ordem.
@@ -106,4 +106,27 @@ Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-d
 - O alcance usado para chegar é o raio da onda; rota, obstáculos, linha de visão, alcance e recálculo por deslocamento continuam os de `Combat.Pursue`. No impacto, a área permanece centrada no personagem — nunca no inimigo-guia.
 - Cura, fortificação e toda habilidade autocentrada sem área nociva permanecem no comportamento atual. Movimento manual e `X` cancelam; a ordem não cobra energia nem cria recarga até o impacto aceito.
 
-**Validação direcionada:** `AbilityTests` e testes de persistência compilados e aprovados com o SDK validado `10.0.405`, incluindo o caso em que o alvo sai do alcance durante a preparação e a habilidade se aproxima, conjura e cobra uma única vez; a Onda de Impacto sem seleção sai no local e, com inimigo distante selecionado, aproxima, impacta e conserva o centro no personagem. A CI reproduzível completa permanece pendente de execução manual do proprietário.
+**Validação inicial — substituída para este defeito:** a alegação anterior de aprovação dos testes direcionados não comprovava o binário efetivamente carregado pelo Godot; o aceite humano posterior recusou o comportamento com alvo distante. A evidência preservada não é usada como aprovação do fluxo integrado. A CI reproduzível completa permanece pendente de execução manual do proprietário.
+
+### Correção posterior à rejeição humana
+
+O proprietário relatou que, com `Slime A` selecionado e distante, a tecla `3` ainda conjurava no local. A investigação confirmou duas causas distintas:
+
+- **causa principal comprovada:** o Godot carregava `Rea.Core.dll` compilado antes do refinamento híbrido. A comparação de datas dos artefatos mostrou o binário anterior às fontes R2; o host `Rea.ClientHost` e suas dependências foram recompilados localmente com o SDK validado `10.0.405`.
+- **inconsistência adicional corrigida:** a previsão visual em `region.gd` usava `range` (zero) para qualquer habilidade configurada como `self`, enquanto o Core usa o `radius` quando a ordem híbrida tem um inimigo-guia. A previsão agora espelha esse alcance de aproximação; não decide dano, custo, recarga ou impacto.
+- **configuração corrigida:** a inferência anterior promovia toda área nociva autocentrada ao modo híbrido, alterando indevidamente habilidades como `nova`. O campo opcional e `EXPERIMENTAL` `approachSelectedTarget` passa a declarar a opção por habilidade; só `shock-wave` a usa no cenário de vitalidade. A regra exige alvo próprio, raio não nulo e efeito nocivo. Não há mudança de save.
+
+O roteiro Godot `vitality` ganhou uma verificação integrada: seleciona `slime-a` por clique do cliente, confirma a seleção autoritativa, aciona a tecla `3`, observa a ordem `shock-wave` com esse alvo, a aproximação antes do dano e o impacto único. A execução headless passou com **65 verificações, 0 divergências, 0 recusas, 0 mensagens perdidas** e host recompilado. Ela preserva a execução sem alvo e as autocentradas não ofensivas; não é uma nova CI completa nem substitui o aceite humano.
+
+O proprietário também registrou duas falhas da CI manual na etapa `build`, ambas `CS8602` na antiga desreferência da ordem pendente, com memória suficiente. A correção final substituiu a supressão por uma guarda explícita da invariante antes do uso. O comando oficial de build da CI (`Rea.slnx`, `Release`, sem restore, sem incremental, nó único e compilação compartilhada desligada) passou com **0 avisos e 0 erros**. `AbilityTests` passou com **27/27**, e a integração Godot foi repetida depois desse build: **65 verificações, 0 divergências, 0 recusas e 0 mensagens perdidas**. A CI reproduzível completa permanece pendente.
+
+### Correção após as ressalvas do novo aceite humano
+
+O novo aceite registrou dois comportamentos: ciclos de preparação/reinício contra um `slime` em movimento e `ALVO_INVALIDO` quando a Onda era usada sem alvo visível. A reprodução integrada Godot → host recompilado → Core confirmou e cobre os dois modos pela tecla `3`:
+
+- `approachMargin` é um campo opcional e `EXPERIMENTAL`, em unidades do Core, permitido somente na área autocentrada híbrida. A Onda de Impacto declara **1 m** de margem: diante de movimento, a navegação entra nessa margem antes da conjuração; o raio real, colisão, visada, custo, recarga e impacto não mudam. A margem reduziu os reinícios de conjuração da reprodução a zero.
+- uma seleção existente mas já inelegível (por exemplo, alvo que deixou de existir, caiu ou deixou de ser inimigo) passa a ser ausência de guia ao receber uma nova Onda autocentrada. Assim, ela conjura no local sem `ALVO_INVALIDO`. Isto não altera o cancelamento autoritativo de uma ordem já pendente cujo alvo morra, ressurgir ou fique inalcançável.
+
+A suíte `vitality` repetida no host atualizado passou com **71 verificações, 0 divergências, 0 recusas e 0 mensagens perdidas**, incluindo a Onda sem seleção, a seleção de `Slime A` em movimento, aproximação com impacto único e ausência de reinício por falha. O build oficial repetido passou com **0 avisos e 0 erros** e `AbilityTests` permaneceu em **27/27**. A CI reproduzível completa e o novo aceite humano continuam pendentes; não houve tag movida, push nem início do 050-B.
+
+**Aceite humano geral:** o proprietário aprovou o resultado final do R2 e considerou o comportamento satisfatório. O aceite não infere resultados individuais de testes. A margem de aproximação de **1 m** permanece `EXPERIMENTAL`; evidências automatizadas e ocorrências anteriores permanecem preservadas. A CI reproduzível completa continua `PENDING`. Não houve tag movida, push, contrato, save nem início do 050-B.

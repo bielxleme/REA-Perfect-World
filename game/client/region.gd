@@ -749,7 +749,14 @@ func _order_goal(snapshot: Dictionary) -> Dictionary:
 		var order: Dictionary = e["fighter"]["order"]
 		if order["target"] == e["id"]:
 			continue   # uma habilidade em si: não anda
-		var reach := int(gifts[order["ability"]]["range"] if order.get("ability") != null else profiles[order["attack"]]["range"])
+		# Uma área autocentrada explicitamente configurada pode ter alvo e continuar centrada no personagem. Nesse caso o Core
+		# aproxima pelo raio, não pelo alcance-base zero da habilidade autocentrada.
+		var reach: int
+		if order.get("ability") != null:
+			var entry: Dictionary = gifts[order["ability"]]
+			reach = int(entry["radius"] if entry.get("approachSelectedTarget", false) else entry["range"])
+		else:
+			reach = int(profiles[order["attack"]]["range"])
 		for prey in snapshot["entities"]:
 			if prey["id"] == e["fighter"]["order"]["target"]:
 				@warning_ignore("integer_division")

@@ -19,11 +19,12 @@ public sealed class AbilityTests
     };
 
     private static JsonObject Skill(string id, string target, double range, string effects, int cast = 10, int recovery = 6, int cooldown = 60, long cost = 3,
-        double radius = 0, long level = 1, bool learned = true) => new()
+        double radius = 0, long level = 1, bool learned = true, bool approachSelectedTarget = false, double approachMargin = 0) => new()
         {
             ["id"] = id, ["name"] = "Nome " + id, ["description"] = "Descrição.", ["level"] = level, ["learned"] = learned, ["cost"] = cost, ["cast"] = cast,
             ["recovery"] = recovery, ["cooldown"] = cooldown, ["target"] = target, ["range"] = (long)(range * M), ["radius"] = (long)(radius * M),
-            ["effects"] = JsonNode.Parse(effects), ["animation"] = "cast", ["visual"] = id,
+            ["effects"] = JsonNode.Parse(effects), ["animation"] = "cast", ["visual"] = id, ["approachSelectedTarget"] = approachSelectedTarget,
+            ["approachMargin"] = (long)(approachMargin * M),
         };
 
     private static JsonArray Catalog() => new(
@@ -31,6 +32,7 @@ public sealed class AbilityTests
         Skill("bolt-x", "enemy", 8, """[{"kind":"damage","power":200}]""", cast: 30),
         Skill("flash", "enemy", 8, """[{"kind":"damage","power":50}]""", cast: 0),
         Skill("nova", "self", 0, """[{"kind":"damage","power":100}]""", radius: 3),
+        Skill("shock-wave", "self", 0, """[{"kind":"damage","power":100}]""", radius: 3.5, approachSelectedTarget: true, approachMargin: 1),
         Skill("blast", "enemy", 8, """[{"kind":"damage","power":100}]""", radius: 3),
         Skill("heal", "self", 0, """[{"kind":"heal","power":400}]""", cooldown: 0),
         Skill("guard", "self", 0, """[{"kind":"buff","stat":"defense","power":100,"duration":50,"stacks":1},{"kind":"buff","stat":"attack","power":50,"duration":50,"stacks":1}]""", cast: 0, cooldown: 0),
@@ -430,7 +432,7 @@ public sealed class AbilityTests
         bodies[at] = bodies[at] with { X = 10 * M };
         var events = new List<RpgEvent>();
         var state = session with { Bodies = bodies };
-        for (var i = 0; i < 400; i++)
+        for (var i = 0; i < 400 && !events.OfType<Invoked>().Any(e => e.Stage == "impact"); i++)
         {
             state = Field.Advance(s.Rules, state, events);
         }

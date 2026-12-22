@@ -324,8 +324,11 @@ public static class Combat
         }
 
         var range = ability is null ? rules.Armory!.Profiles[order.Attack!].Range : Abilities.Reach(ability);
-        // Com alguém andando, entra no alcance com folga, para o alvo não sair dele na preparação; travado, golpeia de onde está.
-        var closing = (body.Moving || prey.Moving) && order.Stalls == 0 && !Within(body, prey, range - Math.Min(range / 3, Slack));
+        // Com alguém andando, entra no alcance com folga, para o alvo não sair dele na preparação; uma habilidade híbrida pode
+        // declarar a sua própria margem. Ela só antecipa a posição de início, nunca diminui o alcance real do impacto.
+        var margin = ability is { } configured && Abilities.Margin(configured) > 0
+            ? Abilities.Margin(configured) : Math.Min(range / 3, Slack);
+        var closing = (body.Moving || prey.Moving) && order.Stalls == 0 && !Within(body, prey, range - margin);
         if (!closing && CanHit(rules, body, prey, range))
         {
             if (ability is not null)

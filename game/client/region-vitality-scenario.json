@@ -2666,6 +2666,8 @@
         "target": "self",
         "range": 0,
         "radius": 3500000,
+        "approachSelectedTarget": true,
+        "approachMargin": 1000000,
         "effects": [
           {
             "kind": "damage",

@@ -18,9 +18,11 @@ public enum Aim
 /// Uma habilidade, só com dados: ticks e unidades. <see cref="Learned"/>: só quem a aprendeu a usa. <see cref="Cast"/>: 0 é
 /// instantânea. <see cref="Radius"/>: 0 é um alvo só; senão, em volta do alvo ou de quem usa. <see cref="Name"/>,
 /// <see cref="Description"/>, <see cref="Animation"/> e <see cref="Visual"/> são da apresentação: nenhuma regra os lê.
+/// <see cref="ApproachSelectedTarget"/> permite que uma área nociva autocentrada use a seleção como guia de aproximação.
+/// <see cref="ApproachMargin"/> é a folga configurada antes do alcance real, somente enquanto esse alvo se move.
 /// </summary>
 public sealed record Ability(string Id, string Name, string Description, long Level, bool Learned, long Cost, int Cast, int Recovery, int Cooldown,
-    Aim Aim, long Range, long Radius, IReadOnlyList<EffectSpec> Effects, string Animation, string Visual);
+    Aim Aim, long Range, long Radius, IReadOnlyList<EffectSpec> Effects, string Animation, string Visual, bool ApproachSelectedTarget, long ApproachMargin);
 
 /// <summary>Catálogo versionado de habilidades, como o cenário o declara.</summary>
 public sealed record AbilityCatalog(string Id, string Version, IReadOnlyList<Ability> Entries);
@@ -45,14 +47,17 @@ public static class Abilities
     public const long MaxRadius = 15 * Motion.Unit;
 
     /// <summary>
-    /// Uma área nociva configurada sobre quem usa também pode aproveitar um inimigo selecionado para chegar perto dele.
+    /// Uma área nociva autocentrada configurada explicitamente também pode aproveitar um inimigo selecionado para chegar perto dele.
     /// Continua centrada em quem usa: sem seleção, sai imediatamente no local; com seleção válida, só guia a aproximação.
-    /// Não acrescenta campo, contrato ou save — é a combinação já configurável de alvo próprio, raio e efeito nocivo.
+    /// A opção não muda save nem o centro do efeito.
     /// </summary>
-    public static bool Hybrid(Ability ability) => ability.Aim == Aim.Self && ability.Radius > 0 && ability.Effects.Any(effect => effect.Harmful);
+    public static bool Hybrid(Ability ability) => ability.Aim == Aim.Self && ability.ApproachSelectedTarget;
 
     /// <summary>Alcance que vale para selecionar uma posição de impacto. A área híbrida mede do usuário até o alvo-guia.</summary>
     public static long Reach(Ability ability) => Hybrid(ability) ? ability.Radius : ability.Range;
+
+    /// <summary>A folga configurada não reduz o alcance do impacto; apenas evita começar a preparação tarde contra alvo móvel.</summary>
+    public static long Margin(Ability ability) => Hybrid(ability) ? ability.ApproachMargin : 0;
 
     /// <summary>Uma ordem de área híbrida só é autocentrada quando cita o próprio usuário.</summary>
     public static bool SelfCentred(Ability ability, string target, string owner) => ability.Aim == Aim.Self && (!Hybrid(ability) || target == owner);
@@ -65,7 +70,10 @@ public static class Abilities
             && (a.Aim == Aim.Self ? a.Range == 0 : a.Range is >= Combat.MinRange and <= Combat.MaxRange)
             && a.Effects.Count is >= 1 and <= MaxEffects && a.Effects.All(Valid)
             // Sobre si mesmo e sem raio, um efeito nocivo não teria em quem cair.
-            && (a.Aim == Aim.Enemy || a.Radius > 0 || !a.Effects.Any(e => e.Harmful));
+            && (a.Aim == Aim.Enemy || a.Radius > 0 || !a.Effects.Any(e => e.Harmful))
+            && (!a.ApproachSelectedTarget
+                ? a.ApproachMargin == 0
+                : a.Aim == Aim.Self && a.Radius > 0 && a.Effects.Any(e => e.Harmful) && a.ApproachMargin >= 0 && a.ApproachMargin < a.Radius);
     }
 
     internal static bool Valid(EffectSpec e) => e.Power is >= 1 and <= Battle.MaxPower && e.Kind switch
@@ -166,9 +174,12 @@ public static class Abilities
         }
 
         var (body, old) = (state.Bodies[at], fighter.Order);
-        // A área híbrida é livre sem seleção; uma seleção existente é conferida pela mesma regra de alvo do ataque.
-        var target = ability.Aim == Aim.Enemy || (Hybrid(ability) && state.Combatants[at].Target is not null)
-            ? Combat.Prey(state, at, path) : at;
+        // A área híbrida é livre sem seleção. Uma seleção que já não aponta para um inimigo elegível é visualmente ausente e
+        // não transforma uma conjuração local em erro; uma seleção elegível continua passando pela validação normal de alcance.
+        var chosen = state.Combatants[at].Target;
+        var selected = chosen is null ? -1 : Array.FindIndex([.. state.Combatants], combatant => combatant.Id == chosen);
+        var guided = Hybrid(ability) && selected >= 0 && Combat.Eligible(state.Combatants[at], state.Combatants[selected]);
+        var target = ability.Aim == Aim.Enemy || guided ? Combat.Prey(state, at, path) : at;
         var (name, life) = (state.Combatants[target].Id, state.Fighters[target].Life);
         var selfCentred = target == at;
         if (old is not null && old.Ability == id && (selfCentred || (old.Target == name && old.Life == life)))
@@ -190,11 +201,14 @@ public static class Abilities
     {
         var (fighter, body, now) = (state.Fighters![i], state.Bodies[i], state.Tick);
         var (actor, victim) = (state.Combatants[i].Id, state.Combatants[target].Id);
-        var order = fighter.Order with { WayX = -1, WayY = -1 };
+        // Begin só é chamado para uma ordem pendente; ainda assim, torna a invariante explícita para
+        // que nenhuma desreferência dependa de supressão de nulidade.
+        var pendingOrder = fighter.Order ?? throw new InvalidOperationException("A pending ability requires an order.");
+        var order = pendingOrder with { WayX = -1, WayY = -1 };
         if (Refusal(state, i, ability) is { } error)
         {
             events.Add(new Invoked(now + 1, actor, victim, ability.Id, "cancelled", now, Reason(error)));
-            var discarded = fighter.Order!.Attack is null ? null : fighter.Order with { WayX = -1, WayY = -1, Ability = null };
+            var discarded = pendingOrder.Attack is null ? null : pendingOrder with { WayX = -1, WayY = -1, Ability = null };
             return state with { Fighters = Combat.With(state.Fighters, i, fighter with { Order = discarded }) };
         }
 

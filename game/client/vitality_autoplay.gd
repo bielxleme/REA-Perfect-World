@@ -33,6 +33,7 @@ func _vitality() -> void:
 	_expect(main.havens.has("ilda-camp") and main.havens["ilda-camp"]["name"] == "Acampamento da Ilda", "o ponto seguro veio do Core: %s" % [main.havens.keys()])
 	var vitals: Dictionary = _hero()["vitals"]
 	_expect(int(vitals["revive"]) == 0 and vitals["havens"] == ["ilda-camp"] and main.revival_left(_hero()) == -1, "de pé: %s" % [vitals])
+	await _selected_shock_wave()
 	var energy := int(_hero()["energy"])
 
 	for point in [Vector2(11, 40.2)] + ROUTE_TO_GOLEM:
@@ -101,3 +102,50 @@ func _vitality() -> void:
 	await _frames(3)
 	_expect(int(main.state["tick"]) == saved_tick and _hero()["vitals"]["havens"] == ["ilda-camp"] and _hero()["alive"], "carregar traz o herói de volta")
 	vitality_extra = main.vitality_stats.duplicate()
+
+# Fluxo integral cliente → host → Core: a tecla 3 preserva a seleção existente e o Core mantém
+# a ordem até alcançar o raio da Onda de Impacto. Não invoca APIs internas do Core diretamente.
+func _selected_shock_wave() -> void:
+	var hero: String = main.hero_id
+	var slime := "slime-a"
+	# Sem seleção, a Onda é autocentrada. O fluxo ainda passa pela tecla real e pelo host: nenhum atalho do Core.
+	_expect(_hero()["target"] == null, "a Onda começa sem alvo selecionado")
+	var local_energy := _energy()
+	var local_impacts: int = main.ability_stats["impact"]
+	_tap(KEY_3)
+	_expect(await _fine(func() -> bool: return main.ability_stats["impact"] > local_impacts, 80),
+		"a Onda sem alvo conjura no local pelo cliente e host")
+	_expect(main.last_error != "INVALID_TARGET" and _energy() == local_energy - 5,
+		"sem alvo não produz ALVO_INVALIDO e cobra uma vez: %s" % main.last_error)
+	await _ready_again()
+	await _ticks(240)   # a recarga original termina antes da mesma habilidade ser usada contra alvo móvel
+	await _sync()
+
+	# A seleção também passa pela entrada do cliente, como na sessão humana; a tecla 3 só lê essa seleção já autoritativa.
+	await _click(slime)
+	var start := _at(_hero())
+	var health := _health(slime)
+	var energy := _energy()
+	var impacts: int = main.ability_stats["impact"]
+	var misses: int = main.ability_stats["miss"]
+	_expect(_hero()["target"] == slime and start.distance_to(_at(main.entity(slime))) > 3.5,
+		"alvo selecionado e fora do raio da Onda de Impacto")
+	_expect(await _fine(func() -> bool: return bool(main.entity(slime).get("moving", false)), 360),
+		"Slime A está em movimento antes da aproximação")
+	_tap(KEY_3)
+	await _frames(1)
+	await _ticks(2)
+	await _sync()
+	var order: Variant = _hero()["fighter"].get("order")
+	_expect(order is Dictionary and order.get("ability") == "shock-wave" and order.get("target") == slime,
+		"a tecla 3 enviou a habilidade com a seleção preservada: %s" % [order])
+	_expect(await _fine(func() -> bool: return _stage(hero) == "windup", 500),
+		"o Core aproximou antes da conjuração")
+	_expect(_at(_hero()).distance_to(start) > 0.5 and _health(slime) == health,
+		"aproxima sem dano antecipado: %.2f m" % [_at(_hero()).distance_to(start)])
+	_expect(await _fine(func() -> bool: return main.ability_stats["impact"] > impacts, 80),
+		"a Onda de Impacto alcançou o impacto após aproximar")
+	_expect(_health(slime) < health and _energy() == energy - 5,
+		"dano e custo únicos após o impacto: %d → %d" % [energy, _energy()])
+	_expect(main.ability_stats["miss"] == misses, "a margem evitou reinícios de conjuração contra o alvo em movimento")
+	await _ready_again()

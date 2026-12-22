@@ -1583,6 +1583,16 @@
           "minimum": 0,
           "maximum": 15000000
         },
+        "approachSelectedTarget": {
+          "description": "EXPERIMENTAL: a área nociva autocentrada usa a seleção somente como guia de aproximação; sem seleção, permanece local.",
+          "type": "boolean"
+        },
+        "approachMargin": {
+          "description": "EXPERIMENTAL: folga em unidades antes do alcance real, usada somente pela aproximação de uma área autocentrada híbrida contra alvo móvel.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15000000
+        },
         "effects": {
           "type": "array",
           "minItems": 1,
