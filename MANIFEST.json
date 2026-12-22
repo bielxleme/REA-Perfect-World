@@ -691,6 +691,14 @@
       "reviewedOn": "2026-12-22",
       "result": "Reproducible CI on cdf1e6e passed 101 earlier steps but godot-humanoid reported one missing defeat state in 157 checks. The locomotion route was not changed: it now has separate public-contract coverage for defeated, dominant defeat weight and visual fall. The exact godot-humanoid suite passed 159 checks with zero divergences, refusals, dropped or late messages and 3,001 random ticks without divergence. Full reproducible CI remains PENDING; no tag move, push or 050-B.",
       "auditPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-088",
+      "kind": "lot-050-a-r1-r2-documentary-closure-gd9-gd29-and-resumable-ci-priority",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-22",
+      "result": "Owner reported full manual reproducible CI PASS on 94439326dcdaa6f71615f535442b44201f61633b across 121 steps (Core 565/565, Persistence 146/146, SimLab 53/53, independent validation 1809/1809, independent SimLab 644/644, Godot Vitality 71 checks and 0 divergences, reproducible build 0 warnings/0 errors, 1794.7 s cumulative step time, 3292 MiB minimum free RAM, 398.9 MiB peak job memory, 0 leftover processes, 0 vulnerable packages) and authorized documentary closure of LOTE-050-A, R1 and R2 with general human acceptance (no individual NV01-NV10 outcomes inferred), preserving failure/fix history, checkpoints, executor switches, orphan process cleanup, EXPERIMENTAL parameters and open caveats. Also records conceptual gameplay decisions GD9-GD29 as APPROVED / NOT_IMPLEMENTED (offline-first, no pay-to-win, no absence penalties, independent main progression, values/formulas PENDING, six attention points reported without unilateral resolution) plus PROPOSED next technical priority for resumable manual CI and PROPOSED multi-AI quota-economy recommendations. Documentation only; local annotated tag v0.1.75-lot050a updated after confirming remote absence; no push and 050-B not started.",
+      "auditPath": "decisions/LOT-050-A-CLOSURE-DECISIONS.md"
     }
   ],
   "provenance": {
@@ -1233,10 +1241,18 @@
     {
       "id": "LOT-050-A",
       "scope": "Front B natural regeneration, defeat and return to a safe point: same base rate in and out of combat changed only by recovery effects, timed return to the nearest unlocked haven with half life and nothing else recovered (energy, cooldowns, effects, experience, level, items, gold and quests kept), vitals in save 0.12.0 with explicit migration of quests saves, client countdown and view snap; R1 presentation-only humanoid fall, visible body during countdown and removal/recreation at authoritative return; R2 deterministic target-dependent ability approach and retry after a transient range or line-of-sight miss, plus an explicit hybrid self-targeted harmful area whose optional experimental margin starts approach early against a moving selected enemy while the effect remains actor-centred, without contract or save change",
-      "source": "SRC-086",
-      "status": "LOCAL_CONSOLIDATED / INTEGRATED_VALIDATION_PASSED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS / REPRODUCIBLE_CI_PENDING",
+      "source": "SRC-088",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "history/LOT-050-A-CONSOLIDATION.md",
       "checkpointPath": "history/LOT-050-A-CONSOLIDATION.md"
+    },
+    {
+      "id": "LOT-050-A-CLOSURE",
+      "scope": "Documentary closure of LOTE-050-A, R1 and R2 over 94439326dcdaa6f71615f535442b44201f61633b: manual 121-step reproducible CI PASS, general human acceptance with caveats (no individual NV01-NV10 inference), conceptual gameplay decisions GD9-GD29 (APPROVED / NOT_IMPLEMENTED) with compatibility review and six reported attention points, and PROPOSED resumable manual CI technical priority and multi-AI quota-economy recommendations (documentation only)",
+      "source": "SRC-088",
+      "status": "DOCUMENTATION_ONLY / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED",
+      "evidencePath": "decisions/LOT-050-A-CLOSURE-DECISIONS.md",
+      "checkpointPath": "decisions/LOT-050-A-CLOSURE-DECISIONS.md"
     }
   ],
   "decisions": [

@@ -2,7 +2,7 @@
 
 **Versão formal:** 0.1.75-lot050a (consolidada localmente; publicação manual pendente)
 **Publicação:** não realizada para este lote.
-**Atualizado em:** 21/12/2026
+**Atualizado em:** 22/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
 ### Cabeçalho histórico (LOTE-020)
@@ -24,9 +24,9 @@ Este adendo prevalece sobre o cabeçalho histórico e as seções anteriores qua
 
 `LOCAL_CONSOLIDATED / DOCUMENTATION_ONLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Frente A permanece investigativa; Frente B pode construir um RPG próprio sobre B1–B5 sem depender da reconstrução do jogo de referência. `GATE-001` continua obrigatório apenas para integrações de referência/PW Reference. Ordem: movimento/câmera; terreno/colisão/cenário; personagens/criaturas/combate; habilidades/equipamentos/progressão; NPCs/missões/drops; região jogável. [Registro](history/LOT-043-CONSOLIDATION.md).
 
-## LOTE-050-A — regeneração natural, derrota e volta ao ponto seguro (21/12/2026, documentação `0.1.75-lot050a`)
+## LOTE-050-A — regeneração natural, derrota e volta ao ponto seguro (21–22/12/2026, documentação `0.1.75-lot050a`)
 
-`LOCAL_CONSOLIDATED / R1_HUMAN_ACCEPTANCE_RECORDED / R2_HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS / REPRODUCIBLE_CI_PENDING`. Primeiro sublote do LOTE-050 (`SRC-079`–`SRC-085`), a consolidação da primeira região jogável. O 050-B, que une o 050-B e o 050-C propostos (integração, rastreador de missões, kit mínimo, salvamento automático que preserva os saves manuais, `journey`), está aprovado no escopo e **não foi iniciado**.
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS` (encerramento documental `SRC-088` sobre `94439326dcdaa6f71615f535442b44201f61633b`). Primeiro sublote do LOTE-050 (`SRC-079`–`SRC-088`), a consolidação da primeira região jogável. O 050-B, que une o 050-B e o 050-C propostos (integração, rastreador de missões, kit mínimo, salvamento automático que preserva os saves manuais, `journey`), está aprovado no escopo e **não foi iniciado**.
 
 Game Core:
 - regeneração natural na mesma taxa dentro e fora do combate, mudada só pelo novo atributo de efeito `recovery`;
@@ -43,7 +43,9 @@ Contratos `0.13.0` e save `0.12.0` com a vitalidade por personagem; migração e
 
 **Revisão retomada:** sete alterações de migração, geração e validação foram preservadas antes da análise no checkpoint local `126ac46f…abdea13`. A compatibilidade de downgrade remove só os campos aditivos da aproximação híbrida; build 0/0, migração 4/4, validador independente 34/34, contratos 424/424 e schemas idênticos aos gerados em cópia temporária. O `make_region.py --check` já aprovado pelo proprietário para o mesmo estado foi reaproveitado. A CI reproduzível completa permanece `PENDING`; tag, push e 050-B inalterados.
 
-**Divergência `godot-humanoid` posterior:** a CI reproduzível sobre `cdf1e6e` passou as 101 etapas anteriores, mas o percurso de locomoção exigiu indevidamente o novo estado visual `defeat`. A correção mantém esse percurso e verifica separadamente o contrato público de derrota (`defeated`, peso e queda visual). A suíte exata `godot-humanoid`, com 3.001 ticks aleatórios, passou 159 verificações sem divergências, recusas, mensagens perdidas ou atrasadas. A CI completa permanece `PENDING`; sem tag, push ou início do 050-B.
+**Divergência `godot-humanoid` posterior:** a CI reproduzível sobre `cdf1e6e` passou as 101 etapas anteriores, mas o percurso de locomoção exigiu indevidamente o novo estado visual `defeat`. A correção mantém esse percurso e verifica separadamente o contrato público de derrota (`defeated`, peso e queda visual). A suíte exata `godot-humanoid`, com 3.001 ticks aleatórios, passou 159 verificações sem divergências, recusas, mensagens perdidas ou atrasadas. A CI completa permaneceu `PENDING` naquele passo; sem tag, push ou início do 050-B.
+
+**Encerramento documental (`SRC-088`, sobre `94439326dcdaa6f71615f535442b44201f61633b`):** a CI reproduzível completa foi executada manualmente pelo proprietário e aprovada com **PASS em 121 etapas** (Core `565/565`, Persistência `146/146`, SimLab `53/53`, validação independente `1.809/1.809`, SimLab independente `644/644`, Godot Vitality `71` verificações e `0` divergências, build reproduzível com `0` avisos e `0` erros, tempo acumulado `1.794,7 s`, memória livre mínima `3.292 MiB`, pico por job `398,9 MiB`, `0` processos remanescentes e `0` pacotes vulneráveis). Registrado o aceite humano geral de `050-A`, `R1` e `R2` sem inferir resultados individuais de `NV01`–`NV10`, preservando integralmente o histórico de falhas, correções, checkpoints (`126ac46f…abdea13` e `0c1d3442…2ebe3`), trocas de executores multi-IA, limpeza autorizada dos quatro `godot.exe` órfãos de 21/12/2026, parâmetros `EXPERIMENTAL` (inclusive `approachMargin` de `1 m`) e pendências abertas (queda com `< 50%` de vida devolvendo `50%`, `P4` `PROPOSED`, `050-B` não iniciado). Consolidadas também as decisões conceituais `GD9`–`GD29` como `APPROVED / NOT_IMPLEMENTED` (offline-first, sem P2W, sem punição por ausência, progressão principal independente, valores/fórmulas `PENDING`, com seis pontos de atenção `PA-GD10`, `PA-GD12`, `PA-GD13`, `PA-GD23`, `PA-GD27` e `PA-GD29` reportados sem resolução unilateral), além da proposta técnica de CI manual retomável como próxima prioridade (`PROPOSED`) e das recomendações operacionais multi-IA de economia de cotas (`PROPOSED`). Só documentação; tag local anotada `v0.1.75-lot050a` atualizada após confirmar ausência no remoto; sem push. [Encerramento e decisões GD9–GD29](decisions/LOT-050-A-CLOSURE-DECISIONS.md).
 
 ## LOTE-049-A — NPCs, diálogos e missões (20/12/2026, documentação `0.1.74-lot049a`)
 

@@ -1,13 +1,13 @@
 # LOTE-050-A — Regeneração natural, derrota e volta ao ponto seguro
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS / REPRODUCIBLE_CI_PENDING`
-**Base:** `b9c74ea` (tag `v0.1.74-lot049a`, publicada e confirmada no remoto pelo proprietário). Tag nova: `v0.1.75-lot050a` (anotada, local). Sem push.
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS`
+**Base:** `b9c74ea` (tag `v0.1.74-lot049a`, publicada e confirmada no remoto pelo proprietário). **Encerramento documental:** sobre `94439326dcdaa6f71615f535442b44201f61633b` (`SRC-088`, 22/12/2026). Tag local anotada atualizada: `v0.1.75-lot050a` (ausência no remoto `origin` confirmada antes da atualização). Sem push.
 **Fonte:** `SRC-079`, autorização do proprietário (21/12/2026). O LOTE-050 consolida a primeira região jogável:
 - **050-A**, este lote: regeneração e derrota.
 - **050-B**, que une o 050-B e o 050-C propostos: **não iniciado**.
 
 **Parâmetros e valores:** `EXPERIMENTAL`.
-**Decisões:** [LOTE-050-A](../decisions/LOT-050-A-DECISIONS.md).
+**Decisões:** [LOTE-050-A](../decisions/LOT-050-A-DECISIONS.md) · [Encerramento, GD9–GD29 e prioridade de CI retomável](../decisions/LOT-050-A-CLOSURE-DECISIONS.md).
 
 ## Escopo e resultado
 
@@ -80,7 +80,7 @@ Ver [as limitações das decisões](../decisions/LOT-050-A-DECISIONS.md#limitaç
 
 ## Aceite humano
 
-Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-de-aceite-humano-cliente-com-janela). Resultado: **pendente**.
+Roteiro NV01–NV10 em [decisões](../decisions/LOT-050-A-DECISIONS.md#roteiro-de-aceite-humano-cliente-com-janela). Resultado histórico inicial do 050-A base: **pendente**; encerrado documentalmente em `SRC-088` com aceite humano geral de `050-A`, `R1` e `R2` (`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`), sem inferir resultados individuais para `NV01`–`NV10` (ver seção de encerramento abaixo).
 
 ## R1 — derrota visual
 
@@ -159,4 +159,24 @@ Build oficial repetido: **0 avisos / 0 erros**. A CI reproduzível completa não
 - **Correção:** a suíte preserva integralmente o percurso original e adiciona uma verificação isolada do mesmo contrato público do modelo: com `defeated: true`, o humanoide alcança `defeat`, concentra o peso desse estado e cai visualmente. A validação de integração de vitalidade permanece separada e continua sendo a evidência da apresentação durante a contagem e da remoção no ressurgimento.
 - **Ocorrência operacional:** quatro processos `godot.exe --headless --suite vitality` antigos (21/12/2026) foram reconfirmados pelo proprietário e encerrados exclusivamente após autorização. Duas tentativas iniciais não produziram relatório porque a invocação local usava `--path game`; a CI usa `--path game/client`. O erro operacional foi corrigido sem alterar produto ou teste. A execução exata com o caminho da CI passou com **159 verificações**, **0 divergências**, **0 recusas**, **0 mensagens perdidas** e **0 atrasadas**; 3.001 ticks aleatórios compararam 781 estados sem divergência.
 
-O checkpoint local anterior à investigação adicional foi preservado em `refs/checkpoints/lot-050-a-godot-humanoid-defeat-coverage` (`0c1d3442539976b8b8aec9a89732d330b5f2ebe3`). A CI reproduzível completa não foi repetida, a tag `v0.1.75-lot050a` não foi movida, não houve push e o LOTE-050-B continua não iniciado.
+O checkpoint local anterior à investigação adicional foi preservado em `refs/checkpoints/lot-050-a-godot-humanoid-defeat-coverage` (`0c1d3442539976b8b8aec9a89732d330b5f2ebe3`). A CI reproduzível completa não foi repetida naquele passo, a tag `v0.1.75-lot050a` não foi movida, não houve push e o LOTE-050-B continua não iniciado.
+
+## Encerramento documental do LOTE-050-A, R1 e R2 (`SRC-088`)
+
+**Estado final do lote:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS`.
+**Fonte:** `SRC-088` (22/12/2026), sobre o commit `94439326dcdaa6f71615f535442b44201f61633b`.
+**Registro decisório completo:** [decisions/LOT-050-A-CLOSURE-DECISIONS.md](../decisions/LOT-050-A-CLOSURE-DECISIONS.md).
+
+- **CI reproduzível completa manual (sobre `94439326dcdaa6f71615f535442b44201f61633b`):** executada manualmente pelo proprietário com **PASS em 121 etapas** — Core `565/565`, Persistência `146/146`, SimLab `53/53`, validação independente `1.809/1.809`, SimLab independente `644/644`, Godot Vitality `71` verificações e `0` divergências, build reproduzível com `0` avisos e `0` erros, tempo acumulado das etapas `1.794,7 s`, memória livre mínima reportada `3.292 MiB`, pico por job `398,9 MiB`, `0` processos remanescentes e `0` pacotes vulneráveis detectados.
+- **Aceite humano geral e preservação histórica:** registrado o aceite humano geral do `050-A`, `R1` e `R2` sem inferir resultados individuais de `NV01`–`NV10`. Permanecem integralmente preservados o histórico das falhas e correções (`SRC-079`–`SRC-087`), os checkpoints locais `126ac46f9736fe1d104c115e0acf22fd7abdea13` e `0c1d3442539976b8b8aec9a89732d330b5f2ebe3`, os registros de troca de executores multi-IA e o encerramento autorizado dos quatro processos `godot.exe` órfãos de 21/12/2026.
+- **Parâmetros `EXPERIMENTAL` e pendências mantidas:** preservados todos os parâmetros `EXPERIMENTAL` (incluindo `approachSelectedTarget`, `approachMargin` de `1 m`, taxas de regeneração e `revival.life = 500`), a questão em aberto da queda com menos de `50%` de vida devolvendo `50%` (`PENDING`), a proposta `P4` do GateGuard (`PROPOSED`) e o estado **não iniciado** do `LOTE-050-B`.
+- **Decisões conceituais e prioridades operacionais:** consolidadas as decisões `GD9`–`GD29` como `APPROVED / NOT_IMPLEMENTED` (com verificação de compatibilidade e seis pontos de atenção `PA-GD10`, `PA-GD12`, `PA-GD13`, `PA-GD23`, `PA-GD27` e `PA-GD29` reportados sem resolução unilateral), registrada a proposta técnica de CI manual retomável como próxima prioridade (`PROPOSED`) e documentadas recomendações operacionais de economia de cotas e prevenção de retrabalho multi-IA (`PROPOSED`, distintas das regras `P1`–`P3` `APPROVED`).
+- **Tag local e escopo estritamente documental:** nenhum código funcional, contrato, schema, fixture ou teste foi modificado neste encerramento. Confirmada a ausência da tag `v0.1.75-lot050a` no remoto `origin` antes da atualização da tag anotada local `v0.1.75-lot050a`. Sem push.
+
+### Relatório pré-commit de ferramentas por arquivo (`AGENTS.md` Regra 27 / `GateGuard` P2)
+
+| Ferramenta utilizada | Arquivos criados ou alterados no encerramento documental |
+|---|---|
+| Ferramentas de edição de arquivo (`write_file` / `edit_file`) | `decisions/LOT-050-A-CLOSURE-DECISIONS.md` (novo), `history/LOT-050-A-CONSOLIDATION.md`, `decisions/LOT-050-A-DECISIONS.md`, `decisions/README.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, `DOCUMENTATION_INDEX.md`, `SOURCE_INVENTORY.md`, `MANIFEST.json` |
+| Gerador autorizado do projeto (`tools/`) | Nenhum |
+| Shell (`run_command`) | Nenhum arquivo gravado no repositório (`0` gravações pelo shell) |

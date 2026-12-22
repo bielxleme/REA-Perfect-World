@@ -1,6 +1,6 @@
 # LOTE-050-A — Decisões: regeneração natural, derrota e volta ao ponto seguro
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_PENDING`
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS` (encerrado documentalmente em `SRC-088` sobre `94439326dcdaa6f71615f535442b44201f61633b`; ver [encerramento e decisões GD9–GD29](LOT-050-A-CLOSURE-DECISIONS.md))
 **Base:** `b9c74ea` (tag `v0.1.74-lot049a`, publicada e confirmada no remoto pelo proprietário). **Fonte:** `SRC-079`, autorização do proprietário (21/12/2026).
 **Divisão do LOTE-050:** consolidação da primeira região jogável, em sublotes aprovados pelo proprietário:
 - **050-A**, este lote: regeneração (diretriz G1) e derrota com volta (diretriz G2).
@@ -69,8 +69,9 @@ Abrir `res://region.tscn`. O cenário padrão agora é o do Vale com vitalidade 
 | NV09 | Salvar (`F5`) caído, reiniciar (`R`), carregar (`F9`) | a contagem continua e a volta acontece no mesmo momento |
 | NV10 | `F7` com um save das missões | cópia convertida, missões e itens iguais, original intacto |
 
-Resultado do aceite humano: **pendente**.
+Resultado histórico inicial do 050-A base: **pendente**.
+**Atualização de encerramento (`SRC-088`, 22/12/2026, sobre `9443932`):** parecer humano geral satisfatório registrado para `050-A`, `R1` e `R2` (`HUMAN_ACCEPTANCE_RECORDED / VERIFIED_WITH_CAVEATS`), **sem inferir resultados individuais** para `NV01`–`NV10`, acompanhado de CI reproduzível completa manual aprovada em `121` etapas. Registro completo em [LOT-050-A-CLOSURE-DECISIONS.md](LOT-050-A-CLOSURE-DECISIONS.md).
 
 ## Estados preservados
 
-`DEC-027` a `DEC-030` seguem `APPROVED` no escopo conceitual. Das diretrizes do encerramento do LOTE-048-B, só as partes de G1 e G2 descritas acima foram implementadas (`EXPERIMENTAL`). G2 segue a resolução de `SRC-072`: sem perda de XP, nível ou equipamentos. Continuam `APPROVED / NOT_IMPLEMENTED` o restante de G1 e G2 (V12), as diretrizes G3 e G5–G7, as recompensas diárias de G4 e as decisões GD1–GD8. O 050-B está aprovado no escopo e **não foi iniciado**.
+`DEC-027` a `DEC-030` seguem `APPROVED` no escopo conceitual. Das diretrizes do encerramento do LOTE-048-B, só as partes de G1 e G2 descritas acima foram implementadas (`EXPERIMENTAL`). G2 segue a resolução de `SRC-072`: sem perda de XP, nível ou equipamentos. Continuam `APPROVED / NOT_IMPLEMENTED` o restante de G1 e G2 (V12), as diretrizes G3 e G5–G7, as recompensas diárias de G4, as decisões GD1–GD8 e, a partir do encerramento `SRC-088`, as decisões conceituais [GD9–GD29](LOT-050-A-CLOSURE-DECISIONS.md). O 050-B está aprovado no escopo e **não foi iniciado**.
