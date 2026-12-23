@@ -77,7 +77,7 @@ func _journey() -> void:
 	await _talk_at(BENTO_SIDE, "bento")
 	await _pick("report")
 	await _pick("accept-slimes")
-	await _pick("good")
+	await _pick("ok")
 	_expect(_quest_status("first-steps") == "done" and _quest_status("slime-trouble") == "active", "first-steps entregue e slime-trouble aceita")
 
 	# 3. Confirmação do R: cancelar com Esc preserva o progresso.
@@ -149,8 +149,11 @@ func _journey() -> void:
 	# 7. Reiniciar confirmado (R+R), testar Continuar (F6) e preservação do save manual (F9).
 	print("journey: step 7")
 	await _key_once(KEY_R)
-	await _key_once(KEY_R)
-	_expect(int(main.state["tick"]) == 0 and _quest_status("golem-watch") == "available", "reinício confirmado zerou sessão")
+	_tap(KEY_R)
+	await _frames(2)
+	await _sync()
+	await _frames(3)
+	_expect(int(main.state["tick"]) == 0 and _quest_status("first-steps") == "available" and _quest_status("golem-watch") == "locked", "reinício confirmado zerou sessão")
 
 	_tap(KEY_F6)
 	await _frames(2)

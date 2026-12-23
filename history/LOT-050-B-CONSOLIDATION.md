@@ -28,7 +28,7 @@
 - `validate_contracts.py`: **424/424 PASS**.
 - `make_region.py --check`: **PASS** (arquivos idênticos aos regenerados e verificações geométricas OK).
 - `godot-vitality` (headless antes da adição de `journey_autoplay.gd`): **71 verificações, 0 divergências**.
-- `godot-journey` (headless): **BLOCKED** no momento da execução por memória livre insuficiente no host (`498–744 MiB < 2048 MiB` exigidos pelo perfil `ECONOMIC` de `contained.py`). Pendente de execução com >= 2048 MiB livres e CI reproduzível completa manual.
+- `godot-journey` (headless, correção sobre `89586ad`): **PASS (33 ações, 157 verificações, 0 divergências)** após corrigir duas falhas exclusivas de `game/client/journey_autoplay.gd`: (1) `await _pick("good")` → `await _pick("ok")` no nó `"good"` de `bento` após `accept-slimes`; (2) confirmação do `R` sem `_settled_tick()` extra (`_tap(KEY_R)` + `_sync()`) e expectativa coerente com o estado inicial (`tick == 0`, `first-steps == "available"` e `golem-watch == "locked"` por exigir nível 2 e `first-steps`). Evidência anterior da CI (`20261223T181555Z-50031730`, `117/123` etapas, `158` verificações, `2` divergências) preservada.
 
 ## Registro de ferramentas (AGENTS.md, P2)
 

@@ -6,7 +6,7 @@
 - rastreador de missão ativa e dicas contextuais (`quest_layer.gd`) guiados exclusivamente pelo estado do Core;
 - autosave em pontos seguros no slot dedicado `"autosave"` e opção de continuar (`F6`), preservando saves manuais e anteriores, além de confirmação antes de reiniciar pelo `R` (`region.gd`);
 - mitigação de obstáculos de navegação por NPCs (`Navigation.cs` e `_others` em `region.gd`) e suíte integrada `--suite journey` (`journey_autoplay.gd`);
-- validação direcionada: build `0/0`, `Rea.Core.Tests` `566/566`, `Rea.Persistence.Tests` `146/146`, contratos `424/424`, `make_region.py --check` PASS, `godot-vitality` `71/0`; `godot-journey` bloqueado por memória livre do host (`< 2048 MiB`); CI completa e aceite humano pendentes; sem push ou tag. [Registro](history/LOT-050-B-CONSOLIDATION.md).
+- correção das duas divergências de `godot-journey` sobre `89586ad` em `journey_autoplay.gd`: opção `"ok"` no nó `"good"` após `accept-slimes` e confirmação de reinício (`R+R`) sem avanço extra de ticks, validando `tick == 0`, `first-steps == "available"` e `golem-watch == "locked"`; `godot-journey` **33 ações, 157 verificações, 0 divergências** (evidência anterior `20261223T181555Z-50031730` preservada); CI completa e aceite humano pendentes; sem push ou tag. [Registro](history/LOT-050-B-CONSOLIDATION.md).
 
 ## Encerramento documental da CI-RES-01-A (sobre `bb369e407eff`, 23/12/2026)
 
