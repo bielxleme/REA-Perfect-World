@@ -41,6 +41,7 @@ var stats := {"talked": 0, "chose": 0, "ended": 0, "accepted": 0, "progressed": 
 var avoid: Control                 # region.gd: a barra de habilidades
 var dialogue: PanelContainer
 var journal: PanelContainer
+var tracker: PanelContainer
 var prompt: Label
 var nearest := ""                  # o NPC ao alcance mais perto do herói, segundo o Core ("near") e a distância desenhada
 var _speaker: Label
@@ -48,8 +49,12 @@ var _line: Label
 var _choices: VBoxContainer
 var _entries: VBoxContainer
 var _scroll: ScrollContainer
+var _tracker_title: Label
+var _tracker_body: Label
+var _hint_label: Label
 var _shown_talk := ""              # assinatura da conversa desenhada: refaz os botões só quando ela muda
 var _shown_journal := ""
+var _shown_tracker := ""
 var _world: Node3D
 var _model_script: Script
 var _looks := {}
@@ -107,6 +112,30 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(prompt)
 	prompt.visible = false
+	tracker = _panel(layer, 10)
+	tracker.name = "Tracker"
+	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tbox := VBoxContainer.new()
+	tbox.custom_minimum_size = Vector2(300, 0)
+	tbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tracker.add_child(tbox)
+	_tracker_title = Label.new()
+	_tracker_title.add_theme_font_size_override("font_size", 15)
+	_tracker_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
+	_tracker_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tbox.add_child(_tracker_title)
+	_tracker_body = Label.new()
+	_tracker_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tracker_body.custom_minimum_size = Vector2(290, 0)
+	_tracker_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tbox.add_child(_tracker_body)
+	_hint_label = Label.new()
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_label.custom_minimum_size = Vector2(290, 0)
+	_hint_label.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0))
+	_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tbox.add_child(_hint_label)
+	tracker.visible = false
 
 func _panel(layer: CanvasLayer, margin: int) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -146,6 +175,9 @@ func _place() -> void:
 		var room := maxf(bottom - journal.position.y - chrome, MIN_SCROLL)
 		_scroll.custom_minimum_size.y = clampf(_entries.get_combined_minimum_size().y, 0.0, room)
 		journal.reset_size()
+	if tracker != null and tracker.visible:
+		tracker.reset_size()
+		tracker.position = Vector2(maxf(EDGE, view.x - tracker.size.x - EDGE), EDGE)
 
 # Um estado do Core: NPCs (só nos completos), sinais, conversa aberta e diário.
 func show_lore(incoming: Dictionary, hero_at: Vector3) -> void:
@@ -329,6 +361,112 @@ func _quest_name(id: String) -> String:
 		if quest["id"] == id:
 			return quest["name"]
 	return id
+
+func _npc_name(id: String) -> String:
+	if npcs.has(id):
+		return npcs[id]["spec"]["name"]
+	return id
+
+func _has_weapon(hero: Dictionary) -> bool:
+	for item in hero.get("inventory", {}).get("items", []):
+		if item.get("slot") == "weapon":
+			return true
+	return false
+
+func _has_item(hero: Dictionary, item_id: String) -> bool:
+	for item in hero.get("inventory", {}).get("items", []):
+		if item.get("item") == item_id:
+			return true
+	return false
+
+func tracker_text() -> String:
+	return "" if tracker == null else "%s\n%s" % [_tracker_title.text, _tracker_body.text]
+
+func hint_text() -> String:
+	return "" if _hint_label == null else _hint_label.text
+
+# Rastreador da missão ativa e dica contextual (LOTE-050-B): apenas leitura do estado do Core.
+func update_guidance(hero: Dictionary, ground_count: int, revival_ticks: int) -> void:
+	if tracker == null:
+		return
+	var quests: Array = lore.get("quests", [])
+	var tracked: Variant = null
+	for target_status in ["ready", "pending", "active"]:
+		for q in quests:
+			if q["status"] == target_status:
+				tracked = q
+				break
+		if tracked != null:
+			break
+	var available: Variant = null
+	var done_count := 0
+	for q in quests:
+		if q["status"] == "done":
+			done_count += 1
+		elif available == null and q["status"] == "available":
+			available = q
+	var title := "Missão ativa"
+	var body := ""
+	if tracked != null:
+		title = "%s (%s)" % [tracked["name"], STATUS_NAMES[tracked["status"]]]
+		var lines: Array[String] = []
+		for obj in tracked["objectives"]:
+			var cur := int(obj["current"])
+			var cnt := int(obj["count"])
+			var mark := "✔" if cur >= cnt else "·"
+			lines.append("%s %s (%d/%d)" % [mark, obj["text"], mini(cur, cnt), cnt])
+		if tracked["status"] == "ready":
+			lines.append("Entregar a: %s" % _npc_name(tracked["receiver"]))
+		elif tracked["status"] == "pending":
+			lines.append("Recompensa guardada: resgate no diário (%s)" % OS.get_keycode_string(journal_key))
+		else:
+			lines.append("Entrega: %s" % _npc_name(tracked["receiver"]))
+		body = "\n".join(lines)
+	elif available != null:
+		title = "Próxima missão: %s" % available["name"]
+		body = "Fale com %s (%s) para aceitar." % [_npc_name(available["giver"]), OS.get_keycode_string(talk_key)]
+	elif not quests.is_empty() and done_count == quests.size():
+		title = "Jornada do Vale concluída!"
+		body = "Missões concluídas: %d/%d" % [done_count, quests.size()]
+	else:
+		title = "Vale dos Primeiros Passos"
+		body = "Explore o acampamento e fale com %s (%s)." % [_npc_name("ilda"), OS.get_keycode_string(talk_key)]
+
+	var hint := ""
+	if revival_ticks > 0:
+		hint = "Caído: aguarde a volta ao ponto seguro."
+	elif dialogue.visible:
+		hint = "Escolha uma opção (1-6 ou clique) · Esc fecha."
+	elif nearest != "" and lore.get("markers", {}).get(nearest, {}).get("marker", "") in ["available", "ready"]:
+		hint = "Perto de %s: pressione %s para falar." % [_npc_name(nearest), OS.get_keycode_string(talk_key)]
+	elif not _has_weapon(hero) and _has_item(hero, "short-blade"):
+		hint = "Dica: pressione F para equipar sua arma (ou I para inventário)."
+	elif tracked != null and tracked["status"] == "ready":
+		hint = "Missão pronta! Volte até %s (%s)." % [_npc_name(tracked["receiver"]), OS.get_keycode_string(talk_key)]
+	elif tracked != null and tracked["status"] == "pending":
+		hint = "Libere espaço no inventário (I) e resgate no diário (%s)." % OS.get_keycode_string(journal_key)
+	elif tracked != null and tracked["status"] == "active" and ground_count > 0:
+		var needs_collect := false
+		for obj in tracked["objectives"]:
+			if obj["kind"] == "collect" and int(obj["current"]) < int(obj["count"]):
+				needs_collect = true
+				break
+		hint = "Dica: clique no item no chão ou pressione Z para coletar." if needs_collect else "WASD move · Tab/clique alvo · Espaço/Q/1-7 ataca."
+	elif str(hero.get("level", "1")) == "1" and done_count >= 1 and done_count < quests.size():
+		hint = "Dica: alcance o nível 2 derrotando slimes no prado."
+	elif nearest != "":
+		hint = "Pressione %s para falar com %s." % [OS.get_keycode_string(talk_key), _npc_name(nearest)]
+	else:
+		hint = "WASD move · Tab/clique alvo · Espaço/Q/1-7 ataca · I inventário."
+
+	var signature := JSON.stringify([title, body, hint])
+	tracker.visible = true
+	if signature != _shown_tracker:
+		_shown_tracker = signature
+		_tracker_title.text = title
+		_tracker_body.text = body
+		_hint_label.text = hint
+	_place()
 
 # Um evento do Core: conta e devolve o texto da nota (vazio quando não há o que dizer).
 func on_event(event: Dictionary) -> String:

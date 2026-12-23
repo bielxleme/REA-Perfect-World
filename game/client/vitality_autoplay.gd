@@ -92,6 +92,8 @@ func _vitality() -> void:
 	_expect(main.last_error.is_empty(), "salvar: " + main.last_error)
 	var saved_tick := int(main.state["tick"])
 	_tap(KEY_R)
+	await _frames(1)
+	_tap(KEY_R)
 	await _frames(2)
 	await _sync()
 	await _frames(3)

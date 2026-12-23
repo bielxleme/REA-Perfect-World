@@ -1,9 +1,13 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.76-ci-res01a (consolidada localmente; publicação manual pendente)
-**Publicação:** não realizada para esta entrega (`v0.1.75-lot050a` e tags anteriores preservadas).
+**Versão formal:** 0.1.76-ci-res01a (LOTE-050-B consolidado localmente; publicação manual pendente)
+**Publicação:** não realizada para esta entrega (`v0.1.76-ci-res01a` e tags anteriores preservadas).
 **Atualizado em:** 23/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+## LOTE-050-B — primeira jornada jogável integrada no Vale (23/12/2026, sobre `v0.1.76-ci-res01a`)
+
+`IMPLEMENTED / TARGETED_VALIDATION_PASSED / GODOT_JOURNEY_BLOCKED_BY_MEMORY / REPRODUCIBLE_CI_PENDING / HUMAN_ACCEPTANCE_PENDING` (`SRC-095` sobre `e08db76`). Cenário `region-journey-scenario.json` (`0.13.0`, kit básico `short-blade`, `padded-vest`, `tonic ×5`, coleta `slime-trouble` ajustada para `4`); rastreador de missão ativa e dicas contextuais em `quest_layer.gd`; autosave em pontos seguros no slot `"autosave"` e continuar (`F6`) preservando saves manuais (`"vitality"`) e anteriores; confirmação antes de reiniciar pelo `R`; mitigação de obstáculos de NPCs em `Navigation.cs` e `region.gd`; suíte integrada `journey_autoplay.gd`. Validação direcionada: build `Release` `0/0`, `Rea.Core.Tests` `566/566`, `Rea.Persistence.Tests` `146/146`, `validate_contracts.py` `424/424`, `make_region.py --check` PASS, `godot-vitality` `71/0`; `godot-journey` bloqueado por memória livre do host (`498–744 MiB < 2048 MiB`). Sem push ou tag. [Registro](history/LOT-050-B-CONSOLIDATION.md).
 
 ## CI-RES-01-A — CI manual retomável, checkpoints verificáveis e pausa segura (22–23/12/2026, documentação `0.1.76-ci-res01a`)
 

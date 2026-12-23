@@ -9,7 +9,7 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://vitality_autoplay.gd")   # LOTE-050-A; estende o quests_autoplay.gd (LOTE-049-A), que estende o gear_autoplay.gd (LOTE-048-C), que estende o world_autoplay.gd, que estende drops, loot, items, abilities, combat, behaviour, creature, humanoid e region_autoplay
+const RegionAutoplay := preload("res://journey_autoplay.gd")   # LOTE-050-B; estende o vitality_autoplay.gd (LOTE-050-A)
 const LootFx := preload("res://loot_fx.gd")
 const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
@@ -142,11 +142,22 @@ var _paints := {}
 # desenha e pede (quest_layer.gd); a aparência dos NPCs vem de npc-looks.json.
 var questing := false
 var quest_layer: Node
+var _npc_positions: Array = []
 # LOTE-050-A (EXPERIMENTAL): no 0.13.0 a regeneração, a derrota e a volta ao ponto seguro são do Core (vitals de cada
 # personagem e state.vitality). A cena só mostra a contagem até a volta e põe a vista no ponto quando o Core a anuncia.
 var vital := false
 var havens := {}                   # id -> nome do ponto seguro, do primeiro estado completo
 var vitality_stats := {"defeats": 0, "returns": 0, "snapped": 0}
+# LOTE-050-B (EXPERIMENTAL): autosave em pontos seguros (slot dedicado, preservando saves manuais), continuar (F6) e confirmação do R.
+const HAVEN_RADIUS := 3_000_000.0  # 3 m ao redor do ponto seguro para autosave ao chegar/progredir
+var autosave_slot := "autosave"
+var continue_key: Key = KEY_F6
+var restart_pending := false
+var _confirm_restart: PanelContainer
+var _autosave_dirty := false
+var _was_at_haven := false
+var _autosave_pending := false
+var autosave_stats := {"saved": 0, "continued": 0, "confirm_shown": 0, "confirm_cancelled": 0}
 var asked := {}                    # tipo de comando -> quantos a cena pediu nesta execução (só contagem)
 
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
@@ -155,7 +166,7 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-vitality-scenario.json"
+	default_scenario = "res://region-journey-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -171,6 +182,7 @@ func reconnect(fault := "") -> bool:
 	vital = bridge.version == "0.13.0"
 	havens = {}
 	questing = vital or bridge.version == "0.12.0"
+	_npc_positions.clear()
 	if quest_layer != null:   # outra sessão: os NPCs voltam com o primeiro estado completo dela
 		quest_layer.queue_free()
 		quest_layer = null
@@ -224,7 +236,23 @@ func reconnect(fault := "") -> bool:
 		if not options.has("legacy-slot"):
 			legacy_slot = "valley"
 	latched = Vector2i.ZERO
+	restart_pending = false
+	_autosave_dirty = false
+	_was_at_haven = false
+	_autosave_pending = false
+	if _confirm_restart != null:
+		_confirm_restart.visible = false
 	return super(fault)
+
+func _others(snapshot: Dictionary) -> Array:
+	var list: Array = super(snapshot)
+	if questing and snapshot.has("lore") and snapshot["lore"].has("npcs"):
+		_npc_positions.clear()
+		for npc in snapshot["lore"]["npcs"]:
+			_npc_positions.append({"x": int(npc["x"]), "y": int(npc["y"])})
+	for pos in _npc_positions:
+		list.append(pos)
+	return list
 
 func _ready() -> void:
 	super()
@@ -240,6 +268,7 @@ func _ready() -> void:
 	target_layer.add_child(target_panel)
 	target_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
 	target_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_build_confirm_restart(target_layer)
 
 # --- Ordens de ataque (LOTE-047-A) ---
 
@@ -557,6 +586,20 @@ func _apply(events: Array) -> void:
 	_born.clear()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if vital and event is InputEventKey and event.pressed and not event.echo and not broken:
+		if restart_pending:
+			if event.keycode == KEY_R or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+				_do_restart()
+				return
+			if event.keycode == KEY_ESCAPE:
+				_cancel_restart()
+				return
+		if event.keycode == KEY_R:
+			_ask_restart()
+			return
+		if event.keycode == continue_key:
+			continue_autosave()
+			return
 	if questing and quest_layer != null and not broken and not paused and not views.is_empty() and quest_layer.handle_key(event):
 		return
 	if looted and inventory_panel != null and not broken and not paused and not views.is_empty() and _loot_input(event):
@@ -611,6 +654,20 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		_show_lore(reply["state"]["lore"])
 	if vital and reply["ok"] and reply.has("state"):
 		_watch_vitality(reply)
+	if questing and quest_layer != null and reply["ok"] and reply.has("state") and not views.is_empty():
+		quest_layer.update_guidance(entity(hero_id), ground.size(), revival_left(entity(hero_id)))
+	if vital and reply["ok"] and reply.has("state"):
+		_check_autosave(tag, reply)
+	if tag == "autosave":
+		_autosave_pending = false
+		if reply["ok"]:
+			autosave_stats["saved"] += 1
+			_autosave_dirty = false
+			_note("Progresso salvo automaticamente (%s)" % _haven_name(entity(hero_id)))
+	elif tag == "continue" and reply["ok"]:
+		autosave_stats["continued"] += 1
+		_autosave_dirty = false
+		_note("Autosave carregado de \"%s\"" % autosave_slot)
 	var older: String = {"quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
 	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
 		legacy_slot = older
@@ -649,6 +706,102 @@ func revival_left(hero: Dictionary) -> int:
 	return maxi(0, int(vitals["revive"]) - int(state["tick"]))
 
 # O ponto desbloqueado mais próximo do corpo, como o Core escolhe (empate pelo id); só para o aviso.
+func _build_confirm_restart(layer: CanvasLayer) -> void:
+	_confirm_restart = PanelContainer.new()
+	_confirm_restart.name = "ConfirmRestart"
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.08, 0.09, 0.94)
+	style.border_color = Color(0.9, 0.45, 0.35, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(14)
+	_confirm_restart.add_theme_stylebox_override("panel", style)
+	_confirm_restart.mouse_filter = Control.MOUSE_FILTER_STOP
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(340, 0)
+	_confirm_restart.add_child(box)
+	var label := Label.new()
+	label.text = "Reiniciar a sessão do início?\nPressione R novamente (ou Enter) para confirmar · Esc cancela."
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(label)
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var yes := Button.new()
+	yes.text = "Confirmar (R)"
+	yes.focus_mode = Control.FOCUS_NONE
+	yes.pressed.connect(_do_restart)
+	row.add_child(yes)
+	var no := Button.new()
+	no.text = "Cancelar (Esc)"
+	no.focus_mode = Control.FOCUS_NONE
+	no.pressed.connect(_cancel_restart)
+	row.add_child(no)
+	_confirm_restart.visible = false
+	layer.add_child(_confirm_restart)
+	_confirm_restart.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+func _ask_restart() -> void:
+	restart_pending = true
+	autosave_stats["confirm_shown"] += 1
+	if _confirm_restart != null:
+		_confirm_restart.visible = true
+		_confirm_restart.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+func _cancel_restart() -> void:
+	restart_pending = false
+	autosave_stats["confirm_cancelled"] += 1
+	if _confirm_restart != null:
+		_confirm_restart.visible = false
+
+func _do_restart() -> void:
+	restart_pending = false
+	if _confirm_restart != null:
+		_confirm_restart.visible = false
+	messages.clear()
+	send({"op": "restart"}, "restart")
+
+func continue_autosave() -> bool:
+	return send({"op": "load", "slot": autosave_slot}, "continue", bridge.timeout_ms * 4)
+
+func _at_unlocked_haven(hero: Dictionary) -> bool:
+	if hero.is_empty() or not hero.get("alive", false):
+		return false
+	var vitals: Variant = hero.get("vitals")
+	if not (vitals is Dictionary):
+		return false
+	for id in vitals.get("havens", []):
+		if not havens.has(id):
+			continue
+		var haven: Dictionary = havens[id]
+		var d := Vector2(float(haven["x"]) - float(hero["x"]), float(haven["y"]) - float(hero["y"])).length()
+		if d <= HAVEN_RADIUS:
+			return true
+	return false
+
+func _check_autosave(tag: String, reply: Dictionary) -> void:
+	if tag in ["autosave", "save", "load", "recover", "migrate", "continue", "restart"]:
+		if tag == "restart":
+			_autosave_dirty = false
+			_was_at_haven = false
+		return
+	var hero := entity(hero_id)
+	if hero.is_empty() or not hero.get("alive", false):
+		return
+	for event in reply.get("events", []):
+		if event.get("entity") == hero_id and event["type"] in ["collected", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned"]:
+			_autosave_dirty = true
+	var revived := false
+	for event in reply.get("events", []):
+		if event.get("entity") == hero_id and event["type"] == "revived":
+			revived = true
+			break
+	var at_haven := _at_unlocked_haven(hero)
+	var entered_haven := at_haven and not _was_at_haven
+	_was_at_haven = at_haven
+	if (revived or (at_haven and _autosave_dirty and (entered_haven or tag == "advance"))) and not _autosave_pending and bridge.idle():
+		_autosave_pending = true
+		send({"op": "save", "slot": autosave_slot, "replace": true}, "autosave", bridge.timeout_ms * 4)
+
 func _haven_name(hero: Dictionary) -> String:
 	var best := ""
 	var gap := INF
@@ -681,6 +834,8 @@ func _show_lore(lore: Dictionary) -> void:
 func _quest_event(event: Dictionary) -> void:
 	if quest_layer == null:
 		return
+	if event.get("entity") == hero_id and event["type"] in ["questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned"]:
+		_autosave_dirty = true
 	var text: String = quest_layer.on_event(event)
 	if text != "" and event["entity"] == hero_id:
 		_note(text)
@@ -979,6 +1134,8 @@ func _save_refusal(code: String) -> String:
 			why = "não há save em \"%s\" para o F7 converter" % legacy_slot
 		["save", "SAVE_CONFLICT"]:
 			why = "o slot \"%s\" tem um save que esta sessão não carregou: F9 carrega · Shift+F5 substitui" % slot
+		["continue", "SAVE_NOT_FOUND"]:
+			why = "nenhum autosave encontrado em \"%s\"" % autosave_slot
 		_:
 			why = {"SAVE_NEEDS_MIGRATION": "esse save é de uma versão anterior: F7 converte uma cópia, sem alterar o original",
 				"SAVE_ALREADY_DROPS": "esse save já está no formato novo", "SAVE_ALREADY_LOOT": "esse save já está no formato novo",
@@ -1004,6 +1161,8 @@ func _help_text() -> String:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
 		if version in ["0.12.0", "0.13.0"]:
 			text = text.replace(" inventário ·", " inventário · T falar · J missões ·")
+		if version == "0.13.0":
+			text = text.replace("F9 carrega", "F6 continuar · F9 carrega")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
 	return text

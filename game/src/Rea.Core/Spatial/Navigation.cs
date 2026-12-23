@@ -65,7 +65,7 @@ public static class Navigation
         for (long k = 1; k <= steps; k++)
         {
             long x = ax + Ground.FloorDiv(dx * k, steps), y = ay + Ground.FloorDiv(dy * k, steps);
-            if (!Field.Inside(rules.Combat.World, x, y) || Ground.Blocked(terrain, physics, x, y, z) || Taken(others, x, y, physics.Radius))
+            if (!Field.Inside(rules.Combat.World, x, y) || Ground.Blocked(terrain, physics, x, y, z) || Taken(others, x, y, physics.Radius) || rules.Lore?.Blocks(x, y, physics.Radius) == true)
             {
                 return false;
             }
@@ -172,7 +172,7 @@ public static class Navigation
 
                 var next = (nj * width) + ni;
                 var (nx, ny) = Center(ni, nj);
-                if (closed.Contains(next) || Taken(others, nx, ny, radius) || (bound > 0 && Far(nx, ny, centerX, centerY, bound))
+                if (closed.Contains(next) || Taken(others, nx, ny, radius) || rules.Lore?.Blocks(nx, ny, radius) == true || (bound > 0 && Far(nx, ny, centerX, centerY, bound))
                     || !Walkable(node, direction, x, y, nx, ny))
                 {
                     continue;

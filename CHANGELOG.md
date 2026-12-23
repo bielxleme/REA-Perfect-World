@@ -1,5 +1,13 @@
 # Changelog
 
+## LOTE-050-B — primeira jornada jogável integrada no Vale (sobre `v0.1.76-ci-res01a`, 23/12/2026)
+
+- cenário `game/client/region-journey-scenario.json` (`0.13.0`, gerado por `make_region.py`) definido como padrão de `res://region.tscn`, com kit básico (`short-blade`, `padded-vest`, `tonic ×5`, sem `slime-gel` prévio) e coleta de `slime-trouble` ajustada para `4`;
+- rastreador de missão ativa e dicas contextuais (`quest_layer.gd`) guiados exclusivamente pelo estado do Core;
+- autosave em pontos seguros no slot dedicado `"autosave"` e opção de continuar (`F6`), preservando saves manuais e anteriores, além de confirmação antes de reiniciar pelo `R` (`region.gd`);
+- mitigação de obstáculos de navegação por NPCs (`Navigation.cs` e `_others` em `region.gd`) e suíte integrada `--suite journey` (`journey_autoplay.gd`);
+- validação direcionada: build `0/0`, `Rea.Core.Tests` `566/566`, `Rea.Persistence.Tests` `146/146`, contratos `424/424`, `make_region.py --check` PASS, `godot-vitality` `71/0`; `godot-journey` bloqueado por memória livre do host (`< 2048 MiB`); CI completa e aceite humano pendentes; sem push ou tag. [Registro](history/LOT-050-B-CONSOLIDATION.md).
+
 ## Encerramento documental da CI-RES-01-A (sobre `bb369e407eff`, 23/12/2026)
 
 - aceite manual registrado sobre `bb369e407eff97d5ffce6aa23410bd5236b3a353` (`SRC-094`): CI reproduzível completa **PASS em `122/122` etapas**, `1.448,2 s`, memória livre mínima `2.439 MiB`, pico por job `397,6 MiB`, `0` processos remanescentes, e `resume` subsequente reconhecendo a sessão concluída sem reexecutá-la;

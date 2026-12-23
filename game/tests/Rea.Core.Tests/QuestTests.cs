@@ -526,4 +526,20 @@ public sealed class QuestTests
         var other = Encoding.UTF8.GetBytes(definition.ToJsonString());
         Assert.Equal("SAVE_OTHER_SCENARIO", Assert.Throws<ContractViolation>(() => SpatialMigration.ToQuests(old, other, source)).Code);
     }
+
+    [Fact]
+    public void Navigation_avoids_npcs_instead_of_routing_through_them()
+    {
+        var session = World();
+        var npc = session.Rules.Lore!.Npcs[0];
+        var r = session.Rules.Physics!.Radius;
+        // Hero west of NPC, goal east of NPC on the same Y line
+        var fromX = npc.Spec.X - 3 * r;
+        var goalX = npc.Spec.X + 3 * r;
+        var y = npc.Spec.Y;
+        Assert.False(Navigation.Straight(session.Rules, [], fromX, y, goalX, y));
+        var next = Navigation.Next(session.Rules, [], fromX, y, goalX, y, null, 0, 0, 0, 200);
+        Assert.NotNull(next);
+        Assert.NotEqual(y, next.Value.Y);
+    }
 }

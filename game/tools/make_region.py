@@ -770,6 +770,25 @@ def vitalizing(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE-050-B (EXPERIMENTAL): primeira jornada jogável integrada no Vale, sobre o 0.13.0, com kit inicial enxuto
+# (sem gel pré-carregado nem itens de nível mais alto) e meta de coleta compatível com os slimes do prado.
+JOURNEY_STOCK = [("short-blade", 1), ("padded-vest", 1), ("tonic", 5)]
+
+
+def journey(document):
+    """O cenário 0.13.0 da jornada (LOTE-050-B): o 0.13.0 com kit básico do personagem e coleta ajustada."""
+    copy = json.loads(vitalizing(document))
+    for e in copy["entities"]:
+        if e["kind"] == "character":
+            e["inventory"] = stock(CAPACITY, JOURNEY_STOCK)
+    for q_def in copy["lore"]["quests"]:
+        if q_def["id"] == "slime-trouble":
+            for obj in q_def["objectives"]:
+                if obj["kind"] == "collect":
+                    obj["count"] = 4
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -794,7 +813,8 @@ def main():
             and (CLIENT / "region-drops-scenario.json").read_bytes() == dropping(document).encode() \
             and (CLIENT / "region-world-scenario.json").read_bytes() == persisting(document).encode() \
             and (CLIENT / "region-quests-scenario.json").read_bytes() == questing(document).encode() \
-            and (CLIENT / "region-vitality-scenario.json").read_bytes() == vitalizing(document).encode()
+            and (CLIENT / "region-vitality-scenario.json").read_bytes() == vitalizing(document).encode() \
+            and (CLIENT / "region-journey-scenario.json").read_bytes() == journey(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -809,6 +829,7 @@ def main():
     (CLIENT / "region-world-scenario.json").write_text(persisting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-quests-scenario.json").write_text(questing(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-vitality-scenario.json").write_text(vitalizing(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-journey-scenario.json").write_text(journey(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 
