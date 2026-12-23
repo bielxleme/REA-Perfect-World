@@ -141,12 +141,15 @@ class CiResumeTests(unittest.TestCase):
             with self.assertRaisesRegex(contained.Blocked, "source_tree_hash"):
                 ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
 
-        # Adulteracao de artefato de checkpoint anterior bloqueia retomada
+        # Adulteracao de artefato de checkpoint anterior bloqueia retomada e atualiza status para BLOCKED
         (self.state_art / "s1" / "data.json").write_text('{"tampered":1}', encoding="utf-8")
         with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="hash-A"), \
              mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="deps-1"):
-            with self.assertRaisesRegex(contained.Blocked, "missing or altered artifact"):
-                ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            code_b, summary_b = ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code_b, ci_resume.EXIT_BLOCKED)
+            self.assertEqual(summary_b["status"], "BLOCKED")
+            self.assertEqual(summary_b["failed_step"]["step_index"], 1)
+            self.assertEqual(ci_resume.query_status(self.tmp)["status"], "BLOCKED")
 
     def test_low_memory_pre_step_and_during_step_pause_safely(self) -> None:
         def runner(args, cwd):
@@ -216,8 +219,47 @@ class CiResumeTests(unittest.TestCase):
         self.assertIn("ci-resume-tests", by_id)
         self.assertEqual(specs[0].step_id, "sdk")
         self.assertEqual([s.step_id for s in specs[-2:]], ["clean-restore", "clean-build"])
-        for step_id in ("godot-robustness", "godot-field-persistence", "godot-terrain-persistence"):
+        for step_id in ("godot-robustness", "client-godot-check", "godot-field-persistence", "godot-terrain-persistence"):
             self.assertTrue(by_id[step_id].seeded_inputs, f"{step_id} must preserve pre-seeded db")
+        drops_crowd_outs = [p.name for p in by_id["godot-drops-crowd"].declared_outputs]
+        self.assertEqual(drops_crowd_outs, ["godot-drops-crowd.json"])
+
+    def test_missing_declared_output_updates_status_after_previous_failure(self) -> None:
+        fail_s2 = [True]
+
+        def builder(tools, art, rep, repro):
+            s1 = art / "s1.json"
+            s2 = art / "s2.json"
+            return [
+                ci_resume.StepSpec(1, "s1", lambda: ["s1"], declared_outputs=(s1,)),
+                ci_resume.StepSpec(2, "s2", lambda: ["s2"], declared_outputs=(s2,)),
+            ]
+
+        def runner(args, cwd):
+            if args[0] == "s1":
+                self.art_s1.parent.mkdir(parents=True, exist_ok=True)
+                self.art_s1.write_text("1", encoding="utf-8")
+                return 0, b"ok", b"", {"seconds": 0.1}
+            if fail_s2[0]:
+                return 1, b"", b"s2-failed", {"seconds": 0.1}
+            # Retorna 0 sem criar declared_output s2.json
+            return 0, b"ok-without-output", b"", {"seconds": 0.1}
+
+        def wrapped(tools, art, rep, repro):
+            self.art_s1 = art / "s1.json"
+            return builder(tools, art, rep, repro)
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0):
+            c1, s1 = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=runner, plan_builder=wrapped)
+            self.assertEqual((c1, s1["status"], s1["failed_step"]["step_id"]), (ci_resume.EXIT_FAIL, "FAILED", "s2"))
+            fail_s2[0] = False
+            c2, s2 = ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=wrapped)
+            self.assertEqual(c2, ci_resume.EXIT_BLOCKED)
+            self.assertEqual(s2["status"], "BLOCKED")
+            self.assertIn("declared output missing", s2["reason"])
+            self.assertEqual(ci_resume.query_status(self.tmp)["status"], "BLOCKED")
 
     def test_seeded_db_input_is_preserved_and_restored_across_resume(self) -> None:
         fail_once = [True]

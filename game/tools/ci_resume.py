@@ -674,19 +674,26 @@ def build_step_plan(
         add(step_id, args_fn, declared_outputs=outs, seeded_inputs=seeds, skip_reason=godot_skip)
 
     robustness = ["--suite", "robustness", "--saves", client / "gui-saves.db", "--expected", client / "gui-recover-expected.json"]
-    for name, extra, outs, seeds in (
-        ("first", [], (client / "godot-first.json",), ()),
-        ("second", ["--appearance", client / "other-appearance.json"], (client / "godot-second.json",), ()),
-        ("robustness", robustness, (client / "godot-robustness.json", client / "gui-saves.db"), (client / "gui-saves.db",)),
-        ("movement", ["--suite", "movement"], (client / "godot-movement.json",), ()),
+    for name, extra, outs, seeds, hook in (
+        ("first", [], (client / "godot-first.json",), (), None),
+        ("second", ["--appearance", client / "other-appearance.json"], (client / "godot-second.json",), (), None),
+        ("robustness", robustness, (client / "godot-robustness.json", _seed_path(client / "gui-saves.db")), (client / "gui-saves.db",), lambda _, __: _save_seeds((client / "gui-saves.db",))),
+        ("movement", ["--suite", "movement"], (client / "godot-movement.json",), (), None),
     ):
-        add_godot(
+        add(
             f"godot-{name}",
             lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "res://main.tscn", "--", "--dotnet", dotnet, "--report", client / f"godot-{n}.json", *ex],
-            outs,
-            seeds,
+            declared_outputs=outs,
+            seeded_inputs=seeds,
+            post_hook=hook,
+            skip_reason=godot_skip,
         )
-    add_godot("client-godot-check", lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"])
+    add_godot(
+        "client-godot-check",
+        lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"],
+        outs=(client / "gui-saves.db",),
+        seeds=(client / "gui-saves.db",),
+    )
 
     persistence = ["--suite", "persistence", "--saves", field / "field-gui.db", "--expected", field / "field-gui-expected.json"]
     for name, extra, outs, seeds in (
@@ -737,7 +744,7 @@ def build_step_plan(
     add_godot("godot-gear", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", items / "godot-gear.json", "--suite", "gear", "--scenario", game_root / "client" / "region-items-scenario.json", "--saves", items / "gear-gui.db"], (items / "godot-gear.json", items / "gear-gui.db"))
     add_godot("godot-loot", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", loot / "godot-loot.json", "--suite", "loot", "--scenario", game_root / "client" / "region-loot-scenario.json", "--saves", loot / "loot-gui.db"], (loot / "godot-loot.json", loot / "loot-gui.db"))
     add_godot("godot-drops", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", drops / "godot-drops.json", "--suite", "drops", "--scenario", game_root / "client" / "region-drops-scenario.json", "--saves", drops / "drops-gui.db"], (drops / "godot-drops.json", drops / "drops-gui.db"))
-    add_godot("godot-drops-crowd", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", drops / "godot-drops-crowd.json", "--suite", "drops-crowd", "--scenario", drops / "drops-crowd-scenario.json", "--saves", drops / "drops-crowd-gui.db"], (drops / "godot-drops-crowd.json", drops / "drops-crowd-gui.db"))
+    add_godot("godot-drops-crowd", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", drops / "godot-drops-crowd.json", "--suite", "drops-crowd", "--scenario", drops / "drops-crowd-scenario.json", "--saves", drops / "drops-crowd-gui.db"], (drops / "godot-drops-crowd.json",))
     add_godot("godot-world", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", world / "godot-world.json", "--suite", "world", "--scenario", game_root / "client" / "region-world-scenario.json", "--slot", "full", "--saves", world / "world-gui.db"], (world / "godot-world.json", world / "world-gui.db"))
     add_godot("godot-quests", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", quests / "godot-quests.json", "--suite", "quests", "--scenario", game_root / "client" / "region-quests-scenario.json", "--saves", quests / "quests-gui.db"], (quests / "godot-quests.json", quests / "quests-gui.db"))
     add_godot("godot-vitality", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", vitality / "godot-vitality.json", "--suite", "vitality", "--saves", vitality / "vitality-gui.db"], (vitality / "godot-vitality.json", vitality / "vitality-gui.db"))
@@ -1021,10 +1028,24 @@ def run_ci(
         ran_count = 0
         sdk_version = ""
 
+        def _record_blocked(spec: StepSpec, blocked: contained.Blocked) -> tuple[int, dict[str, Any]]:
+            msg = contained.describe(blocked)
+            low_mem = "free memory fell" in msg or "the Economic profile needs" in msg
+            manifest["status"] = "PAUSED" if low_mem else "BLOCKED"
+            manifest["reason"] = "LOW_MEMORY_DURING_STEP" if low_mem else msg[:300]
+            atomic_write_json(run_dir / "manifest.json", manifest)
+            failed = {"step_index": spec.index, "step_id": spec.step_id, "error": msg[:400]}
+            compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version, failed)
+            print(_format_compact_line(compact))
+            return (EXIT_PAUSED if low_mem else EXIT_BLOCKED), compact
+
         for spec in specs:
             cp_path = cp_dir / checkpoint_filename(spec)
             if cp_path.is_file():
-                rec = verify_checkpoint(cp_path, spec)
+                try:
+                    rec = verify_checkpoint(cp_path, spec)
+                except contained.Blocked as blocked:
+                    return _record_blocked(spec, blocked)
                 steps_records.append(rec)
                 cached_count += 1
                 if spec.step_id == "sdk":
@@ -1082,20 +1103,17 @@ def run_ci(
                     raise SystemExit(f"CI failed at {spec.step_id}: script error in the output")
                 if spec.post_hook is not None:
                     spec.post_hook(out, err)
+                output_digests = {}
+                for p in spec.declared_outputs:
+                    if not p.is_file():
+                        raise contained.Blocked(f"BLOCKED: declared output missing after step {spec.step_id}: {p}")
+                    output_digests[str(p)] = file_hash(p)
             except contained.Blocked as blocked:
-                _clean_declared_outputs(spec.declared_outputs)
+                _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
                 (run_dir / "active-step.json").unlink(missing_ok=True)
-                msg = contained.describe(blocked)
-                low_mem = "free memory fell" in msg or "the Economic profile needs" in msg
-                manifest["status"] = "PAUSED" if low_mem else "BLOCKED"
-                manifest["reason"] = "LOW_MEMORY_DURING_STEP" if low_mem else msg[:300]
-                atomic_write_json(run_dir / "manifest.json", manifest)
-                failed = {"step_index": spec.index, "step_id": spec.step_id, "error": msg[:400]}
-                compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version, failed)
-                print(_format_compact_line(compact))
-                return (EXIT_PAUSED if low_mem else EXIT_BLOCKED), compact
+                return _record_blocked(spec, blocked)
             except (SystemExit, Exception) as exc:
-                _clean_declared_outputs(spec.declared_outputs)
+                _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
                 (run_dir / "active-step.json").unlink(missing_ok=True)
                 manifest["status"] = "FAILED"
                 manifest["reason"] = str(exc)[:300]
@@ -1120,12 +1138,6 @@ def run_ci(
 
             if spec.step_id == "sdk":
                 sdk_version = contained.text(out).strip()
-
-            output_digests = {}
-            for p in spec.declared_outputs:
-                if not p.is_file():
-                    raise contained.Blocked(f"BLOCKED: declared output missing after step {spec.step_id}: {p}")
-                output_digests[str(p)] = file_hash(p)
 
             rec = {
                 "step_index": spec.index,

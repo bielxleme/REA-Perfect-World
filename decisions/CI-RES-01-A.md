@@ -20,8 +20,9 @@
 
 ## Evidências direcionadas
 
-- `python -I -B game/tools/test_ci_resume.py`: **7/7 testes PASS** (`1,778 s`), cobrindo recusa de `state_dir` no repositório, retomada após falha com limpeza de `.db-wal`, preservação/restauração de bancos SQLite pré-populados (`.seed`), invalidação `fail-closed` por mudança de código/artefato, pausa por memória baixa pré e durante etapa (`exit 76`), pausa cooperativa + lock de concorrência e integridade do plano de 122 etapas.
-- Fluxo isolado `client` (`client-end-to-end`, `godot-first`, `godot-second`, `godot-robustness`, `godot-movement`, `client-godot-check`): **6/6 PASS** (`64,5 s`) após correção de isolamento de `gui-saves.db`, `field-gui.db` e `terrain-gui.db` via `seeded_inputs`/`.seed` (sessão `20261222T235837Z-b8c1a64d` havia falhado na etapa 91 porque `_clean_declared_outputs` apagava `gui-saves.db` pré-populado por `client-end-to-end`).
+- `python -I -B game/tools/test_ci_resume.py`: **8/8 testes PASS** (`2,879 s`), cobrindo recusa de `state_dir` no repositório, retomada após falha com limpeza de `.db-wal`, preservação/restauração de bancos SQLite pré-populados (`.seed`, inclusive entre `godot-robustness` e `client-godot-check`), atualização atômica de `status = BLOCKED` em falha de verificação/ausência de saída declarada após falha anterior, invalidação `fail-closed`, pausa por memória baixa (`exit 76`), pausa cooperativa + lock e auditoria do plano de 122 etapas (`godot-drops-crowd` declarando apenas `godot-drops-crowd.json`).
+- Fluxo isolado `client` (`client-end-to-end`, `godot-first`, `godot-second`, `godot-robustness`, `godot-movement`, `client-godot-check`): **6/6 PASS** (`64,5 s`).
+- Fluxo isolado `drops` (`drops-end-to-end`, `godot-drops`, `godot-drops-crowd`): **3/3 PASS** (`283,2 s`).
 - Smoke check `game/tools/ci.ps1 status` e `reset`: **PASS** (`exit 0`).
 - CI reproduzível completa (122 etapas): **PENDING** (reservada para execução manual pelo proprietário; como o código da CI mudou, executar `.\game\tools\ci.ps1 reset` antes de `start -Reproducible`).
 
