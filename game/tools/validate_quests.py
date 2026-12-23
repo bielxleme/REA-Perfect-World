@@ -18,6 +18,7 @@ class Questing(Looting):
         lore = scenario["lore"]
         self.reach = lore["range"]
         self.npcs = {n["id"]: dict(n, z=contracts.support(self.terrain, self.physics, n["x"], n["y"])) for n in lore["npcs"]}
+        self.npc_blocks = [(n["x"], n["y"]) for n in self.npcs.values()]
         self.dialogues = {d["id"]: d for d in lore["dialogues"]}
         self.quests = {q["id"]: q for q in lore["quests"]}
         self.sequence = [q["id"] for q in lore["quests"]]

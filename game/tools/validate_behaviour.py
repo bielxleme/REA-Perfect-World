@@ -69,6 +69,7 @@ class Autonomy:
             minds = {name: self.fresh(name, IDLE + STAGGER * i) if self.config[name] else None for i, name in enumerate(self.ids)}
         self.minds = {name: None if mind is None else dict(mind) for name, mind in minds.items()}
         self.events, self.edges, self.deaths, self.hits = [], {}, {}, {}
+        self.npc_blocks = []
 
     def fresh(self, name, until):
         body = self.bodies[name]
@@ -301,7 +302,7 @@ class Autonomy:
 
     def taken(self, others, x, y):
         r = self.physics["radius"]
-        return any(abs(ox - x) < 2 * r and abs(oy - y) < 2 * r for ox, oy in others)
+        return any(abs(ox - x) < 2 * r and abs(oy - y) < 2 * r for ox, oy in others) or any(abs(nx - x) < 2 * r and abs(ny - y) < 2 * r for nx, ny in self.npc_blocks)
 
     def straight(self, others, start, end):
         dx, dy = end[0] - start[0], end[1] - start[1]

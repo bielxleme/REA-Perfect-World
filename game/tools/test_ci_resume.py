@@ -216,7 +216,7 @@ class CiResumeTests(unittest.TestCase):
     def test_full_plan_preserves_121_steps_and_adds_122nd(self) -> None:
         tools = {"python": "python.exe", "dotnet": "dotnet.exe", "godot": "godot.exe", "pydeps": None}
         specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
-        self.assertEqual(len(specs), 122)
+        self.assertEqual(len(specs), 123)
         by_id = {s.step_id: s for s in specs}
         self.assertIn("ci-resume-tests", by_id)
         self.assertEqual(specs[0].step_id, "sdk")
@@ -240,9 +240,10 @@ class CiResumeTests(unittest.TestCase):
         self.assertEqual(godot_world.seeded_inputs, (world_db,))
         self.assertEqual(godot_world.seed_sources, ((world_db, ci_resume._seed_path(world_db)),))
         self.assertIn(world_db, godot_world.declared_outputs)
-        # Quests e vitality não produzem bancos GUI pré-populados: seus jobs
+        # Quests, vitality e journey não produzem bancos GUI pré-populados: seus jobs
         # Godot continuam donos das próprias saídas, sem seed de entrada.
-        for step_id in ("godot-quests", "godot-vitality"):
+        for step_id in ("godot-quests", "godot-vitality", "godot-journey"):
+            self.assertIn(step_id, by_id)
             self.assertEqual(by_id[step_id].seeded_inputs, ())
             self.assertEqual(by_id[step_id].seed_sources, ())
         drops_crowd_outs = [p.name for p in by_id["godot-drops-crowd"].declared_outputs]

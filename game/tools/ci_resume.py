@@ -792,7 +792,9 @@ def build_step_plan(
         ((world_gui, world_gui_seed),),
     )
     add_godot("godot-quests", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", quests / "godot-quests.json", "--suite", "quests", "--scenario", game_root / "client" / "region-quests-scenario.json", "--saves", quests / "quests-gui.db"], (quests / "godot-quests.json", quests / "quests-gui.db"))
-    add_godot("godot-vitality", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", vitality / "godot-vitality.json", "--suite", "vitality", "--saves", vitality / "vitality-gui.db"], (vitality / "godot-vitality.json", vitality / "vitality-gui.db"))
+    add_godot("godot-vitality", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", vitality / "godot-vitality.json", "--suite", "vitality", "--scenario", game_root / "client" / "region-vitality-scenario.json", "--saves", vitality / "vitality-gui.db"], (vitality / "godot-vitality.json", vitality / "vitality-gui.db"))
+    journey = artifacts_dir / "journey"
+    add_godot("godot-journey", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", journey / "godot-journey.json", "--suite", "journey", "--scenario", game_root / "client" / "region-journey-scenario.json", "--saves", journey / "journey-gui.db"], (journey / "godot-journey.json", journey / "journey-gui.db"))
 
     if engine:
         validation_results.extend([
@@ -806,6 +808,7 @@ def build_step_plan(
             world / "world-gui.db",
             quests / "quests-gui.db",
             vitality / "vitality-gui.db",
+            journey / "journey-gui.db",
         ])
 
     add("independent-validation", lambda: [python, "-I", "-B", "tools/validate_contracts.py", *validation_results])
