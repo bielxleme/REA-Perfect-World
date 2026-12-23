@@ -699,6 +699,14 @@
       "reviewedOn": "2026-12-22",
       "result": "Owner reported full manual reproducible CI PASS on 94439326dcdaa6f71615f535442b44201f61633b across 121 steps (Core 565/565, Persistence 146/146, SimLab 53/53, independent validation 1809/1809, independent SimLab 644/644, Godot Vitality 71 checks and 0 divergences, reproducible build 0 warnings/0 errors, 1794.7 s cumulative step time, 3292 MiB minimum free RAM, 398.9 MiB peak job memory, 0 leftover processes, 0 vulnerable packages) and authorized documentary closure of LOTE-050-A, R1 and R2 with general human acceptance (no individual NV01-NV10 outcomes inferred), preserving failure/fix history, checkpoints, executor switches, orphan process cleanup, EXPERIMENTAL parameters and open caveats. Also records conceptual gameplay decisions GD9-GD29 as APPROVED / NOT_IMPLEMENTED (offline-first, no pay-to-win, no absence penalties, independent main progression, values/formulas PENDING, six attention points reported without unilateral resolution) plus PROPOSED next technical priority for resumable manual CI and PROPOSED multi-AI quota-economy recommendations. Documentation only; local annotated tag v0.1.75-lot050a updated after confirming remote absence; no push and 050-B not started.",
       "auditPath": "decisions/LOT-050-A-CLOSURE-DECISIONS.md"
+    },
+    {
+      "id": "SRC-092",
+      "kind": "ci-res-01-a-independent-review-and-directed-correction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-23",
+      "result": "Owner requested an independent review of CI-RES-01-A at 8b7e92b after session 20261223T113908Z-38fc5ff2 stopped at 90 checkpoints because gui-saves.db.seed was absent while status remained RUNNING and done=0. The review proved a seed-ownership conflict in godot-robustness and an uncaught pre-step restoration path. Baseline and post-robustness seeds are now distinct immutable snapshots; preparation/resume, interruption and checkpoint-write failures persist terminal state and status counts real checkpoints. Eleven targeted ci_resume tests passed; full CI remains pending without reset, tag change or push.",
+      "auditPath": "decisions/CI-RES-01-A.md"
     }
   ],
   "provenance": {

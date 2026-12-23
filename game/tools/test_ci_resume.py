@@ -138,8 +138,10 @@ class CiResumeTests(unittest.TestCase):
         # Mudanca no hash de codigo bloqueia retomada
         with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="hash-B"), \
              mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="deps-1"):
-            with self.assertRaisesRegex(contained.Blocked, "source_tree_hash"):
-                ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            code_mismatch, summary_mismatch = ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            self.assertEqual(code_mismatch, ci_resume.EXIT_BLOCKED)
+            self.assertEqual(summary_mismatch["status"], "BLOCKED")
+            self.assertIn("source_tree_hash", summary_mismatch["reason"])
 
         # Adulteracao de artefato de checkpoint anterior bloqueia retomada e atualiza status para BLOCKED
         (self.state_art / "s1" / "data.json").write_text('{"tampered":1}', encoding="utf-8")
@@ -221,8 +223,127 @@ class CiResumeTests(unittest.TestCase):
         self.assertEqual([s.step_id for s in specs[-2:]], ["clean-restore", "clean-build"])
         for step_id in ("godot-robustness", "client-godot-check", "godot-field-persistence", "godot-terrain-persistence"):
             self.assertTrue(by_id[step_id].seeded_inputs, f"{step_id} must preserve pre-seeded db")
+        client_db = self.tmp / "art" / "client" / "gui-saves.db"
+        robustness = by_id["godot-robustness"]
+        client_check = by_id["client-godot-check"]
+        self.assertIn(ci_resume._seed_path(client_db), by_id["client-end-to-end"].declared_outputs)
+        self.assertNotIn(ci_resume._seed_path(client_db), robustness.declared_outputs)
+        self.assertIn(self.tmp / "art" / "client" / "gui-saves.robustness.db.seed", robustness.declared_outputs)
+        self.assertEqual(
+            client_check.seed_sources,
+            ((client_db, self.tmp / "art" / "client" / "gui-saves.robustness.db.seed"),),
+        )
         drops_crowd_outs = [p.name for p in by_id["godot-drops-crowd"].declared_outputs]
         self.assertEqual(drops_crowd_outs, ["godot-drops-crowd.json"])
+
+    def test_missing_seed_before_step_persists_blocked_status(self) -> None:
+        def builder(tools, art, rep, repro):
+            db = art / "client" / "gui-saves.db"
+            return [
+                ci_resume.StepSpec(
+                    1,
+                    "needs-seed",
+                    lambda: ["must-not-run"],
+                    declared_outputs=(art / "client" / "report.json",),
+                    seeded_inputs=(db,),
+                )
+            ]
+
+        def runner(args, cwd):
+            self.fail("runner must not execute without its required seed")
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0):
+            code, summary = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+        self.assertEqual(code, ci_resume.EXIT_BLOCKED)
+        self.assertEqual(summary["status"], "BLOCKED")
+        self.assertEqual(summary["done"], 0)
+        self.assertEqual(ci_resume.query_status(self.tmp)["status"], "BLOCKED")
+
+    def test_interrupt_and_checkpoint_write_failure_persist_terminal_state(self) -> None:
+        def builder(tools, art, rep, repro):
+            output = art / "result.json"
+            self.terminal_output = output
+            return [ci_resume.StepSpec(1, "s1", lambda: ["s1"], declared_outputs=(output,))]
+
+        def interrupted(args, cwd):
+            raise KeyboardInterrupt
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0):
+            code, summary = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=interrupted, plan_builder=builder)
+        self.assertEqual((code, summary["status"], summary["reason"]), (ci_resume.EXIT_PAUSED, "PAUSED", "COORDINATOR_INTERRUPTED"))
+
+        # Start a separate run: its command succeeds, but atomic checkpoint
+        # persistence fails after execution and must not leave RUNNING.
+        second = Path(tempfile.mkdtemp(prefix="rea-ci-checkpoint-write-test-"))
+        self.addCleanup(lambda: __import__("shutil").rmtree(second, ignore_errors=True))
+
+        def runner(args, cwd):
+            self.terminal_output.parent.mkdir(parents=True, exist_ok=True)
+            self.terminal_output.write_text("ok", encoding="utf-8")
+            return 0, b"ok", b"", {"seconds": 0.1}
+
+        original_write = ci_resume.atomic_write_json
+
+        def fail_checkpoint(destination, value):
+            if destination.name == "001-s1.json":
+                raise OSError("simulated checkpoint disk error")
+            return original_write(destination, value)
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0), \
+             mock.patch.object(ci_resume, "atomic_write_json", side_effect=fail_checkpoint):
+            code2, summary2 = ci_resume.run_ci(mode="start", state_dir=second, step_runner=runner, plan_builder=builder)
+        self.assertEqual((code2, summary2["status"]), (ci_resume.EXIT_FAIL, "FAILED"))
+
+    def test_versioned_seed_snapshots_survive_later_resume(self) -> None:
+        fail_tail = [True]
+        executed: list[str] = []
+
+        def builder(tools, art, rep, repro):
+            db = art / "client" / "gui-saves.db"
+            base = ci_resume._seed_path(db)
+            robust = art / "client" / "gui-saves.robustness.db.seed"
+            self.snapshot_db = db
+            return [
+                ci_resume.StepSpec(1, "producer", lambda: ["producer"], declared_outputs=(base,), post_hook=lambda _, __: ci_resume._save_seed(db, base)),
+                ci_resume.StepSpec(2, "robust", lambda: ["robust"], declared_outputs=(robust,), seeded_inputs=(db,), post_hook=lambda _, __: ci_resume._save_seed(db, robust)),
+                ci_resume.StepSpec(3, "consumer", lambda: ["consumer"], declared_outputs=(art / "consumer.json",), seeded_inputs=(db,), seed_sources=((db, robust),)),
+                ci_resume.StepSpec(4, "tail", lambda: ["tail"], declared_outputs=(art / "tail.json",)),
+            ]
+
+        def runner(args, cwd):
+            step = args[0]
+            executed.append(step)
+            if step == "producer":
+                self.snapshot_db.parent.mkdir(parents=True, exist_ok=True)
+                self.snapshot_db.write_bytes(b"BASE")
+            elif step == "robust":
+                self.assertEqual(self.snapshot_db.read_bytes(), b"BASE")
+                self.snapshot_db.write_bytes(b"ROBUST")
+            elif step == "consumer":
+                self.assertEqual(self.snapshot_db.read_bytes(), b"ROBUST")
+                (self.snapshot_db.parent.parent / "consumer.json").write_text("ok", encoding="utf-8")
+            elif step == "tail":
+                if fail_tail[0]:
+                    return 1, b"", b"tail fail", {"seconds": 0.1}
+                (self.snapshot_db.parent.parent / "tail.json").write_text("ok", encoding="utf-8")
+            return 0, b"ok", b"", {"seconds": 0.1}
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0):
+            first, _ = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+            self.assertEqual(first, ci_resume.EXIT_FAIL)
+            fail_tail[0] = False
+            second, summary = ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=builder)
+        self.assertEqual(second, ci_resume.EXIT_PASS)
+        self.assertEqual(executed, ["producer", "robust", "consumer", "tail", "tail"])
+        self.assertEqual(summary["done"], 4)
 
     def test_missing_declared_output_updates_status_after_previous_failure(self) -> None:
         fail_s2 = [True]

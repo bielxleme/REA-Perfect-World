@@ -1,9 +1,9 @@
 # Estado documental — REA Perfect World
 
 **Versão formal:** 0.1.75-lot050a (consolidada localmente; publicação manual pendente)
-**Incremento local posterior:** `CI-RES-01-A` (`IMPLEMENTED / TARGETED_TESTS_PASSED / FULL_CI_PENDING`, sobre `v0.1.75-lot050a` sem alterar a tag; entrega B planejada). [Decisão e roteiro](decisions/CI-RES-01-A.md).
+**Incremento local posterior:** `CI-RES-01-A` (`IMPLEMENTED / TARGETED_TESTS_PASSED / FULL_CI_PENDING`, sobre `v0.1.75-lot050a` sem alterar a tag; revisão independente `SRC-092` corrigiu propriedade de seeds e persistência de encerramento, com 11/11 autotestes). A sessão `20261223T113908Z-38fc5ff2` foi preservada como `BLOCKED`, `90/122`; entrega B permanece planejada. [Decisão e roteiro](decisions/CI-RES-01-A.md).
 **Publicação:** não realizada para este lote.
-**Atualizado em:** 22/12/2026
+**Atualizado em:** 23/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
 ### Cabeçalho histórico (LOTE-020)

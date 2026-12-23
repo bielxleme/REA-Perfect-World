@@ -352,6 +352,10 @@ class StepSpec:
     expected: int = 0
     declared_outputs: tuple[Path, ...] = ()
     seeded_inputs: tuple[Path, ...] = ()
+    # A seed normally lives beside its input as `<input>.seed`.  A later
+    # stage may instead consume a named, immutable snapshot produced by an
+    # earlier stage; `seed_sources` maps input -> snapshot in that case.
+    seed_sources: tuple[tuple[Path, Path], ...] = ()
     post_hook: Callable[[bytes, bytes], None] | None = None
     skip_reason: str | None = None
 
@@ -362,13 +366,20 @@ def _seed_path(path: Path) -> Path:
 
 def _save_seeds(paths: tuple[Path, ...]) -> None:
     for path in paths:
-        if path.is_file():
-            shutil.copyfile(path, _seed_path(path))
+        _save_seed(path, _seed_path(path))
 
 
-def _restore_seeds(paths: tuple[Path, ...]) -> None:
+def _save_seed(source: Path, destination: Path) -> None:
+    if not source.is_file():
+        raise contained.Blocked(f"BLOCKED: cannot create seed from missing input: {source}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+
+
+def _restore_seeds(paths: tuple[Path, ...], seed_sources: tuple[tuple[Path, Path], ...] = ()) -> None:
+    sources = {input_path.resolve(strict=False): seed for input_path, seed in seed_sources}
     for path in paths:
-        seed = _seed_path(path)
+        seed = sources.get(path.resolve(strict=False), _seed_path(path))
         if not seed.is_file():
             raise contained.Blocked(f"BLOCKED: missing seed file for step input: {seed}")
         for suffix in ("-wal", "-shm", "-journal"):
@@ -483,6 +494,7 @@ def build_step_plan(
         expected: int = 0,
         declared_outputs: tuple[Path, ...] = (),
         seeded_inputs: tuple[Path, ...] = (),
+        seed_sources: tuple[tuple[Path, Path], ...] = (),
         post_hook: Callable[[bytes, bytes], None] | None = None,
         skip_reason: str | None = None,
     ) -> None:
@@ -497,6 +509,7 @@ def build_step_plan(
                 expected=expected,
                 declared_outputs=declared_outputs,
                 seeded_inputs=seeded_inputs,
+                seed_sources=seed_sources,
                 post_hook=post_hook,
                 skip_reason=skip_reason,
             )
@@ -602,10 +615,12 @@ def build_step_plan(
     validation_results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db", saves / "converted.db"]
 
     client = artifacts_dir / "client"
+    gui_seed = _seed_path(client / "gui-saves.db")
+    gui_robustness_seed = client / "gui-saves.robustness.db.seed"
     add(
         "client-end-to-end",
         lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client],
-        declared_outputs=(client / "client-result.json", client / "gui-recover-expected.json", _seed_path(client / "gui-saves.db")),
+        declared_outputs=(client / "client-result.json", client / "gui-recover-expected.json", gui_seed),
         post_hook=lambda _, __: _save_seeds((client / "gui-saves.db",)),
     )
     validation_results.append(client / "client-result.json")
@@ -670,14 +685,30 @@ def build_step_plan(
 
     godot_skip = None if engine else "REA_GODOT is not set"
 
-    def add_godot(step_id: str, args_fn: Callable[[], list[Any]], outs: tuple[Path, ...] = (), seeds: tuple[Path, ...] = ()) -> None:
-        add(step_id, args_fn, declared_outputs=outs, seeded_inputs=seeds, skip_reason=godot_skip)
+    def add_godot(
+        step_id: str,
+        args_fn: Callable[[], list[Any]],
+        outs: tuple[Path, ...] = (),
+        seeds: tuple[Path, ...] = (),
+        seed_sources: tuple[tuple[Path, Path], ...] = (),
+    ) -> None:
+        add(
+            step_id,
+            args_fn,
+            declared_outputs=outs,
+            seeded_inputs=seeds,
+            seed_sources=seed_sources,
+            skip_reason=godot_skip,
+        )
 
     robustness = ["--suite", "robustness", "--saves", client / "gui-saves.db", "--expected", client / "gui-recover-expected.json"]
     for name, extra, outs, seeds, hook in (
         ("first", [], (client / "godot-first.json",), (), None),
         ("second", ["--appearance", client / "other-appearance.json"], (client / "godot-second.json",), (), None),
-        ("robustness", robustness, (client / "godot-robustness.json", _seed_path(client / "gui-saves.db")), (client / "gui-saves.db",), lambda _, __: _save_seeds((client / "gui-saves.db",))),
+        # The robustness run consumes the baseline and produces a distinct
+        # immutable snapshot for the final checker.  Reusing gui_seed here
+        # would invalidate client-end-to-end's checkpoint on every resume.
+        ("robustness", robustness, (client / "godot-robustness.json", gui_robustness_seed), (client / "gui-saves.db",), lambda _, __: _save_seed(client / "gui-saves.db", gui_robustness_seed)),
         ("movement", ["--suite", "movement"], (client / "godot-movement.json",), (), None),
     ):
         add(
@@ -693,6 +724,7 @@ def build_step_plan(
         lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"],
         outs=(client / "gui-saves.db",),
         seeds=(client / "gui-saves.db",),
+        seed_sources=((client / "gui-saves.db", gui_robustness_seed),),
     )
 
     persistence = ["--suite", "persistence", "--saves", field / "field-gui.db", "--expected", field / "field-gui-expected.json"]
@@ -807,7 +839,10 @@ def checkpoint_filename(spec: StepSpec) -> str:
 
 
 def verify_checkpoint(cp_path: Path, spec: StepSpec) -> dict[str, Any]:
-    data = read_json(cp_path)
+    try:
+        data = read_json(cp_path)
+    except Exception as error:
+        raise contained.Blocked(f"BLOCKED: unreadable checkpoint for step {spec.index} ({spec.step_id}): {cp_path}") from error
     if data.get("step_index") != spec.index or data.get("step_id") != spec.step_id:
         raise contained.Blocked(f"BLOCKED: checkpoint mismatch at {cp_path.name}")
     if data.get("skipped"):
@@ -922,7 +957,10 @@ def _cleanup_active_step(run_dir: Path, specs_by_index: dict[int, StepSpec]) -> 
     active_path = run_dir / "active-step.json"
     if not active_path.is_file():
         return
-    active = read_json(active_path)
+    try:
+        active = read_json(active_path)
+    except Exception as error:
+        raise contained.Blocked(f"BLOCKED: unreadable active-step marker: {active_path}") from error
     idx = active.get("step_index")
     if idx in specs_by_index:
         _clean_declared_outputs(specs_by_index[idx].declared_outputs)
@@ -1002,21 +1040,31 @@ def run_ci(
                 return EXIT_PASS, compact
             reproducible = bool(manifest["reproducible"])
             env_fp = compute_env_fingerprint(reproducible, godot_enabled)
-            _validate_manifest_for_resume(
-                manifest,
-                source_hash=source_hash,
-                env_fp=env_fp,
-                tools_fp=tools_fp,
-                deps_fp=deps_fp,
-                reproducible=reproducible,
-            )
             artifacts_dir = run_dir / "artifacts"
             repro_dir = run_dir / "repro-copy"
             cp_dir = run_dir / "checkpoints"
             logs_dir = run_dir / "logs"
-            specs = builder(tools, artifacts_dir, repro_dir, reproducible)
-            specs_by_index = {s.index: s for s in specs}
-            _cleanup_active_step(run_dir, specs_by_index)
+            try:
+                _validate_manifest_for_resume(
+                    manifest,
+                    source_hash=source_hash,
+                    env_fp=env_fp,
+                    tools_fp=tools_fp,
+                    deps_fp=deps_fp,
+                    reproducible=reproducible,
+                )
+                specs = builder(tools, artifacts_dir, repro_dir, reproducible)
+                _cleanup_active_step(run_dir, {s.index: s for s in specs})
+            except contained.Blocked as blocked:
+                msg = contained.describe(blocked)
+                manifest["status"] = "BLOCKED"
+                manifest["reason"] = msg[:300]
+                atomic_write_json(run_dir / "manifest.json", manifest)
+                records = _checkpoint_records(run_dir)
+                failed = {"step_index": None, "step_id": "resume", "error": msg[:400]}
+                compact = _write_reports(run_dir, manifest, records, len(records), 0, failed_step=failed)
+                print(_format_compact_line(compact))
+                return EXIT_BLOCKED, compact
             manifest["status"] = "RUNNING"
             manifest["reason"] = ""
             atomic_write_json(run_dir / "manifest.json", manifest)
@@ -1027,6 +1075,46 @@ def run_ci(
         cached_count = 0
         ran_count = 0
         sdk_version = ""
+
+        def _record_failure(
+            spec: StepSpec,
+            error: BaseException,
+            *,
+            out_log: Path | None = None,
+            err_log: Path | None = None,
+        ) -> tuple[int, dict[str, Any]]:
+            manifest["status"] = "FAILED"
+            manifest["reason"] = str(error)[:300]
+            atomic_write_json(run_dir / "manifest.json", manifest)
+            tail = ""
+            if (err_log and err_log.is_file()) or (out_log and out_log.is_file()):
+                raw = (err_log.read_bytes() if err_log and err_log.is_file() else b"") + (out_log.read_bytes() if out_log and out_log.is_file() else b"")
+                tail = "\n".join(contained.text(raw).strip().splitlines()[-20:])
+            failed = {
+                "step_index": spec.index,
+                "step_id": spec.step_id,
+                "error": str(error)[:400],
+            }
+            if out_log:
+                failed["out_log"] = str(out_log)
+            if err_log:
+                failed["err_log"] = str(err_log)
+            compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version, failed)
+            print(_format_compact_line(compact))
+            if tail:
+                print(tail)
+            return EXIT_FAIL, compact
+
+        def _record_interrupted(spec: StepSpec) -> tuple[int, dict[str, Any]]:
+            # Leave active-step.json in place so resume removes any partial
+            # outputs and restores the required seed before retrying.
+            manifest["status"] = "PAUSED"
+            manifest["reason"] = "COORDINATOR_INTERRUPTED"
+            atomic_write_json(run_dir / "manifest.json", manifest)
+            failed = {"step_index": spec.index, "step_id": spec.step_id, "error": "KeyboardInterrupt"}
+            compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version, failed)
+            print(_format_compact_line(compact))
+            return EXIT_PAUSED, compact
 
         def _record_blocked(spec: StepSpec, blocked: contained.Blocked) -> tuple[int, dict[str, Any]]:
             msg = contained.describe(blocked)
@@ -1081,13 +1169,23 @@ def run_ci(
                 print(_format_compact_line(compact))
                 return EXIT_PAUSED, compact
 
-            _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
-            if spec.seeded_inputs:
-                _restore_seeds(spec.seeded_inputs)
-            atomic_write_json(
-                run_dir / "active-step.json",
-                {"step_index": spec.index, "step_id": spec.step_id, "started_at": utc_now()},
-            )
+            # Preparation is part of the step transaction.  In particular, a
+            # missing seed must persist BLOCKED rather than escape and leave a
+            # stale RUNNING manifest.
+            try:
+                _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
+                if spec.seeded_inputs:
+                    _restore_seeds(spec.seeded_inputs, spec.seed_sources)
+                atomic_write_json(
+                    run_dir / "active-step.json",
+                    {"step_index": spec.index, "step_id": spec.step_id, "started_at": utc_now()},
+                )
+            except contained.Blocked as blocked:
+                (run_dir / "active-step.json").unlink(missing_ok=True)
+                return _record_blocked(spec, blocked)
+            except Exception as exc:
+                (run_dir / "active-step.json").unlink(missing_ok=True)
+                return _record_failure(spec, exc)
 
             out_log = logs_dir / f"{spec.index:03d}-{re.sub(r'[^A-Za-z0-9._-]+', '_', spec.step_id)}.out"
             err_log = logs_dir / f"{spec.index:03d}-{re.sub(r'[^A-Za-z0-9._-]+', '_', spec.step_id)}.err"
@@ -1112,29 +1210,12 @@ def run_ci(
                 _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
                 (run_dir / "active-step.json").unlink(missing_ok=True)
                 return _record_blocked(spec, blocked)
+            except KeyboardInterrupt:
+                return _record_interrupted(spec)
             except (SystemExit, Exception) as exc:
                 _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
                 (run_dir / "active-step.json").unlink(missing_ok=True)
-                manifest["status"] = "FAILED"
-                manifest["reason"] = str(exc)[:300]
-                atomic_write_json(run_dir / "manifest.json", manifest)
-                tail = ""
-                if err_log.is_file() or out_log.is_file():
-                    raw = (err_log.read_bytes() if err_log.is_file() else b"") + (out_log.read_bytes() if out_log.is_file() else b"")
-                    lines = contained.text(raw).strip().splitlines()[-20:]
-                    tail = "\n".join(lines)
-                failed = {
-                    "step_index": spec.index,
-                    "step_id": spec.step_id,
-                    "error": str(exc)[:400],
-                    "out_log": str(out_log),
-                    "err_log": str(err_log),
-                }
-                compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version, failed)
-                print(_format_compact_line(compact))
-                if tail:
-                    print(tail)
-                return EXIT_FAIL, compact
+                return _record_failure(spec, exc, out_log=out_log, err_log=err_log)
 
             if spec.step_id == "sdk":
                 sdk_version = contained.text(out).strip()
@@ -1149,8 +1230,13 @@ def run_ci(
                 "stderr_log": str(err_log),
                 "completed_at": utc_now(),
             }
-            atomic_write_json(cp_path, rec)
-            (run_dir / "active-step.json").unlink(missing_ok=True)
+            try:
+                atomic_write_json(cp_path, rec)
+                (run_dir / "active-step.json").unlink(missing_ok=True)
+            except Exception as exc:
+                _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
+                (run_dir / "active-step.json").unlink(missing_ok=True)
+                return _record_failure(spec, exc, out_log=out_log, err_log=err_log)
             steps_records.append(rec)
             ran_count += 1
 
@@ -1191,6 +1277,33 @@ def request_pause(state_dir: Path | None = None, *, immediate: bool = False) -> 
     return {"run_id": ptr["run_id"], **payload}
 
 
+def _checkpoint_records(run_dir: Path) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    checkpoints = run_dir / "checkpoints"
+    if not checkpoints.is_dir():
+        return records
+    for path in sorted(checkpoints.glob("*.json")):
+        try:
+            record = read_json(path)
+        except Exception:
+            continue
+        if isinstance(record, dict):
+            records.append(record)
+    return records
+
+
+def _coordinator_is_live(state_dir: Path) -> bool:
+    """A held StateLock is the only authoritative signal of a live coordinator."""
+    lock = StateLock(state_dir)
+    try:
+        lock.acquire()
+    except contained.Blocked:
+        return True
+    else:
+        lock.release()
+        return False
+
+
 def query_status(state_dir: Path | None = None) -> dict[str, Any]:
     resolved_state = ensure_outside_repo(state_dir or default_state_dir())
     current_ptr = resolved_state / "current-run.json"
@@ -1198,21 +1311,45 @@ def query_status(state_dir: Path | None = None) -> dict[str, Any]:
         return {"status": "IDLE", "state_dir": str(resolved_state)}
     ptr = read_json(current_ptr)
     run_dir = resolved_state / "runs" / ptr["run_id"]
-    summary_path = run_dir / "summary.compact.json"
-    if summary_path.is_file():
-        data = read_json(summary_path)
-        data["state_dir"] = str(resolved_state)
-        return data
     manifest_path = run_dir / "manifest.json"
     if manifest_path.is_file():
         m = read_json(manifest_path)
-        return {
+        # A process crash cannot execute its exception path.  Once its kernel
+        # lock is gone, persist a resumable blocked state instead of reporting
+        # a phantom RUNNING coordinator.
+        if m.get("status") in ("RUNNING", "WAITING_MEMORY") and not _coordinator_is_live(resolved_state):
+            m["status"] = "BLOCKED"
+            m["reason"] = "COORDINATOR_NOT_RUNNING; use resume to recover the interrupted step"
+            atomic_write_json(manifest_path, m)
+        records = _checkpoint_records(run_dir)
+        summary_path = run_dir / "summary.compact.json"
+        if summary_path.is_file():
+            try:
+                data = read_json(summary_path)
+            except Exception:
+                data = {}
+        else:
+            data = {}
+        data.update({
             "run_id": m["run_id"],
             "status": m["status"],
-            "done": 0,
+            "reason": m.get("reason", ""),
+            "profile": m["profile"],
+            "reproducible": m["reproducible"],
+            "git_head": m["git_head"],
+            "done": len(records),
             "total": m["total_steps"],
+            "cached": data.get("cached", 0),
+            "ran": data.get("ran", 0),
+            "elapsed_s": data.get("elapsed_s", 0.0),
+            "cpu_s": data.get("cpu_s", 0.0),
+            "min_free_mib": data.get("min_free_mib"),
+            "max_job_mib": data.get("max_job_mib"),
+            "max_sup_mib": data.get("max_sup_mib"),
+            "leftovers": data.get("leftovers", 0),
             "state_dir": str(resolved_state),
-        }
+        })
+        return data
     return {"status": "IDLE", "state_dir": str(resolved_state)}
 
 

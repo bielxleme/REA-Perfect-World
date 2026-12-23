@@ -4,6 +4,15 @@
 **Base:** `v0.1.75-lot050a` (`24262abadc5662fa3b378306edca434f1382e7a1`), **tag publicada preservada sem alteração** e **sem push**.
 **Fonte:** autorização do proprietário para entrega `CI-RES-01-A` (`SRC-089`, 22/12/2026).
 
+## Correção independente pós-incidente (23/12/2026)
+
+**Fonte:** revisão solicitada pelo proprietário (`SRC-092`). **Estado:** `IMPLEMENTED / TARGETED_TESTS_PASSED / FULL_CI_PENDING`.
+
+- A sessão preservada `20261223T113908Z-38fc5ff2` alcançou os checkpoints `001`–`090`, mas a etapa `godot-robustness` removia `gui-saves.db.seed` por ele próprio constar simultaneamente como saída e seed de entrada. A restauração subsequente ocorria fora do tratamento de falha, deixando o manifesto incorretamente em `RUNNING` e a consulta sem resumo em `done=0`.
+- O seed-base de `client-end-to-end` permanece `gui-saves.db.seed`; `godot-robustness` agora restaura apenas esse seed e produz o snapshot distinto, com digest próprio, `gui-saves.robustness.db.seed`. `client-godot-check` consome somente o snapshot pós-robustez. Assim, cada checkpoint é dono de uma saída imutável e uma retomada posterior não invalida o produtor anterior.
+- Falhas de preparação (limpeza/restauração), validação de retomada, checkpoint ilegível e marcador ativo ilegível agora persistem `BLOCKED`/relatório. `status` conta checkpoints reais e, sem `StateLock` ativo, converte um coordenador interrompido de `RUNNING`/`WAITING_MEMORY` para `BLOCKED` recuperável.
+- A sessão foi preservada, sem `reset`, como `BLOCKED`, `done=90/122`, razão `COORDINATOR_NOT_RUNNING`; tag e remoto permanecem inalterados. Não é autorização para retomar com insumos alterados: o `fail-closed` continua aplicável.
+
 ## Decisões implementadas
 
 1. **Estado externo ao repositório (`AGENTS.md` `P1`):** checkpoints, manifesto, artefatos intermediários, logs completos e cópia `repro-copy` residem em `%LOCALAPPDATA%\Rea\ci-state` (ou `$env:REA_CI_STATE`), recusando execução (`BLOCKED`) se apontado para dentro do repositório.
@@ -20,7 +29,7 @@
 
 ## Evidências direcionadas
 
-- `python -I -B game/tools/test_ci_resume.py`: **8/8 testes PASS** (`2,879 s`), cobrindo recusa de `state_dir` no repositório, retomada após falha com limpeza de `.db-wal`, preservação/restauração de bancos SQLite pré-populados (`.seed`, inclusive entre `godot-robustness` e `client-godot-check`), atualização atômica de `status = BLOCKED` em falha de verificação/ausência de saída declarada após falha anterior, invalidação `fail-closed`, pausa por memória baixa (`exit 76`), pausa cooperativa + lock e auditoria do plano de 122 etapas (`godot-drops-crowd` declarando apenas `godot-drops-crowd.json`).
+- `python -I -B game/tools/test_ci_resume.py`: **11/11 testes PASS** (`18,027 s` na revisão), cobrindo recusa de `state_dir` no repositório, retomada após falha com limpeza de `.db-wal`, preservação/restauração de bancos SQLite pré-populados, snapshots versionados entre `godot-robustness` e `client-godot-check`, seed ausente antes da etapa persistindo `BLOCKED`, interrupção do coordenador, falha ao gravar checkpoint após execução, invalidação `fail-closed`, pausa por memória baixa (`exit 76`), pausa cooperativa + lock e auditoria do plano de 122 etapas (`godot-drops-crowd` declarando apenas `godot-drops-crowd.json`).
 - Fluxo isolado `client` (`client-end-to-end`, `godot-first`, `godot-second`, `godot-robustness`, `godot-movement`, `client-godot-check`): **6/6 PASS** (`64,5 s`).
 - Fluxo isolado `drops` (`drops-end-to-end`, `godot-drops`, `godot-drops-crowd`): **3/3 PASS** (`283,2 s`).
 - Smoke check `game/tools/ci.ps1 status` e `reset`: **PASS** (`exit 0`).

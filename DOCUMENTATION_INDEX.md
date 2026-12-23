@@ -37,6 +37,7 @@
 - [Área local de evidência sanitizada](history/source_extracts/README.md)
 - [Glossário](GLOSSARY.md)
 - [Changelog](CHANGELOG.md)
+- [CI-RES-01-A — decisão, roteiro e correção independente](decisions/CI-RES-01-A.md)
 - [Catálogo matemático recuperado](mathematics/FORMULA_CATALOG.md)
 - [Dados recuperados do gráfico de progressão](charts/GRAPH-PROG-001.md)
 - [Especificação recuperada do simulador de progressão](simulations/SIM-PROG-001.md)

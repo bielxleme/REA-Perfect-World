@@ -1,5 +1,11 @@
 # Changelog
 
+## Revisão independente CI-RES-01-A (commit `8b7e92b`, 23/12/2026)
+
+- corrigida a propriedade dos snapshots SQLite no fluxo `client-end-to-end` → `godot-robustness` → `client-godot-check`: o seed-base e o snapshot pós-robustez agora são artefatos distintos e imutáveis para seus respectivos checkpoints;
+- falhas antes de executar uma etapa, na validação da retomada e em checkpoints/marcadores ilegíveis agora persistem o estado terminal apropriado; `status` reporta checkpoints reais e converte um coordenador sem lock de `RUNNING` para `BLOCKED` recuperável;
+- sessão `20261223T113908Z-38fc5ff2` preservada sem reset como `BLOCKED`, `90/122`, após confirmar a ausência do coordenador; `test_ci_resume.py` 11/11 PASS em 18,027 s; CI completa continua `PENDING`, sem push ou alteração de tag. [Decisão e evidências](decisions/CI-RES-01-A.md).
+
 ## Entrega CI-RES-01-A — CI manual retomável e pausa segura por memória (sobre `v0.1.75-lot050a`)
 
 - adicionados `game/tools/ci_resume.py`, `game/tools/ci.ps1` e `game/tools/test_ci_resume.py`, com integração retrocompatível em `game/tools/ci.py` e zero dependências novas;
