@@ -707,6 +707,14 @@
       "reviewedOn": "2026-12-23",
       "result": "Owner requested an independent review of CI-RES-01-A at 8b7e92b after session 20261223T113908Z-38fc5ff2 stopped at 90 checkpoints because gui-saves.db.seed was absent while status remained RUNNING and done=0. The review proved a seed-ownership conflict in godot-robustness and an uncaught pre-step restoration path. Baseline and post-robustness seeds are now distinct immutable snapshots; preparation/resume, interruption and checkpoint-write failures persist terminal state and status counts real checkpoints. Eleven targeted ci_resume tests passed; full CI remains pending without reset, tag change or push.",
       "auditPath": "decisions/CI-RES-01-A.md"
+    },
+    {
+      "id": "SRC-093",
+      "kind": "godot-world-seed-ownership-directed-correction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-23",
+      "result": "Owner requested a targeted correction at 14292aa: test_world.py creates world-gui.db with 10,000 drops, but world-end-to-end did not declare it and godot-world cleaned it as an output before use. world-end-to-end now produces an immutable seed and godot-world restores it through seed_sources. Quests and vitality were inspected and do not produce pre-populated GUI databases. Eleven ci_resume tests passed; full CI remains pending without reset, tag change or push.",
+      "auditPath": "decisions/CI-RES-01-A.md"
     }
   ],
   "provenance": {

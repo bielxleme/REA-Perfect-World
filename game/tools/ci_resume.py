@@ -672,7 +672,14 @@ def build_step_plan(
     validation_results += [drops / "drops-result.json", drops / "drops-saves.db", drops / "drops-migration.db"]
 
     world = artifacts_dir / "world"
-    add("world-end-to-end", lambda: [python, "-I", "-B", "tools/test_world.py", dotnet, world], declared_outputs=(world / "world-result.json", world / "world-saves.db", world / "world-migration.db"))
+    world_gui = world / "world-gui.db"
+    world_gui_seed = _seed_path(world_gui)
+    add(
+        "world-end-to-end",
+        lambda: [python, "-I", "-B", "tools/test_world.py", dotnet, world],
+        declared_outputs=(world / "world-result.json", world / "world-saves.db", world / "world-migration.db", world_gui_seed),
+        post_hook=lambda _, __: _save_seed(world_gui, world_gui_seed),
+    )
     validation_results += [world / "world-result.json", world / "world-saves.db", world / "world-migration.db"]
 
     quests = artifacts_dir / "quests"
@@ -777,7 +784,13 @@ def build_step_plan(
     add_godot("godot-loot", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", loot / "godot-loot.json", "--suite", "loot", "--scenario", game_root / "client" / "region-loot-scenario.json", "--saves", loot / "loot-gui.db"], (loot / "godot-loot.json", loot / "loot-gui.db"))
     add_godot("godot-drops", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", drops / "godot-drops.json", "--suite", "drops", "--scenario", game_root / "client" / "region-drops-scenario.json", "--saves", drops / "drops-gui.db"], (drops / "godot-drops.json", drops / "drops-gui.db"))
     add_godot("godot-drops-crowd", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", drops / "godot-drops-crowd.json", "--suite", "drops-crowd", "--scenario", drops / "drops-crowd-scenario.json", "--saves", drops / "drops-crowd-gui.db"], (drops / "godot-drops-crowd.json",))
-    add_godot("godot-world", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", world / "godot-world.json", "--suite", "world", "--scenario", game_root / "client" / "region-world-scenario.json", "--slot", "full", "--saves", world / "world-gui.db"], (world / "godot-world.json", world / "world-gui.db"))
+    add_godot(
+        "godot-world",
+        lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", world / "godot-world.json", "--suite", "world", "--scenario", game_root / "client" / "region-world-scenario.json", "--slot", "full", "--saves", world_gui],
+        (world / "godot-world.json", world_gui),
+        (world_gui,),
+        ((world_gui, world_gui_seed),),
+    )
     add_godot("godot-quests", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", quests / "godot-quests.json", "--suite", "quests", "--scenario", game_root / "client" / "region-quests-scenario.json", "--saves", quests / "quests-gui.db"], (quests / "godot-quests.json", quests / "quests-gui.db"))
     add_godot("godot-vitality", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", vitality / "godot-vitality.json", "--suite", "vitality", "--saves", vitality / "vitality-gui.db"], (vitality / "godot-vitality.json", vitality / "vitality-gui.db"))
 

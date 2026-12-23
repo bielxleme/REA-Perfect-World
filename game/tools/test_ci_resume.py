@@ -233,6 +233,18 @@ class CiResumeTests(unittest.TestCase):
             client_check.seed_sources,
             ((client_db, self.tmp / "art" / "client" / "gui-saves.robustness.db.seed"),),
         )
+        world_db = self.tmp / "art" / "world" / "world-gui.db"
+        world_step = by_id["world-end-to-end"]
+        godot_world = by_id["godot-world"]
+        self.assertIn(ci_resume._seed_path(world_db), world_step.declared_outputs)
+        self.assertEqual(godot_world.seeded_inputs, (world_db,))
+        self.assertEqual(godot_world.seed_sources, ((world_db, ci_resume._seed_path(world_db)),))
+        self.assertIn(world_db, godot_world.declared_outputs)
+        # Quests e vitality não produzem bancos GUI pré-populados: seus jobs
+        # Godot continuam donos das próprias saídas, sem seed de entrada.
+        for step_id in ("godot-quests", "godot-vitality"):
+            self.assertEqual(by_id[step_id].seeded_inputs, ())
+            self.assertEqual(by_id[step_id].seed_sources, ())
         drops_crowd_outs = [p.name for p in by_id["godot-drops-crowd"].declared_outputs]
         self.assertEqual(drops_crowd_outs, ["godot-drops-crowd.json"])
 

@@ -13,6 +13,10 @@
 - Falhas de preparação (limpeza/restauração), validação de retomada, checkpoint ilegível e marcador ativo ilegível agora persistem `BLOCKED`/relatório. `status` conta checkpoints reais e, sem `StateLock` ativo, converte um coordenador interrompido de `RUNNING`/`WAITING_MEMORY` para `BLOCKED` recuperável.
 - A sessão foi preservada, sem `reset`, como `BLOCKED`, `done=90/122`, razão `COORDINATOR_NOT_RUNNING`; tag e remoto permanecem inalterados. Não é autorização para retomar com insumos alterados: o `fail-closed` continua aplicável.
 
+## Correção pontual `godot-world` (23/12/2026)
+
+**Fonte:** solicitação do proprietário (`SRC-093`). `test_world.py` produz `world-gui.db` com 10.000 drops, mas `world-end-to-end` não declarava seu seed e `godot-world` removia o banco como saída antes de consumi-lo. `world-end-to-end` agora produz `world-gui.db.seed`; `godot-world` o restaura via `seed_sources` e permanece dono apenas do banco pós-job e do relatório. `godot-quests` e `godot-vitality` foram verificados: seus testes ponta a ponta não produzem bancos GUI pré-populados, portanto não recebem seeds. Critérios e regras permanecem inalterados; CI completa `PENDING`.
+
 ## Decisões implementadas
 
 1. **Estado externo ao repositório (`AGENTS.md` `P1`):** checkpoints, manifesto, artefatos intermediários, logs completos e cópia `repro-copy` residem em `%LOCALAPPDATA%\Rea\ci-state` (ou `$env:REA_CI_STATE`), recusando execução (`BLOCKED`) se apontado para dentro do repositório.

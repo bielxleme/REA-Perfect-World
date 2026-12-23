@@ -1,5 +1,10 @@
 # Changelog
 
+## Correção pontual `godot-world` (commit posterior a `14292aa`, 23/12/2026)
+
+- `world-end-to-end` declara e fixa o seed imutável de `world-gui.db` (10.000 drops); `godot-world` o restaura por `seed_sources`, sem apagar o insumo antes da execução; quests e vitality auditados sem produtor GUI prévio;
+- `test_ci_resume.py` 11/11 PASS em 17,827 s; CI completa permanece `PENDING`, sem push, reset ou alteração de tag. [Decisão](decisions/CI-RES-01-A.md).
+
 ## Revisão independente CI-RES-01-A (commit `8b7e92b`, 23/12/2026)
 
 - corrigida a propriedade dos snapshots SQLite no fluxo `client-end-to-end` → `godot-robustness` → `client-godot-check`: o seed-base e o snapshot pós-robustez agora são artefatos distintos e imutáveis para seus respectivos checkpoints;
