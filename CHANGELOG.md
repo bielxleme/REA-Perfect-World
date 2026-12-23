@@ -6,7 +6,7 @@
 - checkpoints atômicos verificáveis por etapa em `%LOCALAPPDATA%\Rea\ci-state` (fora do repositório, `P1`), lock de concorrência por kernel (`coordinator.guard`), limpeza de saídas parciais (`active-step.json`) e invalidação `fail-closed` para retomada apenas com insumos/ferramentas/dependências/artefatos inalterados;
 - pausa segura por memória insuficiente preservando integralmente o perfil `ECONOMIC` (`2048/1024 MiB`), comandos PowerShell `start|pause|resume|status|reset`, relatórios compactos (`summary.compact.json`) e logs completos em `logs/`;
 - `test_ci_resume.py` adicionado como 122ª etapa (`ci-resume-tests`), preservando integralmente as 121 etapas anteriores e `--reproducible`; entrega B (invalidação seletiva, órfãos avançado e perfil ultraeconômico) mantida apenas planejada;
-- testes direcionados: `test_ci_resume.py` 6/6 PASS e smoke check `ci.ps1 status|reset` PASS; CI completa pendente de execução manual pelo proprietário; sem alteração da tag `v0.1.75-lot050a` e sem push. [Decisão e roteiro](decisions/CI-RES-01-A.md).
+- testes direcionados: `test_ci_resume.py` 7/7 PASS, fluxo isolado `client` (incluindo `godot-robustness` e `client-godot-check`) 6/6 PASS após correção de isolamento `.seed` para bancos pré-populados (`gui-saves.db`, `field-gui.db`, `terrain-gui.db`) que causaram falha na sessão `20261222T235837Z-b8c1a64d`, e smoke check `ci.ps1 status|reset` PASS; CI completa pendente de execução manual pelo proprietário (após `reset` pela invalidação `fail-closed`); sem alteração da tag `v0.1.75-lot050a` e sem push. [Decisão e roteiro](decisions/CI-RES-01-A.md).
 
 ## Encerramento documental do LOTE-050-A, R1 e R2, decisões GD9–GD29 e prioridade de CI retomável (sobre `9443932`)
 

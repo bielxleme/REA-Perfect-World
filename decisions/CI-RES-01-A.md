@@ -20,9 +20,10 @@
 
 ## Evidências direcionadas
 
-- `python -I -B game/tools/test_ci_resume.py`: **6/6 testes PASS** (`1,757 s`), cobrindo recusa de `state_dir` no repositório, retomada após falha com limpeza de `.db-wal`, invalidação `fail-closed` por mudança de código/artefato, pausa por memória baixa pré e durante etapa (`exit 76`), pausa cooperativa + lock de concorrência e integridade do plano de 122 etapas.
+- `python -I -B game/tools/test_ci_resume.py`: **7/7 testes PASS** (`1,778 s`), cobrindo recusa de `state_dir` no repositório, retomada após falha com limpeza de `.db-wal`, preservação/restauração de bancos SQLite pré-populados (`.seed`), invalidação `fail-closed` por mudança de código/artefato, pausa por memória baixa pré e durante etapa (`exit 76`), pausa cooperativa + lock de concorrência e integridade do plano de 122 etapas.
+- Fluxo isolado `client` (`client-end-to-end`, `godot-first`, `godot-second`, `godot-robustness`, `godot-movement`, `client-godot-check`): **6/6 PASS** (`64,5 s`) após correção de isolamento de `gui-saves.db`, `field-gui.db` e `terrain-gui.db` via `seeded_inputs`/`.seed` (sessão `20261222T235837Z-b8c1a64d` havia falhado na etapa 91 porque `_clean_declared_outputs` apagava `gui-saves.db` pré-populado por `client-end-to-end`).
 - Smoke check `game/tools/ci.ps1 status` e `reset`: **PASS** (`exit 0`).
-- CI reproduzível completa (122 etapas): **PENDING** (reservada para execução manual pelo proprietário).
+- CI reproduzível completa (122 etapas): **PENDING** (reservada para execução manual pelo proprietário; como o código da CI mudou, executar `.\game\tools\ci.ps1 reset` antes de `start -Reproducible`).
 
 ## Roteiro de aceite manual (proprietário)
 

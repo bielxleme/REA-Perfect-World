@@ -351,12 +351,38 @@ class StepSpec:
     cwd: Path = GAME_ROOT
     expected: int = 0
     declared_outputs: tuple[Path, ...] = ()
+    seeded_inputs: tuple[Path, ...] = ()
     post_hook: Callable[[bytes, bytes], None] | None = None
     skip_reason: str | None = None
 
 
-def _clean_declared_outputs(paths: tuple[Path, ...]) -> None:
+def _seed_path(path: Path) -> Path:
+    return Path(str(path) + ".seed")
+
+
+def _save_seeds(paths: tuple[Path, ...]) -> None:
     for path in paths:
+        if path.is_file():
+            shutil.copyfile(path, _seed_path(path))
+
+
+def _restore_seeds(paths: tuple[Path, ...]) -> None:
+    for path in paths:
+        seed = _seed_path(path)
+        if not seed.is_file():
+            raise contained.Blocked(f"BLOCKED: missing seed file for step input: {seed}")
+        for suffix in ("-wal", "-shm", "-journal"):
+            sidecar = Path(str(path) + suffix)
+            if sidecar.is_file():
+                sidecar.unlink()
+        shutil.copyfile(seed, path)
+
+
+def _clean_declared_outputs(paths: tuple[Path, ...], preserve: tuple[Path, ...] = ()) -> None:
+    preserved = {p.resolve(strict=False) for p in preserve}
+    for path in paths:
+        if path.resolve(strict=False) in preserved:
+            continue
         if path.is_file():
             path.unlink()
         for suffix in ("-wal", "-shm", "-journal"):
@@ -456,6 +482,7 @@ def build_step_plan(
         cwd: Path = game_root,
         expected: int = 0,
         declared_outputs: tuple[Path, ...] = (),
+        seeded_inputs: tuple[Path, ...] = (),
         post_hook: Callable[[bytes, bytes], None] | None = None,
         skip_reason: str | None = None,
     ) -> None:
@@ -469,6 +496,7 @@ def build_step_plan(
                 cwd=cwd,
                 expected=expected,
                 declared_outputs=declared_outputs,
+                seeded_inputs=seeded_inputs,
                 post_hook=post_hook,
                 skip_reason=skip_reason,
             )
@@ -574,15 +602,30 @@ def build_step_plan(
     validation_results += [saves / "resume.json", saves / "interrupted.db", saves / "migrated.db", saves / "converted.db"]
 
     client = artifacts_dir / "client"
-    add("client-end-to-end", lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client], declared_outputs=(client / "client-result.json",))
+    add(
+        "client-end-to-end",
+        lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client],
+        declared_outputs=(client / "client-result.json", client / "gui-recover-expected.json", _seed_path(client / "gui-saves.db")),
+        post_hook=lambda _, __: _save_seeds((client / "gui-saves.db",)),
+    )
     validation_results.append(client / "client-result.json")
 
     field = artifacts_dir / "field"
-    add("spatial-end-to-end", lambda: [python, "-I", "-B", "tools/test_spatial.py", dotnet, field], declared_outputs=(field / "field-result.json", field / "field-saves.db"))
+    add(
+        "spatial-end-to-end",
+        lambda: [python, "-I", "-B", "tools/test_spatial.py", dotnet, field],
+        declared_outputs=(field / "field-result.json", field / "field-saves.db", field / "field-gui-expected.json", _seed_path(field / "field-gui.db")),
+        post_hook=lambda _, __: _save_seeds((field / "field-gui.db",)),
+    )
     validation_results += [field / "field-result.json", field / "field-saves.db"]
 
     terrain = artifacts_dir / "terrain"
-    add("terrain-end-to-end", lambda: [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain], declared_outputs=(terrain / "terrain-result.json", terrain / "terrain-saves.db", terrain / "terrain-migration.db"))
+    add(
+        "terrain-end-to-end",
+        lambda: [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain],
+        declared_outputs=(terrain / "terrain-result.json", terrain / "terrain-saves.db", terrain / "terrain-migration.db", terrain / "terrain-gui-expected.json", _seed_path(terrain / "terrain-gui.db")),
+        post_hook=lambda _, __: _save_seeds((terrain / "terrain-gui.db",)),
+    )
     validation_results += [terrain / "terrain-result.json", terrain / "terrain-saves.db", terrain / "terrain-migration.db"]
 
     region = artifacts_dir / "region"
@@ -627,46 +670,49 @@ def build_step_plan(
 
     godot_skip = None if engine else "REA_GODOT is not set"
 
-    def add_godot(step_id: str, args_fn: Callable[[], list[Any]], outs: tuple[Path, ...] = ()) -> None:
-        add(step_id, args_fn, declared_outputs=outs, skip_reason=godot_skip)
+    def add_godot(step_id: str, args_fn: Callable[[], list[Any]], outs: tuple[Path, ...] = (), seeds: tuple[Path, ...] = ()) -> None:
+        add(step_id, args_fn, declared_outputs=outs, seeded_inputs=seeds, skip_reason=godot_skip)
 
     robustness = ["--suite", "robustness", "--saves", client / "gui-saves.db", "--expected", client / "gui-recover-expected.json"]
-    for name, extra, outs in (
-        ("first", [], (client / "godot-first.json",)),
-        ("second", ["--appearance", client / "other-appearance.json"], (client / "godot-second.json",)),
-        ("robustness", robustness, (client / "godot-robustness.json", client / "gui-saves.db")),
-        ("movement", ["--suite", "movement"], (client / "godot-movement.json",)),
+    for name, extra, outs, seeds in (
+        ("first", [], (client / "godot-first.json",), ()),
+        ("second", ["--appearance", client / "other-appearance.json"], (client / "godot-second.json",), ()),
+        ("robustness", robustness, (client / "godot-robustness.json", client / "gui-saves.db"), (client / "gui-saves.db",)),
+        ("movement", ["--suite", "movement"], (client / "godot-movement.json",), ()),
     ):
         add_godot(
             f"godot-{name}",
             lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "res://main.tscn", "--", "--dotnet", dotnet, "--report", client / f"godot-{n}.json", *ex],
             outs,
+            seeds,
         )
     add_godot("client-godot-check", lambda: [python, "-I", "-B", "tools/test_client.py", dotnet, client, "--godot"])
 
     persistence = ["--suite", "persistence", "--saves", field / "field-gui.db", "--expected", field / "field-gui-expected.json"]
-    for name, extra, outs in (
-        ("first", [], (field / "godot-field-first.json",)),
-        ("second", ["--appearance", client / "other-appearance.json"], (field / "godot-field-second.json",)),
-        ("spatial", ["--suite", "spatial"], (field / "godot-field-spatial.json",)),
-        ("persistence", persistence, (field / "godot-field-persistence.json", field / "field-gui.db")),
+    for name, extra, outs, seeds in (
+        ("first", [], (field / "godot-field-first.json",), ()),
+        ("second", ["--appearance", client / "other-appearance.json"], (field / "godot-field-second.json",), ()),
+        ("spatial", ["--suite", "spatial"], (field / "godot-field-spatial.json",), ()),
+        ("persistence", persistence, (field / "godot-field-persistence.json", field / "field-gui.db"), (field / "field-gui.db",)),
     ):
         add_godot(
             f"godot-field-{name}",
             lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "res://field.tscn", "--", "--dotnet", dotnet, "--report", field / f"godot-field-{n}.json", *ex],
             outs,
+            seeds,
         )
     add_godot("spatial-godot-check", lambda: [python, "-I", "-B", "tools/test_spatial.py", dotnet, field, "--godot"])
 
     gui = ["--suite", "terrain-persistence", "--saves", terrain / "terrain-gui.db", "--expected", terrain / "terrain-gui-expected.json"]
-    for name, extra, outs in (
-        ("terrain", ["--suite", "terrain", "--scenario", terrain / "terrain-static-scenario.json", "--static", "1"], (terrain / "godot-terrain.json",)),
-        ("terrain-persistence", gui, (terrain / "godot-terrain-persistence.json", terrain / "terrain-gui.db")),
+    for name, extra, outs, seeds in (
+        ("terrain", ["--suite", "terrain", "--scenario", terrain / "terrain-static-scenario.json", "--static", "1"], (terrain / "godot-terrain.json",), ()),
+        ("terrain-persistence", gui, (terrain / "godot-terrain-persistence.json", terrain / "terrain-gui.db"), (terrain / "terrain-gui.db",)),
     ):
         add_godot(
             f"godot-{name}",
             lambda n=name, ex=extra: [engine, "--headless", "--path", game_root / "client", "--", "--dotnet", dotnet, "--report", terrain / f"godot-{n}.json", *ex],
             outs,
+            seeds,
         )
     add_godot("terrain-godot-check", lambda: [python, "-I", "-B", "tools/test_terrain.py", dotnet, terrain, "--godot"])
 
@@ -1014,7 +1060,9 @@ def run_ci(
                 print(_format_compact_line(compact))
                 return EXIT_PAUSED, compact
 
-            _clean_declared_outputs(spec.declared_outputs)
+            _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
+            if spec.seeded_inputs:
+                _restore_seeds(spec.seeded_inputs)
             atomic_write_json(
                 run_dir / "active-step.json",
                 {"step_index": spec.index, "step_id": spec.step_id, "started_at": utc_now()},

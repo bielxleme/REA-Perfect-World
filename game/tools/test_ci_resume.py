@@ -212,10 +212,65 @@ class CiResumeTests(unittest.TestCase):
         tools = {"python": "python.exe", "dotnet": "dotnet.exe", "godot": "godot.exe", "pydeps": None}
         specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
         self.assertEqual(len(specs), 122)
-        ids = [s.step_id for s in specs]
-        self.assertIn("ci-resume-tests", ids)
-        self.assertEqual(ids[0], "sdk")
-        self.assertEqual(ids[-2:], ["clean-restore", "clean-build"])
+        by_id = {s.step_id: s for s in specs}
+        self.assertIn("ci-resume-tests", by_id)
+        self.assertEqual(specs[0].step_id, "sdk")
+        self.assertEqual([s.step_id for s in specs[-2:]], ["clean-restore", "clean-build"])
+        for step_id in ("godot-robustness", "godot-field-persistence", "godot-terrain-persistence"):
+            self.assertTrue(by_id[step_id].seeded_inputs, f"{step_id} must preserve pre-seeded db")
+
+    def test_seeded_db_input_is_preserved_and_restored_across_resume(self) -> None:
+        fail_once = [True]
+
+        def builder(tools, art, rep, repro):
+            db = art / "client" / "gui-saves.db"
+            report = art / "client" / "godot-robustness.json"
+            return [
+                ci_resume.StepSpec(
+                    1,
+                    "e2e",
+                    lambda: ["e2e"],
+                    declared_outputs=(ci_resume._seed_path(db),),
+                    post_hook=lambda _, __: ci_resume._save_seeds((db,)),
+                ),
+                ci_resume.StepSpec(
+                    2,
+                    "godot-robustness",
+                    lambda: ["godot-robustness"],
+                    declared_outputs=(report, db),
+                    seeded_inputs=(db,),
+                ),
+            ]
+
+        def runner(args, cwd):
+            db = self.tmp_db
+            if args[0] == "e2e":
+                db.parent.mkdir(parents=True, exist_ok=True)
+                db.write_bytes(b"SEED-REV1-REV2")
+                return 0, b"ok", b"", {"seconds": 0.1}
+            self.assertEqual(db.read_bytes(), b"SEED-REV1-REV2")
+            db.write_bytes(b"MUTATED-BY-GODOT")
+            Path(str(db) + "-wal").write_bytes(b"wal")
+            if fail_once[0]:
+                return 1, b"", b"transient", {"seconds": 0.1}
+            (db.parent / "godot-robustness.json").write_text('{"checks": 506}', encoding="utf-8")
+            return 0, b"ok", b"", {"seconds": 0.1}
+
+        def wrapped_builder(tools, art, rep, repro):
+            self.tmp_db = art / "client" / "gui-saves.db"
+            return builder(tools, art, rep, repro)
+
+        with mock.patch.object(ci_resume, "compute_source_tree_hash", return_value="h1"), \
+             mock.patch.object(ci_resume, "compute_deps_fingerprint", return_value="d1"), \
+             mock.patch.object(contained, "free_mb", return_value=4096.0):
+            c1, s1 = ci_resume.run_ci(mode="start", state_dir=self.tmp, step_runner=runner, plan_builder=wrapped_builder)
+            self.assertEqual(c1, ci_resume.EXIT_FAIL)
+            self.assertEqual(s1["done"], 1)
+            fail_once[0] = False
+            c2, s2 = ci_resume.run_ci(mode="resume", state_dir=self.tmp, step_runner=runner, plan_builder=wrapped_builder)
+            self.assertEqual(c2, ci_resume.EXIT_PASS)
+            self.assertEqual((s2["cached"], s2["ran"], s2["done"]), (1, 1, 2))
+            self.assertEqual(self.tmp_db.read_bytes(), b"MUTATED-BY-GODOT")
 
 
 if __name__ == "__main__":
