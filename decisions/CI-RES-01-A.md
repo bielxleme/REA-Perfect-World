@@ -1,46 +1,41 @@
 # CI-RES-01-A — CI manual retomável, checkpoints verificáveis e pausa segura
 
-**Estado:** `IMPLEMENTED / TARGETED_TESTS_PASSED / FULL_CI_PENDING`
-**Base:** `v0.1.75-lot050a` (`24262abadc5662fa3b378306edca434f1382e7a1`), **tag publicada preservada sem alteração** e **sem push**.
-**Fonte:** autorização do proprietário para entrega `CI-RES-01-A` (`SRC-089`, 22/12/2026).
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS`
+**Base inicial:** `v0.1.75-lot050a` (`24262abadc5662fa3b378306edca434f1382e7a1`). **Commit validado no aceite manual:** `bb369e407eff97d5ffce6aa23410bd5236b3a353`. **Tag local anotada:** `v0.1.76-ci-res01a` (criada após confirmar ausência no remoto `origin`; todas as tags anteriores preservadas; sem push).
+**Fontes:** `SRC-089` a `SRC-094` (22–23/12/2026).
 
-## Correção independente pós-incidente (23/12/2026)
+## 1. Encerramento e aceite manual (`SRC-094`, sobre `bb369e407eff`)
 
-**Fonte:** revisão solicitada pelo proprietário (`SRC-092`). **Estado:** `IMPLEMENTED / TARGETED_TESTS_PASSED / FULL_CI_PENDING`.
+O proprietário executou manualmente a CI reproduzível completa sobre `bb369e407eff97d5ffce6aa23410bd5236b3a353` e registrou o aceite manual:
 
-- A sessão preservada `20261223T113908Z-38fc5ff2` alcançou os checkpoints `001`–`090`, mas a etapa `godot-robustness` removia `gui-saves.db.seed` por ele próprio constar simultaneamente como saída e seed de entrada. A restauração subsequente ocorria fora do tratamento de falha, deixando o manifesto incorretamente em `RUNNING` e a consulta sem resumo em `done=0`.
-- O seed-base de `client-end-to-end` permanece `gui-saves.db.seed`; `godot-robustness` agora restaura apenas esse seed e produz o snapshot distinto, com digest próprio, `gui-saves.robustness.db.seed`. `client-godot-check` consome somente o snapshot pós-robustez. Assim, cada checkpoint é dono de uma saída imutável e uma retomada posterior não invalida o produtor anterior.
-- Falhas de preparação (limpeza/restauração), validação de retomada, checkpoint ilegível e marcador ativo ilegível agora persistem `BLOCKED`/relatório. `status` conta checkpoints reais e, sem `StateLock` ativo, converte um coordenador interrompido de `RUNNING`/`WAITING_MEMORY` para `BLOCKED` recuperável.
-- A sessão foi preservada, sem `reset`, como `BLOCKED`, `done=90/122`, razão `COORDINATOR_NOT_RUNNING`; tag e remoto permanecem inalterados. Não é autorização para retomar com insumos alterados: o `fail-closed` continua aplicável.
+| Indicador | Resultado reportado (execução final contínua) |
+|---|---|
+| Veredito | **PASS (`122/122` etapas, `--reproducible`)** |
+| Tempo acumulado | **`1.448,2` segundos** |
+| Memória livre mínima | **`2.439 MiB`** (pisos `2048/1024 MiB` do perfil `ECONOMIC` preservados) |
+| Pico de memória por job | **`397,6 MiB`** (teto `480 MiB` do job / `512 MiB` total) |
+| Processos remanescentes | **`0`** |
+| Comportamento do `resume` pós-conclusão | Reconheceu a sessão `PASSED` (`122/122`) **sem reexecutar** nenhuma etapa |
 
-## Correção pontual `godot-world` (23/12/2026)
+### Distinção entre evidências de pausa/retomada e execução final contínua
 
-**Fonte:** solicitação do proprietário (`SRC-093`). `test_world.py` produz `world-gui.db` com 10.000 drops, mas `world-end-to-end` não declarava seu seed e `godot-world` removia o banco como saída antes de consumi-lo. `world-end-to-end` agora produz `world-gui.db.seed`; `godot-world` o restaura via `seed_sources` e permanece dono apenas do banco pós-job e do relatório. `godot-quests` e `godot-vitality` foram verificados: seus testes ponta a ponta não produzem bancos GUI pré-populados, portanto não recebem seeds. Critérios e regras permanecem inalterados; CI completa `PENDING`.
+- **Execução final (`bb369e407eff`):** execução contínua de ponta a ponta (`122/122` etapas) seguida de `resume` idempotente sobre sessão já concluída (`0` reexecuções). Não se infere pausa intermediária nesta rodada final.
+- **Evidências anteriores preservadas de pausa e retomada em etapas intermediárias:**
+  - Sessão `20261222T235837Z-b8c1a64d` (sobre `5367e15`, `SRC-090`): comprovou manualmente `pause` após `5` etapas e `resume` reaproveitando `5` checkpoints verificados antes de avançar até a etapa `91`.
+  - Sessão `20261223T003304Z-2f412561` (sobre `a57b70e`, `SRC-091`): comprovou retomada após falha transitória em `godot-field-spatial` (`95/122`), superando a etapa na retomada e avançando até a etapa `114`.
+  - Sessão `20261223T113908Z-38fc5ff2` (sobre `8b7e92b`, `SRC-092`): preservada como `BLOCKED` (`90/122`, `COORDINATOR_NOT_RUNNING`).
 
-## Decisões implementadas
+## 2. Histórico preservado de falhas, correções e ressalvas
 
-1. **Estado externo ao repositório (`AGENTS.md` `P1`):** checkpoints, manifesto, artefatos intermediários, logs completos e cópia `repro-copy` residem em `%LOCALAPPDATA%\Rea\ci-state` (ou `$env:REA_CI_STATE`), recusando execução (`BLOCKED`) se apontado para dentro do repositório.
-2. **Checkpoints verificáveis e retomada estrita (`fail-closed`):** cada uma das **122 etapas** (as 121 originais preservadas + `ci-resume-tests` como etapa 19 após `contained-tests`) grava atomicamente (`fsync` + `os.replace`) seu checkpoint com `SHA-256` das saídas declaradas. A retomada só prossegue com `source_tree_hash`, `env_fingerprint`, `tools_fingerprint`, `deps_fingerprint`, `reproducible` e `profile="economic"` idênticos e artefatos anteriores íntegros.
-3. **Proteção contra concorrência e resíduos parciais:** `StateLock` (`msvcrt.locking` em `coordinator.guard`) impede duas instâncias simultâneas e é liberado pelo kernel em caso de queda/reinicialização; `active-step.json` garante limpeza das saídas declaradas e sidecars SQLite (`-wal`, `-shm`, `-journal`) antes de reexecutar etapa interrompida.
-4. **Pausa segura por memória insuficiente:** mantém integralmente o perfil `ECONOMIC` (`2048 MiB` partida / `1024 MiB` execução, `480 MiB` job, `25%` CPU, `8` processos). Memória baixa antes da etapa aguarda até `--memory-wait-seconds` (padrão `60 s`) por estabilização ou pausa limpa com código `76` (`PAUSED`); queda abaixo de `1024 MiB` durante a etapa encerra o job e pausa com código `76` preservando todos os checkpoints anteriores.
-5. **CLI PowerShell e relatórios compactos:** `game/tools/ci.ps1` expõe `start`, `pause [-Immediate]`, `resume`, `status [-Json]` e `reset` com descoberta simplificada de `REA_PYTHON`/`REA_DOTNET`; `summary.compact.json` (< 2 KiB) reduz o consumo de cotas de IA preservando 100% dos logs em `logs/` e `report-full.json`.
+1. **Limpeza indevida de bancos SQLite pré-populados (`SRC-090`, commit `a57b70e`):** na sessão `20261222T235837Z-b8c1a64d`, `godot-robustness` (etapa 91) falhou com 5 divergências (conflito, revisão corrompida, recuperação da revisão 1 e restauração da revisão 3) porque `_clean_declared_outputs` removia `gui-saves.db` criado por `client-end-to-end`. Introduzida preservação/restauração por snapshots `.seed` para `gui-saves.db`, `field-gui.db` e `terrain-gui.db`.
+2. **Saída inexistente declarada e status congelado (`SRC-091`, commit `8b7e92b`):** na sessão `20261223T003304Z-2f412561`, `godot-drops-crowd` bloqueou porque declarava `drops-crowd-gui.db` (não produzido pela suíte `drops-crowd`) e o status permaneceu em `95/122` porque `Blocked` na checagem de artefato escapava antes de persistir o resumo. Removida a saída fictícia e centralizada a gravação atômica de `BLOCKED`.
+3. **Propriedade de seeds encadeados e encerramentos pré-etapa (`SRC-092`, commit `14292aa`):** na sessão `20261223T113908Z-38fc5ff2`, `godot-robustness` listava `gui-saves.db.seed` simultaneamente como entrada e saída declarada, apagando-o na limpeza prévia e abortando fora do bloco de persistência (`RUNNING`/`done=0`). Separados snapshots imutáveis por produtor (`gui-saves.db.seed` de `client-end-to-end` e `gui-saves.robustness.db.seed` de `godot-robustness` para `client-godot-check`), persistindo estado terminal em falhas de preparação/retomada/checkpoint e apurando `done` pelos checkpoints reais quando sem `StateLock`.
+4. **Seed de `world-gui.db` (`SRC-093`, commit `bb369e4`):** `world-end-to-end` (`test_world.py`, 10.000 drops) passou a declarar `world-gui.db.seed`, restaurado por `godot-world` via `seed_sources`; `quests` e `vitality` foram verificados e não possuem banco GUI pré-populado.
+5. **Ressalva operacional vigente (configuração de ambiente):** a execução manual requer atualmente que as variáveis de ambiente das ferramentas e dependências (`REA_DOTNET`, `REA_PYDEPS`, `REA_GODOT` e, quando fora dos caminhos convencionais autodetectados, `REA_PYTHON`, ou os parâmetros equivalentes `-DotnetExe`, `-PyDepsDir`, `-GodotExe`, `-PythonExe` em `ci.ps1`) estejam configuradas na sessão.
 
-## Limitações conhecidas (Entrega B planejada, não implementada)
+## 3. Decisões arquiteturais consolidadas e escopo futuro
 
-- Invalidação seletiva por módulo/categoria (Entrega A recusa retomada diante de qualquer mudança em código, dependências ou ferramentas).
-- Detecção e limpeza avançada de processos órfãos pré-existentes.
-- Perfil `ultra-economic` (`12%` CPU / `IDLE`).
-
-## Evidências direcionadas
-
-- `python -I -B game/tools/test_ci_resume.py`: **11/11 testes PASS** (`18,027 s` na revisão), cobrindo recusa de `state_dir` no repositório, retomada após falha com limpeza de `.db-wal`, preservação/restauração de bancos SQLite pré-populados, snapshots versionados entre `godot-robustness` e `client-godot-check`, seed ausente antes da etapa persistindo `BLOCKED`, interrupção do coordenador, falha ao gravar checkpoint após execução, invalidação `fail-closed`, pausa por memória baixa (`exit 76`), pausa cooperativa + lock e auditoria do plano de 122 etapas (`godot-drops-crowd` declarando apenas `godot-drops-crowd.json`).
-- Fluxo isolado `client` (`client-end-to-end`, `godot-first`, `godot-second`, `godot-robustness`, `godot-movement`, `client-godot-check`): **6/6 PASS** (`64,5 s`).
-- Fluxo isolado `drops` (`drops-end-to-end`, `godot-drops`, `godot-drops-crowd`): **3/3 PASS** (`283,2 s`).
-- Smoke check `game/tools/ci.ps1 status` e `reset`: **PASS** (`exit 0`).
-- CI reproduzível completa (122 etapas): **PENDING** (reservada para execução manual pelo proprietário; como o código da CI mudou, executar `.\game\tools\ci.ps1 reset` antes de `start -Reproducible`).
-
-## Roteiro de aceite manual (proprietário)
-
-1. `.\game\tools\ci.ps1 start -Reproducible` (opcional `-GodotExe <caminho>` / `-PyDepsDir <pasta>`).
-2. Durante a execução, testar `.\game\tools\ci.ps1 status` e `.\game\tools\ci.ps1 pause`; confirmar saída `PAUSED` (`exit 76`) e retomada com `.\game\tools\ci.ps1 resume` sem repetir etapas já concluídas.
-3. Ao concluir, validar `CI PASSED`, `steps=122/122`, build reproduzível e `summary.compact.json` no diretório de estado informado por `status`.
+- **Estado externo (`AGENTS.md` `P1`):** `%LOCALAPPDATA%\Rea\ci-state` (ou `$env:REA_CI_STATE`), recusando caminhos dentro do repositório.
+- **Checkpoints verificáveis e `fail-closed`:** **122 etapas** (121 originais + `ci-resume-tests`), escrita atômica (`fsync` + `os.replace`), validação estrita de `source_tree_hash`, `env_fingerprint`, `tools_fingerprint`, `deps_fingerprint`, `reproducible`, `profile="economic"` e hashes `SHA-256` dos artefatos.
+- **Pausa segura por memória e concorrência:** pisos `2048/1024 MiB` do perfil `ECONOMIC` intactos (saída `76` `PAUSED`), `StateLock` (`msvcrt.locking`), `ci.ps1` (`start|pause|resume|status|reset`), `summary.compact.json` (< 2 KiB) e logs integrais em `logs/`.
+- **`CI-RES-01-B` (`PLANNED / NOT_STARTED`):** invalidação seletiva por módulo/insumo, detecção e limpeza avançada de processos órfãos e perfil `ultra-economic` permanecem apenas planejados e **não iniciados**.

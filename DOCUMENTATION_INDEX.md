@@ -249,6 +249,7 @@
 - [Consolidação LOTE-050-A, R1 e R2 (regeneração natural, derrota, volta ao ponto seguro e aproximação de habilidades; CI reproduzível 121 etapas e aceite humano com ressalvas)](history/LOT-050-A-CONSOLIDATION.md)
 - [Decisões do LOTE-050-A](decisions/LOT-050-A-DECISIONS.md)
 - [Encerramento do LOTE-050-A, R1 e R2: CI reproduzível manual, aceite humano, decisões conceituais GD9–GD29 e prioridade proposta de CI retomável](decisions/LOT-050-A-CLOSURE-DECISIONS.md)
+- [Entrega e encerramento CI-RES-01-A: CI manual retomável, checkpoints verificáveis, pausa segura por memória e aceite manual 122/122 etapas](decisions/CI-RES-01-A.md)
 - [Consolidação LOTE-041-R3 (checkpoint consolidado do LOTE-041)](history/LOT-041-R3-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R2 (eliminação estrutural da fuga)](history/LOT-041-R2-CONSOLIDATION.md)
 - [Consolidação LOTE-041-R1 (contenção da árvore de processos)](history/LOT-041-R1-CONSOLIDATION.md)

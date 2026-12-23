@@ -1,10 +1,13 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.75-lot050a (consolidada localmente; publicação manual pendente)
-**Incremento local posterior:** `CI-RES-01-A` (`IMPLEMENTED / TARGETED_TESTS_PASSED / FULL_CI_PENDING`, sobre `v0.1.75-lot050a` sem alterar a tag; `SRC-092` corrigiu seeds de cliente e persistência, e `SRC-093` corrigiu o seed de `godot-world`, com 11/11 autotestes). A sessão `20261223T113908Z-38fc5ff2` foi preservada como `BLOCKED`, `90/122`; entrega B permanece planejada. [Decisão e roteiro](decisions/CI-RES-01-A.md).
-**Publicação:** não realizada para este lote.
+**Versão formal:** 0.1.76-ci-res01a (consolidada localmente; publicação manual pendente)
+**Publicação:** não realizada para esta entrega (`v0.1.75-lot050a` e tags anteriores preservadas).
 **Atualizado em:** 23/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+## CI-RES-01-A — CI manual retomável, checkpoints verificáveis e pausa segura (22–23/12/2026, documentação `0.1.76-ci-res01a`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS` (encerramento documental `SRC-094` sobre `bb369e407eff97d5ffce6aa23410bd5236b3a353`). Checkpoints atômicos externos (`%LOCALAPPDATA%\Rea\ci-state`, `P1`), retomada `fail-closed`, snapshots `.seed` imutáveis por produtor, pausa segura por memória preservando os pisos `2048/1024 MiB` (`ECONOMIC`), CLI PowerShell (`start|pause|resume|status|reset`), relatórios compactos com logs completos e 122ª etapa `ci-resume-tests`. Aceite manual contínuo: **PASS `122/122` etapas** (`--reproducible`), `1.448,2 s`, RAM livre mínima `2.439 MiB`, pico por job `397,6 MiB`, `0` processos remanescentes e `resume` reconhecendo a sessão concluída sem reexecução; evidências anteriores de pausa/retomada (`5/5` checkpoints em `20261222T235837Z-b8c1a64d`, `20261223T003304Z-2f412561` e `20261223T113908Z-38fc5ff2`), histórico de falhas/correções (`SRC-090`–`SRC-093`) e ressalva de variáveis de ambiente (`REA_DOTNET`, `REA_PYDEPS`, `REA_GODOT`, `REA_PYTHON`) preservados. `CI-RES-01-B` permanece planejada e **não iniciada**. Tag local anotada `v0.1.76-ci-res01a` criada após confirmar ausência no remoto; sem push. [Encerramento CI-RES-01-A](decisions/CI-RES-01-A.md).
 
 ### Cabeçalho histórico (LOTE-020)
 

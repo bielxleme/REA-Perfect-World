@@ -1,5 +1,12 @@
 # Changelog
 
+## Encerramento documental da CI-RES-01-A (sobre `bb369e407eff`, 23/12/2026)
+
+- aceite manual registrado sobre `bb369e407eff97d5ffce6aa23410bd5236b3a353` (`SRC-094`): CI reproduzível completa **PASS em `122/122` etapas**, `1.448,2 s`, memória livre mínima `2.439 MiB`, pico por job `397,6 MiB`, `0` processos remanescentes, e `resume` subsequente reconhecendo a sessão concluída sem reexecutá-la;
+- evidências anteriores de pausa e retomada intermediária (`20261222T235837Z-b8c1a64d` com pausa após 5 etapas e reaproveitamento de 5 checkpoints; `20261223T003304Z-2f412561`; `20261223T113908Z-38fc5ff2`) preservadas e distinguidas da execução final contínua; histórico completo de falhas, correções (`SRC-090` a `SRC-093`) e ressalva operacional de configuração explícita das variáveis de ambiente (`REA_DOTNET`, `REA_PYDEPS`, `REA_GODOT`, `REA_PYTHON`) registrados;
+- `CI-RES-01-B` (invalidação seletiva, gerenciamento avançado de órfãos e perfil ultraeconômico) permanece planejada e **não iniciada**;
+- alteração exclusivamente documental; tag local anotada `v0.1.76-ci-res01a` criada após confirmar ausência no remoto `origin`, preservando `v0.1.75-lot050a` e todas as tags anteriores; sem push e nenhum outro lote iniciado. [Encerramento CI-RES-01-A](decisions/CI-RES-01-A.md).
+
 ## Correção pontual `godot-world` (commit posterior a `14292aa`, 23/12/2026)
 
 - `world-end-to-end` declara e fixa o seed imutável de `world-gui.db` (10.000 drops); `godot-world` o restaura por `seed_sources`, sem apagar o insumo antes da execução; quests e vitality auditados sem produtor GUI prévio;

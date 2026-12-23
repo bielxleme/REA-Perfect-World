@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "documentationVersion": "0.1.75-lot050a",
+  "documentationVersion": "0.1.76-ci-res01a",
   "status": "PARTIAL_CORPUS",
   "sources": [
     {
@@ -701,6 +701,30 @@
       "auditPath": "decisions/LOT-050-A-CLOSURE-DECISIONS.md"
     },
     {
+      "id": "SRC-089",
+      "kind": "ci-res-01-a-authorization-and-initial-implementation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-22",
+      "result": "Owner authorized CI-RES-01-A over v0.1.75-lot050a (24262ab): external verifiable per-step checkpoints, fail-closed resume with unchanged inputs/artifacts, safe low-memory pause preserving Economic 2048/1024 MiB floors, PowerShell start/pause/resume/status/reset CLI, compact reports with full logs, and 122nd self-test step while keeping CI-RES-01-B planned only.",
+      "auditPath": "decisions/CI-RES-01-A.md"
+    },
+    {
+      "id": "SRC-090",
+      "kind": "ci-res-01-a-godot-robustness-seed-preservation-fix",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-22",
+      "result": "Session 20261222T235837Z-b8c1a64d proved cooperative pause after 5 steps and resume reusing 5 checkpoints, then failed at step 91 (godot-robustness) because pre-step cleanup removed pre-populated gui-saves.db; immutable .seed restoration added.",
+      "auditPath": "decisions/CI-RES-01-A.md"
+    },
+    {
+      "id": "SRC-091",
+      "kind": "ci-res-01-a-output-audit-and-atomic-blocked-status-fix",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-23",
+      "result": "Session 20261223T003304Z-2f412561 resumed past godot-field-spatial up to step 114, blocking on non-existent drops-crowd-gui.db with stale status; audited 122 steps and persisted BLOCKED atomically.",
+      "auditPath": "decisions/CI-RES-01-A.md"
+    },
+    {
       "id": "SRC-092",
       "kind": "ci-res-01-a-independent-review-and-directed-correction",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
@@ -714,6 +738,14 @@
       "accessibility": "AVAILABLE_IN_CONVERSATION",
       "reviewedOn": "2026-12-23",
       "result": "Owner requested a targeted correction at 14292aa: test_world.py creates world-gui.db with 10,000 drops, but world-end-to-end did not declare it and godot-world cleaned it as an output before use. world-end-to-end now produces an immutable seed and godot-world restores it through seed_sources. Quests and vitality were inspected and do not produce pre-populated GUI databases. Eleven ci_resume tests passed; full CI remains pending without reset, tag change or push.",
+      "auditPath": "decisions/CI-RES-01-A.md"
+    },
+    {
+      "id": "SRC-094",
+      "kind": "ci-res-01-a-manual-reproducible-ci-acceptance-and-documentary-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-23",
+      "result": "Owner reported full manual reproducible CI PASS on bb369e407eff across 122/122 steps (1448.2 s, minimum free memory 2439 MiB, peak job memory 397.6 MiB, 0 leftover processes) and verified that resume recognized the completed session without re-execution. Earlier pause/resume sessions, failure/fix history and environment-variable configuration caveat preserved; CI-RES-01-B remains PLANNED / NOT_STARTED. Documentation only; local annotated tag v0.1.76-ci-res01a created after confirming remote absence, preserving all earlier tags; no push.",
       "auditPath": "decisions/CI-RES-01-A.md"
     }
   ],
@@ -1269,6 +1301,14 @@
       "status": "DOCUMENTATION_ONLY / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED",
       "evidencePath": "decisions/LOT-050-A-CLOSURE-DECISIONS.md",
       "checkpointPath": "decisions/LOT-050-A-CLOSURE-DECISIONS.md"
+    },
+    {
+      "id": "CI-RES-01-A",
+      "scope": "Resumable manual CI delivery A and documentary closure over bb369e407eff: external atomic per-step checkpoints, fail-closed validation of inputs/tools/dependencies/artifacts, immutable producer-owned SQLite seeds, safe low-memory pause preserving Economic 2048/1024 MiB floors, PowerShell start/pause/resume/status/reset CLI, compact reports with full logs, 122nd self-test step, manual reproducible CI PASS (122/122 steps, 1448.2 s, min free 2439 MiB, peak job 397.6 MiB, 0 leftover processes, idempotent post-PASS resume), preserved earlier pause/resume and incident evidence, environment-variable caveat; CI-RES-01-B planned only",
+      "source": "SRC-094",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS",
+      "evidencePath": "decisions/CI-RES-01-A.md",
+      "checkpointPath": "decisions/CI-RES-01-A.md"
     }
   ],
   "decisions": [
