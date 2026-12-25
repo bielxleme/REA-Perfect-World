@@ -1,5 +1,10 @@
 # Changelog
 
+## Consolidação documental GD30–GD54 (23/12/2026)
+
+- registradas 25 decisões conceituais como `APPROVED / NOT_IMPLEMENTED`, com invariantes offline-first, ausência de pay-to-win, ausência de punição por inatividade e parametrização `PENDING`;
+- criada matriz de rastreabilidade para requisitos, arquitetura, dependências e pendências; nenhum código, schema, fixture, contrato ou lote foi iniciado; CI completa não foi repetida. [Decisões](decisions/LOT-050-B-GD30-GD54-DECISIONS.md) · [matriz](history/LOT-050-B-GD30-GD54-TRACEABILITY.md).
+
 ## LOTE-050-B — primeira jornada jogável integrada no Vale (sobre `v0.1.76-ci-res01a`, 23–25/12/2026)
 
 - cenário `game/client/region-journey-scenario.json` (`0.13.0`, gerado por `make_region.py`) definido como padrão de `res://region.tscn`, com kit básico (`short-blade`, `padded-vest`, `tonic ×5`, sem `slime-gel` prévio) e coleta de `slime-trouble` ajustada para `4`;

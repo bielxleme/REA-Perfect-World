@@ -248,6 +248,8 @@
 - [Encerramento do LOTE-049-A e R1: aceite humano e decisões de armas e classes, especializações, atributos, conjuntos, durabilidade, armazém, montarias e exploração; governança do GateGuard](decisions/LOT-049-A-CLOSURE-DECISIONS.md)
 - [Consolidação LOTE-050-A, R1 e R2 (regeneração natural, derrota, volta ao ponto seguro e aproximação de habilidades; CI reproduzível 121 etapas e aceite humano com ressalvas)](history/LOT-050-A-CONSOLIDATION.md)
 - [Consolidação LOTE-050-B (primeira jornada jogável integrada no Vale; CI reproduzível `123/123` PASS e aceite humano geral)](history/LOT-050-B-CONSOLIDATION.md)
+- [Decisões conceituais GD30–GD54](decisions/LOT-050-B-GD30-GD54-DECISIONS.md)
+- [Rastreabilidade GD30–GD54](history/LOT-050-B-GD30-GD54-TRACEABILITY.md)
 - [Decisões do LOTE-050-A](decisions/LOT-050-A-DECISIONS.md)
 - [Encerramento do LOTE-050-A, R1 e R2: CI reproduzível manual, aceite humano, decisões conceituais GD9–GD29 e prioridade proposta de CI retomável](decisions/LOT-050-A-CLOSURE-DECISIONS.md)
 - [Entrega e encerramento CI-RES-01-A: CI manual retomável, checkpoints verificáveis, pausa segura por memória e aceite manual 122/122 etapas](decisions/CI-RES-01-A.md)

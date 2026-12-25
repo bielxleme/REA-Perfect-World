@@ -747,6 +747,14 @@
       "reviewedOn": "2026-12-23",
       "result": "Owner reported full manual reproducible CI PASS on bb369e407eff across 122/122 steps (1448.2 s, minimum free memory 2439 MiB, peak job memory 397.6 MiB, 0 leftover processes) and verified that resume recognized the completed session without re-execution. Earlier pause/resume sessions, failure/fix history and environment-variable configuration caveat preserved; CI-RES-01-B remains PLANNED / NOT_STARTED. Documentation only; local annotated tag v0.1.76-ci-res01a created after confirming remote absence, preserving all earlier tags; no push.",
       "auditPath": "decisions/CI-RES-01-A.md"
+    },
+    {
+      "id": "SRC-097",
+      "kind": "gd30-gd54-explicit-owner-approval-and-documentary-consolidation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-23",
+      "result": "Owner explicitly approved GD30 through GD54 as Option D. The 25 concepts cover creature behavior, regional difficulty, time, bots, narrative, multiple characters, equipment, groups, gems, consumables, movement, talents, proficiency, skills, combos, threat, recycling, NPC commerce, effects, elements, training, accessibility, encyclopedia, combat resolution and companions. All remain APPROVED / NOT_IMPLEMENTED; no runtime artifacts are authorized. Formulas, values, limits, background bot evolution, sharing authority, movement gates, player-versus-Studio training boundary, encyclopedia sources and companion categories remain pending.",
+      "auditPath": "decisions/LOT-050-B-GD30-GD54-DECISIONS.md"
     }
   ],
   "provenance": {
