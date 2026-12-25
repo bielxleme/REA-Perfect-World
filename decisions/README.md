@@ -35,6 +35,8 @@ O encerramento do LOTE-050-A, R1 e R2 (`SRC-088`, sobre `9443932`) registra [o a
 
 As 25 decisões posteriores [GD30–GD54](LOT-050-B-GD30-GD54-DECISIONS.md) foram aprovadas conceitualmente pelo gestor (`SRC-097`) e permanecem `APPROVED / NOT_IMPLEMENTED`; a [rastreabilidade](../history/LOT-050-B-GD30-GD54-TRACEABILITY.md) preserva dependências, sobreposições e itens `PENDING`, sem criar `DEC-033+` ou iniciar implementação.
 
+As 46 decisões posteriores [GD55–GD100](LOT-050-B-GD55-GD100-DECISIONS.md) foram consolidadas da fonte autorizada `SRC-098` como `APPROVED / NOT_IMPLEMENTED`. A [rastreabilidade](../history/LOT-050-B-GD55-GD100-TRACEABILITY.md) preserva a revisão expressa GD95, a limitação de GD97 à tabela P0–P4, sobreposições e pendências, sem reordenar roadmap, iniciar implementação ou criar `DEC-033+`.
+
 A entrega e encerramento da `CI-RES-01-A` (`SRC-089`–`SRC-094`, sobre `bb369e407eff`) consolidam [a CI manual retomável com checkpoints externos verificáveis, retomada `fail-closed`, pausa segura por memória, CLI PowerShell, relatórios compactos e aceite manual em 122/122 etapas](CI-RES-01-A.md), preservando o histórico de pausas/retomadas intermediárias, falhas/correções e a ressalva de variáveis de ambiente, enquanto `CI-RES-01-B` permanece planejada e não iniciada.
 
 O encerramento do LOTE-048-B (`SRC-071`) consolida [a decisão final dos drops persistentes e sete diretrizes de gameplay para implementação futura](LOT-048-B-CLOSURE-DECISIONS.md). Os dois pontos que ficaram abertos (perda de XP na derrota e recompensas diárias) foram resolvidos pela `SRC-072`, no mesmo registro.

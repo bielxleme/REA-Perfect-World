@@ -2,6 +2,7 @@
 
 **Versão formal:** 0.1.76-ci-res01a (LOTE-050-B encerrado localmente sobre `0c8a21f`; publicação e tag pendentes)
 **Adendo documental:** GD30–GD54 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-097`); implementação, fórmulas, valores, limites e dependências técnicas permanecem `PENDING`. [Decisões e pendências](decisions/LOT-050-B-GD30-GD54-DECISIONS.md).
+**Adendo documental:** GD55–GD100 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-098`), somente no escopo conceitual. GD95 limita o escopo atual à versão clássica remasterizada; modalidade acelerada fica `PENDING` por prazo indeterminado. GD97 limita-se a P0–P4 e não reordena o roadmap. [Decisões e pendências](decisions/LOT-050-B-GD55-GD100-DECISIONS.md).
 **Publicação:** não realizada para esta entrega (`v0.1.76-ci-res01a` e tags anteriores preservadas).
 **Atualizado em:** 25/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.

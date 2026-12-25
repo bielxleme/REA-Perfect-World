@@ -755,6 +755,15 @@
       "reviewedOn": "2026-12-23",
       "result": "Owner explicitly approved GD30 through GD54 as Option D. The 25 concepts cover creature behavior, regional difficulty, time, bots, narrative, multiple characters, equipment, groups, gems, consumables, movement, talents, proficiency, skills, combos, threat, recycling, NPC commerce, effects, elements, training, accessibility, encyclopedia, combat resolution and companions. All remain APPROVED / NOT_IMPLEMENTED; no runtime artifacts are authorized. Formulas, values, limits, background bot evolution, sharing authority, movement gates, player-versus-Studio training boundary, encyclopedia sources and companion categories remain pending.",
       "auditPath": "decisions/LOT-050-B-GD30-GD54-DECISIONS.md"
+    },
+    {
+      "id": "SRC-098",
+      "kind": "gd55-gd100-owner-authorized-sanitized-thematic-compilation",
+      "accessibility": "AVAILABLE_LOCAL_USER_PROVIDED",
+      "reviewedOn": "2026-12-25",
+      "sha256": "f30738c411498b93b671b0dd6b313f7bf31c7c3534987c293f136d26774a715b",
+      "result": "Conceptual approvals for GD55–GD100, including the explicit GD95 scope revision and the source limit for GD97. This is not an authenticated export or literal transcript; it does not authorize implementation.",
+      "auditPath": "decisions/LOT-050-B-GD55-GD100-DECISIONS.md"
     }
   ],
   "provenance": {

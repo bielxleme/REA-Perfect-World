@@ -65,3 +65,7 @@ Nenhuma lacuna desta lista deve ser preenchida por conjectura. Quando uma fonte 
 ## Lacuna registrada no LOTE-011 (12/12/2026 — `SRC-017`)
 
 - **`GAP-037` (Toolkit — recuperação contextual):** as dez discussões de arquitetura foram fornecidas pelo proprietário com alternativas e aprovações D, mas não incluem transcrição literal histórica, identificadores de mensagem, timestamps, anexos, diagramas editáveis, benchmarks ou implementações. O planejamento é suficiente para documentação contextual; qualquer conteúdo indispensável não presente deve ser solicitado especificamente, sem inferência.
+
+## Lacuna registrada na consolidação GD55–GD100 (`SRC-098`)
+
+- **`GAP-039` (GD55–GD100 — proveniência literal):** a compilação temática sanitizada recebida e autorizada pelo proprietário registra requisitos, restrições, pendências e aceites das 46 decisões, mas não é exportação autenticada nem transcrição literal. Alternativas não escolhidas, mensagens cronológicas, identificadores da plataforma, anexos, protótipos, fórmulas definitivas, benchmarks e evidência técnica continuam ausentes. A fonte é suficiente para a consolidação conceitual autorizada; auditoria literal futura requer exportação sanitizada ou evidência equivalente. GD97 permanece limitado à tabela P0–P4.

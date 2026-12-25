@@ -664,6 +664,13 @@
 
 Todas as mudanças relevantes da base documental devem ser registradas aqui. A versão segue semântica de documentação quando aplicável.
 
+## [Unreleased] — 2026-12-25
+
+- registrada `SRC-098` e consolidada GD55–GD100 como `APPROVED / NOT_IMPLEMENTED`, sem autorização de implementação, reclassificação, novo lote, tag ou push;
+- aplicada a revisão expressa GD95: versão clássica remasterizada como único escopo atual; modalidade acelerada adiada por prazo indeterminado e sem compromisso;
+- preservado que GD97 só contém P0–P4; roadmap, gates, ordem da próxima etapa e critérios existentes não foram reordenados ou ampliados;
+- conciliadas GD98–GD100 como vocabulário complementar proposto, sem substituir estados, gates, versões ou evidências vigentes.
+
 ## [0.1.9-export01] — 2026-12-04
 
 - identificada e processada localmente a conversa REA na exportação oficial do ChatGPT, sem incorporar o ZIP bruto ou conversas alheias;
