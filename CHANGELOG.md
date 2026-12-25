@@ -1,12 +1,12 @@
 # Changelog
 
-## LOTE-050-B — primeira jornada jogável integrada no Vale (sobre `v0.1.76-ci-res01a`, 23/12/2026)
+## LOTE-050-B — primeira jornada jogável integrada no Vale (sobre `v0.1.76-ci-res01a`, 23–25/12/2026)
 
 - cenário `game/client/region-journey-scenario.json` (`0.13.0`, gerado por `make_region.py`) definido como padrão de `res://region.tscn`, com kit básico (`short-blade`, `padded-vest`, `tonic ×5`, sem `slime-gel` prévio) e coleta de `slime-trouble` ajustada para `4`;
 - rastreador de missão ativa e dicas contextuais (`quest_layer.gd`) guiados exclusivamente pelo estado do Core;
 - autosave em pontos seguros no slot dedicado `"autosave"` e opção de continuar (`F6`), preservando saves manuais e anteriores, além de confirmação antes de reiniciar pelo `R` (`region.gd`);
 - mitigação de obstáculos de navegação por NPCs (`Navigation.cs` e `_others` em `region.gd`) e suíte integrada `--suite journey` (`journey_autoplay.gd`);
-- correção das duas divergências de `godot-journey` sobre `89586ad` em `journey_autoplay.gd`: opção `"ok"` no nó `"good"` após `accept-slimes` e confirmação de reinício (`R+R`) sem avanço extra de ticks, validando `tick == 0`, `first-steps == "available"` e `golem-watch == "locked"`; `godot-journey` **33 ações, 157 verificações, 0 divergências** (evidência anterior `20261223T181555Z-50031730` preservada); CI completa e aceite humano pendentes; sem push ou tag. [Registro](history/LOT-050-B-CONSOLIDATION.md).
+- encerramento documental sobre `0c8a21f` (`SRC-096`): corrigidas em `journey_autoplay.gd` a opção `"ok"` no nó `"good"` após `accept-slimes` e a confirmação de reinício (`_tap(KEY_R)` + `_sync()`, validando `tick == 0`, `first-steps == "available"` e `golem-watch == "locked"`); redução de `158` para `157` verificações apenas pela remoção do `_sync()` redundante de `_settled_tick()`; CI manual reproduzível `20261225T032202Z-f5e6e99c` **PASS `123/123` etapas** (`cached=0`, `ran=123`, `1.793,3 s`, `min_free=4.259 MiB`, `max_job=398,5 MiB`, `godot-journey` `33/157/0`); evidência anterior `20261223T181555Z-50031730` preservada; aceite humano geral registrado anteriormente sem atribuir aprovação individual a `JN01`–`JN08`; escopo `EXPERIMENTAL` e gates preservados; sem tag ou push. [Registro](history/LOT-050-B-CONSOLIDATION.md).
 
 ## Encerramento documental da CI-RES-01-A (sobre `bb369e407eff`, 23/12/2026)
 

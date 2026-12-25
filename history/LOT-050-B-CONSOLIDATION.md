@@ -1,7 +1,7 @@
 # Consolidação LOTE-050-B — primeira jornada jogável integrada no Vale
 
-**Estado:** `IMPLEMENTED / TARGETED_VALIDATION_PASSED / GODOT_JOURNEY_BLOCKED_BY_MEMORY / REPRODUCIBLE_CI_PENDING / HUMAN_ACCEPTANCE_PENDING`
-**Base:** `e08db76` (`v0.1.76-ci-res01a`). **Fonte:** `SRC-095` (autorização do proprietário em 23/12/2026).
+**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS`
+**Base:** `e08db76` (`v0.1.76-ci-res01a`) → consolidação técnica `0c8a21f`. **Fontes:** `SRC-095`, `SRC-096` (23–25/12/2026).
 
 ## Escopo implementado
 
@@ -28,7 +28,9 @@
 - `validate_contracts.py`: **424/424 PASS**.
 - `make_region.py --check`: **PASS** (arquivos idênticos aos regenerados e verificações geométricas OK).
 - `godot-vitality` (headless antes da adição de `journey_autoplay.gd`): **71 verificações, 0 divergências**.
-- `godot-journey` (headless, correção sobre `89586ad`): **PASS (33 ações, 157 verificações, 0 divergências)** após corrigir duas falhas exclusivas de `game/client/journey_autoplay.gd`: (1) `await _pick("good")` → `await _pick("ok")` no nó `"good"` de `bento` após `accept-slimes`; (2) confirmação do `R` sem `_settled_tick()` extra (`_tap(KEY_R)` + `_sync()`) e expectativa coerente com o estado inicial (`tick == 0`, `first-steps == "available"` e `golem-watch == "locked"` por exigir nível 2 e `first-steps`). Evidência anterior da CI (`20261223T181555Z-50031730`, `117/123` etapas, `158` verificações, `2` divergências) preservada.
+- `godot-journey` (headless, correção em `0c8a21f` sobre `89586ad`): **PASS (33 ações, 157 verificações, 0 divergências)** após corrigir duas falhas exclusivas de `game/client/journey_autoplay.gd`: (1) `await _pick("good")` → `await _pick("ok")` no nó `"good"` de `bento` após `accept-slimes`; (2) confirmação do `R` sem `_settled_tick()` extra (`_tap(KEY_R)` + `_sync()`) e expectativa coerente com o estado inicial (`tick == 0`, `first-steps == "available"` e `golem-watch == "locked"` por exigir nível 2 e `first-steps`). A redução de `158` para `157` verificações decorre exclusivamente da remoção da segunda chamada a `_settled_tick()` (via `_key_once(KEY_R)`), que executava um `_sync()` adicional sem relaxar critérios. Evidência anterior da CI (`20261223T181555Z-50031730`, `117/123` etapas, `158` verificações, `2` divergências) preservada.
+- **CI manual reproduzível (`20261225T032202Z-f5e6e99c`, sobre `0c8a21f`, perfil `economic`):** **PASS em `123/123` etapas** (`cached=0`, `ran=123`, `1.793,3 s`, `cpu_s=1.482,59`, memória livre mínima `4.259 MiB`, pico por job `398,5 MiB`, `leftovers=0`, `godot-journey` `33/157/0`).
+- **Aceite humano e limitações:** aceite humano geral do LOTE-050-B registrado anteriormente sem atribuir aprovação individual aos passos `JN01`–`JN08` (sem evidência por item); parâmetros de gameplay/jornada seguem `EXPERIMENTAL`; gates (`PARTIAL_CORPUS`, `GATE-001`) e `CI-RES-01-B` (`não iniciada`) preservados; sem tag ou push.
 
 ## Registro de ferramentas (AGENTS.md, P2)
 
