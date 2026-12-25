@@ -38,6 +38,7 @@
 - [Glossário](GLOSSARY.md)
 - [Changelog](CHANGELOG.md)
 - [CI-RES-01-A — decisão, roteiro e correção independente](decisions/CI-RES-01-A.md)
+- [CI-RES-01-B — invalidação seletiva da CI (LOTE051; encerramento documental `SRC-101`)](decisions/CI-RES-01-B.md)
 - [Catálogo matemático recuperado](mathematics/FORMULA_CATALOG.md)
 - [Dados recuperados do gráfico de progressão](charts/GRAPH-PROG-001.md)
 - [Especificação recuperada do simulador de progressão](simulations/SIM-PROG-001.md)

@@ -1,11 +1,19 @@
 # Estado documental — REA Perfect World
 
-**Versão formal:** 0.1.76-ci-res01a (LOTE-050-B encerrado localmente sobre `0c8a21f`; publicação e tag pendentes)
+**Versão formal:** 0.1.76-ci-res01a (LOTE-050-B encerrado sobre `0c8a21f` e publicado; tag remota `v0.1.77-lot050b` → `91d574e`; HEAD publicado `148617d`, conforme `SRC-099`)
 **Adendo documental:** GD30–GD54 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-097`); implementação, fórmulas, valores, limites e dependências técnicas permanecem `PENDING`. [Decisões e pendências](decisions/LOT-050-B-GD30-GD54-DECISIONS.md).
 **Adendo documental:** GD55–GD100 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-098`), somente no escopo conceitual. GD95 limita o escopo atual à versão clássica remasterizada; modalidade acelerada fica `PENDING` por prazo indeterminado. GD97 limita-se a P0–P4 e não reordena o roadmap. [Decisões e pendências](decisions/LOT-050-B-GD55-GD100-DECISIONS.md).
-**Publicação:** não realizada para esta entrega (`v0.1.76-ci-res01a` e tags anteriores preservadas).
+**Publicação:** `LOTE051` (`CI-RES-01-B`) não publicado nem commitado; `v0.1.77-lot050b`, `v0.1.76-ci-res01a` e tags anteriores preservadas.
 **Atualizado em:** 25/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+## LOTE051 — CI-RES-01-B, invalidação seletiva (25/12/2026, sobre `148617d`)
+
+**Encerramento documental (`SRC-101`):** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / SELECTIVE_VALIDATED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. Reproduzível `50b6aca4` `124/124` (`1.424,415 s`); sem alterações `ran=14`/`reused=108` (`64,970 s`, economia `95,4%`; estabilização `64,375 s`, `95,5%`); sonda em `validate_simlab.py` `ran=18`/`reused=104` (quatro etapas invalidadas: `ci-resume-tests`, `ci-selective-tests`, `simlab-end-to-end`, `independent-simlab-validation`); reversão e estabilização `PASSED`, `leftovers=0`, arquivo restaurado. Histórico do bloqueio do supervisor (`d88b235a`), backup e `reset -KeepBaseline` preservado. Riscos: possível reutilização de PID (`PENDING`, supervisor não alterado) e dependências não declaradas; órfãos e `ultra-economic` `PLANNED / NOT_STARTED`. [Registro](decisions/CI-RES-01-B.md#8-encerramento-documental-da-invalidação-seletiva-src-101-25122026). O parágrafo abaixo é histórico.
+
+`IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / NOT_COMMITTED` (`SRC-099`). `ci.ps1 start -Selective` reaproveita apenas etapas com política explícita cuja impressão digital de insumos (comando, domínios, importações Python, `bin/Release`, grupos de artefatos lidos, motor, ferramentas, dependências, SDK e ambiente) é idêntica à da última execução `PASSED`, com registro selado, objetos SHA-256 verificados e SQLite em `integrity_check`; tudo o que não é comprovado executa. `--reproducible` continua integral; plano com `124` etapas (`ci-selective-tests`). `test_ci_selective.py` `22/22`, `test_ci_resume.py` `11/11`; CI integral pendente com o proprietário. `LOTE-050-B` publicado (tag remota `v0.1.77-lot050b` → `91d574e`, preservada). Limpeza de órfãos e `ultra-economic` seguem `PLANNED / NOT_STARTED`. [Registro](decisions/CI-RES-01-B.md).
+
+**Correção (`SRC-100`):** a validação real (reproduzível `124/124`; seletiva `ran=14`/`reused=108`) expôs que uma sonda em `validate_simlab.py` refazia `122` etapas: o fechamento do motor absorvia os scripts de etapa citados no plano. Corrigido localmente (motor só com importações reais, motivos de recusa por componente, esquema `/2`); testes direcionados `27/27` e `11/11`; nova referência reproduzível e CI seletiva pendentes com o proprietário.
 
 ## LOTE-050-B — primeira jornada jogável integrada no Vale (23–25/12/2026, sobre `v0.1.76-ci-res01a`)
 

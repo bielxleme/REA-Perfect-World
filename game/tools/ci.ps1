@@ -1,9 +1,11 @@
 <#
 .SYNOPSIS
-Fachada PowerShell para a CI manual retomavel (CI-RES-01-A).
+Fachada PowerShell para a CI manual retomavel (CI-RES-01-A) com invalidacao seletiva (CI-RES-01-B).
 
 .EXEMPLOS
   .\game\tools\ci.ps1 start -Reproducible
+  .\game\tools\ci.ps1 start -Selective
+  .\game\tools\ci.ps1 inputmap
   .\game\tools\ci.ps1 status
   .\game\tools\ci.ps1 pause
   .\game\tools\ci.ps1 resume
@@ -12,10 +14,12 @@ Fachada PowerShell para a CI manual retomavel (CI-RES-01-A).
 [CmdletBinding()]
 param(
     [Parameter(Position = 0, Mandatory = $true)]
-    [ValidateSet('start', 'pause', 'resume', 'status', 'reset')]
+    [ValidateSet('start', 'pause', 'resume', 'status', 'reset', 'inputmap')]
     [string]$Action,
 
     [switch]$Reproducible,
+    [switch]$Selective,
+    [switch]$KeepBaseline,
     [switch]$Immediate,
     [switch]$Json,
     [switch]$VerboseSteps,
@@ -62,7 +66,9 @@ $cliArgs = @('-I', '-B', $ciScript)
 switch ($Action) {
     'start' {
         $cliArgs += '--start'
+        if ($Reproducible -and $Selective) { throw '-Selective nao pode ser combinado com -Reproducible (a reprodutibilidade executa todas as etapas).' }
         if ($Reproducible) { $cliArgs += '--reproducible' }
+        if ($Selective) { $cliArgs += '--selective' }
         if (-not $VerboseSteps) { $cliArgs += '--compact' }
         $cliArgs += @('--memory-wait-seconds', [string]$MemoryWaitSeconds)
     }
@@ -82,7 +88,11 @@ switch ($Action) {
     }
     'reset' {
         $cliArgs += '--reset'
+        if ($KeepBaseline) { $cliArgs += '--keep-baseline' }
         if ($Json) { $cliArgs += '--json' }
+    }
+    'inputmap' {
+        $cliArgs += '--input-map'
     }
 }
 

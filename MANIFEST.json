@@ -764,6 +764,30 @@
       "sha256": "f30738c411498b93b671b0dd6b313f7bf31c7c3534987c293f136d26774a715b",
       "result": "Conceptual approvals for GD55–GD100, including the explicit GD95 scope revision and the source limit for GD97. This is not an authenticated export or literal transcript; it does not authorize implementation.",
       "auditPath": "decisions/LOT-050-B-GD55-GD100-DECISIONS.md"
+    },
+    {
+      "id": "SRC-099",
+      "kind": "lot-051-ci-res-01-b-selective-invalidation-authorization-and-implementation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-25",
+      "result": "Owner authorized LOTE051 / CI-RES-01-B over 148617d for selective invalidation only (orphan cleanup and ultra-economic profile out of scope; LOTE-050-B already published with remote tag v0.1.77-lot050b at 91d574e, untouched). Implemented locally: explicit auditable input map, sealed records, immutable SHA-256 object store, SQLite integrity_check for reused databases and seeds, conservative invalidation, reuse only from PASSED runs, roll-forward of interrupted reuse, --reproducible unchanged. Targeted tests: test_ci_selective.py 22/22, test_ci_resume.py 11/11; dry audit 108 reusable/14 always/2 never/0 unmapped steps. Full CI pending with the owner; no commit, tag or push.",
+      "auditPath": "decisions/CI-RES-01-B.md"
+    },
+    {
+      "id": "SRC-100",
+      "kind": "lot-051-ci-res-01-b-real-validation-and-engine-closure-correction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-25",
+      "result": "Owner ran reproducible CI 20261225T153640Z-8e5fbb84 (PASS 124/124) and selective 20261225T160149Z-57ae070d (ran=14, reused=108); a probe in validate_simlab.py (20261225T161025Z-b502a779) reran 122 instead of 18. Root cause proven: the CI engine closure followed '<name>.py' string literals and absorbed every step script. Authorized correction: engine follows real (including literal dynamic) imports only, unresolvable dynamic loads include the python domain, records keep per-component digests, reuse_rejection and changed_components; schema rea.ci.selective/2. Targeted tests 27/27 and 11/11; dry probe audit 4/108 steps for validate_simlab.py. Full CI pending with the owner; evidence preserved; no reset, commit, tag or push.",
+      "auditPath": "decisions/CI-RES-01-B.md"
+    },
+    {
+      "id": "SRC-101",
+      "kind": "lot-051-ci-res-01-b-documentary-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-25",
+      "result": "Owner authorized documentary closure of LOTE051 / CI-RES-01-B. Final validations: reproducible 20261225T194942Z-50b6aca4 124/124 (1424.415 s); unchanged 20261225T201832Z-5f07c7ba ran=14 reused=108 (64.970 s); probe 20261225T211310Z-8a0e5ae4 ran=18 reused=104 (119.991 s); reversal 20261225T214425Z-011532a2 18/104 (114.859 s); stabilization 20261225T214704Z-35db4622 14/108 (64.375 s); leftovers=0, validate_simlab.py restored (SHA-256 2B919BEE...221163F). Four invalidated steps: ci-resume-tests, ci-selective-tests, simlab-end-to-end, independent-simlab-validation. Time saving without changes 95.4% (5f07c7ba) and 95.5% (35db4622; owner-declared 95.5%). History preserved: initial failure and correction, backup (10094 files, identical SHA-256) and reset -KeepBaseline, supervisor BLOCKED d88b235a, memory pause and resume as informed by the owner. Residual risks: possible PID reuse in contained.py (PENDING, supervisor unchanged), undeclared dependencies; advanced orphan cleanup and ultra-economic profile remain PLANNED / NOT_STARTED. Documentation only; no CI, reset, commit, tag or push.",
+      "auditPath": "decisions/CI-RES-01-B.md"
     }
   ],
   "provenance": {
@@ -1326,6 +1350,14 @@
       "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS",
       "evidencePath": "decisions/CI-RES-01-A.md",
       "checkpointPath": "decisions/CI-RES-01-A.md"
+    },
+    {
+      "id": "CI-RES-01-B",
+      "scope": "LOTE051 selective invalidation of the local CI: explicit input policies per step, content fingerprints (normalized command, repository domains, Python import closure, bin/Release tree, read artifact groups, engine, tools, dependencies, SDK, environment), reuse only from sealed approved records of the last PASSED run with verified objects and SQLite integrity, transactional reuse with roll-forward on resume, --reproducible always full; 124th step ci-selective-tests.",
+      "source": "SRC-099; SRC-100; SRC-101",
+      "status": "LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / SELECTIVE_VALIDATED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED",
+      "evidencePath": "decisions/CI-RES-01-B.md",
+      "checkpointPath": "decisions/CI-RES-01-B.md"
     }
   ],
   "decisions": [

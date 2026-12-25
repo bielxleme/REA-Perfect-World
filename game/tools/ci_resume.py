@@ -1,7 +1,8 @@
-"""Motor retomavel da CI local (CI-RES-01-A).
+"""Motor retomavel da CI local (CI-RES-01-A) com invalidacao seletiva opcional (CI-RES-01-B).
 
 Reutiliza primitivas de `toolkit.core.foundation`, `toolkit.batch.processor` e `game/tools/contained.py`
 sem dependencias externas adicionais. Persiste estado, checkpoints e artefatos fora do repositorio.
+A invalidacao seletiva (`selective=True`) fica em `ci_selective.py`; sem ela o comportamento e o da 01-A.
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ if str(TOOLS_DIR) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+import ci_selective  # noqa: E402
 import contained  # noqa: E402
 from toolkit.core.foundation import canonical, file_hash, load_json, sha256, verify_file_hash  # noqa: E402
 
@@ -562,6 +564,7 @@ def build_step_plan(
     add("simlab-tests", lambda: [dotnet, dll_path(game_root, "Rea.SimLab.Tests", "tests")])
     add("contained-tests", lambda: [python, "-I", "-B", "tools/test_contained.py"])
     add("ci-resume-tests", lambda: [python, "-I", "-B", "tools/test_ci_resume.py"])
+    add("ci-selective-tests", lambda: [python, "-I", "-B", "tools/test_ci_selective.py"])
     add("validator-tests", lambda: [python, "-I", "-B", "tools/test_validate_contracts.py"])
 
     headless_dir = artifacts_dir / "headless"
@@ -861,6 +864,8 @@ def verify_checkpoint(cp_path: Path, spec: StepSpec) -> dict[str, Any]:
         raise contained.Blocked(f"BLOCKED: unreadable checkpoint for step {spec.index} ({spec.step_id}): {cp_path}") from error
     if data.get("step_index") != spec.index or data.get("step_id") != spec.step_id:
         raise contained.Blocked(f"BLOCKED: checkpoint mismatch at {cp_path.name}")
+    if "record_sha256" in data and not ci_selective.seal_ok(data):
+        raise contained.Blocked(f"BLOCKED: checkpoint seal invalid for step {spec.index} ({spec.step_id}): {cp_path}")
     if data.get("skipped"):
         return data
     digests = data.get("output_digests", {})
@@ -897,6 +902,9 @@ def _build_compact_summary(
         "total": manifest["total_steps"],
         "cached": cached_count,
         "ran": ran_count,
+        "reused": sum(1 for r in steps_records if r.get("reused")),
+        "selective": bool(manifest.get("selective")),
+        "baseline": manifest.get("baseline_run"),
         "elapsed_s": elapsed_s,
         "cpu_s": cpu_s,
         "min_free_mib": min_free,
@@ -962,6 +970,7 @@ def _format_compact_line(compact: dict[str, Any]) -> str:
     base = (
         f"CI {compact['status']} run={compact['run_id']} "
         f"steps={compact['done']}/{compact['total']} cached={compact['cached']} ran={compact['ran']} "
+        f"reused={compact.get('reused', 0)} "
         f"elapsed={compact['elapsed_s']}s min_free={compact['min_free_mib']}MiB max_job={compact['max_job_mib']}MiB"
     )
     if compact.get("reason"):
@@ -969,7 +978,11 @@ def _format_compact_line(compact: dict[str, Any]) -> str:
     return base
 
 
-def _cleanup_active_step(run_dir: Path, specs_by_index: dict[int, StepSpec]) -> None:
+def _cleanup_active_step(
+    run_dir: Path,
+    specs_by_index: dict[int, StepSpec],
+    selective_ctx: "ci_selective.SelectiveContext | None" = None,
+) -> None:
     active_path = run_dir / "active-step.json"
     if not active_path.is_file():
         return
@@ -978,9 +991,53 @@ def _cleanup_active_step(run_dir: Path, specs_by_index: dict[int, StepSpec]) -> 
     except Exception as error:
         raise contained.Blocked(f"BLOCKED: unreadable active-step marker: {active_path}") from error
     idx = active.get("step_index")
+    if active.get("mode") == "reuse":
+        # Um reuso interrompido avanca a partir do armazenamento de objetos da propria execucao
+        # (ja verificado antes de tocar os artefatos); se nao for possivel, a retomada bloqueia.
+        spec = specs_by_index.get(idx)
+        if spec is None or spec.step_id != active.get("step_id") or selective_ctx is None:
+            raise contained.Blocked(f"BLOCKED: cannot recover interrupted reuse at step {idx}")
+        try:
+            record = selective_ctx.apply(spec, dict(active["record"]), run_dir / "logs")
+        except (ci_selective.Unprovable, OSError, KeyError) as error:
+            raise contained.Blocked(f"BLOCKED: interrupted reuse of step {idx} cannot be completed: {error}") from error
+        record["completed_at"] = utc_now()
+        record["recovered"] = True
+        atomic_write_json(run_dir / "checkpoints" / checkpoint_filename(spec), ci_selective.seal(record))
+        active_path.unlink(missing_ok=True)
+        return
     if idx in specs_by_index:
         _clean_declared_outputs(specs_by_index[idx].declared_outputs)
     active_path.unlink(missing_ok=True)
+
+
+def _make_selective_context(
+    run_dir: Path,
+    artifacts_dir: Path,
+    repro_dir: Path,
+    repo_root: Path,
+    game_root: Path,
+    tools: dict[str, str | None],
+    tools_fp: dict[str, Any],
+    deps_fp: str,
+    godot_enabled: bool,
+    enabled: bool,
+    baseline_dir: Path | None,
+) -> ci_selective.SelectiveContext:
+    return ci_selective.SelectiveContext(
+        run_dir=run_dir,
+        artifacts_dir=artifacts_dir,
+        repro_dir=repro_dir,
+        repo_root=repo_root,
+        game_root=game_root,
+        tools=tools,
+        tools_fp=tools_fp,
+        deps_fp=deps_fp,
+        godot_enabled=godot_enabled,
+        profile_repr=repr(contained.ECONOMIC),
+        enabled=enabled,
+        baseline_dir=baseline_dir,
+    )
 
 
 def run_ci(
@@ -992,9 +1049,14 @@ def run_ci(
     memory_wait_seconds: int = 60,
     step_runner: Callable[[list[Any], Path], tuple[int, bytes, bytes, dict[str, Any]]] | None = None,
     plan_builder: Callable[[dict[str, str | None], Path, Path, bool], list[StepSpec]] | None = None,
+    selective: bool = False,
+    selective_roots: tuple[Path, Path] | None = None,
 ) -> tuple[int, dict[str, Any]]:
+    if selective and reproducible:
+        raise contained.Blocked("BLOCKED: --selective cannot be combined with --reproducible; reproducible runs execute every step")
     resolved_state = ensure_outside_repo(state_dir or default_state_dir())
     tools = resolve_tools()
+    repo_root_sel, game_root_sel = selective_roots or (REPO_ROOT, GAME_ROOT)
     runner = step_runner or (lambda args, cwd: contained.run(args, cwd, contained.ECONOMIC))
     builder = plan_builder or (lambda t, art, rep, repro: build_step_plan(t, art, rep, repro, GAME_ROOT))
 
@@ -1026,8 +1088,12 @@ def run_ci(
             for d in (artifacts_dir, cp_dir, logs_dir):
                 d.mkdir(parents=True, exist_ok=True)
             specs = builder(tools, artifacts_dir, repro_dir, reproducible)
+            baseline_dir = ci_selective.find_baseline(resolved_state, run_id) if selective else None
             manifest = {
                 "run_id": run_id,
+                "selective": selective,
+                "selective_schema": ci_selective.SCHEMA,
+                "baseline_run": baseline_dir.name if baseline_dir else None,
                 "created_at": utc_now(),
                 "status": "RUNNING",
                 "reason": "",
@@ -1043,6 +1109,10 @@ def run_ci(
             }
             atomic_write_json(run_dir / "manifest.json", manifest)
             atomic_write_json(current_ptr, {"run_id": run_id})
+            selective_ctx = _make_selective_context(
+                run_dir, artifacts_dir, repro_dir, repo_root_sel, game_root_sel, tools, tools_fp, deps_fp,
+                godot_enabled, selective, baseline_dir,
+            )
         elif mode == "resume":
             if not current_ptr.is_file():
                 raise contained.Blocked("BLOCKED: no active or paused CI run found; use start")
@@ -1070,7 +1140,16 @@ def run_ci(
                     reproducible=reproducible,
                 )
                 specs = builder(tools, artifacts_dir, repro_dir, reproducible)
-                _cleanup_active_step(run_dir, {s.index: s for s in specs})
+                selective = bool(manifest.get("selective"))
+                baseline_name = manifest.get("baseline_run")
+                baseline_dir = resolved_state / "runs" / baseline_name if isinstance(baseline_name, str) and baseline_name else None
+                if baseline_dir is not None and not baseline_dir.is_dir():
+                    baseline_dir = None
+                selective_ctx = _make_selective_context(
+                    run_dir, artifacts_dir, repro_dir, repo_root_sel, game_root_sel, tools, tools_fp, deps_fp,
+                    godot_enabled, selective, baseline_dir,
+                )
+                _cleanup_active_step(run_dir, {s.index: s for s in specs}, selective_ctx)
             except contained.Blocked as blocked:
                 msg = contained.describe(blocked)
                 manifest["status"] = "BLOCKED"
@@ -1176,9 +1255,50 @@ def run_ci(
                     "skip_reason": spec.skip_reason,
                     "completed_at": utc_now(),
                 }
-                atomic_write_json(cp_path, rec)
+                atomic_write_json(cp_path, ci_selective.seal(rec))
                 steps_records.append(rec)
                 continue
+
+            # Invalidacao seletiva (CI-RES-01-B): prova dos insumos antes de qualquer preparacao.
+            observation = selective_ctx.begin_step(spec, sdk_version)
+            reuse_record, reuse_reason = selective_ctx.plan_reuse(spec, observation)
+            if reuse_record is not None:
+                try:
+                    selective_ctx.stage(reuse_record)
+                except (ci_selective.Unprovable, OSError) as error:
+                    reuse_record = None
+                    observation.reason = f"reuse staging failed, step executed: {error}"
+                except KeyboardInterrupt:
+                    return _record_interrupted(spec)
+            if reuse_record is not None:
+                try:
+                    atomic_write_json(
+                        run_dir / "active-step.json",
+                        {"step_index": spec.index, "step_id": spec.step_id, "mode": "reuse", "started_at": utc_now(), "record": reuse_record},
+                    )
+                    selective_ctx.apply(spec, reuse_record, logs_dir)
+                    reuse_record["completed_at"] = utc_now()
+                    atomic_write_json(cp_path, ci_selective.seal(reuse_record))
+                    (run_dir / "active-step.json").unlink(missing_ok=True)
+                except KeyboardInterrupt:
+                    return _record_interrupted(spec)
+                except (ci_selective.Unprovable, OSError) as error:
+                    # O marcador permanece: a retomada conclui o reuso a partir dos objetos verificados.
+                    return _record_blocked(spec, contained.Blocked(f"BLOCKED: reuse of {spec.step_id} interrupted: {error}"))
+                steps_records.append(reuse_record)
+                if not compact_output:
+                    print(f"== [{spec.index:03d}/{manifest['total_steps']}] {spec.step_id}: REUSED from {reuse_record['reused_from']['run_id']}")
+                if _check_control(run_dir) in ("pause_after_step", "pause_now", "stop"):
+                    _clear_control(run_dir)
+                    manifest["status"] = "PAUSED"
+                    manifest["reason"] = "USER_PAUSE_AFTER_STEP"
+                    atomic_write_json(run_dir / "manifest.json", manifest)
+                    compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version)
+                    print(_format_compact_line(compact))
+                    return EXIT_PAUSED, compact
+                continue
+            if not observation.reason:
+                observation.reason = reuse_reason
 
             if not wait_for_memory_if_needed(run_dir, manifest, memory_wait_seconds):
                 compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version)
@@ -1247,7 +1367,11 @@ def run_ci(
                 "completed_at": utc_now(),
             }
             try:
-                atomic_write_json(cp_path, rec)
+                selective_ctx.finish_executed(spec, observation, rec, out_log, err_log)
+            except Exception as exc:  # noqa: BLE001 - a contabilidade seletiva nunca reprova a etapa
+                rec["selective"] = {"schema": ci_selective.SCHEMA, "decision": "RAN", "reusable": False, "reason": f"bookkeeping failed: {exc.__class__.__name__}"}
+            try:
+                atomic_write_json(cp_path, ci_selective.seal(rec))
                 (run_dir / "active-step.json").unlink(missing_ok=True)
             except Exception as exc:
                 _clean_declared_outputs(spec.declared_outputs, preserve=spec.seeded_inputs)
@@ -1273,6 +1397,7 @@ def run_ci(
         manifest["status"] = "PASSED"
         manifest["reason"] = ""
         atomic_write_json(run_dir / "manifest.json", manifest)
+        ci_selective.mark_passed(resolved_state, run_id, atomic_write_json)
         compact = _write_reports(run_dir, manifest, steps_records, cached_count, ran_count, sdk_version)
         print(_format_compact_line(compact))
         if not compact_output:
@@ -1357,6 +1482,8 @@ def query_status(state_dir: Path | None = None) -> dict[str, Any]:
             "total": m["total_steps"],
             "cached": data.get("cached", 0),
             "ran": data.get("ran", 0),
+            "reused": data.get("reused", 0),
+            "selective": bool(m.get("selective")),
             "elapsed_s": data.get("elapsed_s", 0.0),
             "cpu_s": data.get("cpu_s", 0.0),
             "min_free_mib": data.get("min_free_mib"),
@@ -1369,7 +1496,8 @@ def query_status(state_dir: Path | None = None) -> dict[str, Any]:
     return {"status": "IDLE", "state_dir": str(resolved_state)}
 
 
-def reset_state(state_dir: Path | None = None) -> dict[str, Any]:
+def reset_state(state_dir: Path | None = None, *, keep_baseline: bool = False) -> dict[str, Any]:
+    """Limpa o estado. Com `keep_baseline`, preserva somente a execucao `PASSED` de referencia (CI-RES-01-B)."""
     resolved_state = ensure_outside_repo(state_dir or default_state_dir())
     with StateLock(resolved_state):
         current_ptr = resolved_state / "current-run.json"
@@ -1378,6 +1506,19 @@ def reset_state(state_dir: Path | None = None) -> dict[str, Any]:
             removed_run = read_json(current_ptr).get("run_id")
             current_ptr.unlink()
         runs_dir = resolved_state / "runs"
+        baseline = ci_selective.find_baseline(resolved_state) if keep_baseline else None
         if runs_dir.is_dir():
-            shutil.rmtree(runs_dir)
-    return {"status": "RESET", "removed_run": removed_run, "state_dir": str(resolved_state)}
+            if baseline is None:
+                shutil.rmtree(runs_dir)
+            else:
+                for child in runs_dir.iterdir():
+                    if child.name != baseline.name:
+                        shutil.rmtree(child) if child.is_dir() else child.unlink()
+        if baseline is None:
+            (resolved_state / "last-passed.json").unlink(missing_ok=True)
+    return {
+        "status": "RESET",
+        "removed_run": removed_run if removed_run != (baseline.name if baseline else None) else None,
+        "kept_baseline": baseline.name if baseline else None,
+        "state_dir": str(resolved_state),
+    }

@@ -213,12 +213,14 @@ class CiResumeTests(unittest.TestCase):
             self.assertEqual(code, ci_resume.EXIT_PAUSED)
             self.assertEqual(summary["done"], 1)
 
-    def test_full_plan_preserves_121_steps_and_adds_122nd(self) -> None:
+    def test_full_plan_preserves_123_steps_and_adds_ci_selective_tests(self) -> None:
         tools = {"python": "python.exe", "dotnet": "dotnet.exe", "godot": "godot.exe", "pydeps": None}
         specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
-        self.assertEqual(len(specs), 123)
+        self.assertEqual(len(specs), 124)
         by_id = {s.step_id: s for s in specs}
+        self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
+        self.assertEqual(by_id["ci-selective-tests"].index, by_id["ci-resume-tests"].index + 1)
         self.assertEqual(specs[0].step_id, "sdk")
         self.assertEqual([s.step_id for s in specs[-2:]], ["clean-restore", "clean-build"])
         for step_id in ("godot-robustness", "client-godot-check", "godot-field-persistence", "godot-terrain-persistence"):

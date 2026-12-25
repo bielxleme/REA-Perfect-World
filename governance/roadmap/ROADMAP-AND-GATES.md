@@ -185,4 +185,6 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 6. Critérios de aceite do B1 conforme a seção 5, com os TK-AC essenciais aplicáveis: AC01 (contratos versionados e validação independente), AC02/15 (SKIP só justificado), AC03, AC12 e AC14.
 7. Nenhuma dependência do A1/A2: o B1 não lê dados do PW. Pode correr em paralelo ao A1-R.
 
+**Atualização (LOTE051, 25/12/2026, `SRC-101`, infraestrutura de CI, fora das frentes A/B):** a invalidação seletiva da `CI-RES-01-B` está validada localmente (reproduzível `124/124`; sem alterações `ran=14`/`reused=108`, economia de tempo real `95,4%`–`95,5%`; sonda `ran=18`). Permanecem `PLANNED / NOT_STARTED`: limpeza avançada de órfãos e perfil `ultra-economic`; `PENDING`: avaliação técnica da possível reutilização de PID em `contained.py`. Não altera gates nem a sequência de lotes. [Registro](../../decisions/CI-RES-01-B.md#8-encerramento-documental-da-invalidação-seletiva-src-101-25122026).
+
 **Atualização (LOTE-041, 17/12/2026, `SRC-046`):** o B5 foi autorizado e executado somente com dados sintéticos (cliente Godot `0.0.1-E`); aceite jogável `PENDING`. O B6 segue `PROPOSED`. [Registro](../../history/LOT-041-CONSOLIDATION.md).

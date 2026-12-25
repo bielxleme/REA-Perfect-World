@@ -1,5 +1,26 @@
 # Changelog
 
+## LOTE051 — encerramento documental da invalidação seletiva (`SRC-101`, 25/12/2026)
+
+- validações finais aprovadas: reproduzível `20261225T194942Z-50b6aca4` `124/124` (`1.424,415 s`); sem alterações `20261225T201832Z-5f07c7ba` (`ran=14`, `reused=108`, `64,970 s`); sonda `20261225T211310Z-8a0e5ae4` (`ran=18`, `reused=104`, `119,991 s`); reversão `20261225T214425Z-011532a2` (`18`/`104`, `114,859 s`); estabilização `20261225T214704Z-35db4622` (`14`/`108`, `64,375 s`); `leftovers=0` em todas, sem processo residual, `validate_simlab.py` restaurado (SHA-256 `2B919BEE…221163F`);
+- quatro etapas invalidadas pela sonda: `ci-resume-tests`, `ci-selective-tests`, `simlab-end-to-end`, `independent-simlab-validation`; economia real de tempo sem alterações `95,4%` (`5f07c7ba`) e `95,5%` (`35db4622`), divergência de arredondamento registrada;
+- histórico preservado: falha inicial e correção (`SRC-100`), bloqueio do supervisor (`d88b235a`, `remoting_desktop.exe`, erro `5`), backup `10.094` arquivos com SHA-256 idêntico e `reset -KeepBaseline`, pausa por memória e retomada informadas pelo proprietário;
+- riscos residuais: possível reutilização de PID em `contained.py` (`PENDING`, supervisor não modificado), dependências não declaradas; limpeza avançada de órfãos e `ultra-economic` seguem `PLANNED / NOT_STARTED`;
+- somente documentação; sem código funcional, CI, reset, commit, tag ou push. [Registro](decisions/CI-RES-01-B.md#8-encerramento-documental-da-invalidação-seletiva-src-101-25122026).
+
+## LOTE051 — correção da invalidação seletiva real (`SRC-100`, 25/12/2026)
+
+- causa raiz comprovada: o fechamento do motor da CI seguia textos `<nome>.py` e incorporava os 21 scripts de etapa citados no plano, de modo que a sonda em `validate_simlab.py` (`20261225T161025Z-b502a779`) refez 122 etapas em vez de 18;
+- `ci_selective.py`: o motor segue só importações reais, inclusive dinâmicas com nome literal; carga não resolvível inclui o domínio `python` inteiro; registros guardam `components`, `reuse_rejection` e `changed_components`; esquema `rea.ci.selective/2` (nova referência reproduzível necessária);
+- `test_ci_selective.py` 27/27 (5 testes novos), `test_ci_resume.py` 11/11; sonda a seco no plano real: `validate_simlab.py` → 4 etapas, `contained.py`/`toolkit` → 108; evidências das execuções preservadas; CI integral `PENDING`; sem reset, commit, tag ou push. [Registro](decisions/CI-RES-01-B.md#7-correção--invalidação-seletiva-real-anulada-pelo-motor-src-100-25122026).
+
+## LOTE051 — CI-RES-01-B, invalidação seletiva da CI local (sobre `148617d`, 25/12/2026)
+
+- adicionados `game/tools/ci_selective.py` e `game/tools/test_ci_selective.py` (124ª etapa `ci-selective-tests`); integração opcional em `ci_resume.py`, `ci.py` e `ci.ps1` (`start -Selective`, `inputmap`, `reset -KeepBaseline`), sem dependências novas;
+- reuso somente de etapas com política explícita, impressão digital de insumos idêntica à da última execução `PASSED`, registro selado e aprovado, objetos verificados por SHA-256 e bancos/seeds SQLite aprovados em `integrity_check`; insumos ausentes, ilegíveis, desconhecidos ou não comprovados forçam a execução; reuso interrompido é concluído na retomada ou bloqueia;
+- `--reproducible`, checkpoints, retomada `fail-closed`, pausa, pisos `2048/1024 MiB` e limites preservados; critérios de aceite inalterados (aceite segue reproduzível integral);
+- testes direcionados: `test_ci_selective.py` 22/22, `test_ci_resume.py` 11/11; auditoria a seco do plano real: 108 etapas reaproveitáveis, 14 sempre executadas, 2 nunca reaproveitadas, 0 sem mapeamento; CI integral `PENDING` com o proprietário; limpeza de órfãos e perfil `ultra-economic` fora do escopo; sem commit, tag ou push. [Registro](decisions/CI-RES-01-B.md).
+
 ## Consolidação documental GD30–GD54 (23/12/2026)
 
 - registradas 25 decisões conceituais como `APPROVED / NOT_IMPLEMENTED`, com invariantes offline-first, ausência de pay-to-win, ausência de punição por inatividade e parametrização `PENDING`;

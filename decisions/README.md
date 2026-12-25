@@ -39,6 +39,10 @@ As 46 decisões posteriores [GD55–GD100](LOT-050-B-GD55-GD100-DECISIONS.md) fo
 
 A entrega e encerramento da `CI-RES-01-A` (`SRC-089`–`SRC-094`, sobre `bb369e407eff`) consolidam [a CI manual retomável com checkpoints externos verificáveis, retomada `fail-closed`, pausa segura por memória, CLI PowerShell, relatórios compactos e aceite manual em 122/122 etapas](CI-RES-01-A.md), preservando o histórico de pausas/retomadas intermediárias, falhas/correções e a ressalva de variáveis de ambiente, enquanto `CI-RES-01-B` permanece planejada e não iniciada.
 
+A `CI-RES-01-B` (`LOTE051`, `SRC-099`, sobre `148617d`) implementa localmente [somente a invalidação seletiva](CI-RES-01-B.md): reuso de etapas comprovadamente inalteradas a partir da última execução `PASSED`, com mapa explícito de insumos, registros selados e validação de artefatos e bancos SQLite; `--reproducible` permanece integral, a CI completa está pendente com o proprietário e órfãos/`ultra-economic` seguem não iniciados.
+
+Encerramento documental (`SRC-101`, 25/12/2026): a `CI-RES-01-B` está [validada localmente](CI-RES-01-B.md#8-encerramento-documental-da-invalidação-seletiva-src-101-25122026) (reproduzível `124/124`; sem alterações `ran=14`/`reused=108`; sonda em `validate_simlab.py` `ran=18`/`reused=104`; `leftovers=0`), com histórico do bloqueio do supervisor, backup e riscos residuais (possível reutilização de PID `PENDING`); a frase anterior é histórico, e órfãos/`ultra-economic` seguem `PLANNED / NOT_STARTED`.
+
 O encerramento do LOTE-048-B (`SRC-071`) consolida [a decisão final dos drops persistentes e sete diretrizes de gameplay para implementação futura](LOT-048-B-CLOSURE-DECISIONS.md). Os dois pontos que ficaram abertos (perda de XP na derrota e recompensas diárias) foram resolvidos pela `SRC-072`, no mesmo registro.
 
 ## Evidência posterior de laboratório
