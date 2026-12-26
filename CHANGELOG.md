@@ -1,5 +1,25 @@
 # Changelog
 
+## Planejamento de evolução até versão oficial (`SRC-104`, 25/12/2026)
+
+- consolidadas EVO-01–EVO-21 como `APPROVED / NOT_IMPLEMENTED`: planejamento de fases, conteúdo, preservação, qualidade, validação, território, plataformas, idiomas, distribuição e roadmap público;
+- mantidos clássico remasterizado, progressão ilimitada, GD41–GD43 pendentes, gates e sequência de roadmap; nenhuma promoção automática, novo lote ou publicação foi autorizada;
+- registrada a fonte como síntese não literal, com ambiguidades e dependências preservadas para decisão posterior.
+
+## LOTE052 — encerramento documental (`SRC-103`, 25/12/2026)
+
+- auditoria confirmou contratos `0.14.0`, save `0.13.0`, recusa codificada e atômica, limite de 16, migração com backup e `trainer-autosave` separado, preservando saves anteriores;
+- evidências aprovadas: Core `602`, Persistência `151`, SimLab `53`, validação independente `605/605`, Godot Trainer `189`, Journey/Vitality/Quests sem divergências, evidências visuais e aceite humano geral sem inferir resultados individuais;
+- CI `20261225T225557Z-a4c4b6bc` `PASSED 133/133`; bloqueio inicial por `remoting_desktop.exe` código `5` retomado com `cached=132`, `ran=1`, `reused=0`, mantido como recorrência `PENDING` do supervisor;
+- sem código alterado por este encerramento, CI adicional, reset, commit, tag ou push; aguardando aprovação do proprietário.
+
+## LOTE052 — aprendizado de habilidades com NPC instrutor (`SRC-102`, sobre `7e3a926`, 25/12/2026)
+
+- `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / NOT_COMMITTED`; valores sintéticos `EXPERIMENTAL`; o desenho do contrato segue `PROPOSED`; encerramento documental pendente;
+- contratos `rea.scenario`, `rea.result` e `rea.client` `0.14.0` e `rea.save` `0.13.0`; os anteriores são preservados; migração explícita com backup;
+- plano da CI com `133` etapas (`trainer-end-to-end`, `godot-trainer`, duas `headless` e cinco recusas novas);
+- cobre só a parte de instrutores da GD43; talentos, maestrias, ramificações e especializações não foram implementados. [Uso técnico](game/README.md).
+
 ## LOTE051 — encerramento documental da invalidação seletiva (`SRC-101`, 25/12/2026)
 
 - validações finais aprovadas: reproduzível `20261225T194942Z-50b6aca4` `124/124` (`1.424,415 s`); sem alterações `20261225T201832Z-5f07c7ba` (`ran=14`, `reused=108`, `64,970 s`); sonda `20261225T211310Z-8a0e5ae4` (`ran=18`, `reused=104`, `119,991 s`); reversão `20261225T214425Z-011532a2` (`18`/`104`, `114,859 s`); estabilização `20261225T214704Z-35db4622` (`14`/`108`, `64,375 s`); `leftovers=0` em todas, sem processo residual, `validate_simlab.py` restaurado (SHA-256 `2B919BEE…221163F`);

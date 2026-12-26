@@ -301,6 +301,47 @@ class VitalityReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class TrainerReplayTests(unittest.TestCase):
+    """LOTE052: o replay independente do 0.14.0 acusa lição de graça, mais barata, sem requisito, de outro instrutor, longe ou repetida."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "trainer-fight.result.json"
+        scenario, document = v.load(path.with_name("trainer-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def first(document, kind):
+            return next(e for e in document["events"] if e["type"] == kind)
+
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        def order(scenario, **command):
+            scenario["commands"].append({"entity": "hero", **command})
+            scenario["commands"].sort(key=lambda c: c["tick"])
+
+        for name, edit in {
+            "a cheaper lesson": lambda s, d: s["trainer"]["offers"][0].update(gold=3),
+            "a lesson above the balance": lambda s, d: s["trainer"]["offers"][1].update(gold=4),
+            "a requirement not met": lambda s, d: s["trainer"]["offers"][1]["when"][0].update(min=3),
+            "an item not charged": lambda s, d: first(d, "ability-learned").update(taken=[]),
+            "a lesson that vanished": lambda s, d: d["events"].remove(first(d, "ability-learned")),
+            "gold given back": lambda s, d: hero(d).update(gold="4"),
+            "an ability from nowhere": lambda s, d: hero(d)["abilities"].append("rime"),
+            "a forgotten ability": lambda s, d: hero(d)["abilities"].pop(),
+            "the same lesson twice": lambda s, d: order(s, tick=183, type="learn", offer="teach-wound"),
+            "a lesson without the talk": lambda s, d: order(s, tick=186, type="learn", offer="teach-recovery"),
+            "a lesson by another npc": lambda s, d: s["trainer"]["offers"][1].update(npc="warden"),
+            "an instructor out of reach": lambda s, d: s["lore"]["npcs"][2].update(x=7_000_000, y=7_000_000),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

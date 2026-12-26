@@ -11,11 +11,14 @@ namespace Rea.Core.Spatial;
 // (objetivos cumpridos), entregue com recompensa pendente e concluída. Entregar acontece uma vez só: a recompensa inteira (XP, Ouro e
 // itens) entra de uma vez ou fica pendente inteira, nunca em parte, e resgatá-la não repete a entrega.
 
-/// <summary>Funções de um NPC; uma lista, para que um NPC possa combinar funções. Comércio e treino não existem neste lote.</summary>
+/// <summary>Funções de um NPC; uma lista, para que um NPC possa combinar funções. Comércio não existe.</summary>
 public enum NpcRole
 {
     Dialogue,
     Quests,
+
+    /// <summary>LOTE052 (só no 0.14.0): ensina as habilidades das ofertas dele (<c>Trainers.cs</c>).</summary>
+    Trainer,
 }
 
 /// <summary>Um NPC como o cenário o declara: identidade, posição, rumo (0..255, como o do Core), diálogo inicial e aparência (só id).</summary>
@@ -46,9 +49,13 @@ public enum ConsequenceKind
 
     /// <summary>Resgatar a recompensa pendente.</summary>
     Claim,
+
+    /// <summary>LOTE052 (só no 0.14.0): aprender uma oferta; só com o instrutor dela.</summary>
+    Learn,
 }
 
-public sealed record Consequence(ConsequenceKind Kind, string Quest);
+/// <summary><see cref="Subject"/>: a missão ou, em <see cref="ConsequenceKind.Learn"/>, a oferta.</summary>
+public sealed record Consequence(ConsequenceKind Kind, string Subject);
 
 /// <summary>Uma opção: só aparece e só vale se as condições valerem; <see cref="Next"/> nulo encerra a conversa.</summary>
 public sealed record DialogueOption(string Id, string Text, IReadOnlyList<Condition> When, IReadOnlyList<Consequence> Then, string? Next);
@@ -324,7 +331,7 @@ public static class Quests
         for (var index = 0; index < spec.Dialogues.Count; index++)
         {
             var dialogue = spec.Dialogues[index];
-            Check(dialogue, [.. npcs.Where(n => n.Spec.Dialogue == dialogue.Id)], quests, wares, $"/lore/dialogues/{index}");
+            Check(dialogue, [.. npcs.Where(n => n.Spec.Dialogue == dialogue.Id)], quests, scenario.Trainer?.Offers ?? [], wares, $"/lore/dialogues/{index}");
         }
 
         for (var i = 0; i < combatants.Length; i++)
@@ -371,9 +378,10 @@ public static class Quests
 
     /// <summary>
     /// Um diálogo: pontos e opções únicos, cada <c>next</c> num ponto do mesmo diálogo, condições e consequências com o que existe.
-    /// Aceitar só com quem oferece e entregar só com quem recebe: todo NPC que usa o diálogo precisa ser esse.
+    /// Aceitar só com quem oferece, entregar só com quem recebe e aprender só com o instrutor da oferta: todo NPC que usa o diálogo
+    /// precisa ser esse. As ofertas em si são conferidas depois, por <c>Trainers.Load</c>.
     /// </summary>
-    private static void Check(Dialogue dialogue, List<Npc> speakers, Dictionary<string, QuestDefinition> quests, Wares wares, string path)
+    private static void Check(Dialogue dialogue, List<Npc> speakers, Dictionary<string, QuestDefinition> quests, IReadOnlyList<Offer> offers, Wares wares, string path)
     {
         if (dialogue.Nodes.Count is < 1 or > MaxNodes)
         {
@@ -412,15 +420,7 @@ public static class Quests
 
                 for (var c = 0; c < option.When.Count; c++)
                 {
-                    var condition = option.When[c];
-                    var ok = condition.Kind switch
-                    {
-                        ConditionKind.Level => condition.Amount >= 1,
-                        ConditionKind.Quest => condition.Quest is { } q && quests.ContainsKey(q) && condition.Statuses is { Count: > 0 } s
-                            && s.All(Statuses.Contains) && s.Distinct(StringComparer.Ordinal).Count() == s.Count,
-                        _ => condition.Item is { } item && wares.Types.ContainsKey(item) && condition.Amount is >= 1 and <= MaxCount,
-                    };
-                    if (!ok)
+                    if (!Valid(option.When[c], quests, wares))
                     {
                         throw Fail(RpgError.InvalidDefinition, $"{where}/when/{c}");
                     }
@@ -429,31 +429,48 @@ public static class Quests
                 for (var c = 0; c < option.Then.Count; c++)
                 {
                     var consequence = option.Then[c];
-                    if (!quests.TryGetValue(consequence.Quest, out var quest))
+                    string? npc;
+                    if (consequence.Kind == ConsequenceKind.Learn) // LOTE052
+                    {
+                        npc = (offers.FirstOrDefault(o => o.Id == consequence.Subject) ?? throw Fail(RpgError.UnknownOffer, $"{where}/then/{c}/offer")).Npc;
+                    }
+                    else if (quests.TryGetValue(consequence.Subject, out var quest))
+                    {
+                        npc = consequence.Kind switch
+                        {
+                            ConsequenceKind.Accept => quest.Giver,
+                            ConsequenceKind.Deliver => quest.Receiver,
+                            _ => null,
+                        };
+                    }
+                    else
                     {
                         throw Fail(RpgError.UnknownQuest, $"{where}/then/{c}/quest");
                     }
 
-                    var npc = consequence.Kind switch
-                    {
-                        ConsequenceKind.Accept => quest.Giver,
-                        ConsequenceKind.Deliver => quest.Receiver,
-                        _ => null,
-                    };
                     if (npc is not null && speakers.Any(s => s.Id != npc))
                     {
                         throw Fail(RpgError.InvalidDefinition, $"{where}/then/{c}");
                     }
                 }
 
-                // Uma mesma missão não aparece duas vezes nas consequências de uma opção.
-                if (option.Then.Select(t => t.Quest).Distinct(StringComparer.Ordinal).Count() != option.Then.Count)
+                // Uma mesma missão (ou oferta) não aparece duas vezes nas consequências de uma opção.
+                if (option.Then.Select(t => (t.Kind == ConsequenceKind.Learn, t.Subject)).Distinct().Count() != option.Then.Count)
                 {
                     throw Fail(RpgError.InvalidDefinition, $"{where}/then");
                 }
             }
         }
     }
+
+    /// <summary>Uma condição só com o que existe; vale para as opções de diálogo e para as ofertas dos instrutores.</summary>
+    internal static bool Valid(Condition condition, IReadOnlyDictionary<string, QuestDefinition> quests, Wares wares) => condition.Kind switch
+    {
+        ConditionKind.Level => condition.Amount >= 1,
+        ConditionKind.Quest => condition.Quest is { } q && quests.ContainsKey(q) && condition.Statuses is { Count: > 0 } s
+            && s.All(Statuses.Contains) && s.Distinct(StringComparer.Ordinal).Count() == s.Count,
+        _ => condition.Item is { } item && wares.Types.ContainsKey(item) && condition.Amount is >= 1 and <= MaxCount,
+    };
 
     /// <summary>Quantas unidades do item estão guardadas (fora do equipado).</summary>
     public static int Held(Combatant actor, string item)
@@ -635,6 +652,15 @@ public static class Quests
                 return problem is { } error ? throw Fail(error, $"{path}/quest") : (With(state, at, paid!), events);
             }
 
+            case Learn learn when rules.Training is not null: // LOTE052: só na conversa aberta com o instrutor, e perto dele
+            {
+                var open = journal.Talk ?? throw Fail(RpgError.NoConversation, path);
+                var npc = lore.NpcById[open.Npc];
+                return Near(lore, state.Bodies[at], npc)
+                    ? (With(state, at, Trainers.Teach(rules, actor, npc, learn.OfferId, tick, events, $"{path}/offer")), events)
+                    : throw Fail(RpgError.OutOfRange, path);
+            }
+
             default:
                 throw new ArgumentException($"unsupported lore command {command.GetType().Name}", nameof(command));
         }
@@ -662,7 +688,13 @@ public static class Quests
         // Cada consequência sobre o resultado da anterior; uma recusa desfaz a escolha inteira (o estado é imutável).
         foreach (var consequence in option.Then)
         {
-            var quest = lore.QuestById[consequence.Quest];
+            if (consequence.Kind == ConsequenceKind.Learn) // LOTE052: a mesma regra do pedido direto
+            {
+                actor = Trainers.Teach(rules, actor, npc, consequence.Subject, tick, events, $"{path}/option");
+                continue;
+            }
+
+            var quest = lore.QuestById[consequence.Subject];
             var status = StatusOf(lore, actor, quest);
             switch (consequence.Kind)
             {
@@ -766,7 +798,7 @@ public static class Quests
     }
 
     /// <summary>Tira <paramref name="count"/> unidades do item, das pilhas guardadas na ordem do inventário; já se sabe que há.</summary>
-    private static Inventory Take(Inventory inventory, string item, int count)
+    internal static Inventory Take(Inventory inventory, string item, int count)
     {
         foreach (var held in inventory.Holdings.Where(h => h.Place.Slot is null && h.Instance.Item == item).ToList())
         {

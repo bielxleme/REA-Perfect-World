@@ -142,19 +142,7 @@ class Questing(Looting):
         saved, events = copy.deepcopy(self.sheet[name]), len(self.events)
         self.note(at, "chose", name, npc=talk["npc"], node=node["id"], option=option["id"])
         for then in option["then"]:
-            quest, status = self.quests[then["quest"]], self.status(name, then["quest"])
-            if then["kind"] == "accept":
-                ok = status == "available" and quest["giver"] == talk["npc"]
-                if ok:
-                    self.put(name, {"id": quest["id"], "status": "active", "progress": [0] * len(quest["objectives"])})
-                    self.note(at, "quest-accepted", name, quest=quest["id"])
-            elif then["kind"] == "deliver":
-                ok = status == "ready" and quest["receiver"] == talk["npc"]
-                if ok:
-                    self.deliver(at, name, quest, talk["npc"])
-            else:
-                ok = status == "pending" and self.pay(at, name, quest["id"]) is None
-            if not ok:
+            if not self.consequence(at, name, talk["npc"], then):
                 self.sheet[name] = saved
                 del self.events[events:]
                 return refused
@@ -167,18 +155,38 @@ class Questing(Looting):
             self.note(at, "talked", name, npc=talk["npc"], node=option["next"])
         return []
 
+    def consequence(self, at, name, npc, then):
+        """Uma consequência da opção escolhida; False se o Core não devia tê-la aceitado."""
+        quest, status = self.quests[then["quest"]], self.status(name, then["quest"])
+        if then["kind"] == "accept":
+            if status != "available" or quest["giver"] != npc:
+                return False
+            self.put(name, {"id": quest["id"], "status": "active", "progress": [0] * len(quest["objectives"])})
+            self.note(at, "quest-accepted", name, quest=quest["id"])
+            return True
+        if then["kind"] == "deliver":
+            if status != "ready" or quest["receiver"] != npc:
+                return False
+            self.deliver(at, name, quest, npc)
+            return True
+        return status == "pending" and self.pay(at, name, quest["id"]) is None
+
+    def withdraw(self, name, item, left):
+        """Tira das pilhas guardadas, na ordem em que estão; quem chama já conferiu que há bastante."""
+        stock = self.sheet[name]["stock"]
+        for piece in [i for i in stock["items"] if i["slot"] is None and i["item"] == item]:
+            if left == 0:
+                break
+            used = min(left, piece["quantity"])
+            piece["quantity"] -= used
+            if piece["quantity"] == 0:
+                stock["items"].remove(piece)
+            left -= used
+
     def deliver(self, at, name, quest, npc):
-        stock, taken = self.sheet[name]["stock"], []
+        taken = []
         for goal in [g for g in quest["objectives"] if g["kind"] == "collect"]:
-            left = goal["count"]
-            for piece in [i for i in stock["items"] if i["slot"] is None and i["item"] == goal["targets"][0]]:
-                if left == 0:
-                    break
-                used = min(left, piece["quantity"])
-                piece["quantity"] -= used
-                if piece["quantity"] == 0:
-                    stock["items"].remove(piece)
-                left -= used
+            self.withdraw(name, goal["targets"][0], goal["count"])
             taken.append({"item": goal["targets"][0], "quantity": goal["count"]})
         self.note(at, "quest-delivered", name, quest=quest["id"], npc=npc, taken=taken)
         reason = self.pay(at, name, quest["id"])

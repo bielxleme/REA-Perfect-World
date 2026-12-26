@@ -52,7 +52,8 @@ internal sealed class SpatialHost
             {
                 case "advance":
                     return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null,
-                        _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true }, _session.Rules.Lore is not null)), false);
+                        _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true }, _session.Rules.Lore is not null,
+                        _session.Rules.Training is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -239,7 +240,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Rewards is { Fetch: true } && loaded.Session.Rules.Rewards is not { Fetch: true }) // LOTE-048-B-R1
             || (_session.Rules.Rewards is { Capacity: > 0 } && loaded.Session.Rules.Rewards is not { Capacity: > 0 }) // LOTE-048-B-R2
             || (_session.Rules.Lore is not null && loaded.Session.Rules.Lore is null) // LOTE-049-A
-            || (_session.Rules.Vitality is not null && loaded.Session.Rules.Vitality is null)) // LOTE-050-A
+            || (_session.Rules.Vitality is not null && loaded.Session.Rules.Vitality is null) // LOTE-050-A
+            || (_session.Rules.Training is not null && loaded.Session.Rules.Training is null)) // LOTE052
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -261,7 +263,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Vitality is not null ? store.MigrateToVitality(from, slot, _scenario)
+            var terrain = _session.Rules.Training is not null ? store.MigrateToTrainer(from, slot, _scenario)
+                : _session.Rules.Vitality is not null ? store.MigrateToVitality(from, slot, _scenario)
                 : _session.Rules.Lore is not null ? store.MigrateToQuests(from, slot, _scenario)
                 : _session.Rules.Rewards is { Capacity: > 0 } ? store.MigrateToWorld(from, slot, _scenario)
                 : _session.Rules.Rewards is { Fetch: true } ? store.MigrateToDrops(from, slot, _scenario)
@@ -412,6 +415,11 @@ internal sealed class SpatialHost
             Vitality(writer, vitality, full);
         }
 
+        if (rules.Training is { } training)
+        {
+            Trainer(writer, rules.Lore!, training, state);
+        }
+
         writer.WriteEndObject();
         writer.WriteStartArray("events");
         foreach (var e in events ?? [])
@@ -476,7 +484,7 @@ internal sealed class SpatialHost
                 writer.WriteStartArray("roles");
                 foreach (var role in npc.Spec.Roles)
                 {
-                    writer.WriteStringValue(role == NpcRole.Dialogue ? "dialogue" : "quests");
+                    writer.WriteStringValue(role.ToString().ToLowerInvariant());
                 }
 
                 writer.WriteEndArray();
@@ -573,6 +581,43 @@ internal sealed class SpatialHost
 
             writer.WriteEndArray();
             writer.WriteEndObject();
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+    }
+
+    /// <summary>
+    /// LOTE052: as ofertas dos instrutores, do ponto de vista do primeiro personagem. <c>refusal</c> é o código com que o Core
+    /// recusaria aprendê-la agora (vazio se nada impede), pela mesma conferência do pedido; a conversa e a distância ficam para ele.
+    /// </summary>
+    private static void Trainer(Utf8JsonWriter writer, Lore lore, Training training, SpatialState state)
+    {
+        var actor = state.Combatants[Viewer(state)];
+        writer.WriteStartObject("trainer");
+        writer.WriteNumber("limit", Abilities.MaxLearned);
+        writer.WriteStartArray("offers");
+        foreach (var offer in training.Offers)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", offer.Id);
+            writer.WriteString("npc", offer.Npc);
+            writer.WriteString("ability", offer.Ability);
+            writer.WriteNumber("level", offer.When.Where(c => c.Kind == ConditionKind.Level).Select(c => c.Amount).DefaultIfEmpty(1).Max());
+            writer.WriteNumber("gold", offer.Gold);
+            writer.WriteStartArray("items");
+            foreach (var (item, quantity) in offer.Items)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("item", item);
+                writer.WriteNumber("quantity", quantity);
+                writer.WriteNumber("held", Quests.Held(actor, item));
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteString("refusal", Trainers.Refusal(lore, actor, offer) is { } error ? ResultCodecV2.Code(error) : "");
             writer.WriteEndObject();
         }
 

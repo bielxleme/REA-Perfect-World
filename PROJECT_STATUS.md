@@ -3,9 +3,17 @@
 **Versão formal:** 0.1.76-ci-res01a (LOTE-050-B encerrado sobre `0c8a21f` e publicado; tag remota `v0.1.77-lot050b` → `91d574e`; HEAD publicado `148617d`, conforme `SRC-099`)
 **Adendo documental:** GD30–GD54 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-097`); implementação, fórmulas, valores, limites e dependências técnicas permanecem `PENDING`. [Decisões e pendências](decisions/LOT-050-B-GD30-GD54-DECISIONS.md).
 **Adendo documental:** GD55–GD100 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-098`), somente no escopo conceitual. GD95 limita o escopo atual à versão clássica remasterizada; modalidade acelerada fica `PENDING` por prazo indeterminado. GD97 limita-se a P0–P4 e não reordena o roadmap. [Decisões e pendências](decisions/LOT-050-B-GD55-GD100-DECISIONS.md).
-**Publicação:** `LOTE051` (`CI-RES-01-B`) não publicado nem commitado; `v0.1.77-lot050b`, `v0.1.76-ci-res01a` e tags anteriores preservadas.
+**Publicação:** `LOTE051` (`CI-RES-01-B`) publicado (`7e3a926`; tag remota `v0.1.78-lot051`); `v0.1.77-lot050b`, `v0.1.76-ci-res01a` e tags anteriores preservadas.
 **Atualizado em:** 25/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+## Planejamento da evolução até versão oficial (25/12/2026)
+
+EVO-01–EVO-21 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-104`): fases, escopo representativo, conteúdo, raças, qualidade, maturidade, preservação, validação, território, desempenho, recursos, plataforma, idiomas, distribuição e roadmap público. É síntese não literal; não modifica gates, não inicia lote, não publica roadmap e não autoriza implementação. O escopo clássico remasterizado, a progressão ilimitada, pendências GD41–GD43 e o encerramento do LOTE052 permanecem inalterados. [Registro](decisions/EVOLUTION-TO-OFFICIAL-DECISIONS.md).
+
+## LOTE052 — instrutor de habilidades (25/12/2026, sobre `7e3a926`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-102`, `SRC-103`). Aprendizado sintético por instrutor no contrato `0.14.0` e save `0.13.0`; migração explícita com backup, limite de 16 habilidades e autosave separado `trainer-autosave`, preservando saves anteriores. Evidências aprovadas: Core `602`, Persistência `151`, SimLab `53`, independente `605/605`, Godot Trainer `189`, Journey/Vitality/Quests sem divergências, evidências visuais e aceite humano geral, sem resultados individuais. CI `20261225T225557Z-a4c4b6bc` `PASSED 133/133` após retomada `cached=132`/`ran=1`; `remoting_desktop.exe` código `5` é recorrência `PENDING` do supervisor. GD41–GD43, exceto o recorte implementado, e valores sintéticos seguem `PENDING`/`EXPERIMENTAL`. [Registro](history/LOT-052-CONSOLIDATION.md).
 
 ## LOTE051 — CI-RES-01-B, invalidação seletiva (25/12/2026, sobre `148617d`)
 

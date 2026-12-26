@@ -189,6 +189,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-vitality",
             (payload, source) => SpatialMigration.ToVitality(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
 
+    /// <summary>
+    /// LOTE052: converte um save com vitalidade (0.12.0) em outro slot, com instrutores (cenário 0.14.0); tudo segue igual, inclusive as
+    /// habilidades já aprendidas, a origem fica e há backup.
+    /// </summary>
+    public Migrated MigrateToTrainer(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-trainer",
+            (payload, source) => SpatialMigration.ToTrainer(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
+
     /// <param name="sourceVersion">Nulo quando há mais de uma origem: vale a versão que o próprio save declara.</param>
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string? sourceVersion)

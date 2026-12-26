@@ -22,9 +22,11 @@ const WITHHELD := {"full": "inventário cheio", "limit": "Ouro no limite"}
 const CODE_NAMES := {"UNKNOWN_NPC": "ninguém com esse nome", "NO_CONVERSATION": "nenhuma conversa aberta", "UNKNOWN_OPTION": "opção indisponível",
 	"CONDITION_NOT_MET": "requisito não cumprido", "UNKNOWN_QUEST": "missão desconhecida", "QUEST_UNAVAILABLE": "missão indisponível",
 	"QUEST_NOT_ACTIVE": "a missão não está em andamento", "QUEST_INCOMPLETE": "os objetivos ainda não foram cumpridos",
-	"NO_PENDING_REWARD": "nenhuma recompensa guardada"}
+	"NO_PENDING_REWARD": "nenhuma recompensa guardada", "UNKNOWN_OFFER": "essa lição não é dada aqui", "ALREADY_LEARNED": "habilidade já aprendida",
+	"ABILITY_LIMIT": "limite de habilidades atingido", "NOT_ENOUGH_GOLD": "Ouro insuficiente", "NOT_ENOUGH_ITEMS": "faltam itens"}
 const LORE_EVENTS := ["talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded",
-	"rewardwithheld", "questabandoned"]
+	"rewardwithheld", "questabandoned", "abilitylearned"]
+const MAX_KEYS := 9                # teclas 1-9 na conversa: primeiro as opções, depois as lições
 const NAME_HEIGHT := 2.05
 const MARK_HEIGHT := 2.45
 const GAP := 8.0                   # px entre o aviso (ou a conversa) e o controle evitado
@@ -37,7 +39,16 @@ var journal_key: Key = KEY_J
 var npcs := {}                     # id -> {"spec", "node", "model", "name", "mark"}
 var lore := {}                     # o último state.lore
 var stats := {"talked": 0, "chose": 0, "ended": 0, "accepted": 0, "progressed": 0, "delivered": 0, "rewarded": 0, "withheld": 0, "abandoned": 0,
-	"options": 0, "journal": 0, "clicked": 0}
+	"options": 0, "journal": 0, "clicked": 0, "learned": 0, "tips": 0}
+# LOTE052 (EXPERIMENTAL): o que os instrutores ensinam (state.trainer), com o preço, o que falta e o motivo da recusa, tudo do Core.
+# As lições aparecem na conversa com quem as dá; pedir uma é o comando learn. A dica (GD63) só orienta: H a dispensa ou a traz de volta.
+var tip_key: Key = KEY_H
+var training := {}
+var ability_names := {}            # id -> entrada do catálogo de habilidades (region.gd)
+var item_names := {}               # id -> definição do item (region.gd)
+var tip_dismissed := false
+var lessons: VBoxContainer
+var _keys_hint: Label
 var avoid: Control                 # region.gd: a barra de habilidades
 var dialogue: PanelContainer
 var journal: PanelContainer
@@ -82,10 +93,13 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	box.add_child(_line)
 	_choices = VBoxContainer.new()
 	box.add_child(_choices)
-	var hint := Label.new()
-	hint.text = "1-6 escolhe · Esc encerra"
-	hint.modulate = Color(1, 1, 1, 0.6)
-	box.add_child(hint)
+	lessons = VBoxContainer.new()
+	lessons.name = "Lessons"
+	box.add_child(lessons)
+	_keys_hint = Label.new()
+	_keys_hint.text = "1-6 escolhe · Esc encerra"
+	_keys_hint.modulate = Color(1, 1, 1, 0.6)
+	box.add_child(_keys_hint)
 	dialogue.visible = false
 	journal = _panel(layer, 10)
 	journal.name = "Journal"
@@ -242,7 +256,8 @@ func _show_dialogue(talk: Variant) -> void:
 	if not dialogue.visible:
 		_shown_talk = ""
 		return
-	var signature := JSON.stringify([talk["npc"], talk["name"], talk["text"], talk["options"]])
+	var offers := offers_of(talk["npc"])
+	var signature := JSON.stringify([talk["npc"], talk["name"], talk["text"], talk["options"], offers])
 	if signature == _shown_talk:
 		return   # o mesmo nó: os botões ficam, e um clique em andamento chega ao botão que foi pressionado
 	_shown_talk = signature
@@ -261,6 +276,72 @@ func _show_dialogue(talk: Variant) -> void:
 		button.pressed.connect(func() -> void: _clicked(id))
 		_choices.add_child(button)
 		index += 1
+	for child in lessons.get_children():
+		lessons.remove_child(child)
+		child.queue_free()
+	for offer in offers:
+		var button := Button.new()
+		button.name = "learn-" + offer["id"]
+		button.text = "%d. %s" % [index, lesson_text(offer)]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.focus_mode = Control.FOCUS_NONE
+		button.tooltip_text = ability_names.get(offer["ability"], {}).get("description", "")
+		if offer["refusal"] != "":   # apagada, mas ainda clicável: quem recusa, e diz por quê, é o Core
+			button.modulate = Color(1, 1, 1, 0.6)
+		var id: String = offer["id"]
+		button.pressed.connect(func() -> void:
+			stats["clicked"] += 1
+			learn(id))
+		lessons.add_child(button)
+		index += 1
+	_keys_hint.text = "1-%d escolhe · Esc encerra" % (clampi(index - 1, 1, MAX_KEYS) if not offers.is_empty() else 6)
+
+func offers_of(npc: String) -> Array:
+	return training.get("offers", []).filter(func(o: Dictionary) -> bool: return o["npc"] == npc)
+
+func _ability_name(id: String) -> String:
+	return ability_names.get(id, {}).get("name", id)
+
+# "Aprender Fortificação — 10 Ouro · nível 2 · Ouro insuficiente": o preço e o que falta, como o Core mandou.
+func lesson_text(offer: Dictionary) -> String:
+	if offer["refusal"] == "ALREADY_LEARNED":
+		return "%s — já aprendida" % _ability_name(offer["ability"])
+	var price: Array[String] = []
+	if int(offer["gold"]) > 0:
+		price.append("%d Ouro" % int(offer["gold"]))
+	for item in offer["items"]:
+		price.append("%s %d/%d" % [item_names.get(item["item"], {}).get("name", item["item"]), mini(int(item["held"]), int(item["quantity"])), int(item["quantity"])])
+	var text := "Aprender %s — %s" % [_ability_name(offer["ability"]), " + ".join(price) if not price.is_empty() else "sem custo"]
+	if int(offer["level"]) > 1:
+		text += " · nível %d" % int(offer["level"])
+	match offer["refusal"]:
+		"":
+			pass
+		"LEVEL_TOO_LOW":
+			text += " · nível insuficiente"
+		_:
+			text += " · " + CODE_NAMES.get(offer["refusal"], offer["refusal"])
+	return text
+
+func learn(offer: String) -> void:
+	ordered.emit("learn", {"offer": offer})
+
+func toggle_tip() -> void:
+	tip_dismissed = not tip_dismissed
+	if not tip_dismissed:
+		stats["tips"] += 1
+
+# A dica do instrutor: ao lado de um que ainda tenha o que ensinar, ou de longe quando já dá para aprender algo. "" sem dica.
+func _tip() -> String:
+	if tip_dismissed:
+		return ""
+	var dismiss := " (%s dispensa a dica)" % OS.get_keycode_string(tip_key)
+	if nearest != "" and offers_of(nearest).any(func(o: Dictionary) -> bool: return o["refusal"] != "ALREADY_LEARNED"):
+		return "%s ensina habilidades: %s para ver preços e requisitos.%s" % [_npc_name(nearest), OS.get_keycode_string(talk_key), dismiss]
+	for offer in training.get("offers", []):
+		if offer["refusal"] == "":
+			return "Você já pode aprender %s com %s.%s" % [_ability_name(offer["ability"]), _npc_name(offer["npc"]), dismiss]
+	return ""
 
 func choose(option: String) -> void:
 	stats["options"] += 1
@@ -339,17 +420,23 @@ func handle_key(event: InputEvent) -> bool:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return false
 	if dialogue.visible:
-		if event.keycode >= KEY_1 and event.keycode <= KEY_6:
+		var offers := offers_of(lore["talk"]["npc"])
+		if event.keycode >= KEY_1 and event.keycode <= (KEY_6 if offers.is_empty() else KEY_9):
 			var options: Array = lore["talk"]["options"]
 			var index: int = event.keycode - KEY_1
 			if index < options.size():
 				choose(options[index]["id"])
+			elif index - options.size() < offers.size():
+				learn(offers[index - options.size()]["id"])
 			return true
 		if event.keycode == KEY_ESCAPE:
 			ordered.emit("leave", {})
 			return true
 	if event.keycode == talk_key:
 		talk_to_nearest()
+		return true
+	if event.keycode == tip_key and not training.is_empty():
+		toggle_tip()
 		return true
 	if event.keycode == journal_key or (event.keycode == KEY_ESCAPE and journal.visible):
 		toggle_journal()
@@ -441,6 +528,8 @@ func update_guidance(hero: Dictionary, ground_count: int, revival_ticks: int) ->
 		hint = "Perto de %s: pressione %s para falar." % [_npc_name(nearest), OS.get_keycode_string(talk_key)]
 	elif not _has_weapon(hero) and _has_item(hero, "short-blade"):
 		hint = "Dica: pressione F para equipar sua arma (ou I para inventário)."
+	elif _tip() != "":
+		hint = _tip()
 	elif tracked != null and tracked["status"] == "ready":
 		hint = "Missão pronta! Volte até %s (%s)." % [_npc_name(tracked["receiver"]), OS.get_keycode_string(talk_key)]
 	elif tracked != null and tracked["status"] == "pending":
@@ -496,4 +585,7 @@ func on_event(event: Dictionary) -> String:
 		"questabandoned":
 			stats["abandoned"] += 1
 			return "Missão abandonada: %s" % _quest_name(event["quest"])
+		"abilitylearned":
+			stats["learned"] += 1
+			return "Habilidade aprendida: %s (Ouro: %s)" % [_ability_name(event["ability"]), event["gold"]]
 	return ""

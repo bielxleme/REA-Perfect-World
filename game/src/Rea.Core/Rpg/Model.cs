@@ -330,6 +330,21 @@ public enum RpgError
 
     /// <summary>Só no contrato 0.12.0: não há recompensa pendente dessa missão.</summary>
     NoPendingReward,
+
+    /// <summary>Só no contrato 0.14.0 (LOTE052): o instrutor com quem se conversa não tem essa oferta.</summary>
+    UnknownOffer,
+
+    /// <summary>Só no contrato 0.14.0: o personagem já sabe a habilidade.</summary>
+    AlreadyLearned,
+
+    /// <summary>Só no contrato 0.14.0: o personagem já sabe o máximo de habilidades.</summary>
+    AbilityLimit,
+
+    /// <summary>Só no contrato 0.14.0: o saldo não paga o preço.</summary>
+    NotEnoughGold,
+
+    /// <summary>Só no contrato 0.14.0: faltam, guardados, itens do preço.</summary>
+    NotEnoughItems,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

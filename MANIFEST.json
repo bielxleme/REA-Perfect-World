@@ -788,6 +788,30 @@
       "reviewedOn": "2026-12-25",
       "result": "Owner authorized documentary closure of LOTE051 / CI-RES-01-B. Final validations: reproducible 20261225T194942Z-50b6aca4 124/124 (1424.415 s); unchanged 20261225T201832Z-5f07c7ba ran=14 reused=108 (64.970 s); probe 20261225T211310Z-8a0e5ae4 ran=18 reused=104 (119.991 s); reversal 20261225T214425Z-011532a2 18/104 (114.859 s); stabilization 20261225T214704Z-35db4622 14/108 (64.375 s); leftovers=0, validate_simlab.py restored (SHA-256 2B919BEE...221163F). Four invalidated steps: ci-resume-tests, ci-selective-tests, simlab-end-to-end, independent-simlab-validation. Time saving without changes 95.4% (5f07c7ba) and 95.5% (35db4622; owner-declared 95.5%). History preserved: initial failure and correction, backup (10094 files, identical SHA-256) and reset -KeepBaseline, supervisor BLOCKED d88b235a, memory pause and resume as informed by the owner. Residual risks: possible PID reuse in contained.py (PENDING, supervisor unchanged), undeclared dependencies; advanced orphan cleanup and ultra-economic profile remain PLANNED / NOT_STARTED. Documentation only; no CI, reset, commit, tag or push.",
       "auditPath": "decisions/CI-RES-01-B.md"
+    },
+    {
+      "id": "SRC-102",
+      "kind": "lot-052-owner-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-25",
+      "result": "Owner-authorized local implementation of synthetic NPC trainer skill learning over 7e3a926. Contracts 0.14 and save 0.13, explicit migration and targeted tests; no talents, masteries, branches or specializations.",
+      "auditPath": "decisions/LOT-052-DECISIONS.md"
+    },
+    {
+      "id": "SRC-103",
+      "kind": "lot-052-owner-approved-evidence-and-human-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-25",
+      "result": "Approved evidence: Core 602, Persistence 151, SimLab 53, independent 605/605, Godot Trainer 189, Journey/Vitality/Quests without divergences and general human acceptance. Reproducible CI 20261225T225557Z-a4c4b6bc PASSED 133/133 after resume cached=132 ran=1 reused=0. remoting_desktop.exe error 5 recurrence remains pending investigation.",
+      "auditPath": "history/LOT-052-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-104",
+      "kind": "owner-authorized-evolution-planning-synthesis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-25",
+      "result": "Twenty-one conceptual planning decisions for evolution through official version. The source is not a literal transcript and does not authorize implementation, gate changes, a new lot, or public roadmap publication.",
+      "auditPath": "decisions/EVOLUTION-TO-OFFICIAL-DECISIONS.md"
     }
   ],
   "provenance": {

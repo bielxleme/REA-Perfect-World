@@ -1260,6 +1260,139 @@
       "file": "invalid/v13-defeated-hero-acts.json",
       "code": "ENTITY_DEFEATED",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/trainer-fight.json"
+    },
+    {
+      "file": "invalid/v14-no-trainer.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-no-offers.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-negative-price.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-offer-without-price.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-learn-without-offer.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-learn-names-a-quest.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-trainer-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-trainer-is-not-a-role.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v13-learn-is-not-a-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-offer-by-a-quest-giver.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-offer-of-an-unknown-ability.json",
+      "code": "UNKNOWN_ABILITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-offer-of-a-free-ability.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-offer-for-an-unknown-item.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-duplicate-offer.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-dialogue-teaches-an-unknown-offer.json",
+      "code": "UNKNOWN_OFFER",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-dialogue-teaches-by-another-npc.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-without-talk.json",
+      "code": "NO_CONVERSATION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-from-another-npc.json",
+      "code": "UNKNOWN_OFFER",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-unknown-offer.json",
+      "code": "UNKNOWN_OFFER",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-again.json",
+      "code": "ALREADY_LEARNED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-below-level.json",
+      "code": "LEVEL_TOO_LOW",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-without-the-quest.json",
+      "code": "CONDITION_NOT_MET",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-without-gold.json",
+      "code": "NOT_ENOUGH_GOLD",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-learn-without-items.json",
+      "code": "NOT_ENOUGH_ITEMS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-choose-without-gold.json",
+      "code": "NOT_ENOUGH_GOLD",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v14-use-before-learning.json",
+      "code": "ABILITY_NOT_KNOWN",
+      "layer": "semantic"
     }
   ]
 }

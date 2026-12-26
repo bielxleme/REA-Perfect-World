@@ -37,6 +37,10 @@ As 25 decisões posteriores [GD30–GD54](LOT-050-B-GD30-GD54-DECISIONS.md) fora
 
 As 46 decisões posteriores [GD55–GD100](LOT-050-B-GD55-GD100-DECISIONS.md) foram consolidadas da fonte autorizada `SRC-098` como `APPROVED / NOT_IMPLEMENTED`. A [rastreabilidade](../history/LOT-050-B-GD55-GD100-TRACEABILITY.md) preserva a revisão expressa GD95, a limitação de GD97 à tabela P0–P4, sobreposições e pendências, sem reordenar roadmap, iniciar implementação ou criar `DEC-033+`.
 
+O [LOTE052](LOT-052-DECISIONS.md) registra a auditoria do aprendizado sintético com NPC instrutor, `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`, sem consolidar decisão adicional. GD41–GD43 permanecem `PENDING` onde não implementadas.
+
+As 21 decisões [EVO-01–EVO-21](EVOLUTION-TO-OFFICIAL-DECISIONS.md) são planejamento conceitual `APPROVED / NOT_IMPLEMENTED` até a versão oficial. A [rastreabilidade](../history/EVOLUTION-TO-OFFICIAL-TRACEABILITY.md) preserva limitações da síntese, conflitos/ambiguidades e a ausência de autorização de implementação ou de alteração de gates.
+
 A entrega e encerramento da `CI-RES-01-A` (`SRC-089`–`SRC-094`, sobre `bb369e407eff`) consolidam [a CI manual retomável com checkpoints externos verificáveis, retomada `fail-closed`, pausa segura por memória, CLI PowerShell, relatórios compactos e aceite manual em 122/122 etapas](CI-RES-01-A.md), preservando o histórico de pausas/retomadas intermediárias, falhas/correções e a ressalva de variáveis de ambiente, enquanto `CI-RES-01-B` permanece planejada e não iniciada.
 
 A `CI-RES-01-B` (`LOTE051`, `SRC-099`, sobre `148617d`) implementa localmente [somente a invalidação seletiva](CI-RES-01-B.md): reuso de etapas comprovadamente inalteradas a partir da última execução `PASSED`, com mapa explícito de insumos, registros selados e validação de artefatos e bancos SQLite; `--reproducible` permanece integral, a CI completa está pendente com o proprietário e órfãos/`ultra-economic` seguem não iniciados.

@@ -104,6 +104,7 @@ def main():
     v11(add)
     v12(add)
     v13(add)
+    v14(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -932,6 +933,94 @@ def v13(add):
 
 # O tick em que o slime-a derruba o herói na fixture vitality-fight (conferido no golden): antes da volta, ele não age.
 DEFEAT = 34
+
+
+def trainer_block():
+    """LOTE052: o que a instrutora do pátio ensina. As duas primeiras cabem no roteiro; cada uma das outras tem um impedimento próprio."""
+    def offer(name, ability, gold=0, items=(), when=()):
+        return {"id": name, "npc": "teacher", "ability": ability, "when": list(when), "gold": gold,
+                "items": [{"item": item, "quantity": quantity} for item, quantity in items]}
+
+    return {"id": "yard-trainer", "version": "0.1.0", "offers": [
+        offer("teach-weaken", "weaken", 4, [("slime-gel", 1)]),
+        offer("teach-wound", "lasting-wound", 3, when=[{"kind": "level", "min": 2}]),
+        offer("teach-rime", "rime", 500),
+        offer("teach-recovery", "recovery", 0, [("long-blade", 1)]),
+        offer("teach-wave", "shock-wave", when=[{"kind": "quest", "quest": "patrol", "is": ["done"]}]),
+        offer("teach-strike", "power-strike")]}
+
+
+def training(edit=lambda d: None, commands=None, ticks=210):
+    """LOTE052: o pátio das missões no 0.14.0, com uma instrutora ao lado do herói. Com o Ouro da primeira missão e gel de slime, ele
+    aprende o Enfraquecimento por uma opção da conversa e a Ferida pelo pedido direto, e usa o primeiro. Sem regeneração no roteiro."""
+
+    def change(document):
+        document["version"] = "0.14.0"
+        document["vitality"] = vitality_block()
+        document["vitality"]["regeneration"]["interval"] = 3000
+        document["lore"]["npcs"].append({"id": "teacher", "name": "Instrutora", "roles": ["dialogue", "trainer"], "x": 700_000, "y": 700_000, "heading": 32,
+                                         "dialogue": "dlg-teacher", "visual": "villager-trainer"})
+        document["lore"]["dialogues"].append({"id": "dlg-teacher", "nodes": [{"id": "start", "text": "Quer aprender?", "options": [
+            {"id": "learn-weaken", "text": "Opção learn-weaken.", "when": [], "then": [{"kind": "learn", "offer": "teach-weaken"}], "next": "start"},
+            {"id": "bye", "text": "Opção bye.", "when": [], "then": [], "next": None}]}]})
+        document["entities"][0]["abilities"] = ["power-strike", "energy-burst", "fortify"]
+        document["trainer"] = trainer_block()
+        edit(document)
+
+    script = [at(0, "talk", npc="warden"), at(1, "choose", option="take-cleanup"), at(2, "choose", option="ok"), at(3, "equip", uid="hero:1", slot="weapon"),
+              at(5, "target", target="slime-a"), at(6, "ability", ability="energy-burst"), at(7, "attack", attack="slash"),
+              at(170, "collect-nearby"), at(172, "talk", npc="warden"), at(173, "choose", option="give-cleanup"),
+              at(180, "talk", npc="teacher"), at(181, "choose", option="learn-weaken"), at(182, "learn", offer="teach-wound"), at(183, "choose", option="bye"),
+              at(190, "target", target="slime-b"), at(191, "ability", ability="weaken")]
+    return questing(change, script if commands is None else commands, ticks)
+
+
+def v14(add):
+    add("trainer-fight", training())
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    def offer(**values):
+        return lambda d: d["trainer"]["offers"][0].update(values)
+
+    for name, edit in {
+        "v14-no-trainer": lambda d: d.pop("trainer"),
+        "v14-no-offers": lambda d: d["trainer"].update(offers=[]),
+        "v14-negative-price": offer(gold=-1),
+        "v14-offer-without-price": lambda d: d["trainer"]["offers"][0].pop("gold"),
+        "v14-learn-without-offer": then(at(10, "learn")),
+        "v14-learn-names-a-quest": lambda d: d["lore"]["dialogues"][2]["nodes"][0]["options"][0].update(then=[{"kind": "learn", "quest": "cleanup"}]),
+    }.items():
+        add(name, training(edit), "SCHEMA", "schema")
+    add("v13-trainer-is-not-a-field", vitalizing(lambda d: d.update(trainer=trainer_block())), "SCHEMA", "schema")
+    add("v13-trainer-is-not-a-role", vitalizing(lambda d: d["lore"]["npcs"][0].update(roles=["dialogue", "trainer"])), "SCHEMA", "schema")
+    add("v13-learn-is-not-a-command", vitalizing(then(at(10, "learn", offer="teach-weaken"))), "SCHEMA", "schema")
+    for name, code, edit in (
+        ("v14-offer-by-a-quest-giver", "INVALID_DEFINITION", offer(npc="warden")),
+        ("v14-offer-of-an-unknown-ability", "UNKNOWN_ABILITY", offer(ability="flight")),
+        ("v14-offer-of-a-free-ability", "INVALID_DEFINITION", offer(ability="rally")),
+        ("v14-offer-for-an-unknown-item", "UNKNOWN_ITEM", offer(items=[{"item": "diamond", "quantity": 1}])),
+        ("v14-duplicate-offer", "INVALID_DEFINITION", lambda d: d["trainer"]["offers"][1].update(id="teach-weaken")),
+        ("v14-dialogue-teaches-an-unknown-offer", "UNKNOWN_OFFER",
+         lambda d: d["lore"]["dialogues"][2]["nodes"][0]["options"][0].update(then=[{"kind": "learn", "offer": "nothing"}])),
+        ("v14-dialogue-teaches-by-another-npc", "INVALID_DEFINITION", lambda d: d["lore"]["npcs"][0].update(dialogue="dlg-teacher")),
+    ):
+        add(name, training(edit), code, "semantic")
+    lesson = at(0, "talk", npc="teacher")
+    for name, code, script in (
+        ("v14-learn-without-talk", "NO_CONVERSATION", [at(0, "learn", offer="teach-strike")]),
+        ("v14-learn-from-another-npc", "UNKNOWN_OFFER", [at(0, "talk", npc="warden"), at(1, "learn", offer="teach-weaken")]),
+        ("v14-learn-unknown-offer", "UNKNOWN_OFFER", [lesson, at(1, "learn", offer="nothing")]),
+        ("v14-learn-again", "ALREADY_LEARNED", [lesson, at(1, "learn", offer="teach-strike")]),
+        ("v14-learn-below-level", "LEVEL_TOO_LOW", [lesson, at(1, "learn", offer="teach-wound")]),
+        ("v14-learn-without-the-quest", "CONDITION_NOT_MET", [lesson, at(1, "learn", offer="teach-wave")]),
+        ("v14-learn-without-gold", "NOT_ENOUGH_GOLD", [lesson, at(1, "learn", offer="teach-rime")]),
+        ("v14-learn-without-items", "NOT_ENOUGH_ITEMS", [lesson, at(1, "learn", offer="teach-recovery")]),
+        ("v14-choose-without-gold", "NOT_ENOUGH_GOLD", [lesson, at(1, "choose", option="learn-weaken")]),
+        ("v14-use-before-learning", "ABILITY_NOT_KNOWN", [at(0, "target", target="slime-a"), at(1, "ability", ability="weaken")]),
+    ):
+        add(name, training(commands=script, ticks=50), code, "semantic")
 
 
 def demo():

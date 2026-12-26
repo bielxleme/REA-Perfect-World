@@ -208,7 +208,13 @@ public static class Field
         }
 
         var vitality = scenario.Vitality is null ? null : Vitalities.Load(scenario, combatants); // LOTE-050-A
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality),
+        if (scenario.Trainer is not null && vitality is null)
+        {
+            throw new ArgumentException("trainers need the 0.13.0 vitality", nameof(scenario));
+        }
+
+        var training = scenario.Trainer is null ? null : Trainers.Load(scenario, lore!, repertoire!, rules.Wares!); // LOTE052
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality, training),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)],
                 rewards is null ? null : []));
     }

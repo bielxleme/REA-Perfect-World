@@ -68,6 +68,7 @@ HEADLESS_SCENARIOS = (
     "world-fight",
     "quests-fight",
     "vitality-fight",
+    "trainer-fight",
 )
 INVALID_FIXTURES = (
     "leaves-world",
@@ -96,6 +97,11 @@ INVALID_FIXTURES = (
     "v13-no-unlocked-haven",
     "v13-haven-on-an-npc",
     "v13-defeated-hero-acts",
+    "v14-learn-without-talk",
+    "v14-learn-from-another-npc",
+    "v14-learn-without-gold",
+    "v14-learn-without-items",
+    "v14-use-before-learning",
 )
 IGNORED_TREE_DIRS = frozenset({"bin", "obj", ".venv", "artifacts", "__pycache__", ".godot", ".git"})
 
@@ -693,6 +699,10 @@ def build_step_plan(
     add("vitality-end-to-end", lambda: [python, "-I", "-B", "tools/test_vitality.py", dotnet, vitality], declared_outputs=(vitality / "vitality-result.json", vitality / "vitality-saves.db", vitality / "vitality-migration.db"))
     validation_results += [vitality / "vitality-result.json", vitality / "vitality-saves.db", vitality / "vitality-migration.db"]
 
+    trainer = artifacts_dir / "trainer"
+    add("trainer-end-to-end", lambda: [python, "-I", "-B", "tools/test_trainer.py", dotnet, trainer], declared_outputs=(trainer / "trainer-result.json", trainer / "trainer-saves.db", trainer / "trainer-migration.db"))
+    validation_results += [trainer / "trainer-result.json", trainer / "trainer-saves.db", trainer / "trainer-migration.db"]
+
     godot_skip = None if engine else "REA_GODOT is not set"
 
     def add_godot(
@@ -798,6 +808,7 @@ def build_step_plan(
     add_godot("godot-vitality", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", vitality / "godot-vitality.json", "--suite", "vitality", "--scenario", game_root / "client" / "region-vitality-scenario.json", "--saves", vitality / "vitality-gui.db"], (vitality / "godot-vitality.json", vitality / "vitality-gui.db"))
     journey = artifacts_dir / "journey"
     add_godot("godot-journey", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", journey / "godot-journey.json", "--suite", "journey", "--scenario", game_root / "client" / "region-journey-scenario.json", "--saves", journey / "journey-gui.db"], (journey / "godot-journey.json", journey / "journey-gui.db"))
+    add_godot("godot-trainer", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", trainer / "godot-trainer.json", "--suite", "trainer", "--scenario", game_root / "client" / "region-trainer-scenario.json", "--saves", trainer / "trainer-gui.db"], (trainer / "godot-trainer.json", trainer / "trainer-gui.db"))
 
     if engine:
         validation_results.extend([
@@ -812,6 +823,7 @@ def build_step_plan(
             quests / "quests-gui.db",
             vitality / "vitality-gui.db",
             journey / "journey-gui.db",
+            trainer / "trainer-gui.db",
         ])
 
     add("independent-validation", lambda: [python, "-I", "-B", "tools/validate_contracts.py", *validation_results])

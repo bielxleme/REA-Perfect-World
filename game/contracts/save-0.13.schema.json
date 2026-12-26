@@ -1,0 +1,632 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea:contract:save:0.13.0",
+  "title": "rea.save 0.13.0 (EXPERIMENTAL; LOTE052): sessão com instrutores; o aprendido vai em abilities, na ordem em que foi aprendido. O 0.1.0 a 0.12.0 são preservados",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "version",
+    "synthetic",
+    "formulas",
+    "scenario",
+    "migratedFrom",
+    "segment",
+    "origin",
+    "commands",
+    "state",
+    "events"
+  ],
+  "properties": {
+    "contract": {
+      "const": "rea.save"
+    },
+    "version": {
+      "const": "0.13.0"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "formulas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formulas",
+        "version",
+        "status"
+      ],
+      "properties": {
+        "formulas": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]{0,63}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(?![\\s\\S])"
+        },
+        "status": {
+          "const": "EXPERIMENTAL"
+        }
+      }
+    },
+    "scenario": {
+      "$ref": "urn:rea:contract:scenario:0.14.0",
+      "properties": {
+        "ticks": {
+          "const": 0
+        },
+        "commands": {
+          "maxItems": 0
+        }
+      }
+    },
+    "migratedFrom": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "slot",
+            "revision",
+            "sha256"
+          ],
+          "properties": {
+            "version": {
+              "enum": [
+                "0.1.0",
+                "0.2.0",
+                "0.3.0",
+                "0.4.0",
+                "0.5.0",
+                "0.6.0",
+                "0.7.0",
+                "0.8.0",
+                "0.9.0",
+                "0.10.0",
+                "0.11.0",
+                "0.12.0"
+              ]
+            },
+            "slot": {
+              "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        }
+      ]
+    },
+    "segment": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "origin": {
+      "$ref": "#/$defs/state"
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 32768,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "heading"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "steer"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "heading": {
+                "description": "1/256 de volta: 0 = +x, 64 = +y, 128 = -x, 192 = -y.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "enum": [
+                  "stop",
+                  "wander",
+                  "target-nearest",
+                  "cancel"
+                ]
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "target"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "target"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "target": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "skill"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "cast"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "skill": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "jump"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "attack"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "attack"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "attack": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "ability"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "ability"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "ability": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "uid",
+              "slot"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "equip"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "uid": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/uid"
+              },
+              "slot": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "slot"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "unequip"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "slot": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "uid"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "use"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "uid": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/uid"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "uid",
+              "space"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "move-item"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "uid": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/uid"
+              },
+              "space": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "uid",
+              "quantity",
+              "space"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "split-item"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "uid": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/uid"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9999
+              },
+              "space": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "drop"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "collect"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "drop": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/drop"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "collect-nearby"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "enabled"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "auto-pickup"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tick",
+              "type",
+              "entity",
+              "drop"
+            ],
+            "properties": {
+              "tick": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              },
+              "type": {
+                "const": "fetch"
+              },
+              "entity": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/id"
+              },
+              "drop": {
+                "$ref": "urn:rea:contract:result:0.14.0#/$defs/drop"
+              }
+            }
+          },
+          {
+            "$ref": "urn:rea:contract:scenario:0.14.0#/$defs/talk"
+          },
+          {
+            "$ref": "urn:rea:contract:scenario:0.14.0#/$defs/choose"
+          },
+          {
+            "$ref": "urn:rea:contract:scenario:0.14.0#/$defs/leave"
+          },
+          {
+            "$ref": "urn:rea:contract:scenario:0.14.0#/$defs/abandon"
+          },
+          {
+            "$ref": "urn:rea:contract:scenario:0.14.0#/$defs/claim"
+          },
+          {
+            "$ref": "urn:rea:contract:scenario:0.14.0#/$defs/learn"
+          }
+        ]
+      }
+    },
+    "state": {
+      "$ref": "#/$defs/state"
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 200000,
+      "items": {
+        "$ref": "urn:rea:contract:result:0.14.0#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "random",
+        "entities",
+        "drops",
+        "dropped"
+      ],
+      "properties": {
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "random": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})(?![\\s\\S])"
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "urn:rea:contract:result:0.14.0#/$defs/entity"
+          }
+        },
+        "drops": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "urn:rea:contract:result:0.14.0#/$defs/ground"
+          }
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      }
+    }
+  }
+}

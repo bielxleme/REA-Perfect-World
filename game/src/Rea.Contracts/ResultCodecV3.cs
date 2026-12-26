@@ -44,8 +44,11 @@ public static class ResultCodecV3
     /// <summary>LOTE-050-A: o 0.12.0 com <c>vitals</c> em cada entidade (retorno e pontos seguros) e o evento <c>revived</c>.</summary>
     public const string VersionVitality = "0.13.0";
 
+    /// <summary>LOTE052: o 0.13.0 com o evento <c>ability-learned</c>; o aprendido já estava em <c>abilities</c>.</summary>
+    public const string VersionTrainer = "0.14.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -91,7 +94,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV3.DeclaresVitality(scenario) ? VersionVitality
+        ScenarioCodecV3.DeclaresTrainer(scenario) ? VersionTrainer
+        : ScenarioCodecV3.DeclaresVitality(scenario) ? VersionVitality
         : ScenarioCodecV3.DeclaresQuests(scenario) ? VersionQuests
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionWorld, ScenarioCodecV3.MaxBytes) ? VersionWorld
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionFetch, ScenarioCodecV3.MaxBytes) ? VersionFetch

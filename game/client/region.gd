@@ -4,12 +4,12 @@ extends "res://terrain.gd"
 # comportamento das criaturas decidido no Core); LOTE-047-A: o padrão passou a region-combat-scenario.json (0.6.0, ciclo de
 # ataque); LOTE-047-B: region-abilities-scenario.json (0.7.0, habilidades);
 # LOTE-048-A: region-items-scenario.json (0.8.0, itens por instância); LOTE-050-A: region-vitality-scenario.json (0.13.0,
-# regeneração, derrota e volta ao ponto seguro). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
+# regeneração, derrota e volta ao ponto seguro); LOTE052: o padrão passou a region-trainer-scenario.json (0.14.0, instrutora). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://journey_autoplay.gd")   # LOTE-050-B; estende o vitality_autoplay.gd (LOTE-050-A)
+const RegionAutoplay := preload("res://trainer_autoplay.gd")   # LOTE052; estende o journey_autoplay.gd (LOTE-050-B)
 const LootFx := preload("res://loot_fx.gd")
 const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
@@ -146,6 +146,7 @@ var _npc_positions: Array = []
 # LOTE-050-A (EXPERIMENTAL): no 0.13.0 a regeneração, a derrota e a volta ao ponto seguro são do Core (vitals de cada
 # personagem e state.vitality). A cena só mostra a contagem até a volta e põe a vista no ponto quando o Core a anuncia.
 var vital := false
+var taught := false                # LOTE052 (EXPERIMENTAL): no 0.14.0 há instrutores (state.trainer); a barra só muda pelo estado
 var havens := {}                   # id -> nome do ponto seguro, do primeiro estado completo
 var vitality_stats := {"defeats": 0, "returns": 0, "snapped": 0}
 # LOTE-050-B (EXPERIMENTAL): autosave em pontos seguros (slot dedicado, preservando saves manuais), continuar (F6) e confirmação do R.
@@ -166,7 +167,7 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-journey-scenario.json"
+	default_scenario = "res://region-trainer-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -179,7 +180,9 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	vital = bridge.version == "0.13.0"
+	taught = bridge.version == "0.14.0"
+	vital = taught or bridge.version == "0.13.0"
+	autosave_slot = "trainer-autosave" if taught else "autosave"   # o "autosave" guarda sessões do 0.13.0: nunca sobrescrito
 	havens = {}
 	questing = vital or bridge.version == "0.12.0"
 	_npc_positions.clear()
@@ -195,7 +198,12 @@ func reconnect(fault := "") -> bool:
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if vital:   # LOTE-050-A: save próprio; F7 migra o "quests" e, sem ele, os anteriores, um de cada vez
+	if taught:   # LOTE052: save próprio; F7 migra o "vitality" e, sem ele, o "autosave" da jornada
+		if not options.has("slot"):
+			slot = "trainer"
+		if not options.has("legacy-slot"):
+			legacy_slot = "vitality"
+	elif vital:   # LOTE-050-A: save próprio; F7 migra o "quests" e, sem ele, os anteriores, um de cada vez
 		if not options.has("slot"):
 			slot = "vitality"
 		if not options.has("legacy-slot"):
@@ -668,7 +676,7 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		autosave_stats["continued"] += 1
 		_autosave_dirty = false
 		_note("Autosave carregado de \"%s\"" % autosave_slot)
-	var older: String = {"quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
+	var older: String = {"vitality": "autosave", "quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
 	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
 		legacy_slot = older
 		_note("F7 tenta o save \"%s\"" % older)
@@ -788,7 +796,7 @@ func _check_autosave(tag: String, reply: Dictionary) -> void:
 	if hero.is_empty() or not hero.get("alive", false):
 		return
 	for event in reply.get("events", []):
-		if event.get("entity") == hero_id and event["type"] in ["collected", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned"]:
+		if event.get("entity") == hero_id and event["type"] in ["collected", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned", "abilitylearned"]:
 			_autosave_dirty = true
 	var revived := false
 	for event in reply.get("events", []):
@@ -827,6 +835,9 @@ func _show_lore(lore: Dictionary) -> void:
 		var looks := _read_json(str(options.get("npc-looks", ProjectSettings.globalize_path("res://npc-looks.json"))))
 		quest_layer.setup(model_script, looks)
 		quest_layer.ordered.connect(func(type: String, extra: Dictionary) -> void: command(type, extra))
+	quest_layer.training = state.get("trainer", {})   # LOTE052: as ofertas e as recusas são do Core
+	quest_layer.ability_names = gifts
+	quest_layer.item_names = goods
 	quest_layer.avoid = ability_bar   # LOTE-049-A-R1: o aviso e a conversa ficam acima da barra, sem cobri-la
 	var hero: Variant = views.get(hero_id)
 	quest_layer.show_lore(lore, hero["node"].position if hero != null else Vector3.ZERO)
@@ -834,7 +845,7 @@ func _show_lore(lore: Dictionary) -> void:
 func _quest_event(event: Dictionary) -> void:
 	if quest_layer == null:
 		return
-	if event.get("entity") == hero_id and event["type"] in ["questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned"]:
+	if event.get("entity") == hero_id and event["type"] in ["questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned", "abilitylearned"]:
 		_autosave_dirty = true
 	var text: String = quest_layer.on_event(event)
 	if text != "" and event["entity"] == hero_id:
@@ -1140,7 +1151,8 @@ func _save_refusal(code: String) -> String:
 			why = {"SAVE_NEEDS_MIGRATION": "esse save é de uma versão anterior: F7 converte uma cópia, sem alterar o original",
 				"SAVE_ALREADY_DROPS": "esse save já está no formato novo", "SAVE_ALREADY_LOOT": "esse save já está no formato novo",
 				"SAVE_ALREADY_WORLD": "esse save já está no formato novo", "SAVE_ALREADY_QUESTS": "esse save já está no formato novo",
-				"SAVE_ALREADY_VITALITY": "esse save já está no formato novo",
+				"SAVE_ALREADY_VITALITY": "esse save já está no formato novo", "SAVE_ALREADY_TRAINER": "esse save já está no formato novo",
+				"SAVE_PLACE_TAKEN": "não há lugar livre perto de onde o personagem estava: nada mudou",
 				"SAVE_GROUND_FULL": "o chão desse save não cabe na capacidade do cenário: nada mudou e nada foi descartado",
 				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
 	return code if why.is_empty() else "%s (%s)" % [why, code]
@@ -1149,19 +1161,19 @@ func _save_refusal(code: String) -> String:
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
 	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
-	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0"]:
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0"]:
 		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0"]:
+		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
-		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0"]:
+		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0"]:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
-		if version in ["0.12.0", "0.13.0"]:
+		if version in ["0.12.0", "0.13.0", "0.14.0"]:
 			text = text.replace(" inventário ·", " inventário · T falar · J missões ·")
-		if version == "0.13.0":
+		if version in ["0.13.0", "0.14.0"]:
 			text = text.replace("F9 carrega", "F6 continuar · F9 carrega")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
@@ -1386,7 +1398,7 @@ func _event(event: Dictionary) -> void:
 			_item_event(event)
 		"dropped", "collected", "expired", "released", "withheld":
 			_loot_event(event)
-		"talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "rewardwithheld", "questabandoned":
+		"talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "rewardwithheld", "questabandoned", "abilitylearned":
 			_quest_event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])

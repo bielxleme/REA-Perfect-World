@@ -133,6 +133,11 @@ public static class ResultCodecV2
         RpgError.QuestNotActive => "QUEST_NOT_ACTIVE",
         RpgError.QuestIncomplete => "QUEST_INCOMPLETE",
         RpgError.NoPendingReward => "NO_PENDING_REWARD",
+        RpgError.UnknownOffer => "UNKNOWN_OFFER", // só no contrato 0.14.0, como os quatro seguintes
+        RpgError.AlreadyLearned => "ALREADY_LEARNED",
+        RpgError.AbilityLimit => "ABILITY_LIMIT",
+        RpgError.NotEnoughGold => "NOT_ENOUGH_GOLD",
+        RpgError.NotEnoughItems => "NOT_ENOUGH_ITEMS",
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -361,6 +366,7 @@ public static class ResultCodecV2
         QuestDelivered => "quest-delivered",
         QuestRewarded => "quest-rewarded",
         RewardWithheld => "reward-withheld",
+        AbilityLearned => "ability-learned", // LOTE052 (0.14.0)
         _ => "quest-abandoned",
     };
 
@@ -426,6 +432,14 @@ public static class ResultCodecV2
                 break;
             case QuestAbandoned e:
                 writer.WriteString("quest", e.QuestId);
+                break;
+            case AbilityLearned e: // LOTE052 (0.14.0): paid é o Ouro cobrado; gold, o saldo que ficou
+                writer.WriteString("npc", e.NpcId);
+                writer.WriteString("offer", e.OfferId);
+                writer.WriteString("ability", e.AbilityId);
+                writer.WriteNumber("paid", e.Gold);
+                Piles("taken", e.Taken);
+                writer.WriteString("gold", e.Balance.ToString(CultureInfo.InvariantCulture));
                 break;
             default:
                 return false;
@@ -547,7 +561,7 @@ public static class ResultCodecV2
                 Head(writer, item.GetType().Name.ToLowerInvariant(), item);
                 LootFields(writer, item);
                 break;
-            case Talked or Chose or TalkEnded or QuestAccepted or QuestProgressed or QuestDelivered or QuestRewarded or RewardWithheld or QuestAbandoned:
+            case Talked or Chose or TalkEnded or QuestAccepted or QuestProgressed or QuestDelivered or QuestRewarded or RewardWithheld or QuestAbandoned or AbilityLearned:
                 Head(writer, LoreType(item), item); // LOTE-049-A
                 LoreFields(writer, item);
                 break;

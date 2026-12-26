@@ -59,6 +59,12 @@ public static class ScenarioCodecV3
     /// </summary>
     public const string VersionVitality = "0.13.0";
 
+    /// <summary>
+    /// LOTE052 (EXPERIMENTAL): o 0.13.0 com o bloco <c>trainer</c> (ofertas de habilidades, só dados), a função <c>trainer</c> de um NPC,
+    /// a consequência <c>learn</c> de uma opção de diálogo e o comando <c>learn</c>.
+    /// </summary>
+    public const string VersionTrainer = "0.14.0";
+
     /// <summary>Uma fala ou o texto de uma opção (LOTE-049-A).</summary>
     public const int MaxText = 240;
 
@@ -96,13 +102,13 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.13.0).</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.14.0).</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
         ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionCombat, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionAbilities, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionItems, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionLoot, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionFetch, MaxBytes)
-        || ScenarioCodecV2.Declares(utf8, VersionWorld, MaxBytes) || DeclaresQuests(utf8) || DeclaresVitality(utf8);
+        || ScenarioCodecV2.Declares(utf8, VersionWorld, MaxBytes) || DeclaresQuests(utf8) || DeclaresVitality(utf8) || DeclaresTrainer(utf8);
 
     /// <summary>Profundidade máxima do JSON do 0.12.0: o bloco lore chega a 11 níveis (opção, condição, lista de estados).</summary>
     public const int LoreDepth = 12;
@@ -113,17 +119,20 @@ public static class ScenarioCodecV3
     /// <summary>LOTE-050-A: o documento declara 0.13.0 (o bloco lore continua lá, com a mesma profundidade).</summary>
     public static bool DeclaresVitality(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionVitality, MaxBytes, LoreDepth);
 
+    /// <summary>LOTE052: o documento declara 0.14.0 (mesma profundidade).</summary>
+    public static bool DeclaresTrainer(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionTrainer, MaxBytes, LoreDepth);
+
     /// <summary>As versões anteriores seguem lidas com profundidade 8, como antes.</summary>
-    private static int Depth(ReadOnlyMemory<byte> utf8) => DeclaresQuests(utf8) || DeclaresVitality(utf8) ? LoreDepth : 8;
+    private static int Depth(ReadOnlyMemory<byte> utf8) => DeclaresQuests(utf8) || DeclaresVitality(utf8) || DeclaresTrainer(utf8) ? LoreDepth : 8;
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
     public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false, bool abilities = false, bool items = false, bool loot = false,
-        bool fetch = false, bool lore = false)
+        bool fetch = false, bool lore = false, bool trainer = false)
     {
         Require(root, "", "op", "from", "ticks", "commands");
         var from = Integer(root.GetProperty("from"), "/from", 0, long.MaxValue - MaxAdvanceTicks);
         var ticks = (int)Integer(root.GetProperty("ticks"), "/ticks", 1, MaxAdvanceTicks);
-        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics, combat, abilities, items, loot, fetch, lore));
+        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics, combat, abilities, items, loot, fetch, lore, trainer));
         for (var i = 1; i < commands.Count; i++)
         {
             if (commands[i].Tick < commands[i - 1].Tick)
@@ -138,7 +147,8 @@ public static class ScenarioCodecV3
     private static SpatialScenario Read(JsonElement root)
     {
         var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
-        var vital = named == VersionVitality; // LOTE-050-A
+        var taught = named == VersionTrainer; // LOTE052
+        var vital = taught || named == VersionVitality; // LOTE-050-A
         var told = vital || named == VersionQuests; // LOTE-049-A
         var persistent = told || named == VersionWorld;
         var roaming = persistent || named == VersionFetch;
@@ -150,8 +160,8 @@ public static class ScenarioCodecV3
         var physics = behaving || named == VersionPhysics;
         Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands",
             .. physics ? new[] { "terrain", "physics" } : [], .. fighting ? new[] { "attacks" } : [], .. gifted ? new[] { "abilities" } : [],
-            .. looted ? new[] { "loot" } : [], .. told ? new[] { "lore" } : [], .. vital ? new[] { "vitality" } : []]);
-        Const(root, "version", vital ? VersionVitality : told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
+            .. looted ? new[] { "loot" } : [], .. told ? new[] { "lore" } : [], .. vital ? new[] { "vitality" } : [], .. taught ? new[] { "trainer" } : []]);
+        Const(root, "version", taught ? VersionTrainer : vital ? VersionVitality : told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -206,7 +216,7 @@ public static class ScenarioCodecV3
             settings,
             bodies,
             Integer(root.GetProperty("ticks"), "/ticks", 0, MaxTicks),
-            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics, fighting, gifted, stocked, looted, roaming, told)),
+            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics, fighting, gifted, stocked, looted, roaming, told, taught)),
             physics ? ReadTerrain(root.GetProperty("terrain"), combat.World) : null,
             physics ? ReadPhysics(root.GetProperty("physics")) : null,
             behaving ? behaviours : null,
@@ -217,8 +227,34 @@ public static class ScenarioCodecV3
             items,
             stocked ? stored : null,
             looted ? ReadLoot(root.GetProperty("loot"), roaming, persistent) : null,
-            told ? ReadLore(root.GetProperty("lore")) : null,
-            vital ? ReadVitality(root.GetProperty("vitality")) : null);
+            told ? ReadLore(root.GetProperty("lore"), taught) : null,
+            vital ? ReadVitality(root.GetProperty("vitality")) : null,
+            taught ? ReadTrainer(root.GetProperty("trainer")) : null);
+    }
+
+    /// <summary>
+    /// Ofertas dos instrutores (LOTE052, EXPERIMENTAL): só a forma e os limites de cada campo; NPC, habilidade, itens e requisitos são
+    /// conferidos pelo Core (<see cref="Trainers"/>). Os requisitos têm a mesma forma dos das opções de diálogo.
+    /// </summary>
+    private static TrainerSpec ReadTrainer(JsonElement item)
+    {
+        Require(item, "/trainer", "id", "version", "offers");
+        var version = OneOf(item.GetProperty("version"), "/trainer/version", VersionCatalog);
+        return new TrainerSpec(Id(item.GetProperty("id"), "/trainer/id"), version, ListOf(item, "offers", "/trainer", 1, Trainers.MaxOffers, (offer, path) =>
+        {
+            Require(offer, path, "id", "npc", "ability", "when", "gold", "items");
+            return new Offer(
+                Id(offer.GetProperty("id"), $"{path}/id"),
+                Id(offer.GetProperty("npc"), $"{path}/npc"),
+                Id(offer.GetProperty("ability"), $"{path}/ability"),
+                ListOf(offer, "when", path, 0, Quests.MaxConditions, ReadCondition),
+                Integer(offer.GetProperty("gold"), $"{path}/gold", 0, Looting.MaxGoldDrop),
+                ListOf(offer, "items", path, 0, Trainers.MaxItems, (pile, at) =>
+                {
+                    Require(pile, at, "item", "quantity");
+                    return (Id(pile.GetProperty("item"), $"{at}/item"), (int)Integer(pile.GetProperty("quantity"), $"{at}/quantity", 1, Quests.MaxCount));
+                }));
+        }));
     }
 
     /// <summary>LOTE-050-A: o modificador <c>recovery</c> só existe no 0.13.0; antes dele, o valor nunca foi aceito.</summary>
@@ -277,24 +313,26 @@ public static class ScenarioCodecV3
     /// NPCs, diálogos e missões (LOTE-049-A, EXPERIMENTAL): só dados, com os limites de forma; nomes, ligações e o que depende de mais
     /// de um campo são do Core (<see cref="Quests"/>).
     /// </summary>
-    private static LoreSpec ReadLore(JsonElement item)
+    private static LoreSpec ReadLore(JsonElement item, bool taught)
     {
         Require(item, "/lore", "id", "version", "range", "npcs", "dialogues", "quests");
         var version = OneOf(item.GetProperty("version"), "/lore/version", VersionCatalog);
         return new LoreSpec(Id(item.GetProperty("id"), "/lore/id"), version,
             Integer(item.GetProperty("range"), "/lore/range", 1, Quests.MaxRange),
-            ListOf(item, "npcs", "/lore", 1, Quests.MaxNpcs, ReadNpc),
-            ListOf(item, "dialogues", "/lore", 1, Quests.MaxDialogues, ReadDialogue),
+            ListOf(item, "npcs", "/lore", 1, Quests.MaxNpcs, (npc, path) => ReadNpc(npc, path, taught)),
+            ListOf(item, "dialogues", "/lore", 1, Quests.MaxDialogues, (dialogue, path) => ReadDialogue(dialogue, path, taught)),
             ListOf(item, "quests", "/lore", 0, Quests.MaxQuests, ReadQuest));
     }
 
-    private static NpcSpec ReadNpc(JsonElement item, string path)
+    /// <summary><paramref name="taught"/>: a função <c>trainer</c> só existe a partir do 0.14.0 (LOTE052).</summary>
+    private static NpcSpec ReadNpc(JsonElement item, string path, bool taught)
     {
+        string[] roles = ["dialogue", "quests", .. taught ? new[] { "trainer" } : []];
         Require(item, path, "id", "name", "roles", "x", "y", "heading", "dialogue", "visual");
         return new NpcSpec(
             Id(item.GetProperty("id"), $"{path}/id"),
             Label(item.GetProperty("name"), $"{path}/name", MaxName),
-            ListOf(item, "roles", path, 1, 2, (role, at) => OneOf(role, at, "dialogue", "quests") == "dialogue" ? NpcRole.Dialogue : NpcRole.Quests),
+            ListOf(item, "roles", path, 1, roles.Length, (role, at) => Enum.Parse<NpcRole>(OneOf(role, at, roles), ignoreCase: true)),
             Integer(item.GetProperty("x"), $"{path}/x", 0, Simulation.MaxWorldSide * Motion.Unit),
             Integer(item.GetProperty("y"), $"{path}/y", 0, Simulation.MaxWorldSide * Motion.Unit),
             (int)Integer(item.GetProperty("heading"), $"{path}/heading", 0, Motion.Headings - 1),
@@ -302,18 +340,18 @@ public static class ScenarioCodecV3
             Id(item.GetProperty("visual"), $"{path}/visual"));
     }
 
-    private static Dialogue ReadDialogue(JsonElement item, string path)
+    private static Dialogue ReadDialogue(JsonElement item, string path, bool taught)
     {
         Require(item, path, "id", "nodes");
         return new Dialogue(Id(item.GetProperty("id"), $"{path}/id"), ListOf(item, "nodes", path, 1, Quests.MaxNodes, (node, at) =>
         {
             Require(node, at, "id", "text", "options");
             return new DialogueNode(Id(node.GetProperty("id"), $"{at}/id"), Label(node.GetProperty("text"), $"{at}/text", MaxText),
-                ListOf(node, "options", at, 1, Quests.MaxOptions, ReadOption));
+                ListOf(node, "options", at, 1, Quests.MaxOptions, (option, where) => ReadOption(option, where, taught)));
         }));
     }
 
-    private static DialogueOption ReadOption(JsonElement item, string path)
+    private static DialogueOption ReadOption(JsonElement item, string path, bool taught)
     {
         Require(item, path, "id", "text", "when", "then", "next");
         var next = item.GetProperty("next");
@@ -323,6 +361,12 @@ public static class ScenarioCodecV3
             ListOf(item, "when", path, 0, Quests.MaxConditions, ReadCondition),
             ListOf(item, "then", path, 0, Quests.MaxConsequences, (then, at) =>
             {
+                if (taught && then.ValueKind == JsonValueKind.Object && then.TryGetProperty("kind", out var named) && named.ValueKind == JsonValueKind.String && named.ValueEquals("learn"))
+                {
+                    Require(then, at, "kind", "offer"); // LOTE052
+                    return new Consequence(ConsequenceKind.Learn, Id(then.GetProperty("offer"), $"{at}/offer"));
+                }
+
                 Require(then, at, "kind", "quest");
                 var kind = OneOf(then.GetProperty("kind"), $"{at}/kind", "accept", "deliver", "claim");
                 return new Consequence(kind == "accept" ? ConsequenceKind.Accept : kind == "deliver" ? ConsequenceKind.Deliver : ConsequenceKind.Claim,
@@ -658,7 +702,7 @@ public static class ScenarioCodecV3
 
     /// <summary>Um comando com seu tick em <paramref name="clock"/>. O passo de grade (<c>move</c>) não existe aqui.</summary>
     internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last, bool physics = false, bool combat = false, bool abilities = false, bool items = false,
-        bool loot = false, bool fetch = false, bool lore = false)
+        bool loot = false, bool fetch = false, bool lore = false, bool trainer = false)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)
         {
@@ -752,6 +796,10 @@ public static class ScenarioCodecV3
                 Require(item, path, clock, "type", "entity", "quest");
                 command = new ClaimReward(Id(item.GetProperty("entity"), $"{path}/entity"), Id(item.GetProperty("quest"), $"{path}/quest"));
                 break;
+            case "learn" when trainer: // LOTE052
+                Require(item, path, clock, "type", "entity", "offer");
+                command = new Learn(Id(item.GetProperty("entity"), $"{path}/entity"), Id(item.GetProperty("offer"), $"{path}/offer"));
+                break;
             case "move":
                 throw Invalid($"{path}/type");
             default:
@@ -837,6 +885,9 @@ public static class ScenarioCodecV3
             case ClaimReward c:
                 writer.WriteString("quest", c.QuestId);
                 break;
+            case Learn c:
+                writer.WriteString("offer", c.OfferId);
+                break;
         }
 
         writer.WriteEndObject();
@@ -868,6 +919,7 @@ public static class ScenarioCodecV3
         LeaveTalk => "leave",
         AbandonQuest => "abandon",
         ClaimReward => "claim",
+        Learn => "learn",
         _ => throw new ArgumentOutOfRangeException(nameof(command)),
     };
 }

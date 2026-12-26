@@ -46,13 +46,16 @@ public static class SaveCodecV2
 
     /// <summary>LOTE-050-A: o 0.11.0 com o retorno de cada personagem (hora da volta e pontos seguros; cenário 0.13.0).</summary>
     public const string VersionVitality = "0.12.0";
+
+    /// <summary>LOTE052: o 0.12.0 com os instrutores (cenário 0.14.0); o aprendido segue em <c>abilities</c>, na ordem em que foi aprendido.</summary>
+    public const string VersionTrainer = "0.13.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
@@ -60,7 +63,8 @@ public static class SaveCodecV2
         new[] { Version, VersionPhysics, VersionBehaviour, VersionCombat, VersionAbilities, VersionItems, VersionLoot, VersionFetch, VersionWorld }.FirstOrDefault(v => ScenarioCodecV2.Declares(utf8, v, MaxBytes))
         // LOTE-049-A: o cenário 0.12.0 dentro do save aninha mais fundo; lido com o limite do próprio save.
         ?? (ScenarioCodecV2.Declares(utf8, VersionQuests, MaxBytes, 16) ? VersionQuests : null)
-        ?? (ScenarioCodecV2.Declares(utf8, VersionVitality, MaxBytes, 16) ? VersionVitality : null); // LOTE-050-A
+        ?? (ScenarioCodecV2.Declares(utf8, VersionVitality, MaxBytes, 16) ? VersionVitality : null) // LOTE-050-A
+        ?? (ScenarioCodecV2.Declares(utf8, VersionTrainer, MaxBytes, 16) ? VersionTrainer : null); // LOTE052
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -154,9 +158,9 @@ public static class SaveCodecV2
 
         var version = root.GetProperty("version").GetString();
         if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
-            && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests && version != VersionVitality)
+            && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests && version != VersionVitality && version != VersionTrainer)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld}, {VersionQuests} or {VersionVitality})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld}, {VersionQuests}, {VersionVitality} or {VersionTrainer})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -182,7 +186,7 @@ public static class SaveCodecV2
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
             (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
-                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null));
+                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null, start.Rules.Training is not null));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -198,7 +202,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld || from == VersionQuests) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld || from == VersionQuests || from == VersionVitality) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),

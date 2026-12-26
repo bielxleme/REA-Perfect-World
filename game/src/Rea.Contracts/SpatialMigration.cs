@@ -501,6 +501,96 @@ public static class SpatialMigration
         }
     }
 
+    /// <summary>
+    /// LOTE052: leva uma sessão com vitalidade (cenário 0.13.0, save 0.12.0) para o mesmo cenário com instrutores
+    /// (<paramref name="target"/>, 0.14.0). Tudo o que havia segue igual, inclusive o que cada personagem já aprendeu: o aprendido no
+    /// começo do cenário novo só vale para partidas novas. Podem mudar a versão, o bloco <c>trainer</c>, esse aprendido inicial e o
+    /// fim das listas de NPCs e de diálogos do <c>lore</c> (os antigos ficam, iguais e na mesma ordem). Quem estava onde agora há um NPC
+    /// novo vai para o ponto livre mais próximo: dentro do corpo dele, não conseguiria mais andar.
+    /// </summary>
+    public static SpatialSession ToTrainer(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Training is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_TRAINER", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Training is null || start.Rules.Rewards is not { } rewards || old.Rules.Vitality is null
+            || !JsonNode.DeepEquals(Plain(start.Definition), Plain(old.Definition)) || !Extends(start.Definition, old.Definition))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var moved = Rebased(old, start, source, Carried(old, rewards), old.State.Dropped);
+        var origin = moved.Origin;
+        for (var i = 0; i < origin.Bodies.Count; i++)
+        {
+            origin = origin.Combatants[i].Alive ? Cleared(start.Rules, origin, i) : origin;
+        }
+
+        return new SpatialSession(moved.Definition.ToArray(), moved.Scenario, moved.Rules, origin, origin, 0, source, [], []);
+
+        static JsonObject Plain(ReadOnlyMemory<byte> definition)
+        {
+            var plain = JsonNode.Parse(definition.Span)!.AsObject();
+            plain.Remove("version");
+            plain.Remove("trainer");
+            foreach (var entity in plain["entities"]!.AsArray())
+            {
+                entity!.AsObject().Remove("abilities");
+            }
+
+            plain["lore"]!.AsObject().Remove("npcs"); // conferidos por Extends
+            plain["lore"]!.AsObject().Remove("dialogues");
+            return plain;
+        }
+
+        static bool Extends(ReadOnlyMemory<byte> now, ReadOnlyMemory<byte> before)
+        {
+            var (longer, shorter) = (JsonNode.Parse(now.Span)!["lore"]!, JsonNode.Parse(before.Span)!["lore"]!);
+            return new[] { "npcs", "dialogues" }.All(list => shorter[list]!.AsArray().Count <= longer[list]!.AsArray().Count
+                && shorter[list]!.AsArray().Zip(longer[list]!.AsArray()).All(p => JsonNode.DeepEquals(p.First, p.Second)));
+        }
+    }
+
+    /// <summary>
+    /// LOTE052: a entidade <paramref name="i"/> fora do corpo dos NPCs. Procura em anéis de 0,25 m, do mais perto ao mais longe e em 16
+    /// rumos, um ponto livre à altura de um passo; a conversa aberta, se havia, acaba.
+    /// </summary>
+    private static SpatialState Cleared(SpatialRules rules, SpatialState state, int i)
+    {
+        var (body, physics) = (state.Bodies[i], rules.Physics!);
+        if (!rules.Lore!.Blocks(body.X, body.Y, physics.Radius))
+        {
+            return state;
+        }
+
+        var level = Ground.Support(rules.Terrain!, body.X, body.Y, physics.Radius); // o chão, mesmo que o save seja no meio de um salto
+        for (var ring = 1; ring <= 16; ring++)
+        {
+            for (var k = 0; k < Motion.Headings; k += Motion.Headings / 16)
+            {
+                var (dx, dy) = Motion.Direction(k);
+                var (x, y) = (body.X + (dx * ring / 4), body.Y + (dy * ring / 4));
+                var z = Ground.Support(rules.Terrain!, x, y, physics.Radius);
+                if (!Ground.Free(rules, state.Combatants, state.Bodies, i, x, y, level) || Math.Abs(z - level) > physics.StepDown)
+                {
+                    continue;
+                }
+
+                Body[] bodies = [.. state.Bodies];
+                Combatant[] combatants = [.. state.Combatants];
+                bodies[i] = body with { X = x, Y = y, Z = z, RestX = 0, RestY = 0, Moving = false, Vz = 0, Grounded = true };
+                combatants[i] = combatants[i] with { Journal = combatants[i].Journal is { } journal ? journal with { Talk = null } : null };
+                return state with { Bodies = bodies, Combatants = combatants };
+            }
+        }
+
+        throw new ContractViolation("SAVE_PLACE_TAKEN", $"/state/entities/{i}");
+    }
+
     /// <summary>O chão da sessão antiga com os prazos das regras novas: sem prazo fica sem prazo, com prazo fica com o que faltava.</summary>
     private static List<Drop> Carried(SpatialSession old, Rewards rewards) => [.. old.State.Drops!.Select(d =>
     {

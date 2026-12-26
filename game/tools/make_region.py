@@ -10,6 +10,8 @@ Escreve em game/client:
                         entidade, com tempos e alcances EXPERIMENTAIS.
   region-vitality-scenario.json  o cenário de missões em rea.scenario 0.13.0 (LOTE-050-A): o bloco `vitality`, com regeneração,
                         retorno e um ponto seguro ao lado da Guardiã Ilda; valores EXPERIMENTAIS.
+  region-trainer-scenario.json  o cenário da jornada em rea.scenario 0.14.0 (LOTE052): a Instrutora Dalva e o bloco `trainer`, com
+                        requisitos e preços EXPERIMENTAIS.
   region-art.json       manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.
@@ -789,6 +791,44 @@ def journey(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE052 (EXPERIMENTAL, valores sintéticos e sem balanceamento; nenhum preço ou nível é do PW): a instrutora do acampamento. Quem
+# começa agora sabe quatro habilidades e aprende as outras três com ela; quem vem de um save anterior continua sabendo as sete.
+TRAINER = ("dalva", "Instrutora Dalva", ["dialogue", "trainer"], (16.0, 43.0), 128, "dlg-dalva", "villager-trainer")
+TRAINER_START = ["power-strike", "energy-burst", "shock-wave", "recovery"]
+TRAINER_DIALOGUE = {"id": "dlg-dalva", "nodes": [
+    {"id": "start", "text": "Sou Dalva. Ensino o que sei a quem se dedica: veja as lições abaixo.", "options": [
+        option("learn-fortify", "Quero a primeira lição: Fortificar.", then=[{"kind": "learn", "offer": "teach-fortify"}], next_node="learned"),
+        option("ask-price", "Como consigo Ouro para as lições?", next_node="price"),
+        option("bye", "Até mais."),
+    ]},
+    {"id": "price", "text": "Ajude a Ilda e o Bento, e recolha o que as criaturas deixam no prado.", "options": [
+        option("back", "Quero ver as lições.", next_node="start"), option("ok", "Entendi.")]},
+    {"id": "learned", "text": "Muito bem. A habilidade já está na sua barra.", "options": [
+        option("back", "Quero ver as outras lições.", next_node="start"), option("ok", "Obrigado.")]},
+]}
+OFFERS = [
+    ("teach-fortify", "fortify", 10, [], []),
+    ("teach-weaken", "weaken", 20, [("slime-gel", 2)], [status("first-steps", "done")]),
+    ("teach-wound", "lasting-wound", 40, [], [{"kind": "level", "min": 2}]),
+]
+
+
+def training(document):
+    """O cenário 0.14.0 (LOTE052): o da jornada com a instrutora, as ofertas dela e menos habilidades sabidas no começo."""
+    copy = json.loads(journey(document))
+    copy["version"] = "0.14.0"
+    extra = lore([TRAINER], [TRAINER_DIALOGUE], [])
+    copy["lore"]["npcs"] += extra["npcs"]
+    copy["lore"]["dialogues"] += extra["dialogues"]
+    for e in copy["entities"]:
+        if e["kind"] == "character":
+            e["abilities"] = list(TRAINER_START)
+    copy["trainer"] = {"id": "valley-trainer", "version": "0.1.0", "offers": [
+        {"id": name, "npc": TRAINER[0], "ability": taught, "when": when, "gold": gold, "items": [{"item": i, "quantity": n} for i, n in items]}
+        for name, taught, gold, items, when in OFFERS]}
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -814,7 +854,8 @@ def main():
             and (CLIENT / "region-world-scenario.json").read_bytes() == persisting(document).encode() \
             and (CLIENT / "region-quests-scenario.json").read_bytes() == questing(document).encode() \
             and (CLIENT / "region-vitality-scenario.json").read_bytes() == vitalizing(document).encode() \
-            and (CLIENT / "region-journey-scenario.json").read_bytes() == journey(document).encode()
+            and (CLIENT / "region-journey-scenario.json").read_bytes() == journey(document).encode() \
+            and (CLIENT / "region-trainer-scenario.json").read_bytes() == training(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -830,6 +871,7 @@ def main():
     (CLIENT / "region-quests-scenario.json").write_text(questing(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-vitality-scenario.json").write_text(vitalizing(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-journey-scenario.json").write_text(journey(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-trainer-scenario.json").write_text(training(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 
