@@ -69,6 +69,7 @@ HEADLESS_SCENARIOS = (
     "quests-fight",
     "vitality-fight",
     "trainer-fight",
+    "merchant-fight",
 )
 INVALID_FIXTURES = (
     "leaves-world",
@@ -102,6 +103,12 @@ INVALID_FIXTURES = (
     "v14-learn-without-gold",
     "v14-learn-without-items",
     "v14-use-before-learning",
+    "v15-resale-at-a-profit",
+    "v15-buy-without-gold",
+    "v15-buy-without-room",
+    "v15-sell-equipped",
+    "v15-sell-what-a-quest-needs",
+    "v15-repeated-request",
 )
 IGNORED_TREE_DIRS = frozenset({"bin", "obj", ".venv", "artifacts", "__pycache__", ".godot", ".git"})
 
@@ -703,6 +710,10 @@ def build_step_plan(
     add("trainer-end-to-end", lambda: [python, "-I", "-B", "tools/test_trainer.py", dotnet, trainer], declared_outputs=(trainer / "trainer-result.json", trainer / "trainer-saves.db", trainer / "trainer-migration.db"))
     validation_results += [trainer / "trainer-result.json", trainer / "trainer-saves.db", trainer / "trainer-migration.db"]
 
+    merchant = artifacts_dir / "merchant"
+    add("merchant-end-to-end", lambda: [python, "-I", "-B", "tools/test_merchant.py", dotnet, merchant], declared_outputs=(merchant / "merchant-result.json", merchant / "merchant-saves.db", merchant / "merchant-migration.db"))
+    validation_results += [merchant / "merchant-result.json", merchant / "merchant-saves.db", merchant / "merchant-migration.db"]
+
     godot_skip = None if engine else "REA_GODOT is not set"
 
     def add_godot(
@@ -809,6 +820,7 @@ def build_step_plan(
     journey = artifacts_dir / "journey"
     add_godot("godot-journey", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", journey / "godot-journey.json", "--suite", "journey", "--scenario", game_root / "client" / "region-journey-scenario.json", "--saves", journey / "journey-gui.db"], (journey / "godot-journey.json", journey / "journey-gui.db"))
     add_godot("godot-trainer", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", trainer / "godot-trainer.json", "--suite", "trainer", "--scenario", game_root / "client" / "region-trainer-scenario.json", "--saves", trainer / "trainer-gui.db"], (trainer / "godot-trainer.json", trainer / "trainer-gui.db"))
+    add_godot("godot-merchant", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", merchant / "godot-merchant.json", "--suite", "merchant", "--scenario", game_root / "client" / "region-merchant-scenario.json", "--saves", merchant / "merchant-gui.db"], (merchant / "godot-merchant.json", merchant / "merchant-gui.db"))
 
     if engine:
         validation_results.extend([
@@ -824,6 +836,7 @@ def build_step_plan(
             vitality / "vitality-gui.db",
             journey / "journey-gui.db",
             trainer / "trainer-gui.db",
+            merchant / "merchant-gui.db",
         ])
 
     add("independent-validation", lambda: [python, "-I", "-B", "tools/validate_contracts.py", *validation_results])

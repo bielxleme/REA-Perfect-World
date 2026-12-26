@@ -22,11 +22,15 @@ const WITHHELD := {"full": "inventário cheio", "limit": "Ouro no limite"}
 const CODE_NAMES := {"UNKNOWN_NPC": "ninguém com esse nome", "NO_CONVERSATION": "nenhuma conversa aberta", "UNKNOWN_OPTION": "opção indisponível",
 	"CONDITION_NOT_MET": "requisito não cumprido", "UNKNOWN_QUEST": "missão desconhecida", "QUEST_UNAVAILABLE": "missão indisponível",
 	"QUEST_NOT_ACTIVE": "a missão não está em andamento", "QUEST_INCOMPLETE": "os objetivos ainda não foram cumpridos",
-	"NO_PENDING_REWARD": "nenhuma recompensa guardada", "UNKNOWN_OFFER": "essa lição não é dada aqui", "ALREADY_LEARNED": "habilidade já aprendida",
-	"ABILITY_LIMIT": "limite de habilidades atingido", "NOT_ENOUGH_GOLD": "Ouro insuficiente", "NOT_ENOUGH_ITEMS": "faltam itens"}
+	"NO_PENDING_REWARD": "nenhuma recompensa guardada", "UNKNOWN_OFFER": "isso não é oferecido aqui", "ALREADY_LEARNED": "habilidade já aprendida",
+	"ABILITY_LIMIT": "limite de habilidades atingido", "NOT_ENOUGH_GOLD": "Ouro insuficiente", "NOT_ENOUGH_ITEMS": "faltam itens",
+	"STALE_REQUEST": "pedido repetido: já tinha sido atendido", "ITEM_IS_EQUIPPED": "está equipado", "ITEM_BOUND": "vinculado a você",
+	"QUEST_ITEM": "reservado para uma missão", "ITEM_NOT_ACCEPTED": "não é comprado aqui"}
+const SHOP_REASONS := {"INVENTORY_FULL": "inventário cheio", "GOLD_LIMIT": "Ouro no limite"}   # os que a barra de itens já tinha
 const LORE_EVENTS := ["talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded",
-	"rewardwithheld", "questabandoned", "abilitylearned"]
-const MAX_KEYS := 9                # teclas 1-9 na conversa: primeiro as opções, depois as lições
+	"rewardwithheld", "questabandoned", "abilitylearned", "itembought", "itemsold"]
+const MAX_KEYS := 9                # teclas 1-9 na conversa: primeiro as opções, depois as lições ou as mercadorias
+const ShopPanel := preload("res://shop_panel.gd")
 const NAME_HEIGHT := 2.05
 const MARK_HEIGHT := 2.45
 const GAP := 8.0                   # px entre o aviso (ou a conversa) e o controle evitado
@@ -39,7 +43,7 @@ var journal_key: Key = KEY_J
 var npcs := {}                     # id -> {"spec", "node", "model", "name", "mark"}
 var lore := {}                     # o último state.lore
 var stats := {"talked": 0, "chose": 0, "ended": 0, "accepted": 0, "progressed": 0, "delivered": 0, "rewarded": 0, "withheld": 0, "abandoned": 0,
-	"options": 0, "journal": 0, "clicked": 0, "learned": 0, "tips": 0}
+	"options": 0, "journal": 0, "clicked": 0, "learned": 0, "tips": 0, "bought": 0, "sold": 0}
 # LOTE052 (EXPERIMENTAL): o que os instrutores ensinam (state.trainer), com o preço, o que falta e o motivo da recusa, tudo do Core.
 # As lições aparecem na conversa com quem as dá; pedir uma é o comando learn. A dica (GD63) só orienta: H a dispensa ou a traz de volta.
 var tip_key: Key = KEY_H
@@ -48,6 +52,10 @@ var ability_names := {}            # id -> entrada do catálogo de habilidades (
 var item_names := {}               # id -> definição do item (region.gd)
 var tip_dismissed := false
 var lessons: VBoxContainer
+# LOTE053 (EXPERIMENTAL): o comércio (state.merchant) e o Ouro do herói, do Core. A loja aparece na conversa com um mercador.
+var commerce := {}
+var gold := 0
+var shop: ShopPanel
 var _keys_hint: Label
 var avoid: Control                 # region.gd: a barra de habilidades
 var dialogue: PanelContainer
@@ -96,6 +104,11 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	lessons = VBoxContainer.new()
 	lessons.name = "Lessons"
 	box.add_child(lessons)
+	shop = ShopPanel.new()
+	shop.reasons = CODE_NAMES.merged(SHOP_REASONS)
+	shop.asked.connect(func(type: String, extra: Dictionary) -> void: ordered.emit(type, extra))
+	shop.pressed_button.connect(func() -> void: stats["clicked"] += 1)
+	box.add_child(shop)
 	_keys_hint = Label.new()
 	_keys_hint.text = "1-6 escolhe · Esc encerra"
 	_keys_hint.modulate = Color(1, 1, 1, 0.6)
@@ -174,6 +187,8 @@ func _place() -> void:
 	var floor_y := view.y - FLOOR_LIFT
 	if avoid != null and is_instance_valid(avoid) and avoid.is_visible_in_tree():
 		floor_y = avoid.get_global_rect().position.y - GAP
+	if shop.visible:   # a lista da loja rola antes de a conversa sair da janela ou chegar à barra
+		shop.fit(floor_y - EDGE - (dialogue.get_combined_minimum_size().y - shop.list_height()))
 	for item: Control in [prompt, dialogue]:
 		if item.visible:
 			item.reset_size()
@@ -255,7 +270,13 @@ func _show_dialogue(talk: Variant) -> void:
 	dialogue.visible = talk is Dictionary
 	if not dialogue.visible:
 		_shown_talk = ""
+		shop.close()
 		return
+	if trades_with(talk["npc"]):
+		shop.item_names = item_names
+		shop.show_shop(commerce, gold, talk["options"].size() + 1)
+	else:
+		shop.close()
 	var offers := offers_of(talk["npc"])
 	var signature := JSON.stringify([talk["npc"], talk["name"], talk["text"], talk["options"], offers])
 	if signature == _shown_talk:
@@ -295,6 +316,12 @@ func _show_dialogue(talk: Variant) -> void:
 		lessons.add_child(button)
 		index += 1
 	_keys_hint.text = "1-%d escolhe · Esc encerra" % (clampi(index - 1, 1, MAX_KEYS) if not offers.is_empty() else 6)
+	if shop.visible:
+		_keys_hint.text = "1-9 escolhe · V compra/venda · +/− e M quantidade · Enter negocia · Esc encerra"
+
+# O balcão está aberto com este NPC (só o Core o abre, com a conversa).
+func trades_with(npc: String) -> bool:
+	return commerce.get("counter") != null and commerce["counter"]["npc"] == npc
 
 func offers_of(npc: String) -> Array:
 	return training.get("offers", []).filter(func(o: Dictionary) -> bool: return o["npc"] == npc)
@@ -421,11 +448,16 @@ func handle_key(event: InputEvent) -> bool:
 		return false
 	if dialogue.visible:
 		var offers := offers_of(lore["talk"]["npc"])
-		if event.keycode >= KEY_1 and event.keycode <= (KEY_6 if offers.is_empty() else KEY_9):
+		if shop.visible and shop.handle_key(event):
+			return true
+		if event.keycode >= KEY_1 and event.keycode <= (KEY_6 if offers.is_empty() and not shop.visible else KEY_9):
 			var options: Array = lore["talk"]["options"]
 			var index: int = event.keycode - KEY_1
+			var goods := shop.listed() if shop.visible else []
 			if index < options.size():
 				choose(options[index]["id"])
+			elif index - options.size() < goods.size():
+				shop.pick(shop.key_of(goods[index - options.size()]))
 			elif index - options.size() < offers.size():
 				learn(offers[index - options.size()]["id"])
 			return true
@@ -523,7 +555,7 @@ func update_guidance(hero: Dictionary, ground_count: int, revival_ticks: int) ->
 	if revival_ticks > 0:
 		hint = "Caído: aguarde a volta ao ponto seguro."
 	elif dialogue.visible:
-		hint = "Escolha uma opção (1-6 ou clique) · Esc fecha."
+		hint = "Escolha o item e a quantidade; V troca entre comprar e vender · Esc fecha." if shop.visible else "Escolha uma opção (1-6 ou clique) · Esc fecha."
 	elif nearest != "" and lore.get("markers", {}).get(nearest, {}).get("marker", "") in ["available", "ready"]:
 		hint = "Perto de %s: pressione %s para falar." % [_npc_name(nearest), OS.get_keycode_string(talk_key)]
 	elif not _has_weapon(hero) and _has_item(hero, "short-blade"):
@@ -543,6 +575,8 @@ func update_guidance(hero: Dictionary, ground_count: int, revival_ticks: int) ->
 		hint = "Dica: clique no item no chão ou pressione Z para coletar." if needs_collect else "WASD move · Tab/clique alvo · Espaço/Q/1-7 ataca."
 	elif str(hero.get("level", "1")) == "1" and done_count >= 1 and done_count < quests.size():
 		hint = "Dica: alcance o nível 2 derrotando slimes no prado."
+	elif nearest != "" and commerce.get("offers", []).any(func(o: Dictionary) -> bool: return o["npc"] == nearest):
+		hint = "%s compra e vende: %s para negociar." % [_npc_name(nearest), OS.get_keycode_string(talk_key)]
 	elif nearest != "":
 		hint = "Pressione %s para falar com %s." % [OS.get_keycode_string(talk_key), _npc_name(nearest)]
 	else:
@@ -588,4 +622,10 @@ func on_event(event: Dictionary) -> String:
 		"abilitylearned":
 			stats["learned"] += 1
 			return "Habilidade aprendida: %s (Ouro: %s)" % [_ability_name(event["ability"]), event["gold"]]
+		"itembought":
+			stats["bought"] += 1
+			return "Compra: %s ×%d por %d Ouro (saldo: %s)" % [shop.item_name(event["item"]), int(event["quantity"]), int(event["total"]), event["gold"]]
+		"itemsold":
+			stats["sold"] += 1
+			return "Venda: %s ×%d por %d Ouro (saldo: %s)" % [shop.item_name(event["item"]), int(event["quantity"]), int(event["total"]), event["gold"]]
 	return ""

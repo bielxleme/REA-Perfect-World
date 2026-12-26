@@ -11,7 +11,7 @@ namespace Rea.Core.Spatial;
 // (objetivos cumpridos), entregue com recompensa pendente e concluída. Entregar acontece uma vez só: a recompensa inteira (XP, Ouro e
 // itens) entra de uma vez ou fica pendente inteira, nunca em parte, e resgatá-la não repete a entrega.
 
-/// <summary>Funções de um NPC; uma lista, para que um NPC possa combinar funções. Comércio não existe.</summary>
+/// <summary>Funções de um NPC; uma lista, para que um NPC possa combinar funções.</summary>
 public enum NpcRole
 {
     Dialogue,
@@ -19,6 +19,9 @@ public enum NpcRole
 
     /// <summary>LOTE052 (só no 0.14.0): ensina as habilidades das ofertas dele (<c>Trainers.cs</c>).</summary>
     Trainer,
+
+    /// <summary>LOTE053 (só no 0.15.0): compra e vende os itens do catálogo dele (<c>Merchants.cs</c>).</summary>
+    Merchant,
 }
 
 /// <summary>Um NPC como o cenário o declara: identidade, posição, rumo (0..255, como o do Core), diálogo inicial e aparência (só id).</summary>
@@ -658,6 +661,15 @@ public static class Quests
                 var npc = lore.NpcById[open.Npc];
                 return Near(lore, state.Bodies[at], npc)
                     ? (With(state, at, Trainers.Teach(rules, actor, npc, learn.OfferId, tick, events, $"{path}/offer")), events)
+                    : throw Fail(RpgError.OutOfRange, path);
+            }
+
+            case Trade trade when rules.Commerce is not null: // LOTE053: só na conversa aberta com o mercador, e perto dele
+            {
+                var open = journal.Talk ?? throw Fail(RpgError.NoConversation, path);
+                var npc = lore.NpcById[open.Npc];
+                return Near(lore, state.Bodies[at], npc)
+                    ? (With(state, at, Merchants.Deal(rules, actor, npc, trade, tick, events, path)), events)
                     : throw Fail(RpgError.OutOfRange, path);
             }
 

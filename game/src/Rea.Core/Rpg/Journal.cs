@@ -30,14 +30,17 @@ public sealed record QuestEntry(string Quest, QuestStatus Status, IReadOnlyList<
 /// <summary>A conversa aberta: com quem e em que ponto do diálogo.</summary>
 public sealed record Conversation(string Npc, string Node);
 
-/// <summary>Missões aceitas, na ordem do catálogo (forma canônica), e a conversa aberta, se houver. Igualdade por valor.</summary>
-public sealed record Journal(IReadOnlyList<QuestEntry> Quests, Conversation? Talk)
+/// <summary>
+/// Missões aceitas, na ordem do catálogo (forma canônica), e a conversa aberta, se houver. <see cref="Trades"/> (LOTE053, só no
+/// 0.15.0): quantas negociações com mercadores já foram concluídas; é o que distingue um pedido repetido de um novo. Igualdade por valor.
+/// </summary>
+public sealed record Journal(IReadOnlyList<QuestEntry> Quests, Conversation? Talk, long Trades = 0)
 {
     public static readonly Journal Empty = new([], null);
 
-    public bool Equals(Journal? other) => other is not null && Talk == other.Talk && Quests.SequenceEqual(other.Quests);
+    public bool Equals(Journal? other) => other is not null && Talk == other.Talk && Trades == other.Trades && Quests.SequenceEqual(other.Quests);
 
-    public override int GetHashCode() => HashCode.Combine(Talk, Quests.Count);
+    public override int GetHashCode() => HashCode.Combine(Talk, Quests.Count, Trades);
 
     public QuestEntry? Find(string quest) => Quests.FirstOrDefault(q => q.Quest == quest);
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## LOTE053 — comércio básico com NPCs mercadores (`SRC-105`/`SRC-106`, sobre `2847b86`, 26/12/2026)
+
+- `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; preços sintéticos `EXPERIMENTAL`;
+- compra e venda atômicas por quantidade, bloqueio de equipados, vinculados e itens de missão, pedido repetido recusado e catálogo sem revenda com lucro;
+- contratos `rea.scenario`, `rea.result` e `rea.client` `0.15.0` e `rea.save` `0.14.0`; os anteriores são preservados; migração explícita com backup e `merchant-autosave` próprio;
+- CI reproduzível `20261226T051137Z-c62dc2f8` aprovada em `143/143` (`cached=0`, `ran=143`, `reused=0`, `1618.2s`); as cinco interpretações e a fundação compartilhada de UI/UX Godot permanecem `PROPOSED`. [Auditoria](history/LOT-053-CONSOLIDATION.md) · [regras](decisions/LOT-053-DECISIONS.md) · [uso técnico](game/README.md).
+- consolidadas 20 decisões econômicas, 10 diretrizes de demonstração e 6 de UI/UX (`SRC-107`), sem código, lote, gate ou promoção de maturidade; metas/candidaturas identificadas como `PROPOSED`. [Registro](decisions/LOT-053-CONSOLIDATED-DECISIONS.md).
+
 ## Planejamento de evolução até versão oficial (`SRC-104`, 25/12/2026)
 
 - consolidadas EVO-01–EVO-21 como `APPROVED / NOT_IMPLEMENTED`: planejamento de fases, conteúdo, preservação, qualidade, validação, território, plataformas, idiomas, distribuição e roadmap público;

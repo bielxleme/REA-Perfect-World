@@ -12,6 +12,8 @@ Escreve em game/client:
                         retorno e um ponto seguro ao lado da Guardiã Ilda; valores EXPERIMENTAIS.
   region-trainer-scenario.json  o cenário da jornada em rea.scenario 0.14.0 (LOTE052): a Instrutora Dalva e o bloco `trainer`, com
                         requisitos e preços EXPERIMENTAIS.
+  region-merchant-scenario.json  o da instrutora em rea.scenario 0.15.0 (LOTE053): a Mercadora Tessa e o bloco `merchant`, com
+                        preços de compra e venda EXPERIMENTAIS.
   region-art.json       manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.
@@ -829,6 +831,35 @@ def training(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE053 (EXPERIMENTAL, valores sintéticos e sem balanceamento; nenhum preço é do PW): a mercadora do acampamento, entre a fogueira e
+# os troncos. O estoque não acaba. Toda venda paga menos que a compra do mesmo item: comprar e revender perde Ouro.
+MERCHANT = ("tessa", "Mercadora Tessa", ["dialogue", "merchant"], (13.0, 45.6), 192, "dlg-tessa", "villager-merchant")
+MERCHANT_DIALOGUE = {"id": "dlg-tessa", "nodes": [
+    {"id": "start", "text": "Sou Tessa. Compro o que você não usa e vendo o que faz falta na estrada.", "options": [
+        option("ask-goods", "O que você não compra?", next_node="goods"), option("bye", "Até mais.")]},
+    {"id": "goods", "text": "Nada que esteja no seu corpo, nada que seja só seu e nada que uma missão ainda espere de você.", "options": [
+        option("back", "Quero ver as mercadorias.", next_node="start"), option("ok", "Entendi.")]},
+]}
+GOODS = [  # oferta, item, compra (o personagem paga), venda (o personagem recebe); None: não negocia
+    ("sell-tonic", "tonic", 4, 1), ("sell-draught", "fury-draught", 12, 4), ("sell-blade", "short-blade", 15, 5), ("sell-vest", "padded-vest", 18, 6),
+    ("sell-staff", "training-staff", 30, 10), ("sell-long-blade", "long-blade", 60, 20), ("take-gel", "slime-gel", None, 1),
+]
+LOCKED = [("lucky-charm", "bound")]
+
+
+def trading(document):
+    """O cenário 0.15.0 (LOTE053): o da instrutora com a mercadora, os preços dela e o que nunca se vende."""
+    copy = json.loads(training(document))
+    copy["version"] = "0.15.0"
+    extra = lore([MERCHANT], [MERCHANT_DIALOGUE], [])
+    copy["lore"]["npcs"] += extra["npcs"]
+    copy["lore"]["dialogues"] += extra["dialogues"]
+    copy["merchant"] = {"id": "valley-merchant", "version": "0.1.0",
+                        "offers": [{"id": name, "npc": MERCHANT[0], "item": goods, "buy": buy, "sell": sell} for name, goods, buy, sell in GOODS],
+                        "locked": [{"item": name, "reason": reason} for name, reason in LOCKED]}
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -855,7 +886,8 @@ def main():
             and (CLIENT / "region-quests-scenario.json").read_bytes() == questing(document).encode() \
             and (CLIENT / "region-vitality-scenario.json").read_bytes() == vitalizing(document).encode() \
             and (CLIENT / "region-journey-scenario.json").read_bytes() == journey(document).encode() \
-            and (CLIENT / "region-trainer-scenario.json").read_bytes() == training(document).encode()
+            and (CLIENT / "region-trainer-scenario.json").read_bytes() == training(document).encode() \
+            and (CLIENT / "region-merchant-scenario.json").read_bytes() == trading(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -872,6 +904,7 @@ def main():
     (CLIENT / "region-vitality-scenario.json").write_text(vitalizing(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-journey-scenario.json").write_text(journey(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-trainer-scenario.json").write_text(training(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-merchant-scenario.json").write_text(trading(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

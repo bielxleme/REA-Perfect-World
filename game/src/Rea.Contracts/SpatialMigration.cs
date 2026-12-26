@@ -518,11 +518,42 @@ public static class SpatialMigration
 
         var start = SpatialSession.Start(target, formulas);
         if (start.Rules.Training is null || start.Rules.Rewards is not { } rewards || old.Rules.Vitality is null
-            || !JsonNode.DeepEquals(Plain(start.Definition), Plain(old.Definition)) || !Extends(start.Definition, old.Definition))
+            || !Grown(start.Definition, old.Definition, learned: true, "trainer"))
         {
             throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
         }
 
+        return Settled(old, start, source, rewards);
+    }
+
+    /// <summary>
+    /// LOTE053: leva uma sessão com instrutores (cenário 0.14.0, save 0.13.0) para o mesmo cenário com mercadores
+    /// (<paramref name="target"/>, 0.15.0). Tudo o que havia segue igual e a contagem de negociações começa em zero. Podem mudar a versão, o
+    /// bloco <c>merchant</c> e o fim das listas de NPCs e de diálogos. Uma sessão com vitalidade (save 0.12.0) também entra direto, com o
+    /// que <see cref="ToTrainer"/> permite mudar.
+    /// </summary>
+    public static SpatialSession ToMerchant(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Commerce is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_MERCHANT", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        var direct = old.Rules.Training is null;
+        if (start.Rules.Commerce is null || start.Rules.Rewards is not { } rewards || old.Rules.Vitality is null
+            || !Grown(start.Definition, old.Definition, direct, direct ? ["trainer", "merchant"] : ["merchant"]))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        return Settled(old, start, source, rewards);
+    }
+
+    /// <summary>A mesma partida no cenário que ganhou NPCs: ninguém de pé fica dentro do corpo de um deles.</summary>
+    private static SpatialSession Settled(SpatialSession old, SpatialSession start, MigrationSource source, Rewards rewards)
+    {
         var moved = Rebased(old, start, source, Carried(old, rewards), old.State.Dropped);
         var origin = moved.Origin;
         for (var i = 0; i < origin.Bodies.Count; i++)
@@ -531,27 +562,38 @@ public static class SpatialMigration
         }
 
         return new SpatialSession(moved.Definition.ToArray(), moved.Scenario, moved.Rules, origin, origin, 0, source, [], []);
+    }
 
-        static JsonObject Plain(ReadOnlyMemory<byte> definition)
+    /// <summary>
+    /// A definição nova é a antiga com mais NPCs e diálogos no fim das listas (os antigos iguais e na mesma ordem) e com os
+    /// <paramref name="blocks"/> novos. <paramref name="learned"/>: as habilidades iniciais das entidades também podem mudar.
+    /// </summary>
+    private static bool Grown(ReadOnlyMemory<byte> now, ReadOnlyMemory<byte> before, bool learned, params string[] blocks)
+    {
+        var (longer, shorter) = (JsonNode.Parse(now.Span)!["lore"]!, JsonNode.Parse(before.Span)!["lore"]!);
+        return JsonNode.DeepEquals(Plain(now), Plain(before))
+            && new[] { "npcs", "dialogues" }.All(list => shorter[list]!.AsArray().Count <= longer[list]!.AsArray().Count
+                && shorter[list]!.AsArray().Zip(longer[list]!.AsArray()).All(p => JsonNode.DeepEquals(p.First, p.Second)));
+
+        JsonObject Plain(ReadOnlyMemory<byte> definition)
         {
             var plain = JsonNode.Parse(definition.Span)!.AsObject();
-            plain.Remove("version");
-            plain.Remove("trainer");
-            foreach (var entity in plain["entities"]!.AsArray())
+            foreach (var name in blocks.Append("version"))
             {
-                entity!.AsObject().Remove("abilities");
+                plain.Remove(name);
             }
 
-            plain["lore"]!.AsObject().Remove("npcs"); // conferidos por Extends
+            if (learned)
+            {
+                foreach (var entity in plain["entities"]!.AsArray())
+                {
+                    entity!.AsObject().Remove("abilities");
+                }
+            }
+
+            plain["lore"]!.AsObject().Remove("npcs"); // conferidos acima
             plain["lore"]!.AsObject().Remove("dialogues");
             return plain;
-        }
-
-        static bool Extends(ReadOnlyMemory<byte> now, ReadOnlyMemory<byte> before)
-        {
-            var (longer, shorter) = (JsonNode.Parse(now.Span)!["lore"]!, JsonNode.Parse(before.Span)!["lore"]!);
-            return new[] { "npcs", "dialogues" }.All(list => shorter[list]!.AsArray().Count <= longer[list]!.AsArray().Count
-                && shorter[list]!.AsArray().Zip(longer[list]!.AsArray()).All(p => JsonNode.DeepEquals(p.First, p.Second)));
         }
     }
 

@@ -342,6 +342,62 @@ class TrainerReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class MerchantReplayTests(unittest.TestCase):
+    """LOTE053: o replay independente do 0.15.0 acusa preço, quantidade, saldo ou item que não batem, pedido repetido e venda proibida."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "merchant-fight.result.json"
+        scenario, document = v.load(path.with_name("merchant-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def first(document, kind):
+            return next(e for e in document["events"] if e["type"] == kind)
+
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        def deal(scenario, request):
+            return next(c for c in scenario["commands"] if c.get("request") == request)
+
+        def order(scenario, **command):
+            scenario["commands"].append({"entity": "hero", **command})
+            scenario["commands"].sort(key=lambda c: c["tick"])
+
+        for name, edit in {
+            "a cheaper purchase": lambda s, d: s["merchant"]["offers"][0].update(buy=4),
+            "a purchase above the balance": lambda s, d: s["merchant"]["offers"][1].update(buy=4),
+            "a better paid sale": lambda s, d: s["merchant"]["offers"][4].update(sell=7),
+            "a total that does not add up": lambda s, d: first(d, "item-bought").update(total=4),
+            "a purchase that vanished": lambda s, d: d["events"].remove(first(d, "item-bought")),
+            "gold given back": lambda s, d: hero(d).update(gold="5"),
+            "goods never sold": lambda s, d: next(i for i in hero(d)["inventory"]["items"] if i["uid"] == "hero:6").update(quantity=4),
+            "a deal not counted": lambda s, d: hero(d)["journal"].update(trades=4),
+            "the same request twice": lambda s, d: deal(s, 5).update(request=4),
+            "a request ahead of its time": lambda s, d: deal(s, 5).update(request=6),
+            "more than the pile": lambda s, d: deal(s, 1).update(quantity=5),
+            "a locked item sold": lambda s, d: s["merchant"]["locked"].append({"item": "padded-vest", "reason": "bound"}),
+            "an equipped item sold": lambda s, d: deal(s, 1).update(uid="hero:1", quantity=1),
+            "a sale after the talk": lambda s, d: order(s, tick=230, type="sell", uid="hero:5", quantity=1, request=6),
+            "a deal by another npc": lambda s, d: s["merchant"]["offers"][0].update(npc="teacher"),
+            "a merchant out of reach": lambda s, d: s["lore"]["npcs"][3].update(x=7_000_000, y=7_000_000),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+    def test_goods_a_quest_still_needs_are_not_sold(self):
+        problems = self.problems(lambda s, d: (
+            s["commands"].__setitem__(slice(None), [{"tick": 0, "type": "talk", "entity": "hero", "npc": "warden"},
+                                                    {"tick": 1, "type": "choose", "entity": "hero", "option": "take-cleanup"},
+                                                    {"tick": 2, "type": "talk", "entity": "hero", "npc": "peddler"},
+                                                    {"tick": 3, "type": "sell", "entity": "hero", "uid": "hero:9", "quantity": 4, "request": 1}])))
+        self.assertTrue(any("accepted sell" in p for p in problems), problems)
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

@@ -1393,6 +1393,234 @@
       "file": "invalid/v14-use-before-learning.json",
       "code": "ABILITY_NOT_KNOWN",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/merchant-fight.json"
+    },
+    {
+      "file": "invalid/v15-no-merchant.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-no-offers.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-price-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-price-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-fractional-price.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-unknown-lock.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-stock-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-buy-nothing.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-buy-negative.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-buy-a-fraction.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-buy-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-sell-beyond-int64.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-buy-without-request.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-sell-by-item.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-merchant-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-merchant-is-not-a-role.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v14-buy-is-not-a-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-offer-by-a-trainer.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-offer-by-an-unknown-npc.json",
+      "code": "UNKNOWN_NPC",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-offer-of-an-unknown-item.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-duplicate-offer.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-same-item-twice.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-offer-without-any-price.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-resale-at-the-same-price.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-resale-at-a-profit.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-price-for-a-locked-item.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-lock-of-an-unknown-item.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-item-locked-twice.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-buy-without-talk.json",
+      "code": "NO_CONVERSATION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-buy-from-another-npc.json",
+      "code": "UNKNOWN_OFFER",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-to-a-trainer.json",
+      "code": "ITEM_NOT_ACCEPTED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-buy-unknown-offer.json",
+      "code": "UNKNOWN_OFFER",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-buy-what-is-only-bought.json",
+      "code": "UNKNOWN_OFFER",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-buy-without-gold.json",
+      "code": "NOT_ENOUGH_GOLD",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-buy-one-too-many.json",
+      "code": "NOT_ENOUGH_GOLD",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-unknown-item.json",
+      "code": "ITEM_NOT_IN_INVENTORY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-more-than-held.json",
+      "code": "NOT_ENOUGH_ITEMS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-equipped.json",
+      "code": "ITEM_IS_EQUIPPED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-bound.json",
+      "code": "ITEM_BOUND",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-quest-item.json",
+      "code": "QUEST_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-not-accepted.json",
+      "code": "ITEM_NOT_ACCEPTED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-sell-what-a-quest-needs.json",
+      "code": "QUEST_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-repeated-request.json",
+      "code": "STALE_REQUEST",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-skipped-request.json",
+      "code": "STALE_REQUEST",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v15-buy-without-room.json",
+      "code": "INVENTORY_FULL",
+      "layer": "semantic"
     }
   ]
 }

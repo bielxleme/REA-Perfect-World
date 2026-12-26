@@ -105,6 +105,7 @@ def main():
     v12(add)
     v13(add)
     v14(add)
+    v15(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -1021,6 +1022,107 @@ def v14(add):
         ("v14-use-before-learning", "ABILITY_NOT_KNOWN", [at(0, "target", target="slime-a"), at(1, "ability", ability="weaken")]),
     ):
         add(name, training(commands=script, ticks=50), code, "semantic")
+
+
+def merchant_block():
+    """LOTE053: o que o mercador do pátio compra e vende. Toda venda paga menos que toda compra do mesmo item."""
+    def offer(name, item, buy=None, sell=None):
+        return {"id": name, "npc": "peddler", "item": item, "buy": buy, "sell": sell}
+
+    return {"id": "yard-merchant", "version": "0.1.0", "offers": [
+        offer("wares-tonic", "tonic", 5, 2), offer("wares-ration", "field-ration", 3), offer("wares-draught", "fury-draught", 12, 4),
+        offer("wares-long-blade", "long-blade", 400, 90), offer("wares-vest", "padded-vest", 20, 6), offer("wares-blade", "short-blade", 15, 5),
+        offer("wares-gel", "slime-gel", sell=1)],
+        "locked": [{"item": "lucky-charm", "reason": "bound"}, {"item": "training-staff", "reason": "quest"}]}
+
+
+def trading(edit=lambda d: None, commands=None, ticks=240):
+    """LOTE053: o pátio da instrutora no 0.15.0, com um mercador ao lado do herói. Depois das lições ele vende parte de uma pilha e uma
+    peça inteira, e com esse Ouro compra o que completa uma pilha e abre outra."""
+
+    def change(document):
+        document["version"] = "0.15.0"
+        document["lore"]["npcs"].append({"id": "peddler", "name": "Mercador", "roles": ["dialogue", "merchant"], "x": 700_000, "y": 2_000_000, "heading": 0,
+                                         "dialogue": "dlg-peddler", "visual": "villager-merchant"})
+        document["lore"]["dialogues"].append({"id": "dlg-peddler", "nodes": [{"id": "start", "text": "Quer negociar?", "options": [
+            {"id": "bye", "text": "Opção bye.", "when": [], "then": [], "next": None}]}]})
+        document["merchant"] = merchant_block()
+        if commands is None:
+            document["commands"] += [
+                at(220, "talk", npc="peddler"), at(221, "sell", uid="hero:6", quantity=3, request=1), at(222, "sell", uid="hero:3", quantity=1, request=2),
+                at(223, "sell", uid="hero:7", quantity=2, request=3), at(224, "buy", offer="wares-tonic", quantity=1, request=4),
+                at(225, "buy", offer="wares-ration", quantity=5, request=5), at(226, "choose", option="bye")]
+        edit(document)
+
+    return training(change, commands, ticks)
+
+
+def v15(add):
+    add("merchant-fight", trading())
+    market, sale = at(0, "talk", npc="peddler"), at(1, "sell", uid="hero:5", quantity=2, request=1)
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    def offer(index=0, **values):
+        return lambda d: d["merchant"]["offers"][index].update(values)
+
+    for name, edit in {
+        "v15-no-merchant": lambda d: d.pop("merchant"),
+        "v15-no-offers": lambda d: d["merchant"].update(offers=[]),
+        "v15-price-zero": offer(buy=0),
+        "v15-price-beyond-limit": offer(buy=1_000_001),
+        "v15-fractional-price": offer(buy=2.5),
+        "v15-unknown-lock": lambda d: d["merchant"]["locked"][0].update(reason="soulbound"),
+        "v15-stock-is-not-a-field": offer(stock=5),
+        "v15-buy-nothing": then(at(10, "buy", offer="wares-tonic", quantity=0, request=1)),
+        "v15-buy-negative": then(at(10, "buy", offer="wares-tonic", quantity=-1, request=1)),
+        "v15-buy-a-fraction": then(at(10, "buy", offer="wares-tonic", quantity=1.5, request=1)),
+        "v15-buy-beyond-limit": then(at(10, "buy", offer="wares-tonic", quantity=1000, request=1)),
+        "v15-sell-beyond-int64": then(at(10, "sell", uid="hero:5", quantity=2**63, request=1)),
+        "v15-buy-without-request": then(at(10, "buy", offer="wares-tonic", quantity=1)),
+        "v15-sell-by-item": then(at(10, "sell", item="tonic", quantity=1, request=1)),
+    }.items():
+        add(name, trading(edit), "SCHEMA", "schema")
+    add("v14-merchant-is-not-a-field", training(lambda d: d.update(merchant=merchant_block())), "SCHEMA", "schema")
+    add("v14-merchant-is-not-a-role", training(lambda d: d["lore"]["npcs"][0].update(roles=["dialogue", "merchant"])), "SCHEMA", "schema")
+    add("v14-buy-is-not-a-command", training(then(at(10, "buy", offer="wares-tonic", quantity=1, request=1))), "SCHEMA", "schema")
+    for name, code, edit in (
+        ("v15-offer-by-a-trainer", "INVALID_DEFINITION", offer(npc="teacher")),
+        ("v15-offer-by-an-unknown-npc", "UNKNOWN_NPC", offer(npc="nobody")),
+        ("v15-offer-of-an-unknown-item", "UNKNOWN_ITEM", offer(item="diamond")),
+        ("v15-duplicate-offer", "INVALID_DEFINITION", offer(1, id="wares-tonic")),
+        ("v15-same-item-twice", "INVALID_DEFINITION", offer(1, item="tonic")),
+        ("v15-offer-without-any-price", "INVALID_DEFINITION", offer(6, sell=None)),
+        ("v15-resale-at-the-same-price", "INVALID_DEFINITION", offer(sell=5)),
+        ("v15-resale-at-a-profit", "INVALID_DEFINITION", offer(sell=9)),
+        ("v15-price-for-a-locked-item", "INVALID_DEFINITION", lambda d: d["merchant"]["locked"][0].update(item="tonic")),
+        ("v15-lock-of-an-unknown-item", "UNKNOWN_ITEM", lambda d: d["merchant"]["locked"][0].update(item="diamond")),
+        ("v15-item-locked-twice", "INVALID_DEFINITION", lambda d: d["merchant"]["locked"][1].update(item="lucky-charm")),
+    ):
+        add(name, trading(edit), code, "semantic")
+    for name, code, script in (
+        ("v15-buy-without-talk", "NO_CONVERSATION", [at(0, "buy", offer="wares-tonic", quantity=1, request=1)]),
+        ("v15-buy-from-another-npc", "UNKNOWN_OFFER", [at(0, "talk", npc="teacher"), at(1, "buy", offer="wares-tonic", quantity=1, request=1)]),
+        ("v15-sell-to-a-trainer", "ITEM_NOT_ACCEPTED", [at(0, "talk", npc="teacher"), at(1, "sell", uid="hero:5", quantity=1, request=1)]),
+        ("v15-buy-unknown-offer", "UNKNOWN_OFFER", [market, at(1, "buy", offer="nothing", quantity=1, request=1)]),
+        ("v15-buy-what-is-only-bought", "UNKNOWN_OFFER", [market, at(1, "buy", offer="wares-gel", quantity=1, request=1)]),
+        ("v15-buy-without-gold", "NOT_ENOUGH_GOLD", [market, at(1, "buy", offer="wares-tonic", quantity=1, request=1)]),
+        ("v15-buy-one-too-many", "NOT_ENOUGH_GOLD", [market, sale, at(2, "buy", offer="wares-ration", quantity=2, request=2)]),
+        ("v15-sell-unknown-item", "ITEM_NOT_IN_INVENTORY", [market, at(1, "sell", uid="hero:99", quantity=1, request=1)]),
+        ("v15-sell-more-than-held", "NOT_ENOUGH_ITEMS", [market, at(1, "sell", uid="hero:5", quantity=9, request=1)]),
+        ("v15-sell-equipped", "ITEM_IS_EQUIPPED", [market, at(1, "equip", uid="hero:1", slot="weapon"), at(2, "sell", uid="hero:1", quantity=1, request=1)]),
+        ("v15-sell-bound", "ITEM_BOUND", [market, at(1, "sell", uid="hero:4", quantity=1, request=1)]),
+        ("v15-sell-quest-item", "QUEST_ITEM", [market, at(1, "sell", uid="hero:2", quantity=1, request=1)]),
+        ("v15-sell-not-accepted", "ITEM_NOT_ACCEPTED", [market, at(1, "sell", uid="hero:8", quantity=1, request=1)]),
+        ("v15-sell-what-a-quest-needs", "QUEST_ITEM", [at(0, "talk", npc="warden"), at(1, "choose", option="take-cleanup"), at(2, "leave"),
+                                                       at(3, "talk", npc="peddler"), at(4, "sell", uid="hero:9", quantity=4, request=1)]),
+        ("v15-repeated-request", "STALE_REQUEST", [market, sale, at(2, "sell", uid="hero:5", quantity=2, request=1)]),
+        ("v15-skipped-request", "STALE_REQUEST", [market, at(1, "sell", uid="hero:5", quantity=2, request=2)]),
+    ):
+        add(name, trading(commands=script, ticks=50), code, "semantic")
+    add("v15-buy-without-room", trading(lambda d: d["entities"][0]["inventory"].update(capacity=9), [
+        market, at(1, "sell", uid="hero:5", quantity=2, request=1), at(2, "buy", offer="wares-ration", quantity=1, request=2)], 50), "INVENTORY_FULL", "semantic")
 
 
 def demo():

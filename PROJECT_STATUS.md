@@ -4,8 +4,14 @@
 **Adendo documental:** GD30–GD54 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-097`); implementação, fórmulas, valores, limites e dependências técnicas permanecem `PENDING`. [Decisões e pendências](decisions/LOT-050-B-GD30-GD54-DECISIONS.md).
 **Adendo documental:** GD55–GD100 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-098`), somente no escopo conceitual. GD95 limita o escopo atual à versão clássica remasterizada; modalidade acelerada fica `PENDING` por prazo indeterminado. GD97 limita-se a P0–P4 e não reordena o roadmap. [Decisões e pendências](decisions/LOT-050-B-GD55-GD100-DECISIONS.md).
 **Publicação:** `LOTE051` (`CI-RES-01-B`) publicado (`7e3a926`; tag remota `v0.1.78-lot051`); `v0.1.77-lot050b`, `v0.1.76-ci-res01a` e tags anteriores preservadas.
-**Atualizado em:** 25/12/2026
+**Atualizado em:** 26/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+## LOTE053 — comércio básico com NPCs mercadores (26/12/2026, sobre `2847b86`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-105`/`SRC-106`). Compra e venda com NPC mercador nos contratos `0.15.0` e save `0.14.0`, com migração explícita e `merchant-autosave` próprio; recorte de G6 e GD25. Preços `EXPERIMENTAL`; as cinco interpretações e a fundação compartilhada de UI/UX Godot permanecem `PROPOSED`. CI `20261226T051137Z-c62dc2f8` `PASSED 143/143`; aceite humano geral registrado com ressalvas visuais, sem resultados individuais. Não altera gates, sequência ou próximo lote. [Auditoria](history/LOT-053-CONSOLIDATION.md) · [registro](decisions/LOT-053-DECISIONS.md).
+
+**Consolidação `SRC-107`:** 20 decisões econômicas, 10 diretrizes de demonstração e 6 de UI/UX foram registradas conceitualmente. Metas ilustrativas, candidaturas visuais, critérios de conclusão e fundação de janelas permanecem `PROPOSED`/`PENDING`; GD95, GD97, gates e próximo lote não mudam. [Decisões](decisions/LOT-053-CONSOLIDATED-DECISIONS.md).
 
 ## Planejamento da evolução até versão oficial (25/12/2026)
 

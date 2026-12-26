@@ -214,7 +214,13 @@ public static class Field
         }
 
         var training = scenario.Trainer is null ? null : Trainers.Load(scenario, lore!, repertoire!, rules.Wares!); // LOTE052
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality, training),
+        if (scenario.Merchant is not null && training is null)
+        {
+            throw new ArgumentException("merchants need the 0.14.0 trainers", nameof(scenario));
+        }
+
+        var commerce = scenario.Merchant is null ? null : Merchants.Load(scenario, lore!, rules.Wares!); // LOTE053
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality, training, commerce),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)],
                 rewards is null ? null : []));
     }

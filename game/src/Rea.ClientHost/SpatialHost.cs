@@ -16,7 +16,8 @@ internal sealed class SpatialHost
     /// "0.3.0" para cenários planos (LOTE-045-A); "0.4.0" com terreno e física (LOTE-045-B); "0.5.0" com comportamento
     /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A);
     /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B); "0.10.0" com a ida até um drop (LOTE-048-B-R1); "0.11.0" com o
-    /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A); "0.13.0" com regeneração e pontos seguros (LOTE-050-A).
+    /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A); "0.13.0" com regeneração e pontos seguros (LOTE-050-A);
+    /// "0.14.0" com instrutores (LOTE052); "0.15.0" com mercadores (LOTE053).
     /// </summary>
     public string Version { get; }
 
@@ -53,7 +54,7 @@ internal sealed class SpatialHost
                 case "advance":
                     return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null,
                         _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true }, _session.Rules.Lore is not null,
-                        _session.Rules.Training is not null)), false);
+                        _session.Rules.Training is not null, _session.Rules.Commerce is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -241,7 +242,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Rewards is { Capacity: > 0 } && loaded.Session.Rules.Rewards is not { Capacity: > 0 }) // LOTE-048-B-R2
             || (_session.Rules.Lore is not null && loaded.Session.Rules.Lore is null) // LOTE-049-A
             || (_session.Rules.Vitality is not null && loaded.Session.Rules.Vitality is null) // LOTE-050-A
-            || (_session.Rules.Training is not null && loaded.Session.Rules.Training is null)) // LOTE052
+            || (_session.Rules.Training is not null && loaded.Session.Rules.Training is null) // LOTE052
+            || (_session.Rules.Commerce is not null && loaded.Session.Rules.Commerce is null)) // LOTE053
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -263,7 +265,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Training is not null ? store.MigrateToTrainer(from, slot, _scenario)
+            var terrain = _session.Rules.Commerce is not null ? store.MigrateToMerchant(from, slot, _scenario)
+                : _session.Rules.Training is not null ? store.MigrateToTrainer(from, slot, _scenario)
                 : _session.Rules.Vitality is not null ? store.MigrateToVitality(from, slot, _scenario)
                 : _session.Rules.Lore is not null ? store.MigrateToQuests(from, slot, _scenario)
                 : _session.Rules.Rewards is { Capacity: > 0 } ? store.MigrateToWorld(from, slot, _scenario)
@@ -418,6 +421,11 @@ internal sealed class SpatialHost
         if (rules.Training is { } training)
         {
             Trainer(writer, rules.Lore!, training, state);
+        }
+
+        if (rules.Commerce is { } commerce)
+        {
+            Merchant(writer, rules, commerce, state);
         }
 
         writer.WriteEndObject();
@@ -622,6 +630,60 @@ internal sealed class SpatialHost
         }
 
         writer.WriteEndArray();
+        writer.WriteEndObject();
+    }
+
+    /// <summary>
+    /// LOTE053: o comércio do ponto de vista do primeiro personagem. <c>next</c>: o número do próximo pedido; <c>offers</c>: o que cada
+    /// mercador vende; <c>counter</c>: com a conversa aberta com um mercador, tudo o que o personagem tem, com o preço dele. Em cada linha,
+    /// <c>most</c> é o máximo de uma vez agora e <c>refusal</c> o código com que o Core recusaria uma unidade (vazio se nada impede),
+    /// pelas mesmas conferências do pedido.
+    /// </summary>
+    private static void Merchant(Utf8JsonWriter writer, SpatialRules rules, Commerce commerce, SpatialState state)
+    {
+        var (actor, wares, lore) = (state.Combatants[Viewer(state)], rules.Combat.Wares!, rules.Lore!);
+        writer.WriteStartObject("merchant");
+        writer.WriteNumber("next", (actor.Journal?.Trades ?? 0) + 1);
+        writer.WriteNumber("limit", Merchants.MaxQuantity);
+        writer.WriteStartArray("offers");
+        foreach (var offer in commerce.Offers.Where(o => o.Buy is not null))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", offer.Id);
+            writer.WriteString("npc", offer.Npc);
+            writer.WriteString("item", offer.Item);
+            writer.WriteNumber("price", offer.Buy!.Value);
+            writer.WriteNumber("most", Merchants.MostToBuy(wares, actor, offer));
+            writer.WriteString("refusal", Merchants.RefusalToBuy(wares, actor, offer, 1) is { } error ? ResultCodecV2.Code(error) : "");
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        if (actor.Journal?.Talk is { } talk && lore.NpcById[talk.Npc].Spec.Roles.Contains(NpcRole.Merchant))
+        {
+            writer.WriteStartObject("counter");
+            writer.WriteString("npc", talk.Npc);
+            writer.WriteStartArray("items");
+            foreach (var held in actor.Belongings!.Holdings)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("uid", held.Instance.Uid);
+                writer.WriteString("item", held.Instance.Item);
+                writer.WriteNumber("quantity", held.Instance.Quantity);
+                writer.WriteNumber("price", commerce.PriceTo(talk.Npc, held.Instance.Item) ?? 0);
+                writer.WriteNumber("most", Merchants.MostToSell(commerce, lore, actor, talk.Npc, held));
+                writer.WriteString("refusal", Merchants.RefusalToSell(commerce, lore, actor, talk.Npc, held, 1) is { } error ? ResultCodecV2.Code(error) : "");
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+        else
+        {
+            writer.WriteNull("counter");
+        }
+
         writer.WriteEndObject();
     }
 

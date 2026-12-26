@@ -216,7 +216,8 @@ class CiResumeTests(unittest.TestCase):
     def test_full_plan_preserves_123_steps_and_adds_ci_selective_tests(self) -> None:
         tools = {"python": "python.exe", "dotnet": "dotnet.exe", "godot": "godot.exe", "pydeps": None}
         specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
-        self.assertEqual(len(specs), 133)  # 124 do LOTE051 e 9 do LOTE052 (2 headless, 5 recusas, trainer-end-to-end, godot-trainer)
+        # 124 do LOTE051, 9 do LOTE052 (2 headless, 5 recusas, trainer-end-to-end, godot-trainer) e 10 do LOTE053 (2, 6, merchant-end-to-end, godot-merchant)
+        self.assertEqual(len(specs), 143)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -242,9 +243,12 @@ class CiResumeTests(unittest.TestCase):
         self.assertEqual(godot_world.seeded_inputs, (world_db,))
         self.assertEqual(godot_world.seed_sources, ((world_db, ci_resume._seed_path(world_db)),))
         self.assertIn(world_db, godot_world.declared_outputs)
-        # Quests, vitality, journey e trainer não produzem bancos GUI pré-populados: seus jobs
+        # Quests, vitality, journey, trainer e merchant não produzem bancos GUI pré-populados: seus jobs
         # Godot continuam donos das próprias saídas, sem seed de entrada.
-        for step_id in ("godot-quests", "godot-vitality", "godot-journey", "godot-trainer"):
+        merchant = self.tmp / "art" / "merchant"
+        self.assertEqual({p.name for p in by_id["merchant-end-to-end"].declared_outputs}, {"merchant-result.json", "merchant-saves.db", "merchant-migration.db"})
+        self.assertEqual(set(by_id["godot-merchant"].declared_outputs), {merchant / "godot-merchant.json", merchant / "merchant-gui.db"})
+        for step_id in ("godot-quests", "godot-vitality", "godot-journey", "godot-trainer", "godot-merchant"):
             self.assertIn(step_id, by_id)
             self.assertEqual(by_id[step_id].seeded_inputs, ())
             self.assertEqual(by_id[step_id].seed_sources, ())

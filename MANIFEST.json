@@ -812,6 +812,30 @@
       "reviewedOn": "2026-12-25",
       "result": "Twenty-one conceptual planning decisions for evolution through official version. The source is not a literal transcript and does not authorize implementation, gate changes, a new lot, or public roadmap publication.",
       "auditPath": "decisions/EVOLUTION-TO-OFFICIAL-DECISIONS.md"
+    },
+    {
+      "id": "SRC-105",
+      "kind": "lot-053-owner-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-26",
+      "result": "Owner-authorized local implementation of basic NPC merchant trading over 2847b86. Contracts 0.15 and save 0.14, explicit migration with backup, separate merchant-autosave; synthetic experimental prices; no limited stock, buyback, player trading or dynamic economy.",
+      "auditPath": "decisions/LOT-053-DECISIONS.md"
+    },
+    {
+      "id": "SRC-106",
+      "kind": "lot-053-owner-evidence-and-documentary-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-26",
+      "result": "Owner-confirmed functional acceptance, visual caveats, and reproducible CI 20261226T051137Z-c62dc2f8 passed 143/143. The five implementation interpretations remain PROPOSED. Shared Godot UI/UX foundation is a future proposal only; no proprietary interface copying is authorized.",
+      "auditPath": "history/LOT-053-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-107",
+      "kind": "lot-053-owner-approved-consolidation-synthesis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / SYNTHESIS_NOT_LITERAL",
+      "reviewedOn": "2026-12-26",
+      "result": "Approved synthesis of twenty economic discussions, ten technical-demonstration directives, and six UI/UX discussions. It is conceptual only: illustrative goals and design candidates are not implementation authorization; GD95, GD97, experimental parameters, and LOTE053 proposed interpretations remain preserved.",
+      "auditPath": "decisions/LOT-053-CONSOLIDATED-DECISIONS.md"
     }
   ],
   "provenance": {

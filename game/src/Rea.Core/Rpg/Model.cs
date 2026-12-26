@@ -345,6 +345,21 @@ public enum RpgError
 
     /// <summary>Só no contrato 0.14.0: faltam, guardados, itens do preço.</summary>
     NotEnoughItems,
+
+    /// <summary>Só no contrato 0.15.0 (LOTE053): o número do pedido não é o da próxima negociação (repetido ou fora de ordem).</summary>
+    StaleRequest,
+
+    /// <summary>Só no contrato 0.15.0: o que está equipado não se vende.</summary>
+    ItemIsEquipped,
+
+    /// <summary>Só no contrato 0.15.0: item vinculado ao personagem.</summary>
+    ItemBound,
+
+    /// <summary>Só no contrato 0.15.0: item essencial a uma missão, ou unidades que uma missão em andamento ainda vai recolher.</summary>
+    QuestItem,
+
+    /// <summary>Só no contrato 0.15.0: o mercador com quem se conversa não compra esse item.</summary>
+    ItemNotAccepted,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

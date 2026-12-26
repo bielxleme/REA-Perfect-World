@@ -47,8 +47,11 @@ public static class ResultCodecV3
     /// <summary>LOTE052: o 0.13.0 com o evento <c>ability-learned</c>; o aprendido já estava em <c>abilities</c>.</summary>
     public const string VersionTrainer = "0.14.0";
 
+    /// <summary>LOTE053: o 0.14.0 com <c>trades</c> no diário e os eventos <c>item-bought</c> e <c>item-sold</c>.</summary>
+    public const string VersionMerchant = "0.15.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Commerce is not null ? VersionMerchant : rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -94,7 +97,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV3.DeclaresTrainer(scenario) ? VersionTrainer
+        ScenarioCodecV3.DeclaresMerchant(scenario) ? VersionMerchant
+        : ScenarioCodecV3.DeclaresTrainer(scenario) ? VersionTrainer
         : ScenarioCodecV3.DeclaresVitality(scenario) ? VersionVitality
         : ScenarioCodecV3.DeclaresQuests(scenario) ? VersionQuests
         : ScenarioCodecV2.Declares(scenario, ScenarioCodecV3.VersionWorld, ScenarioCodecV3.MaxBytes) ? VersionWorld
@@ -379,6 +383,11 @@ public static class ResultCodecV3
         else
         {
             writer.WriteNull("talk");
+        }
+
+        if (rules.Commerce is not null) // LOTE053
+        {
+            writer.WriteNumber("trades", journal.Trades);
         }
 
         writer.WriteEndObject();

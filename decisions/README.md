@@ -39,6 +39,10 @@ As 46 decisões posteriores [GD55–GD100](LOT-050-B-GD55-GD100-DECISIONS.md) fo
 
 O [LOTE052](LOT-052-DECISIONS.md) registra a auditoria do aprendizado sintético com NPC instrutor, `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`, sem consolidar decisão adicional. GD41–GD43 permanecem `PENDING` onde não implementadas.
 
+O [LOTE053](LOT-053-DECISIONS.md) registra o comércio básico com NPCs mercadores (`SRC-105`/`SRC-106`), suas cinco interpretações (`PROPOSED`) e as pendências, sem alterar GD, EVO ou DEC. Está `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; a [auditoria](../history/LOT-053-CONSOLIDATION.md) preserva as ressalvas visuais e a proposta de fundação compartilhada de UI/UX, sem autorizá-la.
+
+A [consolidação autorizada do LOTE053](LOT-053-CONSOLIDATED-DECISIONS.md) (`SRC-107`) agrega economia, demonstração e UI/UX conceituais. Não inicia implementação, não reordena GD97/gates e preserva candidaturas `PROPOSED`.
+
 As 21 decisões [EVO-01–EVO-21](EVOLUTION-TO-OFFICIAL-DECISIONS.md) são planejamento conceitual `APPROVED / NOT_IMPLEMENTED` até a versão oficial. A [rastreabilidade](../history/EVOLUTION-TO-OFFICIAL-TRACEABILITY.md) preserva limitações da síntese, conflitos/ambiguidades e a ausência de autorização de implementação ou de alteração de gates.
 
 A entrega e encerramento da `CI-RES-01-A` (`SRC-089`–`SRC-094`, sobre `bb369e407eff`) consolidam [a CI manual retomável com checkpoints externos verificáveis, retomada `fail-closed`, pausa segura por memória, CLI PowerShell, relatórios compactos e aceite manual em 122/122 etapas](CI-RES-01-A.md), preservando o histórico de pausas/retomadas intermediárias, falhas/correções e a ressalva de variáveis de ambiente, enquanto `CI-RES-01-B` permanece planejada e não iniciada.

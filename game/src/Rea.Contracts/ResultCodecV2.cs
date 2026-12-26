@@ -138,6 +138,11 @@ public static class ResultCodecV2
         RpgError.AbilityLimit => "ABILITY_LIMIT",
         RpgError.NotEnoughGold => "NOT_ENOUGH_GOLD",
         RpgError.NotEnoughItems => "NOT_ENOUGH_ITEMS",
+        RpgError.StaleRequest => "STALE_REQUEST", // só no contrato 0.15.0, como os quatro seguintes
+        RpgError.ItemIsEquipped => "ITEM_IS_EQUIPPED",
+        RpgError.ItemBound => "ITEM_BOUND",
+        RpgError.QuestItem => "QUEST_ITEM",
+        RpgError.ItemNotAccepted => "ITEM_NOT_ACCEPTED",
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -367,6 +372,8 @@ public static class ResultCodecV2
         QuestRewarded => "quest-rewarded",
         RewardWithheld => "reward-withheld",
         AbilityLearned => "ability-learned", // LOTE052 (0.14.0)
+        ItemBought => "item-bought", // LOTE053 (0.15.0)
+        ItemSold => "item-sold",
         _ => "quest-abandoned",
     };
 
@@ -389,6 +396,15 @@ public static class ResultCodecV2
             }
 
             writer.WriteEndArray();
+        }
+
+        void Deal(string id, int quantity, long price, long total, long balance)
+        {
+            writer.WriteString("item", id);
+            writer.WriteNumber("quantity", quantity);
+            writer.WriteNumber("price", price);
+            writer.WriteNumber("total", total);
+            writer.WriteString("gold", balance.ToString(CultureInfo.InvariantCulture));
         }
 
         switch (item)
@@ -440,6 +456,16 @@ public static class ResultCodecV2
                 writer.WriteNumber("paid", e.Gold);
                 Piles("taken", e.Taken);
                 writer.WriteString("gold", e.Balance.ToString(CultureInfo.InvariantCulture));
+                break;
+            case ItemBought e: // LOTE053 (0.15.0): price é por unidade; total, o Ouro que mudou de mão; gold, o saldo que ficou
+                writer.WriteString("npc", e.NpcId);
+                writer.WriteString("offer", e.OfferId);
+                Deal(e.ItemId, e.Quantity, e.Price, e.Total, e.Balance);
+                break;
+            case ItemSold e:
+                writer.WriteString("npc", e.NpcId);
+                writer.WriteString("uid", e.Uid);
+                Deal(e.ItemId, e.Quantity, e.Price, e.Total, e.Balance);
                 break;
             default:
                 return false;
@@ -561,7 +587,8 @@ public static class ResultCodecV2
                 Head(writer, item.GetType().Name.ToLowerInvariant(), item);
                 LootFields(writer, item);
                 break;
-            case Talked or Chose or TalkEnded or QuestAccepted or QuestProgressed or QuestDelivered or QuestRewarded or RewardWithheld or QuestAbandoned or AbilityLearned:
+            case Talked or Chose or TalkEnded or QuestAccepted or QuestProgressed or QuestDelivered or QuestRewarded or RewardWithheld or QuestAbandoned or AbilityLearned
+                or ItemBought or ItemSold:
                 Head(writer, LoreType(item), item); // LOTE-049-A
                 LoreFields(writer, item);
                 break;
