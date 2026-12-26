@@ -10,7 +10,8 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://merchant_autoplay.gd")   # LOTE053; estende o trainer_autoplay.gd (LOTE052)
+const RegionAutoplay := preload("res://ui_autoplay.gd")   # LOTE054; estende o merchant_autoplay.gd (LOTE053)
+const UiWindows := preload("res://ui_windows.gd")   # LOTE054: tema, janelas e prioridade de entrada da interface
 const LootFx := preload("res://loot_fx.gd")
 const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
 const PROFILE_NAMES := {"passive": "passiva", "reactive": "reativa", "aggressive": "agressiva"}
@@ -156,7 +157,8 @@ const HAVEN_RADIUS := 3_000_000.0  # 3 m ao redor do ponto seguro para autosave 
 var autosave_slot := "autosave"
 var continue_key: Key = KEY_F6
 var restart_pending := false
-var _confirm_restart: PanelContainer
+var _confirm_restart: UiWindows.UiWindow
+var windows: UiWindows                 # LOTE054: as janelas; o lugar de cada uma dura a sessão do jogo e não vai para saves
 var _autosave_dirty := false
 var _was_at_haven := false
 var _autosave_pending := false
@@ -285,7 +287,9 @@ func _ready() -> void:
 	target_layer.add_child(target_panel)
 	target_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
 	target_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_build_confirm_restart(target_layer)
+	windows = UiWindows.new()
+	add_child(windows)
+	_build_confirm_restart()
 
 # --- Ordens de ataque (LOTE-047-A) ---
 
@@ -369,8 +373,6 @@ func _install_items(catalog: Dictionary) -> void:
 		goods[entry["id"]] = entry
 	if ability_bar.has_method("also"):
 		ability_bar.also(catalog["entries"])
-	var layer := CanvasLayer.new()
-	add_child(layer)
 	inventory_panel = panel_script.new()
 	item_looks = _read_json(ProjectSettings.globalize_path("res://item-looks.json"))
 	if "rarities" in inventory_panel:   # um painel substituto pode ignorar a raridade
@@ -379,6 +381,12 @@ func _install_items(catalog: Dictionary) -> void:
 	inventory_panel.ordered.connect(func(type: String, extra: Dictionary) -> void: command(type, extra))
 	inventory_panel.closed.connect(func() -> void: inventory_panel.visible = false)
 	inventory_panel.visible = false
+	if inventory_panel is UiWindows.UiWindow:
+		inventory_panel.placement = func(size: Vector2) -> Vector2: return Vector2(get_viewport().get_visible_rect().size.x - size.x, 0.0)
+		windows.add("inventory", inventory_panel)
+		return
+	var layer := CanvasLayer.new()   # um painel substituto que não é janela: fixo no canto, como antes do LOTE054
+	add_child(layer)
 	layer.add_child(inventory_panel)
 	inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 10)
 	inventory_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -602,15 +610,32 @@ func _apply(events: Array) -> void:
 				loot_fx.pop(ground[id]["node"])
 	_born.clear()
 
+# LOTE054: quem fica com uma tecla antes do jogo. Só as que descem: soltar sempre chega ao movimento, para nada ficar preso.
+func _interface_key(event: InputEventKey) -> bool:
+	if windows.typing():
+		return true
+	if restart_pending:   # a confirmação vale sozinha: o resto espera a resposta
+		if not event.echo and event.keycode in [KEY_R, KEY_ENTER, KEY_KP_ENTER]:
+			_do_restart()
+		elif not event.echo and event.keycode == KEY_ESCAPE:
+			_cancel_restart()
+		return true
+	if event.keycode != KEY_ESCAPE or event.echo or broken or paused or views.is_empty():
+		return false
+	if quest_layer != null and quest_layer.journal.visible and quest_layer.journal_stamp > windows.front_stamp():
+		return false      # o diário, fora do gerenciador, foi aberto por último: quest_layer.gd o fecha
+	return windows.close_front()
+
+# As teclas e o giro da câmera em curso param quando algo toma a entrada; o resto do estado do cliente não muda.
+func _release_input() -> void:
+	held.clear()
+	tap_pending = false
+	rotating = false
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and _interface_key(event):
+		return
 	if vital and event is InputEventKey and event.pressed and not event.echo and not broken:
-		if restart_pending:
-			if event.keycode == KEY_R or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
-				_do_restart()
-				return
-			if event.keycode == KEY_ESCAPE:
-				_cancel_restart()
-				return
 		if event.keycode == KEY_R:
 			_ask_restart()
 			return
@@ -722,24 +747,16 @@ func revival_left(hero: Dictionary) -> int:
 		return -1
 	return maxi(0, int(vitals["revive"]) - int(state["tick"]))
 
-# O ponto desbloqueado mais próximo do corpo, como o Core escolhe (empate pelo id); só para o aviso.
-func _build_confirm_restart(layer: CanvasLayer) -> void:
-	_confirm_restart = PanelContainer.new()
+func _build_confirm_restart() -> void:
+	_confirm_restart = UiWindows.UiWindow.new()
 	_confirm_restart.name = "ConfirmRestart"
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.08, 0.09, 0.94)
-	style.border_color = Color(0.9, 0.45, 0.35, 0.95)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(14)
-	_confirm_restart.add_theme_stylebox_override("panel", style)
-	_confirm_restart.mouse_filter = Control.MOUSE_FILTER_STOP
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(340, 0)
-	_confirm_restart.add_child(box)
+	_confirm_restart.title_label.text = "Reiniciar a sessão"
+	_confirm_restart.close_requested.connect(_cancel_restart)
+	var box := _confirm_restart.body
 	var label := Label.new()
 	label.text = "Reiniciar a sessão do início?\nPressione R novamente (ou Enter) para confirmar · Esc cancela."
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(340, 0)
 	box.add_child(label)
 	var row := HBoxContainer.new()
 	box.add_child(row)
@@ -754,15 +771,14 @@ func _build_confirm_restart(layer: CanvasLayer) -> void:
 	no.pressed.connect(_cancel_restart)
 	row.add_child(no)
 	_confirm_restart.visible = false
-	layer.add_child(_confirm_restart)
-	_confirm_restart.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	windows.add("restart", _confirm_restart, true)
 
 func _ask_restart() -> void:
 	restart_pending = true
 	autosave_stats["confirm_shown"] += 1
+	_release_input()
 	if _confirm_restart != null:
 		_confirm_restart.visible = true
-		_confirm_restart.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 
 func _cancel_restart() -> void:
 	restart_pending = false
@@ -819,6 +835,7 @@ func _check_autosave(tag: String, reply: Dictionary) -> void:
 		_autosave_pending = true
 		send({"op": "save", "slot": autosave_slot, "replace": true}, "autosave", bridge.timeout_ms * 4)
 
+# O ponto desbloqueado mais próximo do corpo, como o Core escolhe (empate pelo id); só para o aviso.
 func _haven_name(hero: Dictionary) -> String:
 	var best := ""
 	var gap := INF
@@ -840,6 +857,7 @@ func _show_lore(lore: Dictionary) -> void:
 		if not lore.has("npcs"):
 			return
 		quest_layer = QuestLayer.new()
+		quest_layer.windows = windows
 		add_child(quest_layer)
 		var looks := _read_json(str(options.get("npc-looks", ProjectSettings.globalize_path("res://npc-looks.json"))))
 		quest_layer.setup(model_script, looks)

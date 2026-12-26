@@ -7,11 +7,21 @@
 **Atualizado em:** 26/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
+## LOTE054 — fundação compartilhada de UI/UX (26/12/2026, sobre `90f6263`)
+
+`IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-108`). Tema, janelas e controle de entrada compartilhados no cliente Godot, aplicados à loja, ao inventário e à confirmação de reinício. Core, contratos, saves e cenários inalterados; plano da CI com `144` etapas, execução integral reservada ao proprietário. As interpretações permanecem `PROPOSED`. [Registro](decisions/LOT-054-DECISIONS.md).
+
 ## LOTE053 — comércio básico com NPCs mercadores (26/12/2026, sobre `2847b86`)
 
 `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-105`/`SRC-106`). Compra e venda com NPC mercador nos contratos `0.15.0` e save `0.14.0`, com migração explícita e `merchant-autosave` próprio; recorte de G6 e GD25. Preços `EXPERIMENTAL`; as cinco interpretações e a fundação compartilhada de UI/UX Godot permanecem `PROPOSED`. CI `20261226T051137Z-c62dc2f8` `PASSED 143/143`; aceite humano geral registrado com ressalvas visuais, sem resultados individuais. Não altera gates, sequência ou próximo lote. [Auditoria](history/LOT-053-CONSOLIDATION.md) · [registro](decisions/LOT-053-DECISIONS.md).
 
 **Consolidação `SRC-107`:** 20 decisões econômicas, 10 diretrizes de demonstração e 6 de UI/UX foram registradas conceitualmente. Metas ilustrativas, candidaturas visuais, critérios de conclusão e fundação de janelas permanecem `PROPOSED`/`PENDING`; GD95, GD97, gates e próximo lote não mudam. [Decisões](decisions/LOT-053-CONSOLIDATED-DECISIONS.md).
+
+**Catálogo de ferramentas (`SRC-108`):** fonte versionada para consulta prévia de dependências e produção. Itens externos são `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE`; não altera gates, lotes ou implementação. [Catálogo](governance/tools/TOOL-CATALOG.md).
+
+## LOTE054 — Fundação UI/UX
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-110`). CI informada `144/144`; `leftovers` localmente `UNVERIFIED`. Core, contratos e saves preservados; pendências de UI/UX e integrações externas não autorizadas. [Registro](history/LOT-054-CONSOLIDATION.md).
 
 ## Planejamento da evolução até versão oficial (25/12/2026)
 

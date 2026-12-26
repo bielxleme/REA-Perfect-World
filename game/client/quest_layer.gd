@@ -9,6 +9,8 @@ extends Node
 #
 # LOTE-049-A-R1: os painéis param o clique (nada atrás deles recebe o mouse) e só são refeitos quando o que mostram muda;
 # antes, cada estado do Core recriava os botões e o clique se perdia entre o pressionar e o soltar.
+# LOTE054: a conversa, com a loja dentro, é uma janela do gerenciador (`windows`, dado por region.gd antes do setup): arrasta, vem para a
+# frente e guarda o lugar na sessão. O diário, o aviso e o rastreador continuam como eram.
 
 signal ordered(type: String, extra: Dictionary)
 
@@ -31,6 +33,9 @@ const LORE_EVENTS := ["talked", "chose", "talkended", "questaccepted", "questpro
 	"rewardwithheld", "questabandoned", "abilitylearned", "itembought", "itemsold"]
 const MAX_KEYS := 9                # teclas 1-9 na conversa: primeiro as opções, depois as lições ou as mercadorias
 const ShopPanel := preload("res://shop_panel.gd")
+const UiWindows := preload("res://ui_windows.gd")
+const UiWindow := preload("res://ui_window.gd")
+const HUD_RIGHT := 300.0           # px: onde acaba a coluna das barras de vida e energia
 const NAME_HEIGHT := 2.05
 const MARK_HEIGHT := 2.45
 const GAP := 8.0                   # px entre o aviso (ou a conversa) e o controle evitado
@@ -58,12 +63,13 @@ var gold := 0
 var shop: ShopPanel
 var _keys_hint: Label
 var avoid: Control                 # region.gd: a barra de habilidades
-var dialogue: PanelContainer
+var windows: UiWindows             # region.gd: o gerenciador de janelas
+var dialogue: UiWindow
+var journal_stamp := 0             # quando o diário foi aberto, na ordem das janelas
 var journal: PanelContainer
 var tracker: PanelContainer
 var prompt: Label
 var nearest := ""                  # o NPC ao alcance mais perto do herói, segundo o Core ("near") e a distância desenhada
-var _speaker: Label
 var _line: Label
 var _choices: VBoxContainer
 var _entries: VBoxContainer
@@ -86,18 +92,15 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	_looks = looks
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	dialogue = _panel(layer, 10)   # o lugar vem de _place()
+	dialogue = UiWindow.new()
 	dialogue.name = "Dialogue"
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(460, 0)
-	dialogue.add_child(box)
-	_speaker = Label.new()
-	_speaker.add_theme_font_size_override("font_size", 18)
-	_speaker.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
-	box.add_child(_speaker)
+	dialogue.placement = _dialogue_spot
+	dialogue.room = func() -> Vector2: return Vector2(INF, _floor_y() - EDGE)
+	dialogue.close_requested.connect(func() -> void: ordered.emit("leave", {}))   # quem encerra a conversa é o Core
+	var box := dialogue.body
 	_line = Label.new()
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_line.custom_minimum_size = Vector2(440, 0)
+	_line.custom_minimum_size = Vector2(ShopPanel.WIDTH, 0)
 	box.add_child(_line)
 	_choices = VBoxContainer.new()
 	box.add_child(_choices)
@@ -111,9 +114,10 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	box.add_child(shop)
 	_keys_hint = Label.new()
 	_keys_hint.text = "1-6 escolhe · Esc encerra"
-	_keys_hint.modulate = Color(1, 1, 1, 0.6)
+	_keys_hint.theme_type_variation = "HintLabel"
 	box.add_child(_keys_hint)
 	dialogue.visible = false
+	windows.add("dialogue", dialogue)
 	journal = _panel(layer, 10)
 	journal.name = "Journal"
 	journal.position.y = 150
@@ -178,25 +182,44 @@ func _panel(layer: CanvasLayer, margin: int) -> PanelContainer:
 	panel.position = Vector2(margin, margin)
 	return panel
 
-# O aviso e a conversa ficam centrados logo acima do controle evitado; o diário rola antes de chegar lá. Chamado a cada
-# quadro (a barra muda de altura com a barra de conjuração) e depois de cada estado.
+func _exit_tree() -> void:
+	if is_instance_valid(windows) and is_instance_valid(dialogue):   # a janela mora no gerenciador, mas vai embora com a camada
+		windows.remove(dialogue)
+
+# O fundo livre: logo acima do controle evitado.
+func _floor_y() -> float:
+	if avoid != null and is_instance_valid(avoid) and avoid.is_visible_in_tree():
+		return avoid.get_global_rect().position.y - GAP
+	return get_viewport().get_visible_rect().size.y - FLOOR_LIFT
+
+# O lugar padrão da conversa: centrada acima da barra; se cobriria o rastreador e há espaço até as barras do herói, um pouco à esquerda.
+func _dialogue_spot(size: Vector2) -> Vector2:
+	var at := Vector2((get_viewport().get_visible_rect().size.x - size.x) / 2.0, maxf(EDGE, _floor_y() - size.y))
+	if tracker != null and tracker.visible and tracker.get_global_rect().intersects(Rect2(at, size)):
+		var left := tracker.position.x - GAP - size.x
+		if left >= HUD_RIGHT:
+			at.x = left
+	return at
+
+# O aviso fica centrado logo acima do controle evitado; o diário rola antes de chegar lá. Chamado a cada quadro (a barra muda de
+# altura com a barra de conjuração) e depois de cada estado.
 func _place() -> void:
 	if dialogue == null:
 		return
 	var view := get_viewport().get_visible_rect().size
-	var floor_y := view.y - FLOOR_LIFT
-	if avoid != null and is_instance_valid(avoid) and avoid.is_visible_in_tree():
-		floor_y = avoid.get_global_rect().position.y - GAP
+	var floor_y := _floor_y()
 	if shop.visible:   # a lista da loja rola antes de a conversa sair da janela ou chegar à barra
-		shop.fit(floor_y - EDGE - (dialogue.get_combined_minimum_size().y - shop.list_height()))
-	for item: Control in [prompt, dialogue]:
-		if item.visible:
-			item.reset_size()
-			item.position = Vector2(roundf((view.x - item.size.x) / 2.0), maxf(EDGE, floor_y - item.size.y))
+		shop.fit(floor_y - EDGE - (dialogue.natural_size().y - shop.list_height()))
+	windows.arrange()
+	if prompt.visible:
+		prompt.reset_size()
+		prompt.position = Vector2(roundf((view.x - prompt.size.x) / 2.0), maxf(EDGE, floor_y - prompt.size.y))
 	if journal.visible:   # termina acima da barra e do aviso ou da conversa que dividam a mesma faixa horizontal
 		var bottom := floor_y
 		var span := journal.get_global_rect()
 		for item: Control in [prompt, dialogue]:
+			if item == dialogue and windows.moved.has("dialogue"):
+				continue   # o jogador escolheu o lugar da conversa: o diário não encolhe por ela
 			var rect := item.get_global_rect()
 			if item.visible and rect.position.x < span.end.x and rect.end.x > span.position.x:
 				bottom = minf(bottom, rect.position.y - GAP)
@@ -282,7 +305,7 @@ func _show_dialogue(talk: Variant) -> void:
 	if signature == _shown_talk:
 		return   # o mesmo nó: os botões ficam, e um clique em andamento chega ao botão que foi pressionado
 	_shown_talk = signature
-	_speaker.text = talk["name"]
+	dialogue.title_label.text = talk["name"]
 	_line.text = talk["text"]
 	for child in _choices.get_children():
 		_choices.remove_child(child)
@@ -307,8 +330,8 @@ func _show_dialogue(talk: Variant) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_NONE
 		button.tooltip_text = ability_names.get(offer["ability"], {}).get("description", "")
-		if offer["refusal"] != "":   # apagada, mas ainda clicável: quem recusa, e diz por quê, é o Core
-			button.modulate = Color(1, 1, 1, 0.6)
+		if offer["refusal"] != "":   # em tom secundário, mas legível e ainda clicável: quem recusa, e diz por quê, é o Core
+			button.add_theme_color_override("font_color", UiWindows.UiTheme.MUTED)
 		var id: String = offer["id"]
 		button.pressed.connect(func() -> void:
 			stats["clicked"] += 1
@@ -388,6 +411,7 @@ func toggle_journal() -> void:
 	journal.visible = not journal.visible
 	if journal.visible:
 		stats["journal"] += 1
+		journal_stamp = windows.touch()
 		_fill_journal()
 	_place()
 

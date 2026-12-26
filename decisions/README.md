@@ -41,6 +41,8 @@ O [LOTE052](LOT-052-DECISIONS.md) registra a auditoria do aprendizado sintético
 
 O [LOTE053](LOT-053-DECISIONS.md) registra o comércio básico com NPCs mercadores (`SRC-105`/`SRC-106`), suas cinco interpretações (`PROPOSED`) e as pendências, sem alterar GD, EVO ou DEC. Está `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; a [auditoria](../history/LOT-053-CONSOLIDATION.md) preserva as ressalvas visuais e a proposta de fundação compartilhada de UI/UX, sem autorizá-la.
 
+O [LOTE054](LOT-054-DECISIONS.md) (`SRC-108`) registra a fundação compartilhada de UI/UX, suas interpretações (`PROPOSED`) e os registros conceituais UI/UX 07–10. Está `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`.
+
 A [consolidação autorizada do LOTE053](LOT-053-CONSOLIDATED-DECISIONS.md) (`SRC-107`) agrega economia, demonstração e UI/UX conceituais. Não inicia implementação, não reordena GD97/gates e preserva candidaturas `PROPOSED`.
 
 As 21 decisões [EVO-01–EVO-21](EVOLUTION-TO-OFFICIAL-DECISIONS.md) são planejamento conceitual `APPROVED / NOT_IMPLEMENTED` até a versão oficial. A [rastreabilidade](../history/EVOLUTION-TO-OFFICIAL-TRACEABILITY.md) preserva limitações da síntese, conflitos/ambiguidades e a ausência de autorização de implementação ou de alteração de gates.

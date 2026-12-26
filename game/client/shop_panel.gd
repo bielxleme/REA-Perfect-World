@@ -3,6 +3,8 @@ extends VBoxContainer
 # recusa vêm prontos do Core (state.merchant); aqui só se escolhe a linha e a quantidade e se mostra o total. Nada muda na tela antes de o
 # Core responder com um estado novo. Cada pedido leva o número `next` do último estado: se o mesmo clique chegar duas vezes, o Core recusa
 # o segundo; comprar outra vez de propósito usa o número seguinte.
+# LOTE054: aparência pelo tema compartilhado (ui_theme.gd). Preço ao alcance em verde e fora dele em vermelho, sempre com o motivo escrito;
+# a mercadoria indisponível fica tão legível quanto as outras.
 #
 # Contrato com quest_layer.gd: show_shop(commerce, gold, first_key) a cada estado, com o balcão aberto; close() sem ele; fit(room) limita
 # a altura da lista; handle_key(event) -> bool. As linhas são refeitas só quando o que mostram muda, para um clique em curso não se perder.
@@ -12,6 +14,8 @@ signal pressed_button
 
 const LIMIT_TEXT := "acima do que você pode agora"
 const MIN_LIST := 54.0             # px mínimos da lista numa janela muito baixa
+const WIDTH := 470.0
+const ROW_HEIGHT := 28.0
 
 var item_names := {}               # id -> definição do item (region.gd)
 var reasons := {}                  # código do Core -> texto (quest_layer.gd)
@@ -28,6 +32,7 @@ var more: Button
 var most: Button
 var confirm: Button
 var amount: Label
+var total: Label
 var summary: Label
 var balance: Label
 var _scroll: ScrollContainer
@@ -40,11 +45,13 @@ func _init() -> void:
 	add_child(head)
 	tab_buy = _button(head, "Comprar", func() -> void: switch(false))
 	tab_sell = _button(head, "Vender", func() -> void: switch(true))
-	balance = Label.new()
+	for tab: Button in [tab_buy, tab_sell]:
+		tab.theme_type_variation = "TabButton"
+		tab.toggle_mode = true
+		tab.custom_minimum_size = Vector2(96, 0)
+	balance = _text(head, "HeadingLabel")
 	balance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	balance.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
-	head.add_child(balance)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
@@ -54,18 +61,22 @@ func _init() -> void:
 	var deal := HBoxContainer.new()
 	add_child(deal)
 	less = _button(deal, "−", func() -> void: change(-1))
-	amount = Label.new()
+	amount = _text(deal, "HeadingLabel")
 	amount.custom_minimum_size = Vector2(44, 0)
 	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	deal.add_child(amount)
 	more = _button(deal, "+", func() -> void: change(1))
 	most = _button(deal, "Máx.", take_most)
+	for step: Button in [less, more]:
+		step.custom_minimum_size = Vector2(30, 0)
+	total = _text(deal, "HeadingLabel")
+	total.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	confirm = _button(deal, "Comprar", ask)
-	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	summary = Label.new()
+	confirm.theme_type_variation = "PrimaryButton"
+	confirm.custom_minimum_size = Vector2(110, 0)
+	summary = _text(self, "TextLabel")
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	summary.custom_minimum_size = Vector2(440, 0)
-	add_child(summary)
+	summary.custom_minimum_size = Vector2(WIDTH, 0)
 	visible = false
 
 func _button(parent: Control, text: String, action: Callable) -> Button:
@@ -77,6 +88,14 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 		action.call())
 	parent.add_child(button)
 	return button
+
+func _text(parent: Control, look: String, text := "") -> Label:
+	var label := Label.new()
+	label.theme_type_variation = look
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
 
 func close() -> void:
 	visible = false
@@ -116,9 +135,10 @@ func item_name(id: String) -> String:
 	return item_names.get(id, {}).get("name", id)
 
 func switch(to_sell: bool) -> void:
-	selling = to_sell
-	selected = ""
-	quantity = 1
+	if selling != to_sell:
+		selling = to_sell
+		selected = ""
+		quantity = 1
 	_refresh()
 
 func pick(key: String) -> void:
@@ -144,22 +164,44 @@ func ask() -> void:
 	extra["uid" if selling else "offer"] = selected
 	asked.emit("sell" if selling else "buy", extra)
 
-func row_text(line: Dictionary) -> String:
-	var text := item_name(line["item"])
+func reason_of(line: Dictionary) -> String:
+	return "" if line["refusal"] == "" else str(reasons.get(line["refusal"], line["refusal"]))
+
+func price_text(line: Dictionary) -> String:
+	if int(line["price"]) <= 0:
+		return ""
+	return "%d Ouro%s" % [int(line["price"]), " cada" if selling and int(line["quantity"]) > 1 else ""]
+
+# A cor do preço: na compra, se o saldo mostrado paga; na venda, se o mercador aceita agora.
+func price_look(line: Dictionary, units := 1) -> String:
 	if selling:
-		text += " ×%d" % int(line["quantity"])
-	if int(line["price"]) > 0:
-		text += " — %d Ouro%s" % [int(line["price"]), " cada" if selling and int(line["quantity"]) > 1 else ""]
-	if line["refusal"] != "":
-		text += " · " + str(reasons.get(line["refusal"], line["refusal"]))
-	return text
+		return "SuccessLabel" if line["refusal"] == "" and units <= int(line["most"]) else "ErrorLabel"
+	return "SuccessLabel" if int(line["price"]) * units <= gold else "ErrorLabel"
+
+# A linha em colunas: tecla e nome, motivo da recusa, preço. O botão leva o texto inteiro para leitores de tela.
+func _fill_row(row: Button, line: Dictionary, index: int) -> void:
+	var cells := HBoxContainer.new()
+	cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cells.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	row.add_child(cells)
+	var title := "%s%s%s" % ["%d. " % index if index <= 9 else "", item_name(line["item"]), " ×%d" % int(line["quantity"]) if selling else ""]
+	var label := _text(cells, "TextLabel", title)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var reason := reason_of(line)
+	if reason != "":
+		_text(cells, "ErrorLabel", "× " + reason)
+	var price := _text(cells, price_look(line), price_text(line))
+	price.custom_minimum_size = Vector2(84, 0)
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.accessibility_name = " · ".join([title, price.text, reason].filter(func(part: String) -> bool: return part != ""))
 
 func _refresh() -> void:
 	var lines := listed()
 	if current().is_empty():   # a pilha acabou ou a aba mudou
 		selected = key_of(lines[0]) if not lines.is_empty() else ""
 		quantity = 1
-	var signature := JSON.stringify([selling, selected, lines, _first_key])
+	var signature := JSON.stringify([selling, lines, _first_key, gold])
 	if signature != _shown:
 		_shown = signature
 		for child in rows.get_children():
@@ -168,31 +210,37 @@ func _refresh() -> void:
 		var index := _first_key
 		for line: Dictionary in lines:
 			var key := key_of(line)
-			var row := _button(rows, "%s%s" % ["%d. " % index if index <= 9 else "", row_text(line)], func() -> void: pick(key))
+			var row := _button(rows, "", func() -> void: pick(key))
 			row.name = ("sell-" if selling else "buy-") + key.replace(":", "-")
-			row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 			row.toggle_mode = true
-			row.set_pressed_no_signal(key == selected)
 			row.tooltip_text = item_names.get(line["item"], {}).get("description", "")
-			if line["refusal"] != "":
-				row.modulate = Color(1, 1, 1, 0.6)
+			_fill_row(row, line, index)
 			index += 1
-	tab_buy.disabled = not selling
-	tab_sell.disabled = selling
+	for at in lines.size():   # sempre: clicar na linha já escolhida não a desmarca
+		rows.get_child(at).set_pressed_no_signal(key_of(lines[at]) == selected)
+	tab_buy.set_pressed_no_signal(not selling)
+	tab_sell.set_pressed_no_signal(selling)
 	balance.text = "Saldo: %d Ouro" % gold
 	var line := current()
 	for control: Button in [less, more, most, confirm]:
 		control.disabled = line.is_empty()
 	amount.text = str(quantity)
 	confirm.text = "Vender" if selling else "Comprar"
+	total.text = ""
+	summary.theme_type_variation = "TextLabel"
 	if line.is_empty():
 		summary.text = "Você não tem nada para vender." if selling else "Nada à venda."
 		return
+	total.text = "Total: %d Ouro" % (int(line["price"]) * quantity)
+	total.theme_type_variation = price_look(line, quantity)
 	summary.text = "%s ×%d: %d Ouro cada, total %d Ouro" % [item_name(line["item"]), quantity, int(line["price"]), int(line["price"]) * quantity]
 	if line["refusal"] != "":
-		summary.text += " · " + str(reasons.get(line["refusal"], line["refusal"]))
+		summary.theme_type_variation = "ErrorLabel"
+		summary.text += " · × " + reason_of(line)
 	elif quantity > int(line["most"]):
-		summary.text += " · %s (até %d)" % [LIMIT_TEXT, int(line["most"])]
+		summary.theme_type_variation = "WarningLabel"
+		summary.text += " · ! %s (até %d)" % [LIMIT_TEXT, int(line["most"])]
 
 # A lista fica na altura que sobra; o resto rola.
 func fit(room: float) -> void:

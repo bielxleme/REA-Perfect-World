@@ -221,6 +221,7 @@ class SelectiveTests(unittest.TestCase):
             self.assertEqual(modes[step_id], ci_selective.REUSE)
         for step_id in ("merchant-end-to-end", "godot-merchant", "headless-merchant-fight-1", "headless-rejects-v15-repeated-request"):  # LOTE053
             self.assertEqual(modes[step_id], ci_selective.REUSE)
+        self.assertEqual(modes["godot-ui-foundation"], ci_selective.REUSE)  # LOTE054
         self.assertEqual(ci_selective.IGNORED_TREE_DIRS, ci_resume.IGNORED_TREE_DIRS)
         report = ci_selective.input_map_report()
         self.assertEqual(len(report["policies"]), len(ci_selective.POLICY_TABLE))

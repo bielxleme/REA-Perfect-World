@@ -1,4 +1,4 @@
-extends PanelContainer
+extends "res://ui_window.gd"
 # Inventário e equipamentos (LOTE-048-A, EXPERIMENTAL, sem acabamento). Só apresentação: desenha o estado que o Core entregou e
 # avisa o que o mouse pediu. Nenhuma regra mora aqui: compatibilidade, nível, quantidade e intervalo são sempre do Core, e o que
 # ele recusar aparece na linha de aviso.
@@ -10,17 +10,21 @@ extends PanelContainer
 #   setup(catalog: Dictionary, looks: Dictionary) -> void o bloco `items` do estado e o item-looks.json
 #   refresh(hero: Dictionary, tick: float) -> void        a cada estado novo
 #   say(text: String, ok: bool) -> void                   resultado de uma operação
+#
+# LOTE054: é uma janela da fundação compartilhada (ui_window.gd), com o tema dela. Um painel substituto que não seja uma janela
+# continua aceito, no lugar fixo de antes.
 
 signal ordered(type: String, extra: Dictionary)
 signal closed
 
+const UiTheme := preload("res://ui_theme.gd")
 const COLUMNS := 5
 const CELL := Vector2(46, 46)
 const RATE := 30.0
 const NAMES := {"attack": "Ataque", "defense": "Defesa", "strength": "Força", "vitality": "Vitalidade", "agility": "Agilidade", "intellect": "Intelecto"}
 const CATEGORIES := {"weapon": "Arma", "armor": "Armadura", "accessory": "Acessório", "consumable": "Consumível", "material": "Material"}
-const GOOD := Color(0.65, 0.95, 0.65)
-const BAD := Color(1.0, 0.6, 0.5)
+const GOOD := UiTheme.SUCCESS
+const BAD := UiTheme.ERROR
 
 var slots: Array = []
 var types := {}               # id -> definição do catálogo
@@ -41,6 +45,7 @@ var move: Button
 var split: Button
 var less: Button
 var more: Button
+var bag: Label                # "Mochila 9/20": espaços ocupados e capacidade
 var _grid: GridContainer
 var _hero := {}
 var _shown := {}              # botão -> item desenhado nele, ou {}
@@ -50,40 +55,15 @@ func setup(catalog: Dictionary, style: Dictionary) -> void:
 	looks = style
 	for entry in catalog["entries"]:
 		types[entry["id"]] = entry
-	mouse_filter = Control.MOUSE_FILTER_STOP        # um clique no painel não escolhe alvo no mundo
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.08, 0.09, 0.12, 0.93)
-	back.set_corner_radius_all(6)
-	back.set_content_margin_all(10)
-	add_theme_stylebox_override("panel", back)
-	var all := VBoxContainer.new()
-	add_child(all)
-	var top := HBoxContainer.new()
-	all.add_child(top)
-	var title := _label(16)
-	title.text = "Inventário e equipamentos"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
-	wallet = _label(14)
-	wallet.modulate = Color(1.0, 0.85, 0.35)
-	wallet.visible = false
-	top.add_child(wallet)
-	auto = CheckBox.new()
-	auto.text = "Coleta automática"
-	auto.focus_mode = Control.FOCUS_NONE
-	auto.add_theme_font_size_override("font_size", 12)
-	auto.visible = false
-	auto.toggled.connect(func(on: bool) -> void: ordered.emit("auto-pickup", {"enabled": on}))
-	top.add_child(auto)
-	var close := _button("X")
-	close.pressed.connect(func() -> void: closed.emit())
-	top.add_child(close)
+	title_label.text = "Inventário e equipamentos"
+	close_requested.connect(func() -> void: closed.emit())
 	var halves := HBoxContainer.new()
 	halves.add_theme_constant_override("separation", 12)
-	all.add_child(halves)
+	body.add_child(halves)
 
 	var left := VBoxContainer.new()
 	halves.add_child(left)
+	_label("HeadingLabel", left).text = "Equipamentos"
 	var worn := GridContainer.new()
 	worn.columns = 4
 	left.add_child(worn)
@@ -94,6 +74,12 @@ func setup(catalog: Dictionary, style: Dictionary) -> void:
 		button.get_node("Text").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		worn.add_child(button)
 		gear[slot["id"]] = button
+	var holding := HBoxContainer.new()
+	left.add_child(holding)
+	bag = _label("HeadingLabel", holding)
+	bag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wallet = _label("HeadingLabel", holding)
+	wallet.visible = false
 	var scroll := ScrollContainer.new()              # a capacidade é configurável: o que não couber rola
 	scroll.custom_minimum_size = Vector2(COLUMNS * (CELL.x + 4) + 10, 4 * (CELL.y + 4))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -105,14 +91,14 @@ func setup(catalog: Dictionary, style: Dictionary) -> void:
 	var right := VBoxContainer.new()
 	right.custom_minimum_size = Vector2(196, 0)
 	halves.add_child(right)
+	_label("HeadingLabel", right).text = "Item selecionado"
 	var page := ScrollContainer.new()
 	page.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.custom_minimum_size = Vector2(196, 136)
 	right.add_child(page)
-	detail = _label(12)
+	detail = _label("SmallLabel", page)
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page.add_child(detail)
 	var first := HBoxContainer.new()
 	right.add_child(first)
 	act = _button("Equipar")
@@ -135,16 +121,24 @@ func setup(catalog: Dictionary, style: Dictionary) -> void:
 	more.pressed.connect(_resize.bind(1))
 	for button in [split, less, more]:
 		second.add_child(button)
-	sheet = _label(12)
-	right.add_child(sheet)
-	notice = _label(13)
+	_label("HeadingLabel", right).text = "Atributos"
+	sheet = _label("SmallLabel", right)
+	auto = CheckBox.new()
+	auto.text = "Coleta automática"
+	auto.focus_mode = Control.FOCUS_NONE
+	auto.add_theme_font_size_override("font_size", UiTheme.SMALL)
+	auto.visible = false
+	auto.toggled.connect(func(on: bool) -> void: ordered.emit("auto-pickup", {"enabled": on}))
+	right.add_child(auto)
+	notice = _label("TextLabel", body)
+	notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # um aviso longo não alarga a janela
 	notice.text = "Clique seleciona; clique duplo equipa, tira ou usa."
-	all.add_child(notice)
 
-func _label(size_px: int) -> Label:
+func _label(look: String, parent: Node) -> Label:
 	var label := Label.new()
-	label.add_theme_font_size_override("font_size", size_px)
+	label.theme_type_variation = look
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
 	return label
 
 # Sem foco de teclado: espaço e setas continuam sendo do jogo.
@@ -152,27 +146,21 @@ func _button(text: String) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_font_size_override("font_size", UiTheme.SMALL)
 	return button
 
 func _cell(size_px: Vector2) -> Button:
 	var button := _button("")
 	button.custom_minimum_size = size_px
 	button.clip_contents = true
-	for state in ["normal", "hover", "pressed"]:      # a borda mostra também os espaços vazios
-		var frame := StyleBoxFlat.new()
-		frame.bg_color = Color(0.2, 0.22, 0.28) if state == "normal" else Color(0.28, 0.31, 0.4)
-		frame.border_color = Color(0.42, 0.45, 0.55)
-		frame.set_border_width_all(1)
-		frame.set_corner_radius_all(3)
-		button.add_theme_stylebox_override(state, frame)
+	button.theme_type_variation = "Cell"              # a borda mostra também os espaços vazios
 	var icon := Control.new()
 	icon.name = "Icon"
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	icon.draw.connect(func() -> void: _draw_icon(icon, _shown.get(button, {})))
 	button.add_child(icon)
-	var text := _label(10)
+	var text := _label("SmallLabel", button)
 	text.name = "Text"
 	text.add_theme_constant_override("outline_size", 4)
 	text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -180,7 +168,6 @@ func _cell(size_px: Vector2) -> Button:
 	text.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	text.clip_text = true
-	button.add_child(text)
 	return button
 
 func _piece(uid: String) -> Dictionary:
@@ -264,7 +251,8 @@ func _resize(by: int) -> void:
 	_paint()
 
 func say(text: String, ok: bool) -> void:
-	notice.text = text
+	notice.text = text if ok else "× " + text   # a recusa não depende só da cor
+	notice.tooltip_text = text
 	notice.modulate = GOOD if ok else BAD
 
 # --- O que o Core disse ---
@@ -299,6 +287,7 @@ func _paint() -> void:
 		_fill(spaces[index], _at("space", index), "")
 	for slot in slots:
 		_fill(gear[slot["id"]], _at("slot", slot["id"]), slot["name"])
+	bag.text = "Mochila %d/%d" % [_hero["inventory"]["items"].filter(func(i: Dictionary) -> bool: return i["slot"] == null).size(), spaces.size()]
 	var item := _piece(chosen)
 	detail.text = describe(item) if not item.is_empty() else "Nada selecionado."
 	var stored: bool = not item.is_empty() and item["slot"] == null
@@ -319,9 +308,10 @@ func _paint() -> void:
 func _fill(button: Button, item: Dictionary, empty: String) -> void:
 	var text: Label = button.get_node("Text")
 	text.text = empty if item.is_empty() else ("" if int(item["quantity"]) == 1 else "×%d" % int(item["quantity"]))
-	text.modulate.a = 0.6 if item.is_empty() else 1.0
+	text.theme_type_variation = "HintLabel" if item.is_empty() else "SmallLabel"
+	text.add_theme_font_size_override("font_size", UiTheme.SMALL - 2 if item.is_empty() else UiTheme.SMALL)   # "Acessório 1" cabe
 	button.tooltip_text = empty if item.is_empty() else describe(item)
-	button.self_modulate = Color(1.6, 1.5, 0.8) if not item.is_empty() and item["uid"] == chosen else Color.WHITE
+	button.theme_type_variation = "ChosenCell" if not item.is_empty() and item["uid"] == chosen else "Cell"
 	if _shown.get(button, {}).get("item") != item.get("item"):
 		button.get_node("Icon").queue_redraw()
 	_shown[button] = item

@@ -54,6 +54,10 @@ func _row(key: String) -> Button:
 	_shop()._scroll.ensure_control_visible(row)   # numa lista longa o jogador rolaria até a linha
 	return row
 
+# O que a linha mostra: desde o LOTE054, em colunas (nome, motivo, preço).
+func _row_text(key: String) -> String:
+	return " ".join(_row(key).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+
 func _confirm(kind: String, label: String) -> void:
 	await _click_only(_shop().confirm.get_global_rect().get_center(), kind, label)
 
@@ -83,8 +87,8 @@ func _merchant() -> void:
 	await _talk_at(TESSA_SIDE, "tessa")
 	var shop := _shop()
 	_expect(shop.visible and shop.rows.get_child_count() == 6 and _layer().lessons.get_child_count() == 0, "seis mercadorias à venda e nenhuma lição")
-	_expect("4 Ouro" in _row("sell-tonic").text and "Ouro insuficiente" in _row("sell-tonic").text and shop.balance.text == "Saldo: 0 Ouro",
-		"preço, motivo e saldo na tela: %s / %s" % [_row("sell-tonic").text, shop.balance.text])
+	_expect("4 Ouro" in _row_text("sell-tonic") and "Ouro insuficiente" in _row_text("sell-tonic") and shop.balance.text == "Saldo: 0 Ouro",
+		"preço, motivo e saldo na tela: %s / %s" % [_row_text("sell-tonic"), shop.balance.text])
 	for selling in [false, true]:
 		shop.switch(selling)
 		for size in SIZES:

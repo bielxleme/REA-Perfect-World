@@ -1,5 +1,16 @@
 # Changelog
 
+## Catálogo de ferramentas (`SRC-108`, 26/12/2026)
+
+- catálogo legível/estruturado e política de avaliação; licenças, versões, requisitos e outputs não fornecidos permanecem `UNVERIFIED`; nenhuma ferramenta externa foi instalada ou integrada.
+
+## LOTE054 — fundação compartilhada de UI/UX (`SRC-108`, sobre `90f6263`, 26/12/2026)
+
+- `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`;
+- tema, janelas arrastáveis e gerenciador de foco, ordem, limites e entrada no cliente Godot, aplicados à loja, ao inventário e à confirmação de reinício;
+- nova suíte Godot `ui-foundation` e etapa `godot-ui-foundation` (plano com `144` etapas); Core, contratos, saves e cenários inalterados;
+- UI/UX 07–10, assistente de builds e avaliação de ferramentas externas registrados sem implementação; clique no terreno a conferir. [Registro](decisions/LOT-054-DECISIONS.md) · [uso técnico](game/README.md).
+
 ## LOTE053 — comércio básico com NPCs mercadores (`SRC-105`/`SRC-106`, sobre `2847b86`, 26/12/2026)
 
 - `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; preços sintéticos `EXPERIMENTAL`;

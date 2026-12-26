@@ -821,6 +821,8 @@ def build_step_plan(
     add_godot("godot-journey", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", journey / "godot-journey.json", "--suite", "journey", "--scenario", game_root / "client" / "region-journey-scenario.json", "--saves", journey / "journey-gui.db"], (journey / "godot-journey.json", journey / "journey-gui.db"))
     add_godot("godot-trainer", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", trainer / "godot-trainer.json", "--suite", "trainer", "--scenario", game_root / "client" / "region-trainer-scenario.json", "--saves", trainer / "trainer-gui.db"], (trainer / "godot-trainer.json", trainer / "trainer-gui.db"))
     add_godot("godot-merchant", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", merchant / "godot-merchant.json", "--suite", "merchant", "--scenario", game_root / "client" / "region-merchant-scenario.json", "--saves", merchant / "merchant-gui.db"], (merchant / "godot-merchant.json", merchant / "merchant-gui.db"))
+    ui = artifacts_dir / "ui"
+    add_godot("godot-ui-foundation", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", ui / "godot-ui-foundation.json", "--suite", "ui-foundation", "--scenario", game_root / "client" / "region-merchant-scenario.json", "--saves", ui / "ui-gui.db"], (ui / "godot-ui-foundation.json", ui / "ui-gui.db"))
 
     if engine:
         validation_results.extend([
@@ -837,6 +839,7 @@ def build_step_plan(
             journey / "journey-gui.db",
             trainer / "trainer-gui.db",
             merchant / "merchant-gui.db",
+            ui / "ui-gui.db",
         ])
 
     add("independent-validation", lambda: [python, "-I", "-B", "tools/validate_contracts.py", *validation_results])

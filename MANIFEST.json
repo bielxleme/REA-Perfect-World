@@ -836,6 +836,14 @@
       "reviewedOn": "2026-12-26",
       "result": "Approved synthesis of twenty economic discussions, ten technical-demonstration directives, and six UI/UX discussions. It is conceptual only: illustrative goals and design candidates are not implementation authorization; GD95, GD97, experimental parameters, and LOTE053 proposed interpretations remain preserved.",
       "auditPath": "decisions/LOT-053-CONSOLIDATED-DECISIONS.md"
+    },
+    {
+      "id": "SRC-108",
+      "kind": "lot-054-owner-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-26",
+      "result": "Owner-authorized local implementation of the shared Godot UI/UX foundation over 90f6263: theme, window manager and input control applied to the shop and inventory. No Core, contract, save or scenario change. UI/UX 07-10, build assistant and external tool evaluation are recorded conceptually only; the terrain click report awaits a future check.",
+      "auditPath": "decisions/LOT-054-DECISIONS.md"
     }
   ],
   "provenance": {
