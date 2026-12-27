@@ -24,3 +24,16 @@ As referências de IA/modelos e outputs exigem licença separada. Material de bi
 Foram adicionados 19 registros/capacidades sem duplicar Godot ou Blender: Godot Shaders e Decimate (`COMPLEMENTARY`); Shader Language, Mesh LOD, SpringBoneSimulator3D, Screen Reader Integration, GUI Navigation, Camera3D e SubViewport (`PRIMARY`, nativos); demonstrações, AccessKit e minimapa 3D (`REFERENCE_ONLY`); água, lip-sync, shape keys e ferramentas de minimapa/ossos conforme `TOOL-CATALOG.json`.
 
 As propostas de níveis de qualidade de água, LOD automático, pré-geração de lip-sync, simulação secundária por ossos, acessibilidade configurável e minimapa híbrido permanecem conceituais. Clique no mundo, minimapa e mapa mundial permanecem vinculados à decisão de navegação existente e requerem validação autoritativa do Game Core; não estão autorizados aqui.
+
+## Revisão 05 — VFX híbrido e referências técnicas
+
+**Fontes:** `SRC-122` (diretriz do proprietário) e `SRC-123` (documentação pública oficial consultada). A informação de suporte é documental; não é validação na máquina, no renderer ou no projeto REA.
+
+| ID | Ferramenta / capacidade | Classe / prioridade | Estado | Procedência e limites |
+|---|---|---|---|---|
+| `effekseer` | Effekseer | `POC_REQUIRED / HIGH_PRIORITY` | `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE` | Editor/runtime candidato; licença, versão, consumo e Compatibility prático `UNVERIFIED`. |
+| `effekseer-for-godot4` | EffekseerForGodot4 | `POC_REQUIRED / HIGH_PRIORITY` | `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE` | Plugin Godot 4; a documentação pública não valida Godot 4.7.2 Compatibility no REA. |
+| `effekseer-vfx-skill` | KanaWorks effekseer-vfx-skill | `POC_REQUIRED / HIGH_PRIORITY` | `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE` | Repositório reporta MIT, Claude Code, Codex, Windows 11 e Godot 4.7.2; render descrito para Forward+. Dependências e componentes de terceiros exigem revisão própria. |
+| capacidade associada | `vfx-review` | Parte do registro anterior | `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE` | Revisor independente no mesmo repositório; não cria dependência duplicada. |
+
+Nenhuma referência foi instalada, executada, baixada ou integrada. Uma POC futura deve ser isolada e reversível, usar apenas material original/licenciado, medir recursos e confirmar o renderer Compatibility, sem acoplar Core, saves, supervisor ou CI funcional.

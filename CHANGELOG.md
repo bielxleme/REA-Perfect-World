@@ -6,7 +6,18 @@
 - minimapa no cliente Godot: imagem gerada do terreno publicado pelo Core, trilhas decorativas, marcadores por forma, texto e cor, zoom, orientação norte ou câmera, legenda, destino e recusa; o clique usa o `move-to`; tecla `N`;
 - Core, host, contratos, saves, cenários, fixtures e supervisor sem mudança; sem dependências externas;
 - suíte Godot `minimap`; CI de `156` para `157` etapas; ressalvas preservadas para o pico em janela, a meta de redesenho não garantida, o desvio da câmera por obstáculos e refinamento estético futuro;
-- correção por anexo: o `LOTE055-B` foi publicado em `d6770a4` (`v0.1.83-lot055b`). [Encerramento](history/LOT-056-CONSOLIDATION.md) · [decisões](decisions/LOT-056-DECISIONS.md).
+- correção por anexo: o `LOTE055-B` foi publicado em `d6770a4` (`v0.1.83-lot055b`); LOTE056 publicado depois em `aa693507` (`v0.1.84-lot056`), com D56-01–D56-07 ainda `PROPOSED`. [Encerramento](history/LOT-056-CONSOLIDATION.md) · [decisões](decisions/LOT-056-DECISIONS.md).
+
+## Direções artísticas e tecnológicas recentes (`SRC-122`, 27/12/2026)
+
+- ATD-01–ATD-07 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: VFX híbrido, perspectivas, gestão de efeitos, física ambiental decorativa, destruição seletiva, pipeline rastreável e qualidade artística;
+- 16 vídeos registrados apenas como referências visuais de proveniência/licença pendente; sem assets reproduzidos, avaliação auditiva detalhada ou integração;
+- Effekseer, plugin Godot e skill associada entram no catálogo como `POC_REQUIRED / HIGH_PRIORITY / NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE`; `vfx-review` é capacidade associada, não dependência duplicada. [Decisões](decisions/ART-TECH-RECENT-DIRECTIONS.md) · [rastreabilidade](history/ART-TECH-RECENT-TRACEABILITY.md).
+
+## Assistência de conjuração e macros conceituais (`SRC-124`, 27/12/2026)
+
+- ATD-08/09 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: recomendação contextual determinística sem conjuração e macros visuais ativadas manualmente, canceláveis, com validação de cada ação pelo Core;
+- compatíveis com GD15–16, GD41–43, GD50, GD78, NAV, assistente de builds e UI/UX; sem parâmetros definitivos, IA externa, automação autônoma, repetição contínua ou políticas PvP. [Decisões](decisions/ART-TECH-RECENT-DIRECTIONS.md).
 
 ## LOTE055-B/R1–R3 (`SRC-119`, 27/12/2026)
 

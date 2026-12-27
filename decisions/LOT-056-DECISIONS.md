@@ -115,6 +115,10 @@ Evidência do proprietário: execução economic reproduzível `20261227T175355Z
 
 As decisões D56-01–D56-07 permanecem `PROPOSED`: não há autorização comprovada para promovê-las. A solicitação de encerramento menciona cinco interpretações, mas o registro local enumera sete; sem fonte que determine exclusão, as sete são preservadas sem reclassificação. Permanecem as ressalvas de pico de `489 MiB` com janela, meta de redesenho de `0,5 ms` não garantida em todos os quadros, desvio de câmera por obstáculos, precisão do clique, sobreposição/omissão de nomes e demais limitações acima. Melhorias estéticas, formatos circular/quadrado, bússola, marcadores/filtros, limites regionais, preferências locais e trilhas mais naturais são `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`; não prometem navegabilidade.
 
+## Publicação posterior (`SRC-122`)
+
+O LOTE056 foi publicado em `aa693507c0f60554ebba73bfe210e4a2ffc19820`, tag `v0.1.84-lot056`. O estado `NOT_COMMITTED` acima descreve o encerramento documental local anterior e é preservado como histórico; a publicação não transforma D56-01–D56-07 em decisões aprovadas nem autoriza os refinamentos pendentes.
+
 ## Roteiro de aceite humano
 
 Abrir com `python -B game/tools/contained.py <godot.exe> --path game/client` (o supervisor encerra após 900 s).

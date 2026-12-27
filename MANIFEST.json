@@ -932,6 +932,30 @@
       "reviewedOn": "2026-12-27",
       "result": "Final owner evidence and general functional acceptance for LOTE056: reproducible economic CI 20261227T175355Z-c8987d4e PASSED 157/157, cached=0, ran=157, reused=0, leftovers=0, elapsed_s=1799.6, cpu_s=1212.07, min_free_mib=4341, max_job_mib=398.9, max_sup_mib=33.7, git_head=d6770a41edf2. Human acceptance records the correct functional behavior after clarifying North versus Camera orientation, without individual-case inference. Closure state: LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED; measured limitations and PROPOSED implementation interpretations remain preserved.",
       "auditPath": "history/LOT-056-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-122",
+      "kind": "recent-artistic-and-technical-directions-owner-approved-synthesis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner-approved Option D conceptual directions: hybrid VFX production, configurable camera perspectives, effect-management/accessibility, decorative-versus-authoritative environmental physics, selective environmental destruction, traceable incremental art pipeline, and art-quality control. Also records owner-reported visual sampling of sixteen video references without detailed audio assessment, Effekseer-related technical references, and publication of LOTE056 at aa693507c0f60554ebba73bfe210e4a2ffc19820 / v0.1.84-lot056. All new directions remain APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT; video authorship, URLs, licenses and assets are not supplied.",
+      "auditPath": "history/ART-TECH-RECENT-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-123",
+      "kind": "effekseer-official-public-documentation-review",
+      "accessibility": "AVAILABLE_PUBLIC_WEB",
+      "reviewedOn": "2026-12-27",
+      "result": "Official repositories reviewed: effekseer/Effekseer, effekseer/EffekseerForGodot4 and kanaworksai-hue/effekseer-vfx-skill. The latter reports author-side support evidence for Claude Code, Codex, Windows 11 and Godot 4.7.2, while its documented render path requires Forward+. This is documentary evidence only, not local validation. Licenses, versions, downstream components, outputs and Godot Compatibility behavior remain subject to review and isolated POC.",
+      "auditPath": "governance/tools/TOOL-CATALOG.md"
+    },
+    {
+      "id": "SRC-124",
+      "kind": "contextual-casting-assistant-and-intelligent-macros-owner-approved-synthesis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner-approved Option D conceptual directions for a deterministic contextual casting assistant and intelligent macros. The assistant recommends learned and applicable abilities but never casts; macros begin through manual activation, allow immediate cancellation, and require Core validation for each action. No external in-game AI, autonomous automation, continuous repetition or PvP automation is authorized. Illustrative UI, ability names, costs and thresholds are not balance parameters.",
+      "auditPath": "decisions/ART-TECH-RECENT-DIRECTIONS.md"
     }
   ],
   "provenance": {

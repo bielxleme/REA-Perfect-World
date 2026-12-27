@@ -26,3 +26,7 @@ Há aceite funcional geral, incluindo a confirmação posterior à explicação 
 - Estilo cartográfico, minimapa circular/quadrado, bússola, marcadores e filtros, limites regionais, preferências locais e trilhas mais naturais são `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`, sem promessa de navegabilidade.
 
 Não foram criados novos contratos, saves, integrações externas, commits, tags ou publicação por este encerramento.
+
+## Publicação posterior (`SRC-122`)
+
+O proprietário informou a publicação posterior em `aa693507c0f60554ebba73bfe210e4a2ffc19820`, tag `v0.1.84-lot056`. Esta seção anexa a evidência sem reescrever o estado histórico do encerramento nem reclassificar D56-01–D56-07.

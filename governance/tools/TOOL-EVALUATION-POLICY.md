@@ -9,3 +9,4 @@
 7. Só material original ou licenciado; uso comercial não significa direito de redistribuição pública. Não copiar ativos proprietários.
 
 8. Para água, LOD, lip-sync, ossos, acessibilidade e minimapa, a POC deve validar renderer Compatibility, entradas acessíveis, custos de RAM/VRAM e ausência de efeitos no Game Core. Navegação por clique/mapas nunca contorna a validação autoritativa.
+9. Evidência de Forward+ não valida Compatibility. Ferramentas de VFX, editores visuais, skills de agente, modelos de IA e revisores independentes precisam de POC isolada, inventário de downloads/cache/dependências e checagem de licença de código, assets e outputs antes de integração. Suítes artísticas pesadas permanecem separadas da CI funcional, salvo autorização e desenho explícitos.
