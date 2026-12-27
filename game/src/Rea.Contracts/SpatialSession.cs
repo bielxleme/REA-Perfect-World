@@ -101,6 +101,22 @@ public sealed class SpatialSession
         return true;
     }
 
+    /// <summary>
+    /// LOTE055-A: quem carrega para jogar chama isto. A viagem restaurada para e espera <see cref="ResumeTravel"/>; o estado
+    /// suspenso abre um segmento, para a reprodução continuar exata. Sem viagem, nada muda. Ler um save, sozinho, só restaura.
+    /// </summary>
+    public IReadOnlyList<RpgEvent> HoldTravel()
+    {
+        var (held, events) = Travel.Hold(Rules, State);
+        if (!ReferenceEquals(held, State))
+        {
+            Roll();
+            Origin = State = held;
+        }
+
+        return events;
+    }
+
     public void Roll()
     {
         if (_commands.Count > 0 && _commands[^1].Tick == State.Tick)

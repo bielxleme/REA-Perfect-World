@@ -17,7 +17,7 @@ internal sealed class SpatialHost
     /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A);
     /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B); "0.10.0" com a ida até um drop (LOTE-048-B-R1); "0.11.0" com o
     /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A); "0.13.0" com regeneração e pontos seguros (LOTE-050-A);
-    /// "0.14.0" com instrutores (LOTE052); "0.15.0" com mercadores (LOTE053).
+    /// "0.14.0" com instrutores (LOTE052); "0.15.0" com mercadores (LOTE053); "0.16.0" com a viagem até um ponto (LOTE055-A).
     /// </summary>
     public string Version { get; }
 
@@ -54,7 +54,7 @@ internal sealed class SpatialHost
                 case "advance":
                     return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null,
                         _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true }, _session.Rules.Lore is not null,
-                        _session.Rules.Training is not null, _session.Rules.Commerce is not null)), false);
+                        _session.Rules.Training is not null, _session.Rules.Commerce is not null, _session.Rules.Travel is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -243,7 +243,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Lore is not null && loaded.Session.Rules.Lore is null) // LOTE-049-A
             || (_session.Rules.Vitality is not null && loaded.Session.Rules.Vitality is null) // LOTE-050-A
             || (_session.Rules.Training is not null && loaded.Session.Rules.Training is null) // LOTE052
-            || (_session.Rules.Commerce is not null && loaded.Session.Rules.Commerce is null)) // LOTE053
+            || (_session.Rules.Commerce is not null && loaded.Session.Rules.Commerce is null) // LOTE053
+            || (_session.Rules.Travel is not null && loaded.Session.Rules.Travel is null)) // LOTE055-A
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -256,7 +257,8 @@ internal sealed class SpatialHost
         _session = loaded.Session;
         // Revisões estragadas ficam como evidência; a próxima gravação vai por cima da mais nova.
         _revisions[slot] = loaded.Damaged.Append(loaded.Revision).Max();
-        return Snapshot(seq, [], writer => Session.Stored(writer, slot, loaded.Revision, recover ? loaded.Damaged : null));
+        // LOTE055-A: restaurar não é retomar; a viagem carregada espera o resume-travel do jogador.
+        return Snapshot(seq, _session.HoldTravel(), writer => Session.Stored(writer, slot, loaded.Revision, recover ? loaded.Damaged : null));
     }
 
     /// <summary>Converte um save da grade em outro slot e passa a jogar a sessão convertida; o original fica como está.</summary>
@@ -265,7 +267,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Commerce is not null ? store.MigrateToMerchant(from, slot, _scenario)
+            var terrain = _session.Rules.Travel is not null ? store.MigrateToTravel(from, slot, _scenario)
+                : _session.Rules.Commerce is not null ? store.MigrateToMerchant(from, slot, _scenario)
                 : _session.Rules.Training is not null ? store.MigrateToTrainer(from, slot, _scenario)
                 : _session.Rules.Vitality is not null ? store.MigrateToVitality(from, slot, _scenario)
                 : _session.Rules.Lore is not null ? store.MigrateToQuests(from, slot, _scenario)

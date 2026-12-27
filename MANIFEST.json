@@ -844,6 +844,30 @@
       "reviewedOn": "2026-12-26",
       "result": "Owner-authorized local implementation of the shared Godot UI/UX foundation over 90f6263: theme, window manager and input control applied to the shop and inventory. No Core, contract, save or scenario change. UI/UX 07-10, build assistant and external tool evaluation are recorded conceptually only; the terrain click report awaits a future check.",
       "auditPath": "decisions/LOT-054-DECISIONS.md"
+    },
+    {
+      "id": "SRC-111",
+      "kind": "lot-055-a-owner-decisions-and-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-26",
+      "result": "Owner-approved conceptual navigation decisions NAV-01 to NAV-12 and authorization to implement LOTE055-A only (Core, contracts, persistence) over 9754b6e. Contracts 0.16 and save 0.15, explicit migration with backup, held travel on load. No Godot interface, minimap, world map, routes between regions, bot or supervisor change. Reproducible CI is recorded separately in SRC-112; human visual acceptance remains pending.",
+      "auditPath": "decisions/LOT-055-DECISIONS.md"
+    },
+    {
+      "id": "SRC-112",
+      "kind": "tool-catalog-provenance-correction-and-lot-055-a-ci-evidence",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / PARTIALLY_VERIFIED",
+      "reviewedOn": "2026-12-27",
+      "result": "Traceable correction for the duplicate former SRC-108 catalog reference, without renumbering LOTE054. Owner evidence: reproducible economic CI 20261227T025302Z-10f41f7c passed 155/155, cached=0, ran=155, reused=0, leftovers=0, over base 9754b6e86b6e. External tools remain not validated and not authorized to integrate.",
+      "auditPath": "decisions/LOT-055-DECISIONS.md"
+    },
+    {
+      "id": "SRC-113",
+      "kind": "art-sound-animation-approved-conceptual-synthesis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / SYNTHESIS_NOT_LITERAL",
+      "reviewedOn": "2026-12-27",
+      "result": "Thirty-six ART, SND and ANI decisions are approved conceptually only and are not implementation authorization. They preserve GD95, GD97, EVO, NAV, gates and external-tool authorization boundaries.",
+      "auditPath": "decisions/ART-SND-ANI-DECISIONS.md"
     }
   ],
   "provenance": {

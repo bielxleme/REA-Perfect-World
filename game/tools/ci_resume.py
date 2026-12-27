@@ -70,6 +70,7 @@ HEADLESS_SCENARIOS = (
     "vitality-fight",
     "trainer-fight",
     "merchant-fight",
+    "travel-fight",
 )
 INVALID_FIXTURES = (
     "leaves-world",
@@ -109,6 +110,14 @@ INVALID_FIXTURES = (
     "v15-sell-equipped",
     "v15-sell-what-a-quest-needs",
     "v15-repeated-request",
+    "v16-move-onto-a-body",
+    "v16-move-onto-an-npc",
+    "v16-move-outside-the-world",
+    "v16-move-onto-the-wall",
+    "v16-move-by-a-creature",
+    "v16-resume-nothing",
+    "v16-resume-a-walking-travel",
+    "v16-move-too-far",
 )
 IGNORED_TREE_DIRS = frozenset({"bin", "obj", ".venv", "artifacts", "__pycache__", ".godot", ".git"})
 
@@ -713,6 +722,10 @@ def build_step_plan(
     merchant = artifacts_dir / "merchant"
     add("merchant-end-to-end", lambda: [python, "-I", "-B", "tools/test_merchant.py", dotnet, merchant], declared_outputs=(merchant / "merchant-result.json", merchant / "merchant-saves.db", merchant / "merchant-migration.db"))
     validation_results += [merchant / "merchant-result.json", merchant / "merchant-saves.db", merchant / "merchant-migration.db"]
+
+    travel = artifacts_dir / "travel"  # LOTE055-A: sem etapa no Godot (LOTE055-B)
+    add("travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_travel.py", dotnet, travel], declared_outputs=(travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"))
+    validation_results += [travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"]
 
     godot_skip = None if engine else "REA_GODOT is not set"
 

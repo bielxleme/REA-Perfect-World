@@ -47,11 +47,11 @@ public sealed record Cooldown(string Ability, long Until);
 /// recargas em curso, por id.
 /// </remarks>
 public sealed record Fighter(long Life, Stage Stage, string? Attack, string? Target, long TargetLife, long Until, Order? Order,
-    string? Ability = null, IReadOnlyList<Cooldown>? Cooldowns = null, Fetch? Fetch = null)
+    string? Ability = null, IReadOnlyList<Cooldown>? Cooldowns = null, Fetch? Fetch = null, Journey? Travel = null)
 {
     public static readonly Fighter Fresh = new(0, Stage.None, null, null, 0, 0, null);
 
-    public Fighter Idle() => Fresh with { Life = Life, Order = Order, Cooldowns = Cooldowns, Fetch = Fetch };
+    public Fighter Idle() => Fresh with { Life = Life, Order = Order, Cooldowns = Cooldowns, Fetch = Fetch, Travel = Travel };
 }
 
 /// <summary>Catálogo de ataques e os de cada entidade, na ordem do estado. O primeiro é o que uma criatura usa.</summary>
@@ -189,7 +189,7 @@ public static class Combat
         {
             var keeps = state.Combatants[i].Vitals is not null;
             if (!state.Combatants[i].Alive && (fighters[i].Stage != Stage.None || fighters[i].Order is not null || fighters[i].Fetch is not null
-                || (!keeps && fighters[i].Cooldowns is { Count: > 0 })))
+                || fighters[i].Travel is not null || (!keeps && fighters[i].Cooldowns is { Count: > 0 })))
             {
                 fighters = With(fighters, i, Fighter.Fresh with { Life = fighters[i].Life, Cooldowns = keeps ? fighters[i].Cooldowns : null });
             }
@@ -256,6 +256,12 @@ public static class Combat
         {
             events.Add(new Released(state.Tick + 1, id, fetch.Id, "cancelled"));
             state = Looting.Halt(state, at);
+            fighters = state.Fighters!;
+        }
+
+        if (reason != "retargeted")
+        {
+            state = Spatial.Travel.Cancel(state, at, events); // LOTE055-A: o controle manual vence a viagem
             fighters = state.Fighters!;
         }
 

@@ -43,7 +43,8 @@ SCHEMAS = {"0.1.0": ("scenario-0.1.schema.json", "result-0.1.schema.json"),
            "0.12.0": ("scenario-0.12.schema.json", "result-0.12.schema.json"),
            "0.13.0": ("scenario-0.13.schema.json", "result-0.13.schema.json"),
            "0.14.0": ("scenario-0.14.schema.json", "result-0.14.schema.json"),
-           "0.15.0": ("scenario-0.15.schema.json", "result-0.15.schema.json")}
+           "0.15.0": ("scenario-0.15.schema.json", "result-0.15.schema.json"),
+           "0.16.0": ("scenario-0.16.schema.json", "result-0.16.schema.json")}
 
 
 def no_remote(uri):
@@ -129,7 +130,8 @@ def save_validator():
             "0.11.0": validator("save-0.11.schema.json", ("scenario-0.12.schema.json", "result-0.12.schema.json")),
             "0.12.0": validator("save-0.12.schema.json", ("scenario-0.13.schema.json", "result-0.13.schema.json")),
             "0.13.0": validator("save-0.13.schema.json", ("scenario-0.14.schema.json", "result-0.14.schema.json")),
-            "0.14.0": validator("save-0.14.schema.json", ("scenario-0.15.schema.json", "result-0.15.schema.json"))}
+            "0.14.0": validator("save-0.14.schema.json", ("scenario-0.15.schema.json", "result-0.15.schema.json")),
+            "0.15.0": validator("save-0.15.schema.json", ("scenario-0.16.schema.json", "result-0.16.schema.json"))}
 
 
 # --- Persistência (B3): lê o arquivo SQLite sem o código C#. ---
@@ -163,7 +165,7 @@ def check_save_file(path, schema):
         if version not in schema or not schema[version].is_valid(document):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
-        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0"):
+        if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0"):
             found, counted = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
             checks += counted
@@ -418,6 +420,9 @@ def autonomy_of(scenario, bodies, random, state=None):
         if "merchant" in scenario:  # LOTE053: 0.15.0
             import validate_merchant
             replay = validate_merchant.Trading
+        if "travel" in scenario:  # LOTE055-A: 0.16.0
+            import validate_travel
+            replay = validate_travel.Travelling
         return replay(scenario, bodies, alive, Random(random), state)
     if "attacks" in scenario:
         import validate_combat
@@ -634,7 +639,7 @@ def main(arguments):
         found, counted = check_result(path, load(path), results)
         failures += found
         checks += counted
-        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0"):
+        if path in goldens and not found and load(path).get("version") in ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"):
             checks += 1
             scenario = load(path.with_name(path.name.replace(".result.json", ".json")))
             failures += [f"{path.name}: {problem}" for problem in check_field(scenario, load(path))]

@@ -551,6 +551,37 @@ public static class SpatialMigration
         return Settled(old, start, source, rewards);
     }
 
+    /// <summary>
+    /// LOTE055-A: leva uma sessão com mercadores (cenário 0.15.0, save 0.14.0) para o mesmo cenário com a viagem
+    /// (<paramref name="target"/>, 0.16.0). Tudo o que havia segue igual e ninguém começa viajando. Só a versão e o bloco
+    /// <c>travel</c> podem mudar; um save mais antigo migra antes para os mercadores.
+    /// </summary>
+    public static SpatialSession ToTravel(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Travel is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_TRAVEL", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Travel is null || start.Rules.Rewards is not { } rewards || old.Rules.Commerce is null
+            || !JsonNode.DeepEquals(Plain(start.Definition), Plain(old.Definition)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        return Settled(old, start, source, rewards);
+
+        static JsonObject Plain(ReadOnlyMemory<byte> definition)
+        {
+            var plain = JsonNode.Parse(definition.Span)!.AsObject();
+            plain.Remove("version");
+            plain.Remove("travel");
+            return plain;
+        }
+    }
+
     /// <summary>A mesma partida no cenário que ganhou NPCs: ninguém de pé fica dentro do corpo de um deles.</summary>
     private static SpatialSession Settled(SpatialSession old, SpatialSession start, MigrationSource source, Rewards rewards)
     {

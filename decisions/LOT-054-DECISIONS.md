@@ -26,6 +26,10 @@ A execução reproduzível informada pelo proprietário foi `20261226T135215Z-a8
 
 Aceite humano geral registrado: inventário excelente; loja funcional e visualmente melhorada, ainda sujeita a refinamento; demais interfaces evoluem progressivamente. Não há aceite individual atribuído a casos não comprovados. Catálogo de ferramentas revisões 03/04 preserva classificações e autorização separadas; externos seguem `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE`.
 
+## Publicação (`SRC-111`, anexo de 26/12/2026)
+
+Os estados acima com `NOT_COMMITTED` são o registro anterior à publicação e ficam preservados. O `LOTE054` foi publicado no commit `9754b6e86b6ef7b8f56a8d54fbc50e9812ee61f4`, tag anotada `v0.1.81-lot054`, confirmados em `origin` (`main` e a tag). A tag não foi alterada.
+
 ## Interpretações desta implementação (`PROPOSED`)
 
 1. A loja continua dentro da conversa: a janela que se arrasta é a da conversa, com o nome do NPC no título.

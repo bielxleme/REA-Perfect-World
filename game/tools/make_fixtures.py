@@ -106,6 +106,7 @@ def main():
     v13(add)
     v14(add)
     v15(add)
+    v16(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -1123,6 +1124,72 @@ def v15(add):
         add(name, trading(commands=script, ticks=50), code, "semantic")
     add("v15-buy-without-room", trading(lambda d: d["entities"][0]["inventory"].update(capacity=9), [
         market, at(1, "sell", uid="hero:5", quantity=2, request=1), at(2, "buy", offer="wares-ration", quantity=1, request=2)], 50), "INVENTORY_FULL", "semantic")
+
+
+def travelling(edit=lambda d: None, commands=None, ticks=450):
+    """LOTE055-A: o pátio dos mercadores no 0.16.0. Depois das compras o herói contorna o companheiro, contorna o Vigia e sobe a rampa,
+    troca de destino no meio do caminho, desiste com o movimento manual, o cancelamento e o salto, seleciona sem atacar e, com o slime
+    agressivo de volta (tick 303), substitui a viagem por uma habilidade e por um ataque e volta para casa sendo atingido."""
+
+    def change(document):
+        document["version"] = "0.16.0"
+        document["travel"] = {"id": "yard-travel", "version": "0.1.0", "range": 30_000_000, "search": 4000}
+        if commands is None:
+            document["commands"] += [
+                at(228, "collect-nearby"),  # libera o chão para o slime agressivo voltar
+                at(230, "move-to", x=1_500_000, y=3_500_000),
+                at(250, "move-to", x=6_000_000, y=1_500_000),
+                at(262, "move-to", x=1_500_000, y=6_000_000),
+                at(300, "move-to", x=1_500_000, y=1_500_000), at(306, "steer", heading=64), at(309, "stop"),
+                at(312, "move-to", x=2_500_000, y=6_500_000), at(318, "cancel"),
+                at(321, "move-to", x=1_500_000, y=1_500_000), at(327, "jump"),
+                at(345, "move-to", x=2_000_000, y=3_500_000), at(347, "target", target="slime-a"),
+                at(365, "move-to", x=1_500_000, y=6_000_000), at(367, "ability", ability="fortify"),
+                at(380, "move-to", x=1_500_000, y=6_000_000), at(382, "attack", attack="slash"),
+                at(420, "move-to", x=1_500_000, y=6_000_000)]
+        edit(document)
+
+    return trading(change, None if commands is None else commands, ticks)
+
+
+def v16(add):
+    add("travel-fight", travelling())
+    home = at(230, "move-to", x=1_500_000, y=1_500_000)
+
+    def block(**values):
+        return lambda d: d["travel"].update(values)
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    for name, edit in {
+        "v16-no-travel": lambda d: d.pop("travel"),
+        "v16-range-zero": block(range=0),
+        "v16-range-beyond-limit": block(range=30_000_001),
+        "v16-search-too-small": block(search=63),
+        "v16-search-beyond-limit": block(search=4001),
+        "v16-speed-is-not-a-field": block(speed=1),
+        "v16-move-without-y": then({"tick": 700, "type": "move-to", "entity": "hero", "x": 1_500_000}),
+        "v16-move-a-fraction": then(at(700, "move-to", x=1_500_000.5, y=1_500_000)),
+        "v16-move-negative": then(at(700, "move-to", x=-1, y=1_500_000)),
+        "v16-resume-with-destination": then(at(700, "resume-travel", x=1_500_000, y=1_500_000)),
+    }.items():
+        add(name, travelling(edit), "SCHEMA", "schema")
+    add("v15-travel-is-not-a-field", trading(lambda d: d.update(travel={"id": "yard-travel", "version": "0.1.0", "range": 30_000_000, "search": 4000})),
+        "SCHEMA", "schema")
+    add("v15-move-is-not-a-command", trading(lambda d: d["commands"].append(home)), "SCHEMA", "schema")
+
+    for name, code, script in (
+        ("v16-move-onto-a-body", "DESTINATION_BLOCKED", [at(0, "move-to", x=1_500_000, y=2_500_000)]),
+        ("v16-move-onto-an-npc", "DESTINATION_BLOCKED", [at(0, "move-to", x=3_000_000, y=1_000_000)]),
+        ("v16-move-outside-the-world", "DESTINATION_BLOCKED", [at(0, "move-to", x=8_500_000, y=1_500_000)]),
+        ("v16-move-onto-the-wall", "NO_ROUTE", [at(0, "move-to", x=3_250_000, y=6_000_000)]),
+        ("v16-move-by-a-creature", "INVALID_DEFINITION", [at(0, "move-to", "slime-b", x=5_000_000, y=6_000_000)]),
+        ("v16-resume-nothing", "NOTHING_TO_RESUME", [at(0, "resume-travel")]),
+        ("v16-resume-a-walking-travel", "NOTHING_TO_RESUME", [at(0, "move-to", x=1_500_000, y=6_000_000), at(1, "resume-travel")]),
+    ):
+        add(name, travelling(commands=script, ticks=50), code, "semantic")
+    add("v16-move-too-far", travelling(block(range=2_000_000), [at(0, "move-to", x=1_500_000, y=6_000_000)], 50), "OUT_OF_RANGE", "semantic")
 
 
 def demo():

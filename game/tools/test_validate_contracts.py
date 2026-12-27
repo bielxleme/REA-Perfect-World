@@ -398,6 +398,44 @@ class MerchantReplayTests(unittest.TestCase):
         self.assertTrue(any("accepted sell" in p for p in problems), problems)
 
 
+class TravelReplayTests(unittest.TestCase):
+    """LOTE055-A: o replay independente do 0.16.0 acusa destino, chegada, desistência ou caminho que não batem e pedido recusável."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "travel-fight.result.json"
+        scenario, document = v.load(path.with_name("travel-fight.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def first(document, kind, **fields):
+            return next(e for e in document["events"] if e["type"] == kind and all(e[k] == w for k, w in fields.items()))
+
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        def command(scenario, tick):
+            return next(c for c in scenario["commands"] if c["tick"] == tick and c["type"] == "move-to")
+
+        for name, edit in {
+            "another destination": lambda s, d: command(s, 230).update(x=2_000_000),
+            "an arrival that vanished": lambda s, d: d["events"].remove(first(d, "travel-ended")),
+            "an arrival reported as cancelled": lambda s, d: first(d, "travel-ended").update(reason="cancelled"),
+            "a cancellation by steering that vanished": lambda s, d: d["events"].remove(first(d, "travel-ended", tick=307)),
+            "a travel left behind": lambda s, d: hero(d)["fighter"].update(travel={
+                "x": 1_500_000, "y": 6_000_000, "wayX": -1, "wayY": -1, "lastX": -1, "lastY": -1, "stalls": 0, "held": False}),
+            "a different end position": lambda s, d: hero(d).update(y=hero(d)["y"] + 1),
+            "a destination on a body": lambda s, d: command(s, 230).update(x=1_500_000, y=2_500_000),
+            "a destination out of range": lambda s, d: s["travel"].update(range=1_000_000),
+            "a resume of nothing": lambda s, d: command(s, 230).update(type="resume-travel"),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")

@@ -1621,6 +1621,109 @@
       "file": "invalid/v15-buy-without-room.json",
       "code": "INVENTORY_FULL",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/travel-fight.json"
+    },
+    {
+      "file": "invalid/v16-no-travel.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-range-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-range-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-search-too-small.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-search-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-speed-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-move-without-y.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-move-a-fraction.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-move-negative.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-resume-with-destination.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-travel-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v15-move-is-not-a-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v16-move-onto-a-body.json",
+      "code": "DESTINATION_BLOCKED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-move-onto-an-npc.json",
+      "code": "DESTINATION_BLOCKED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-move-outside-the-world.json",
+      "code": "DESTINATION_BLOCKED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-move-onto-the-wall.json",
+      "code": "NO_ROUTE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-move-by-a-creature.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-resume-nothing.json",
+      "code": "NOTHING_TO_RESUME",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-resume-a-walking-travel.json",
+      "code": "NOTHING_TO_RESUME",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-move-too-far.json",
+      "code": "OUT_OF_RANGE",
+      "layer": "semantic"
     }
   ]
 }

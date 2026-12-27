@@ -52,13 +52,16 @@ public static class SaveCodecV2
 
     /// <summary>LOTE053: o 0.13.0 com os mercadores (cenário 0.15.0) e <c>trades</c> no diário. O estoque é ilimitado e não é guardado.</summary>
     public const string VersionMerchant = "0.14.0";
+
+    /// <summary>LOTE055-A: o 0.14.0 com a viagem até um ponto (cenário 0.16.0), suspensa ou em andamento, em cada personagem.</summary>
+    public const string VersionTravel = "0.15.0";
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Commerce is not null ? VersionMerchant : rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Travel is not null ? VersionTravel : rules.Commerce is not null ? VersionMerchant :rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
@@ -68,7 +71,8 @@ public static class SaveCodecV2
         ?? (ScenarioCodecV2.Declares(utf8, VersionQuests, MaxBytes, 16) ? VersionQuests : null)
         ?? (ScenarioCodecV2.Declares(utf8, VersionVitality, MaxBytes, 16) ? VersionVitality : null) // LOTE-050-A
         ?? (ScenarioCodecV2.Declares(utf8, VersionTrainer, MaxBytes, 16) ? VersionTrainer : null) // LOTE052
-        ?? (ScenarioCodecV2.Declares(utf8, VersionMerchant, MaxBytes, 16) ? VersionMerchant : null); // LOTE053
+        ?? (ScenarioCodecV2.Declares(utf8, VersionMerchant, MaxBytes, 16) ? VersionMerchant : null) // LOTE053
+        ?? (ScenarioCodecV2.Declares(utf8, VersionTravel, MaxBytes, 16) ? VersionTravel : null); // LOTE055-A
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -162,9 +166,10 @@ public static class SaveCodecV2
 
         var version = root.GetProperty("version").GetString();
         if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
-            && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests && version != VersionVitality && version != VersionTrainer && version != VersionMerchant)
+            && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests && version != VersionVitality && version != VersionTrainer && version != VersionMerchant
+            && version != VersionTravel)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld}, {VersionQuests}, {VersionVitality}, {VersionTrainer} or {VersionMerchant})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld}, {VersionQuests}, {VersionVitality}, {VersionTrainer}, {VersionMerchant} or {VersionTravel})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -190,7 +195,7 @@ public static class SaveCodecV2
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
             (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
-                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null, start.Rules.Training is not null, start.Rules.Commerce is not null));
+                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null, start.Rules.Training is not null, start.Rules.Commerce is not null, start.Rules.Travel is not null));
         var events = new List<RpgEvent>();
         var state = Field.Run(start.Rules, origin, commands, tick, events);
         return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
@@ -206,7 +211,7 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld || from == VersionQuests || from == VersionVitality || from == VersionTrainer) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld || from == VersionQuests || from == VersionVitality || from == VersionTrainer || from == VersionMerchant) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -266,7 +271,11 @@ public static class SaveCodecV2
 
             Check(combatants[i].Alive || !body.Moving, "a defeated entity does not move");
             bodies.Add(body);
-            fighters?.Add(ReadFighter(armory!, repertoire, rewards is { Fetch: true }, i, entity.GetProperty("fighter"), tick, $"{path}/fighter"));
+            fighters?.Add(ReadFighter(armory!, repertoire, rewards is { Fetch: true }, start.Rules.Travel is not null, i, entity.GetProperty("fighter"), tick, $"{path}/fighter"));
+            if (fighters?[^1].Travel is { } journey) // LOTE055-A
+            {
+                Check(combatants[i].Alive && combatants[i].Kind == Kind.Character && !(journey.Held && body.Moving), "travel");
+            }
         }
 
         for (var i = 0; fighters is not null && i < fighters.Count; i++)
@@ -437,11 +446,22 @@ public static class SaveCodecV2
         return (drops, dropped);
     }
 
-    private static Fighter ReadFighter(Armory armory, Repertoire? repertoire, bool roaming, int index, JsonElement item, long tick, string path)
+    private static Fighter ReadFighter(Armory armory, Repertoire? repertoire, bool roaming, bool walking, int index, JsonElement item, long tick, string path)
     {
         string[] gifts = repertoire is null ? [] : ["ability"];
         Require(item, path, ["life", "stage", "attack", "target", "targetLife", "until", "order", .. gifts, .. repertoire is null ? [] : new[] { "cooldowns" },
-            .. roaming ? new[] { "fetch" } : []]);
+            .. roaming ? new[] { "fetch" } : [], .. walking ? new[] { "travel" } : []]);
+        Journey? journey = null;
+        if (walking && item.GetProperty("travel") is { ValueKind: not JsonValueKind.Null } road)
+        {
+            Require(road, $"{path}/travel", "x", "y", "wayX", "wayY", "lastX", "lastY", "stalls", "held");
+            var far = (long)Simulation.MaxWorldSide * Motion.Unit;
+            long Value(string name, long minimum, long maximum) => Integer(road.GetProperty(name), $"{path}/travel/{name}", minimum, maximum);
+            var held = road.GetProperty("held");
+            Check(held.ValueKind is JsonValueKind.True or JsonValueKind.False, "travel/held");
+            journey = new Journey(Value("x", 0, far), Value("y", 0, far), Value("wayX", -1, far), Value("wayY", -1, far), Value("lastX", -1, far), Value("lastY", -1, far),
+                (int)Value("stalls", 0, int.MaxValue), held.GetBoolean());
+        }
         Fetch? sought = null;
         if (roaming && item.GetProperty("fetch") is { ValueKind: not JsonValueKind.Null } trip)
         {
@@ -453,6 +473,7 @@ public static class SaveCodecV2
                 Value("wayX", -1, far), Value("wayY", -1, far), Value("lastX", 0, far), Value("lastY", 0, far), (int)Value("stalls", 0, int.MaxValue));
         }
         var stage = Enum.Parse<Stage>(OneOf(item.GetProperty("stage"), $"{path}/stage", "none", "windup", "recovery"), ignoreCase: true);
+        Check(journey is null || (sought is null && stage != Stage.Windup), "travel replaces fetch and windup");
         var life = Integer(item.GetProperty("life"), $"{path}/life", 0, long.MaxValue);
         var order = item.GetProperty("order");
         Order? read = null;
@@ -475,15 +496,17 @@ public static class SaveCodecV2
             Check(used is null && item.GetProperty("attack").ValueKind == JsonValueKind.Null && item.GetProperty("target").ValueKind == JsonValueKind.Null, "no attack in progress");
             Integer(item.GetProperty("targetLife"), $"{path}/targetLife", 0, 0);
             Integer(item.GetProperty("until"), $"{path}/until", 0, 0);
-            return Fighter.Fresh with { Life = life, Order = read, Cooldowns = cooldowns, Fetch = sought };
+            Check(journey is null || read is null, "travel replaces the order");
+            return Fighter.Fresh with { Life = life, Order = read, Cooldowns = cooldowns, Fetch = sought, Travel = journey };
         }
 
         var swung = Named(item, "attack");
         Check(swung is null != used is null, "one attack or one ability in progress");
+        Check(journey is null || read is null, "travel replaces the order");
         var (windup, recovery) = swung is null ? (Gift(used!).Cast, Gift(used!).Recovery) : (armory.Profiles[Known(swung)].Windup, armory.Profiles[swung].Recovery);
         return new Fighter(life, stage, swung, Id(item.GetProperty("target"), $"{path}/target"),
             Integer(item.GetProperty("targetLife"), $"{path}/targetLife", 0, long.MaxValue),
-            Integer(item.GetProperty("until"), $"{path}/until", tick, checked(tick + (stage == Stage.Windup ? windup : recovery))), read, used, cooldowns, sought);
+            Integer(item.GetProperty("until"), $"{path}/until", tick, checked(tick + (stage == Stage.Windup ? windup : recovery))), read, used, cooldowns, sought, journey);
 
         string? Named(JsonElement owner, string name) => owner.GetProperty(name).ValueKind == JsonValueKind.Null ? null : Id(owner.GetProperty(name), $"{path}/{name}");
 

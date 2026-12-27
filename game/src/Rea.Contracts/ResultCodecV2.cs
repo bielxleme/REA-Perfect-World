@@ -143,6 +143,9 @@ public static class ResultCodecV2
         RpgError.ItemBound => "ITEM_BOUND",
         RpgError.QuestItem => "QUEST_ITEM",
         RpgError.ItemNotAccepted => "ITEM_NOT_ACCEPTED",
+        RpgError.DestinationBlocked => "DESTINATION_BLOCKED", // só no contrato 0.16.0, como os dois seguintes
+        RpgError.NoRoute => "NO_ROUTE",
+        RpgError.NothingToResume => "NOTHING_TO_RESUME",
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -358,6 +361,31 @@ public static class ResultCodecV2
         writer.WriteString("haven", e.Haven);
         writer.WriteNumber("health", e.Health);
         return true;
+    }
+
+    /// <summary>LOTE055-A (0.16.0): os campos próprios de um evento de viagem, sem o cabeçalho; falso se não for um deles. Usado também pelo cliente.</summary>
+    public static bool TravelFields(Utf8JsonWriter writer, RpgEvent item)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        switch (item)
+        {
+            case TravelStarted e:
+                writer.WriteNumber("x", e.X);
+                writer.WriteNumber("y", e.Y);
+                return true;
+            case TravelEnded e:
+                writer.WriteNumber("x", e.X);
+                writer.WriteNumber("y", e.Y);
+                writer.WriteString("reason", e.Reason);
+                return true;
+            case TravelHeld e: // só no protocolo do cliente: nenhum segmento o reproduz
+                writer.WriteNumber("x", e.X);
+                writer.WriteNumber("y", e.Y);
+                writer.WriteString("problem", e.Problem is { } problem ? Code(problem) : null);
+                return true;
+            default:
+                return false;
+        }
     }
 
     /// <summary>LOTE-049-A (0.12.0): o tipo de um evento de conversa ou missão no rea.result.</summary>
@@ -591,6 +619,10 @@ public static class ResultCodecV2
                 or ItemBought or ItemSold:
                 Head(writer, LoreType(item), item); // LOTE-049-A
                 LoreFields(writer, item);
+                break;
+            case TravelStarted or TravelEnded: // LOTE055-A
+                Head(writer, item is TravelStarted ? "travel-started" : "travel-ended", item);
+                TravelFields(writer, item);
                 break;
             default:
                 throw new ArgumentException($"unsupported event {item.GetType().Name}", nameof(item));

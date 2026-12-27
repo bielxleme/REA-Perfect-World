@@ -217,8 +217,8 @@ class CiResumeTests(unittest.TestCase):
         tools = {"python": "python.exe", "dotnet": "dotnet.exe", "godot": "godot.exe", "pydeps": None}
         specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
         # 124 do LOTE051, 9 do LOTE052 (2 headless, 5 recusas, trainer-end-to-end, godot-trainer), 10 do LOTE053 (2, 6, merchant-end-to-end, godot-merchant)
-        # e 1 do LOTE054 (godot-ui-foundation)
-        self.assertEqual(len(specs), 144)
+        # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end)
+        self.assertEqual(len(specs), 155)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -246,6 +246,7 @@ class CiResumeTests(unittest.TestCase):
         self.assertIn(world_db, godot_world.declared_outputs)
         # Quests, vitality, journey, trainer, merchant e ui-foundation não produzem bancos GUI pré-populados: seus jobs
         # Godot continuam donos das próprias saídas, sem seed de entrada.
+        self.assertEqual({p.name for p in by_id["travel-end-to-end"].declared_outputs}, {"travel-result.json", "travel-saves.db", "travel-migration.db"})
         merchant = self.tmp / "art" / "merchant"
         self.assertEqual({p.name for p in by_id["merchant-end-to-end"].declared_outputs}, {"merchant-result.json", "merchant-saves.db", "merchant-migration.db"})
         self.assertEqual(set(by_id["godot-merchant"].declared_outputs), {merchant / "godot-merchant.json", merchant / "merchant-gui.db"})

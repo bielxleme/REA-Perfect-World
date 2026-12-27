@@ -7,6 +7,14 @@
 **Atualizado em:** 26/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
+## LOTE055-A — navegação inteligente no Core, contratos e persistência (26/12/2026, sobre `9754b6e`)
+
+`LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-111`/`SRC-112`). CI reproduzível `155/155`; sem interface no Godot (`LOTE055-B`, não iniciado). Limites e ressalvas permanecem `EXPERIMENTAL`/`PENDING`. [Registro](decisions/LOT-055-DECISIONS.md).
+
+**ART/SND/ANI (`SRC-113`):** 36 decisões `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; não altera gates, GD95/GD97 ou ferramentas externas. [Registro](decisions/ART-SND-ANI-DECISIONS.md).
+
+**Publicação do LOTE054 (correção por anexo, `SRC-111`):** publicado em `9754b6e86b6ef7b8f56a8d54fbc50e9812ee61f4`, tag `v0.1.81-lot054`, confirmados em `origin`. Os dois registros do LOTE054 abaixo, com `NOT_COMMITTED`, são históricos.
+
 ## LOTE054 — fundação compartilhada de UI/UX (26/12/2026, sobre `90f6263`)
 
 `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-108`). Tema, janelas e controle de entrada compartilhados no cliente Godot, aplicados à loja, ao inventário e à confirmação de reinício. Core, contratos, saves e cenários inalterados; plano da CI com `144` etapas, execução integral reservada ao proprietário. As interpretações permanecem `PROPOSED`. [Registro](decisions/LOT-054-DECISIONS.md).

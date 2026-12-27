@@ -205,6 +205,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-merchant",
             (payload, source) => SpatialMigration.ToMerchant(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
 
+    /// <summary>
+    /// LOTE055-A: converte um save com mercadores (0.14.0) em outro slot, com a viagem até um ponto (cenário 0.16.0); tudo segue
+    /// igual, a origem fica e há backup.
+    /// </summary>
+    public Migrated MigrateToTravel(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-travel",
+            (payload, source) => SpatialMigration.ToTravel(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
+
     /// <param name="sourceVersion">Nulo quando há mais de uma origem: vale a versão que o próprio save declara.</param>
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string? sourceVersion)

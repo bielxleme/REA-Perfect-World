@@ -220,7 +220,13 @@ public static class Field
         }
 
         var commerce = scenario.Merchant is null ? null : Merchants.Load(scenario, lore!, rules.Wares!); // LOTE053
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality, training, commerce),
+        if (scenario.Travel is not null && commerce is null)
+        {
+            throw new ArgumentException("travel needs the 0.15.0 merchants", nameof(scenario));
+        }
+
+        var travel = scenario.Travel is null ? null : Spatial.Travel.Load(scenario.Travel); // LOTE055-A
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality, training, commerce, travel),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)],
                 rewards is null ? null : []));
     }
@@ -401,9 +407,15 @@ public static class Field
                     ? Manual("jumped", b => b with { Vz = physics.JumpSpeed, Grounded = false })
                     : throw Fail(RpgError.NotGrounded, path);
             case Engage engage when rules.Armory is not null: // uma ordem nova substitui a ida até um drop (LOTE-048-B-R1)
-                return (Looting.Halt(Combat.Engage(rules, state, at, engage.AttackId, path), at), []);
+                return Replaced(Looting.Halt(Combat.Engage(rules, state, at, engage.AttackId, path), at));
             case Invoke invoke when rules.Repertoire is not null:
-                return (Looting.Halt(Abilities.Invoke(rules, state, at, invoke.AbilityId, path), at), []);
+                return Replaced(Looting.Halt(Abilities.Invoke(rules, state, at, invoke.AbilityId, path), at));
+            case MoveTo move when rules.Travel is not null: // LOTE055-A
+                return Spatial.Travel.Start(rules, state, at, move, path);
+            case ResumeTravel when rules.Travel is not null:
+                return Spatial.Travel.Resume(rules, state, at, path);
+            case MoveTo or ResumeTravel:
+                throw new ArgumentException("travel needs the 0.16.0 rules", nameof(command));
             case Invoke:
                 throw new ArgumentException("abilities need the 0.7.0 repertoire", nameof(command));
             case Cancel when rules.Armory is not null:
@@ -468,6 +480,13 @@ public static class Field
             var (calm, dropped) = Combat.Interrupt(state, at, reason);
             return (calm with { Bodies = With(calm.Bodies, at, move(calm.Bodies[at])) }, dropped);
         }
+
+        // Ataque e habilidade aceitos substituem a viagem (LOTE055-A).
+        (SpatialState, IReadOnlyList<RpgEvent>) Replaced(SpatialState accepted)
+        {
+            var ended = new List<RpgEvent>();
+            return (Spatial.Travel.Cancel(accepted, at, ended), ended);
+        }
     }
 
     /// <summary>
@@ -490,6 +509,7 @@ public static class Field
         var (decided, produced) = Behaviours.Think(rules, state);
         events.AddRange(produced);
         var ordered = rules.Armory is null ? decided : Looting.Pursue(rules, Combat.Pursue(rules, decided, events), events); // LOTE-048-B-R1: ida até um drop
+        ordered = Spatial.Travel.Pursue(rules, ordered, events); // LOTE055-A: viagem até um ponto
         var closed = Tick(rules, ordered);
         closed = rules.Rewards is null ? closed : Looting.Close(rules, closed, events); // LOTE-048-B: expiração e coleta automática
         closed = rules.Lore is null ? closed : Quests.Close(rules, closed, events); // LOTE-049-A: conversa de quem se afastou

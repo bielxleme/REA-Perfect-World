@@ -1,6 +1,18 @@
 # Changelog
 
-## Catálogo de ferramentas (`SRC-108`, 26/12/2026)
+## LOTE055-A — navegação inteligente: Core, contratos e persistência (`SRC-111`/`SRC-112`, sobre `9754b6e`, 26–27/12/2026)
+
+- `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`; CI `20261227T025302Z-10f41f7c` `155/155`, `leftovers=0`; NAV-01–NAV-12 preservadas;
+- comandos `move-to` e `resume-travel`, viagem autoritativa até 30 m e 4.000 células (`EXPERIMENTAL`), recusas que preservam a ordem anterior, recálculo limitado e viagem suspensa ao carregar;
+- contratos `rea.scenario`, `rea.result` e `rea.client` `0.16.0` e `rea.save` `0.15.0`; anteriores preservados; migração explícita com backup;
+- validador independente, testes e fixtures; plano da CI de `144` para `155` etapas; sem interface no Godot (`LOTE055-B`);
+- `LOTE055-B` (clique, minimapa/mapa e predição), efeitos incapacitantes, limites de rota e supervisor seguem `PENDING`; otimização futura da CI é `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. [Registro](decisions/LOT-055-DECISIONS.md) · [uso técnico](game/README.md).
+
+## ART/SND/ANI (`SRC-113`, 27/12/2026)
+
+- 36 decisões `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; produção procedural/nativa prioritária, sem integrar ferramentas externas ou reclassificar gates. [Registro](decisions/ART-SND-ANI-DECISIONS.md).
+
+## Catálogo de ferramentas (`SRC-112`, correção rastreável da referência duplicada, 26/12/2026)
 
 - catálogo legível/estruturado e política de avaliação; licenças, versões, requisitos e outputs não fornecidos permanecem `UNVERIFIED`; nenhuma ferramenta externa foi instalada ou integrada.
 

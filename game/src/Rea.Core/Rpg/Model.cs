@@ -360,6 +360,15 @@ public enum RpgError
 
     /// <summary>Só no contrato 0.15.0: o mercador com quem se conversa não compra esse item.</summary>
     ItemNotAccepted,
+
+    /// <summary>Só no contrato 0.16.0: o destino está fora do mundo ou ocupado por terreno, entidade viva ou NPC.</summary>
+    DestinationBlocked,
+
+    /// <summary>Só no contrato 0.16.0: não há caminho até o destino dentro do limite de busca.</summary>
+    NoRoute,
+
+    /// <summary>Só no contrato 0.16.0: não há viagem suspensa esperando confirmação.</summary>
+    NothingToResume,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

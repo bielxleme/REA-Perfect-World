@@ -33,7 +33,7 @@ public sealed record Physics(long Gravity, long JumpSpeed, long MaxFall, long St
 /// <remarks><see cref="Armory"/> (LOTE-047-A) só existe no 0.6.0: com ele, o ataque tem fases (<c>Combat.cs</c>).</remarks>
 public sealed record SpatialRules(Rules Combat, SimulationSettings Settings, Terrain? Terrain = null, Physics? Physics = null, Autonomy? Autonomy = null,
     Armory? Armory = null, Repertoire? Repertoire = null, Rewards? Rewards = null, Lore? Lore = null, Vitality? Vitality = null,
-    Training? Training = null, Commerce? Commerce = null);
+    Training? Training = null, Commerce? Commerce = null, TravelRules? Travel = null);
 
 /// <summary>
 /// Posição e intenção de uma entidade. <see cref="RestX"/> e <see cref="RestY"/> guardam a fração de unidade ainda
@@ -105,4 +105,5 @@ public sealed record SpatialScenario(
     LoreSpec? Lore = null,
     VitalitySpec? Vitality = null,
     TrainerSpec? Trainer = null,
-    MerchantSpec? Merchant = null);
+    MerchantSpec? Merchant = null,
+    TravelSpec? Travel = null);
