@@ -23,6 +23,12 @@
     "ranged": "Q",
     "cancel": "X",
     "inventory": "I",
-    "resume": "Y"
+    "resume": "Y",
+    "map": "N"
+  },
+  "minimap": {
+    "show": true,
+    "zoom": 1,
+    "orientation": "north"
   }
 }

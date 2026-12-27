@@ -1,5 +1,13 @@
 # Changelog
 
+## LOTE056 — fundação cartográfica e minimapa funcional (`SRC-120`/`SRC-121`, sobre `d6770a4`, 27/12/2026)
+
+- `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI economic reproduzível `20261227T175355Z-c8987d4e` `PASSED 157/157`, `leftovers=0`, e aceite humano geral sem resultados individuais inferidos;
+- minimapa no cliente Godot: imagem gerada do terreno publicado pelo Core, trilhas decorativas, marcadores por forma, texto e cor, zoom, orientação norte ou câmera, legenda, destino e recusa; o clique usa o `move-to`; tecla `N`;
+- Core, host, contratos, saves, cenários, fixtures e supervisor sem mudança; sem dependências externas;
+- suíte Godot `minimap`; CI de `156` para `157` etapas; ressalvas preservadas para o pico em janela, a meta de redesenho não garantida, o desvio da câmera por obstáculos e refinamento estético futuro;
+- correção por anexo: o `LOTE055-B` foi publicado em `d6770a4` (`v0.1.83-lot055b`). [Encerramento](history/LOT-056-CONSOLIDATION.md) · [decisões](decisions/LOT-056-DECISIONS.md).
+
 ## LOTE055-B/R1–R3 (`SRC-119`, 27/12/2026)
 
 - `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI reproduzível `156/156`, `leftovers=0`;

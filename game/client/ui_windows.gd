@@ -12,6 +12,7 @@ const UiWindow := preload("res://ui_window.gd")
 const MARGIN := 8.0                # px mínimos até a borda da tela
 
 var windows := {}                  # id -> janela
+var pinned := {}                   # id -> true: o Esc não a fecha nem a conta como a da frente (o minimapa, LOTE056)
 var moved := {}                    # id -> posição escolhida pelo jogador, nesta sessão
 var touched := 0                   # conta aberturas e cliques; ver touch()
 var stamps := {}                   # id -> quando esteve na frente pela última vez
@@ -40,8 +41,10 @@ func _sheet(parent: Node) -> Control:
 	parent.add_child(sheet)
 	return sheet
 
-func add(id: String, window: UiWindow, modal := false) -> void:
+func add(id: String, window: UiWindow, modal := false, escapable := true) -> void:
 	windows[id] = window
+	if not escapable:
+		pinned[id] = true
 	(_modals if modal else _desk).add_child(window)
 	window.dragged.connect(func(to: Vector2) -> void:
 		moved[id] = _inside(to, window.size)
@@ -56,6 +59,7 @@ func remove(window: UiWindow) -> void:
 		return
 	windows.erase(id)
 	stamps.erase(id)
+	pinned.erase(id)
 	window.queue_free()
 	_shade.visible = modal_open()
 
@@ -90,11 +94,11 @@ func _shown(id: String) -> void:
 func modal_open() -> bool:
 	return _modals.get_children().any(func(w: Control) -> bool: return w.visible)
 
-# A janela comum visível que está na frente, ou "".
+# A janela comum visível que está na frente e que o Esc fecha, ou "".
 func front() -> String:
 	var best := ""
 	for id: String in windows:
-		if windows[id].visible and windows[id].get_parent() == _desk and (best == "" or stamps.get(id, 0) > stamps[best]):
+		if windows[id].visible and windows[id].get_parent() == _desk and not pinned.has(id) and (best == "" or stamps.get(id, 0) > stamps[best]):
 			best = id
 	return best
 

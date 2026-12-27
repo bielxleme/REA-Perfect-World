@@ -11,8 +11,9 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://travel_autoplay.gd")   # LOTE055-B; estende o ui_autoplay.gd (LOTE054)
+const RegionAutoplay := preload("res://minimap_autoplay.gd")   # LOTE056; estende o travel_autoplay.gd (LOTE055-B)
 const TravelLayer := preload("res://travel_layer.gd")   # LOTE055-B: clique no chão, marcadores e confirmação da retomada
+const Minimap := preload("res://minimap.gd")   # LOTE056: o minimapa dos cenários com viagem
 const UiWindows := preload("res://ui_windows.gd")   # LOTE054: tema, janelas e prioridade de entrada da interface
 const LootFx := preload("res://loot_fx.gd")
 const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
@@ -155,6 +156,8 @@ var trading := false               # LOTE053 (EXPERIMENTAL): no 0.15.0 há tamb�
 var travelling := false            # LOTE055-B (EXPERIMENTAL): no 0.16.0 o personagem vai sozinho até o ponto clicado (fighter.travel)
 var travel: TravelLayer
 var resume_key: Key = KEY_Y
+var minimap: Minimap
+var map_key: Key = KEY_N
 var havens := {}                   # id -> nome do ponto seguro, do primeiro estado completo
 var vitality_stats := {"defeats": 0, "returns": 0, "snapped": 0}
 # LOTE-050-B (EXPERIMENTAL): autosave em pontos seguros (slot dedicado, preservando saves manuais), continuar (F6) e confirmação do R.
@@ -197,6 +200,8 @@ func reconnect(fault := "") -> bool:
 	autosave_slot = "travel-autosave" if travelling else "merchant-autosave" if trading else "trainer-autosave" if taught else "autosave"
 	if travel != null:
 		travel.reset()
+	if minimap != null:
+		minimap.reset()
 	havens = {}
 	questing = vital or bridge.version == "0.12.0"
 	_npc_positions.clear()
@@ -307,6 +312,10 @@ func _ready() -> void:
 	travel = TravelLayer.new()
 	add_child(travel)
 	travel.setup(self)
+	map_key = OS.find_keycode_from_string(str(_cfg("keys", "map", "N")))
+	minimap = Minimap.new()
+	add_child(minimap)
+	minimap.setup(self)
 
 # --- Viagem até um ponto (LOTE055-B): a camada pede; o Core decide ---
 
@@ -733,6 +742,9 @@ func _travel_input(event: InputEvent) -> bool:
 		elif event.keycode == resume_key:
 			travel.resume()
 			return true
+		elif event.keycode == map_key:
+			minimap.toggle()
+			return true
 	# Com a câmera no botão esquerdo, o direito é o de escolher e andar (ainda não há clique curto x arraste: NAV-12).
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and _cfg("camera", "rotate_button", "right") == "left":
 		var id := _drop_at(event.position)
@@ -780,6 +792,8 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		quest_layer.update_guidance(entity(hero_id), ground.size(), revival_left(entity(hero_id)))
 	if vital and reply["ok"] and reply.has("state"):
 		_check_autosave(tag, reply)
+	if travelling and minimap != null and reply["ok"] and reply.has("state") and reply["state"].has("terrain") and not views.is_empty():
+		minimap.load_map()   # depois dos NPCs e dos pontos seguros deste estado
 	if tag == "autosave":
 		_autosave_pending = false
 		if reply["ok"]:

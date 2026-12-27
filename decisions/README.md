@@ -45,6 +45,8 @@ O [LOTE054](LOT-054-DECISIONS.md) (`SRC-108`) registra a fundação compartilhad
 
 O [LOTE055](LOT-055-DECISIONS.md) (`SRC-111`) registra as decisões de navegação NAV-01–NAV-12, `APPROVED` no escopo conceitual, e a entrega do `LOTE055-A` (`IMPLEMENTED_LOCAL / FULL_CI_PENDING / NOT_COMMITTED`); as interpretações da implementação permanecem `PROPOSED`. O `LOTE054` foi publicado em `9754b6e` (`v0.1.81-lot054`).
 
+O [LOTE056](LOT-056-DECISIONS.md) (`SRC-120`/`SRC-121`) registra a fundação cartográfica e o minimapa no cliente Godot; está `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`, com CI `157/157` e aceite geral. As decisões D56-01–D56-07 e refinamentos futuros continuam `PROPOSED`; as limitações medidas estão no [encerramento](../history/LOT-056-CONSOLIDATION.md). O `LOTE055-B` foi publicado em `d6770a4` (`v0.1.83-lot055b`), e o `NOT_COMMITTED` do parágrafo sobre o LOTE055 é histórico.
+
 A [consolidação autorizada do LOTE053](LOT-053-CONSOLIDATED-DECISIONS.md) (`SRC-107`) agrega economia, demonstração e UI/UX conceituais. Não inicia implementação, não reordena GD97/gates e preserva candidaturas `PROPOSED`.
 
 As 21 decisões [EVO-01–EVO-21](EVOLUTION-TO-OFFICIAL-DECISIONS.md) são planejamento conceitual `APPROVED / NOT_IMPLEMENTED` até a versão oficial. A [rastreabilidade](../history/EVOLUTION-TO-OFFICIAL-TRACEABILITY.md) preserva limitações da síntese, conflitos/ambiguidades e a ausência de autorização de implementação ou de alteração de gates.

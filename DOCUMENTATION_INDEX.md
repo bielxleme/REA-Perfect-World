@@ -262,6 +262,8 @@
 - [Encerramento documental LOTE053 (CI `143/143`, aceite humano geral e ressalvas)](history/LOT-053-CONSOLIDATION.md)
 - [LOTE054: fundação compartilhada de UI/UX, interpretações e registros conceituais](decisions/LOT-054-DECISIONS.md)
 - [LOTE055: decisões NAV-01–NAV-12, entrega do LOTE055-A (viagem até um ponto) e do LOTE055-B (cliente Godot), e correções LOTE055-B-R1, R2 e R3](decisions/LOT-055-DECISIONS.md)
+- [LOTE056: fundação cartográfica e minimapa funcional, medições, limitações e roteiro de aceite](decisions/LOT-056-DECISIONS.md)
+- [Encerramento documental LOTE056: auditoria, CI `157/157`, aceite e ressalvas](history/LOT-056-CONSOLIDATION.md)
 - [Saves históricos usados como regressão: procedência, receita e SHA-256](game/fixtures/saves/README.md)
 - [Planejamento de evolução até versão oficial](decisions/EVOLUTION-TO-OFFICIAL-DECISIONS.md)
 - [Rastreabilidade do planejamento de evolução](history/EVOLUTION-TO-OFFICIAL-TRACEABILITY.md)

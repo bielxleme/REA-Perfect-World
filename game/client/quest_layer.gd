@@ -230,6 +230,10 @@ func _place() -> void:
 	if tracker != null and tracker.visible:
 		tracker.reset_size()
 		tracker.position = Vector2(maxf(EDGE, view.x - tracker.size.x - EDGE), EDGE)
+		# LOTE056: o minimapa fica no canto; o rastreador desce para baixo dele enquanto dividirem o lugar.
+		var corner: Control = windows.windows.get("minimap")
+		if corner != null and corner.visible and corner.get_global_rect().intersects(Rect2(tracker.position, tracker.size)):
+			tracker.position.y = corner.get_global_rect().end.y + GAP
 
 # Um estado do Core: NPCs (só nos completos), sinais, conversa aberta e diário.
 func show_lore(incoming: Dictionary, hero_at: Vector3) -> void:

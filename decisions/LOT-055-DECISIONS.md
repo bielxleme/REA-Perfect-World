@@ -73,6 +73,8 @@ Publicado em `be95d5bcaa14f81b6dfa47bbf3d1372666110dbd`, tag `v0.1.82-lot055a`; 
 
 **Fonte:** `SRC-114` (autorização de implementação do `LOTE055-B` pelo proprietário), 27/12/2026, sobre `be95d5b`.
 
+**Publicação do `LOTE055-B` (anexo de 27/12/2026, `SRC-120`):** publicado em `d6770a41edf224b5a5deea3045c37db581cf35dd`, tag anotada `v0.1.83-lot055b`, conferidos em `origin` (`main` e a tag). A CI do proprietário é a `20261227T072323Z-ad59c7ae`. Os estados com `NOT_COMMITTED` neste registro são anteriores à publicação e ficam preservados como histórico.
+
 **Encerramento (`SRC-119`):** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. A CI `20261227T072323Z-ad59c7ae` passou `156/156`, com `leftovers=0`. A reprodução histórica de `0.15.0` limita-se ao carregamento; após abrir segmento, só as regras atuais valem.
 **Estado:** `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`.
 

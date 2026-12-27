@@ -218,7 +218,8 @@ class CiResumeTests(unittest.TestCase):
         specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
         # 124 do LOTE051, 9 do LOTE052 (2 headless, 5 recusas, trainer-end-to-end, godot-trainer), 10 do LOTE053 (2, 6, merchant-end-to-end, godot-merchant)
         # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end) e 1 do LOTE055-B (godot-travel)
-        self.assertEqual(len(specs), 156)
+        # e 1 do LOTE056 (godot-minimap)
+        self.assertEqual(len(specs), 157)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -265,6 +266,11 @@ class CiResumeTests(unittest.TestCase):
         self.assertIn(travel_db, godot_travel.declared_outputs)
         self.assertGreater(godot_travel.index, by_id["godot-merchant"].index)
         self.assertIn(str(travel_db), [str(part) for part in by_id["independent-validation"].args_fn()])
+        # LOTE056: o minimapa tem banco próprio, sem semente, também conferido pelo validador.
+        minimap_db = self.tmp / "art" / "minimap" / "minimap-gui.db"
+        self.assertEqual(set(by_id["godot-minimap"].declared_outputs), {minimap_db.parent / "godot-minimap.json", minimap_db})
+        self.assertEqual(by_id["godot-minimap"].seeded_inputs, ())
+        self.assertIn(str(minimap_db), [str(part) for part in by_id["independent-validation"].args_fn()])
         drops_crowd_outs = [p.name for p in by_id["godot-drops-crowd"].declared_outputs]
         self.assertEqual(drops_crowd_outs, ["godot-drops-crowd.json"])
 

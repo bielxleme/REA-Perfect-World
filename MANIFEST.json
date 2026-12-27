@@ -916,6 +916,22 @@
       "reviewedOn": "2026-12-27",
       "result": "Final owner evidence and general human acceptance for LOTE055-B/R1-R3: reproducible economic CI 20261227T072323Z-ad59c7ae PASSED 156/156, cached=0, ran=156, reused=0, leftovers=0; state LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED. Historical 0.15.0 replay remains limited to loading; SRC-117 conditional decision was superseded by SRC-118 R3 authorization.",
       "auditPath": "history/LOT-055-B-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-120",
+      "kind": "lot-056-planning-and-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner requested the plan and approved implementation of LOTE056 (cartographic foundation and functional minimap) on d6770a4 / v0.1.83-lot055b: native Godot client work over the authoritative move-to, no external dependencies, new godot-minimap CI step (156 to 157), Core, host, contracts, saves, scenarios, fixtures and supervisor preserved. Implemented locally with targeted tests; full reproducible CI and human acceptance remain pending; no commit, tag, push or reset. LOTE055-B publication verified on origin (commit d6770a41edf224b5a5deea3045c37db581cf35dd, tag v0.1.83-lot055b), superseding the earlier NOT_COMMITTED states.",
+      "auditPath": "decisions/LOT-056-DECISIONS.md"
+    },
+    {
+      "id": "SRC-121",
+      "kind": "lot-056-final-ci-evidence-and-human-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Final owner evidence and general functional acceptance for LOTE056: reproducible economic CI 20261227T175355Z-c8987d4e PASSED 157/157, cached=0, ran=157, reused=0, leftovers=0, elapsed_s=1799.6, cpu_s=1212.07, min_free_mib=4341, max_job_mib=398.9, max_sup_mib=33.7, git_head=d6770a41edf2. Human acceptance records the correct functional behavior after clarifying North versus Camera orientation, without individual-case inference. Closure state: LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED; measured limitations and PROPOSED implementation interpretations remain preserved.",
+      "auditPath": "history/LOT-056-CONSOLIDATION.md"
     }
   ],
   "provenance": {

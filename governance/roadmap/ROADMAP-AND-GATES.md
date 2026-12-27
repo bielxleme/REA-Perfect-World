@@ -210,3 +210,5 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 **Consolidação ART/SND/ANI (`SRC-113`):** 36 decisões conceituais não autorizam implementação, assets, parâmetros, integração externa ou mudança de gates. GD95/GD97 e a ordem existente prevalecem. [Registro](../../decisions/ART-SND-ANI-DECISIONS.md).
 
 **Encerramento LOTE055-B/R1–R3 (`SRC-119`):** navegação autoritativa no cliente foi aceita com ressalvas e CI `156/156`; não altera gates, sequência ou autoriza próximos sistemas. Pendências e evolução de CI seguem `PENDING`. [Registro](../../history/LOT-055-B-CONSOLIDATION.md).
+
+**Encerramento LOTE056 (`SRC-120`/`SRC-121`, sobre `d6770a4`):** o `LOTE055-B` foi publicado (`v0.1.83-lot055b`). Fundação cartográfica e minimapa receberam CI economic reproduzível `PASSED 157/157` e aceite funcional geral, com ressalvas; não alteram gates ou sequência. Mapa regional/mundial, exploração progressiva, rotas regionais, novas perspectivas de câmera e refinamentos visuais seguem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. [Encerramento](../../history/LOT-056-CONSOLIDATION.md).

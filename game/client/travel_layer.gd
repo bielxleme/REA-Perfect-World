@@ -26,6 +26,7 @@ var sent_tick := -1000             # tick previsto em que saiu o último pedido 
 var marker: Node3D                 # o destino que o Core confirmou
 var marked := {}                   # {x, y, held} do marcador desenhado
 var cross: Node3D                  # a última recusa
+var rejected := {}                 # {x, y, reason} enquanto o X estiver na tela (o minimapa também o desenha)
 var window: UiWindow               # viagem suspensa
 var stats := {"clicks": 0, "sent": 0, "refused": 0, "accepted": 0, "arrived": 0, "cancelled": 0, "unreachable": 0, "held": 0,
 	"npc": 0, "hud": 0, "crosses": 0}
@@ -41,6 +42,7 @@ func reset() -> void:
 	sent_tick = -1000
 	_dismissed = false
 	marked = {}
+	rejected = {}
 	if marker != null:
 		marker.queue_free()
 		marker = null
@@ -64,14 +66,25 @@ func click(screen: Vector2) -> void:
 		return
 	var npc := _npc_at(screen)
 	if not npc.is_empty():   # o clique é do personagem, não do chão atrás dele; a aproximação ainda não existe
-		stats["npc"] += 1
-		scene._note("%s: chegue perto e aperte %s" % [npc, OS.get_keycode_string(scene.quest_layer.talk_key)])
+		near_hint(npc)
 		return
 	var hit: Variant = ground_at(screen)
 	if hit == null:
 		return
 	stats["clicks"] += 1
 	go(hit)
+
+func near_hint(npc: String) -> void:
+	stats["npc"] += 1
+	scene._note("%s: chegue perto e aperte %s" % [npc, OS.get_keycode_string(scene.quest_layer.talk_key)])
+
+# LOTE056: um destino escolhido fora da cena 3D (metros do Core), com as mesmas condições do clique no chão.
+func order_at(spot: Vector2) -> bool:
+	if not _allowed() or not bool(scene._cfg("movement", "click_to_move", true)):
+		return false
+	stats["clicks"] += 1
+	go(Vector3(spot.x, 0.0, spot.y))
+	return true
 
 func go(point: Vector3) -> void:
 	var world: Dictionary = scene.state["world"]
@@ -202,6 +215,7 @@ func apply() -> void:
 			marker = _make_marker(now["held"])
 			add_child(marker)
 			marker.position = _spot(now["x"], now["y"])
+			rejected = {}
 			if cross != null:
 				cross.queue_free()
 				cross = null
@@ -243,6 +257,7 @@ func refused(command: Dictionary, code: String) -> void:
 	cross.add_child(_label(reason, REFUSED, 0.55))
 	add_child(cross)
 	cross.position = _spot(int(command["x"]), int(command["y"]))
+	rejected = {"x": int(command["x"]), "y": int(command["y"]), "reason": reason}
 	stats["crosses"] += 1
 	var mine := cross
 	var tween := mine.create_tween()
@@ -250,6 +265,7 @@ func refused(command: Dictionary, code: String) -> void:
 	tween.tween_callback(func() -> void:
 		if cross == mine:
 			cross = null
+			rejected = {}
 		mine.queue_free())
 
 func hud_line() -> String:

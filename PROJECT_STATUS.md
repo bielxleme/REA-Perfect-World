@@ -7,6 +7,12 @@
 **Atualizado em:** 27/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
+## LOTE056 — fundação cartográfica e minimapa funcional (27/12/2026, sobre `d6770a4`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-120`/`SRC-121`). Minimapa no cliente Godot (terreno, trilhas, marcadores, zoom, orientação e destino pelo `move-to`), sem alteração de Core, host, contratos, saves, cenários ou supervisor. CI economic reproduzível `20261227T175355Z-c8987d4e`: `PASSED 157/157`, `leftovers=0`; aceite funcional geral registrado, sem resultados individuais inferidos. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`: mapa regional/mundial, exploração, rotas, novas câmeras e refinamentos visuais. Ressalvas: pico em janela, meta de redesenho não garantida e desvio de câmera por obstáculos. [Encerramento](history/LOT-056-CONSOLIDATION.md) · [decisões](decisions/LOT-056-DECISIONS.md).
+
+**Publicação do LOTE055-B (correção por anexo, `SRC-120`):** publicado em `d6770a41edf224b5a5deea3045c37db581cf35dd`, tag `v0.1.83-lot055b`, confirmados em `origin`; CI do proprietário `20261227T072323Z-ad59c7ae`. Os registros do LOTE055-B, R1–R3 abaixo, com `NOT_COMMITTED`, são históricos.
+
 ## LOTE055-B-R3 — saves do LOTE055-A publicado (27/12/2026, sobre o `R2` local)
 
 `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / HISTORICAL_EQUIVALENCE_VERIFIED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-118`). Os saves `0.15.0` do `be95d5b` voltam a carregar, inclusive o do ataque que desistira na beira; sem formato novo, migração ou mudança de contrato. Substitui a opção 1 e a pendência de compatibilidade do `R2` abaixo. Limitações: saves intermediários locais do `R1`; a retenção de três revisões continua, então um save histórico importante deve ser copiado antes de gravar no mesmo slot. [Registro](decisions/LOT-055-DECISIONS.md).
