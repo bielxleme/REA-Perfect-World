@@ -2,7 +2,9 @@
   "movement": {
     "step_ms": 180,
     "max_lead": 0.35,
-    "turn_speed": 14.0
+    "turn_speed": 14.0,
+    "click_to_move": true,
+    "click_spacing_ticks": 6
   },
   "camera": {
     "rotate_button": "right",
@@ -20,6 +22,7 @@
     "jump": "E",
     "ranged": "Q",
     "cancel": "X",
-    "inventory": "I"
+    "inventory": "I",
+    "resume": "Y"
   }
 }

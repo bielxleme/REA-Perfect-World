@@ -2,7 +2,9 @@
 
 Uso: python -I -B game/tools/test_validate_contracts.py (com REA_PYDEPS apontando as dependências).
 """
+import contextlib
 import hashlib
+import io
 import sqlite3
 import sys
 import tempfile
@@ -436,6 +438,34 @@ class TravelReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class TravelEdgeTests(unittest.TestCase):
+    """LOTE055-B-R1: de que altura a viagem parte quando o corpo só se encosta na beira de algo."""
+
+    def brink(self, height, x, y, axis="none"):
+        from validate_travel import Travelling
+        walker = object.__new__(Travelling)
+        walker.physics = v.load(v.ROOT / "fixtures" / "valid" / "travel-fight.json")["physics"]
+        walker.terrain = {"base": 0, "surfaces": [
+            {"x0": 0, "y0": 0, "x1": 8_000_000, "y1": 8_000_000, "axis": "none", "h0": 10_000, "h1": 10_000},
+            {"x0": 1_000_000, "y0": 4_000_000, "x1": 3_000_000, "y1": 6_000_000, "axis": axis, "h0": 0 if axis == "y" else height, "h1": height}]}
+        return walker.brink(x, y)
+
+    def test_only_a_low_edge_beside_the_centre_counts(self):
+        for name, expected, args in (
+            ("beside the edge", 10_000, (411_000, 2_000_000, 3_850_000)),
+            ("as high as a jump", 10_000, (985_992, 2_000_000, 3_850_000)),
+            ("higher than a jump", None, (985_993, 2_000_000, 3_850_000)),
+            ("no higher than a step", None, (310_000, 2_000_000, 3_850_000)),
+            ("just above a step", 10_000, (310_001, 2_000_000, 3_850_000)),
+            ("centre on the corner line", None, (411_000, 2_000_000, 4_000_000)),
+            ("centre on top", None, (411_000, 2_000_000, 5_000_000)),
+            ("only touching", None, (411_000, 2_000_000, 3_700_000)),
+            ("on a walkable ramp", None, (2_000_000, 2_000_000, 5_000_000, "y")),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(self.brink(*args), expected)
+
+
 class ExactNumberTests(unittest.TestCase):
     def schema_accepts(self, text):
         raw = (v.ROOT / "fixtures" / "valid" / "walk.json").read_text(encoding="utf-8")
@@ -505,6 +535,37 @@ class SaveFileTests(unittest.TestCase):
         payload = b'{"contract":"rea.save"}'
         self.assertIn("sha256 differs", self.failures(payload, "0" * 64)[0])
         self.assertIn("does not match", self.failures(payload, hashlib.sha256(payload).hexdigest())[0])
+
+    def test_a_published_save_is_accepted_only_as_historical(self):
+        """LOTE055-B-R3: o save do LOTE055-A passa pelas regras dele, com aviso; adulterado, não passa por nenhuma."""
+        published = (v.ROOT / "fixtures" / "saves" / "lot055a-attack-gave-up.json").read_bytes()
+        digest = hashlib.sha256(published).hexdigest()
+        self.assertEqual(digest, "a1e27d7700cd558630cb94c08ff4eb63f85194049d7d405534eacdf383231831")
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            self.assertEqual(self.failures(published, digest), [])
+        self.assertEqual(said.getvalue().count("HISTORICAL"), 1)
+
+        document = v.loads(published.decode("utf-8"))
+        self.assertNotEqual(v.check_replay(document), [])  # as regras de hoje dão outro resultado
+
+        def hero(d, part="state"):
+            return next(e for e in d[part]["entities"] if e["id"] == "hero")
+
+        for name, edit in {
+            "place": lambda d: hero(d).update(x=1_000_001),
+            "health": lambda d: hero(d).update(health=1249),
+            "origin": lambda d: hero(d, "origin").update(x=1_000_001),
+            "event": lambda d: d["events"].pop(),
+            "command": lambda d: d["commands"].pop(),
+            "tick": lambda d: d["state"].update(random="1"),
+        }.items():
+            with self.subTest(name=name):
+                changed = v.loads(published.decode("utf-8"))
+                edit(changed)
+                problems, _, historical = v.check_spatial_save(changed)
+                self.assertNotEqual(problems, [])
+                self.assertFalse(historical)
 
 
 class MotionReplayTests(unittest.TestCase):

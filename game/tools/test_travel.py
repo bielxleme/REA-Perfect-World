@@ -199,6 +199,79 @@ def saves(dotnet, out, scenario, session, marks):
     print(f"travel saves: held at tick {mark}, resumed and arrived {gap:.2f} m from the destination")
 
 
+def defeat(dotnet, out, scenario):
+    """LOTE055-B-R1: o golem derruba o herói; ele volta encostado num objeto de 0,41 m, e a viagem sai dali sem passo manual, também
+    depois de salvar e carregar nesse ponto. O replay independente confere tudo."""
+    session = Session(dotnet, scenario)
+    session.go((11, 40.2), (9, 35), (10.5, 28), (14, 22), (16, 17.5))
+    session.approach("golem", 1.2)
+    for _ in range(600):
+        if not session.hero()["alive"]:
+            break
+        session.step(ticks=8)
+    check(not session.hero()["alive"], f"the golem never defeated the hero: {session.hero()['health']}")
+    for _ in range(200):
+        if session.hero()["alive"]:
+            break
+        session.step(ticks=1)
+    hero = session.hero()
+    haven = json.loads(scenario.read_text(encoding="utf-8"))["vitality"]["havens"][0]
+    check(hero["alive"] and (hero["x"], hero["y"]) == (haven["x"], haven["y"]) and hero["z"] > 400_000 and hero["grounded"], f"not back on the edge: {hero}")
+    back = session.tick
+
+    for spot in ((10.6, 40.4), (10.6, 44.6), SOUTH):  # para o lado livre; atrás do objeto; longe
+        session.go_to(spot)
+        started = session.tick
+        for _ in range(900):
+            if not session.road():
+                break
+            was = session.hero()
+            session.step(ticks=1)
+            now = session.hero()
+            step = now["speed"] // 30 + 1
+            check(max(abs(now["x"] - was["x"]), abs(now["y"] - was["y"])) <= step, f"{spot}: jumped from {was['x'], was['y']} to {now['x'], now['y']}")
+            check(now["z"] <= was["z"] + 300_000, f"{spot}: climbed more than a step at {session.tick}")
+        ended = [e["reason"] for e in session.events if e["type"] == "travelended" and e["entity"] == "hero"]
+        check(not session.road() and ended[-1] == "arrived" and session.distance(*spot) < NEAR, f"{spot}: {ended[-1:]} at {session.distance(*spot):.2f} m")
+        print(f"travel after defeat: {spot} reached in {session.tick - started} ticks")
+    session.close()
+
+    outcome = behaviour.run_host(dotnet, [*flat.advances(session.script, session.tick, 8), RESULT], scenario)[-1]
+    document = flat.replay(dotnet, outcome, out, "travel-defeat", scenario)
+    problems = contracts.check_field(json.loads((out / "travel-defeat-scenario.json").read_text(encoding="utf-8")), json.loads(document))
+    check(not problems, f"defeat: the independent replay disagrees: {problems[:1]}")
+
+    # LOTE055-B-R2: no mesmo ponto de retorno, atacar de longe, sem nenhum passo manual.
+    charge = {"op": "advance", "from": back, "ticks": 1, "commands": [act(0, "target-nearest"), act(0, "attack", attack="sword")]}
+    chase = [{"op": "advance", "from": k, "ticks": 8, "commands": []} for k in range(back + 1, back + 601, 8)]
+    raw = behaviour.run_host(dotnet, [*flat.advances(session.script, back, 8), charge, *chase, RESULT], scenario)
+    fought = decoded(raw)
+    after = [e for r in fought[-len(chase) - 2:-1] for e in r["events"] if e["entity"] == "hero"]
+    check(not fought[-len(chase) - 2]["rejected"], f"attack refused on the edge: {fought[-len(chase) - 2]['rejected']}")
+    check(not [e for e in after if e["type"] == "disengaged" and e["reason"] == "unreachable"], f"the attack gave up on the edge: {after[:4]}")
+    check([e for e in after if e["type"] == "swung" and e["stage"] == "impact"], f"the hero never struck after leaving the edge: {after[:4]}")
+    document = flat.replay(dotnet, raw[-1], out, "travel-charge", scenario)
+    problems = contracts.check_field(json.loads((out / "travel-charge-scenario.json").read_text(encoding="utf-8")), json.loads(document))
+    check(not problems, f"charge: the independent replay disagrees: {problems[:1]}")
+    print("travel after defeat: the attack left the edge and struck")
+
+    # Pedir a viagem no ponto de retorno, salvar antes de sair dele, carregar e retomar.
+    for stale in out.glob("travel-defeat.db*"):
+        stale.unlink()
+    db = out / "travel-defeat.db"
+    head = flat.advances(session.script, back, 8)
+    ask = {"op": "advance", "from": back, "ticks": 1, "commands": [act(0, "move-to", **point(SOUTH))]}
+    saved = decoded(behaviour.run_host(dotnet, [*head, ask, {"op": "save", "slot": "edge"}], scenario, db))
+    check(not saved[-2]["rejected"] and saved[-1]["save"]["slot"] == "edge", f"not saved on the edge: {saved[-2]['rejected']}")
+    resume = {"op": "advance", "from": back + 1, "ticks": 1, "commands": [act(0, "resume-travel")]}
+    wait = [{"op": "advance", "from": k, "ticks": 8, "commands": []} for k in range(back + 2, back + 402, 8)]
+    going = decoded(behaviour.run_host(dotnet, [{"op": "load", "slot": "edge"}, resume, *wait], scenario, db))
+    held = [e for e in going[0]["events"] if e["type"] == "travelheld"]
+    check(len(held) == 1 and held[0]["problem"] is None and not going[1]["rejected"], f"held on the edge: {held} {going[1]['rejected']}")
+    check([e["reason"] for r in going[1:] for e in r["events"] if e["type"] == "travelended"] == ["arrived"], "resumed on the edge, did not arrive")
+    print("travel after defeat: saved, loaded and resumed on the edge")
+
+
 def migration(dotnet, out, scenario):
     """Um save com mercadores (0.14.0) só entra por pedido explícito, com backup e tudo igual; no cenário antigo continua carregando."""
     for stale in out.glob("travel-migration.db*"):
@@ -283,6 +356,36 @@ def yards(dotnet, out):
     print(f"travel yard: hit {hits} times on the way, defeat ended the travel, the second traveller gave up")
 
 
+def edge(dotnet, out):
+    """LOTE055-B-R2: no pátio, o herói começa encostado num objeto de 0,41 m; o ataque de perto e a coleta com caminhada descem dali.
+    O slime-a cai pelo tiro, sem o herói sair do lugar, e o que ele deixa é buscado da própria beira."""
+    def prepare_edge(document, attack):
+        document["terrain"]["surfaces"].append({"x0": 500_000, "y0": 3_650_000, "x1": 1_900_000, "y1": 4_150_000, "axis": "none", "h0": 411_000, "h1": 411_000})
+        spots = {"hero": (1_000_000, 3_500_000), "slime-a": (1_500_000, 800_000), "friend": (6_500_000, 2_300_000)}
+        for entity in document["entities"]:
+            if entity["id"] in spots:
+                entity["x"], entity["y"] = spots[entity["id"]]
+            if entity["id"] == "slime-a":
+                entity["behavior"].update(profile="reactive", patrol=0)
+            if entity["id"] == "hero":
+                entity["attributes"]["strength"] = 60  # um golpe basta
+        document["commands"] = [{"tick": 0, "type": "target", "entity": "hero", "target": "slime-a"},
+                                {"tick": 1, "type": "attack", "entity": "hero", "attack": attack}]
+        document["ticks"] = 300
+
+    def fetch(document):
+        prepare_edge(document, "shot")
+        document["commands"].append({"tick": 60, "type": "fetch", "entity": "hero", "drop": "drop:1"})
+
+    charged = yard(dotnet, out, "edge-attack", lambda document: prepare_edge(document, "slash"))
+    reasons = [e["reason"] for e in charged["events"] if e["type"] == "disengaged"]
+    check(reasons == ["defeated"], f"the attack from the edge: {reasons}")
+    fetched = yard(dotnet, out, "edge-fetch", fetch)
+    kinds = [e["type"] for e in fetched["events"] if e["entity"] == "hero" and e["type"] in ("collected", "released")]
+    check(kinds == ["collected"], f"the fetch from the edge: {kinds}")
+    print("travel edge: the attack and the fetch left the edge")
+
+
 def main():
     dotnet, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
@@ -292,8 +395,10 @@ def main():
     schema(dotnet, scenario)
     determinism(dotnet, out, scenario, session)
     saves(dotnet, out, scenario, session, marks)
+    defeat(dotnet, out, scenario)
     migration(dotnet, out, scenario)
     yards(dotnet, out)
+    edge(dotnet, out)
     print("travel: all checks passed")
 
 

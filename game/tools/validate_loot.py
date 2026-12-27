@@ -242,13 +242,20 @@ class Looting(Carrying):
         self.fighters[name]["fetch"] = {"drop": wanted, "wayX": -1, "wayY": -1, "lastX": body["x"], "lastY": body["y"], "stalls": 0}
         return []
 
-    def way(self, name, drop):
+    def collects(self, name, drop):
+        """A conferência de uma célula da rota: dali dá para coletar o drop?"""
         body = self.bodies[name]
-        others = [(b["x"], b["y"]) for other, b in self.bodies.items() if other != name and other in self.alive]
 
         def accept(x, y):
             there = dict(body, x=x, y=y, z=contracts.support(self.terrain, self.physics, x, y))
             return self.near(name, drop, there) and self.walkable(name, drop, there)
+
+        return accept
+
+    def way(self, name, drop):
+        body = self.bodies[name]
+        others = [(b["x"], b["y"]) for other, b in self.bodies.items() if other != name and other in self.alive]
+        accept = self.collects(name, drop)
 
         def route(start):
             goal = (drop["x"], drop["y"])

@@ -52,9 +52,11 @@ public static class Navigation
 
     /// <summary>
     /// Um corpo anda em linha reta de a até b: sem parede, sem queda maior que o degrau de descida, dentro do mundo e sem
-    /// passar por cima de outro corpo de <paramref name="others"/>.
+    /// passar por cima de outro corpo de <paramref name="others"/>. <paramref name="leaning"/> (só por <see cref="Recover"/>): se em a
+    /// ele só se apoia na beira de algo (<see cref="Ground.Below"/>), pode sair dela uma vez, até o chão que já tem sob o centro.
+    /// Quem passa o centro para cima do apoio perde a saída: dali vale o degrau de descida.
     /// </summary>
-    public static bool Straight(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long ax, long ay, long bx, long by)
+    public static bool Straight(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long ax, long ay, long bx, long by, bool leaning = false)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(others);
@@ -62,6 +64,7 @@ public static class Navigation
         long dx = bx - ax, dy = by - ay;
         var steps = Math.Max(1, (Math.Max(Math.Abs(dx), Math.Abs(dy)) + Sample - 1) / Sample);
         var z = Ground.Support(terrain, ax, ay, physics.Radius);
+        var ground = leaning ? Ground.Below(terrain, physics, ax, ay) : null;
         for (long k = 1; k <= steps; k++)
         {
             long x = ax + Ground.FloorDiv(dx * k, steps), y = ay + Ground.FloorDiv(dy * k, steps);
@@ -73,7 +76,16 @@ public static class Navigation
             var support = Ground.Support(terrain, x, y, physics.Radius);
             if (support < z - physics.StepDown)
             {
-                return false;
+                if (ground is not { } low || support < low - physics.StepDown)
+                {
+                    return false;
+                }
+
+                ground = null;
+            }
+            else if (ground is not null)
+            {
+                ground = Ground.Below(terrain, physics, x, y);
             }
 
             z = support;
@@ -87,18 +99,19 @@ public static class Navigation
     /// serve; senão, um ponto de uma rota A* na grade, limitada a <paramref name="limit"/> células abertas e, se
     /// <paramref name="bound"/> for positivo, ao disco em torno de (centerX, centerY). Nulo: não há rota dentro do limite.
     /// <paramref name="accept"/> aceita outra célula além da do destino (chegar perto do alvo, com visão).
+    /// <paramref name="leaning"/> vale só para os trechos que saem da posição real, como em <see cref="Straight"/>.
     /// </summary>
     public static (long X, long Y)? Next(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
-        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit)
+        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit, bool leaning = false)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(others);
-        if (Straight(rules, others, fromX, fromY, goalX, goalY))
+        if (Straight(rules, others, fromX, fromY, goalX, goalY, leaning))
         {
             return (goalX, goalY);
         }
 
-        var path = Search(rules, others, fromX, fromY, goalX, goalY, accept, centerX, centerY, bound, limit);
+        var path = Search(rules, others, fromX, fromY, goalX, goalY, accept, centerX, centerY, bound, limit, leaning);
         if (path is null)
         {
             return null;
@@ -111,7 +124,7 @@ public static class Navigation
 
         for (var i = Math.Min(LookAhead, path.Count) - 1; i > 0; i--)
         {
-            if (Straight(rules, others, fromX, fromY, path[i].X, path[i].Y))
+            if (Straight(rules, others, fromX, fromY, path[i].X, path[i].Y, leaning))
             {
                 return path[i];
             }
@@ -120,6 +133,37 @@ public static class Navigation
         return path[0];
     }
 
+    /// <summary>
+    /// <see cref="Next"/> para quem anda até um ponto a mando do jogador (viagem e coleta): a grade não volta pela célula de onde
+    /// sai, então num canto apertado primeiro vai ao centro dela.
+    /// </summary>
+    internal static (long X, long Y)? Route(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
+        long goalX, long goalY, Func<long, long, bool>? accept, int limit, bool leaning = false)
+    {
+        (long X, long Y)? From(long x, long y) => Next(rules, others, x, y, goalX, goalY, accept, 0, 0, 0, limit, leaning);
+
+        if (From(fromX, fromY) is { } way)
+        {
+            return way;
+        }
+
+        var (cx, cy) = ((fromX / Cell * Cell) + (Cell / 2), (fromY / Cell * Cell) + (Cell / 2));
+        return (cx != fromX || cy != fromY) && Straight(rules, others, fromX, fromY, cx, cy, leaning) && From(cx, cy) is not null ? (cx, cy) : null;
+    }
+
+    /// <summary>
+    /// LOTE055-B-R1/R2: a única recuperação de posição inicial, chamada por viagem, ataque e coleta depois que a busca normal de
+    /// cada um falhou. Com o corpo só encostado na beira de algo baixo (<see cref="Ground.Below"/>, como no ponto de retorno do
+    /// Vale), procura outra vez podendo descer dela para o chão que ele já tem sob o centro. Só a saída muda: o resto da rota tem
+    /// os mesmos limites, e quem move o corpo continua sendo a física. Só nos cenários com viagem (0.16.0): os anteriores têm
+    /// saves publicados, que precisam reproduzir os comandos como foram.
+    /// </summary>
+    internal static (long X, long Y)? Recover(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
+        long goalX, long goalY, Func<long, long, bool>? accept, int limit) =>
+        rules.Travel is not null && !rules.WithoutRecovery && Ground.Below(rules.Terrain!, rules.Physics!, fromX, fromY) is not null
+            ? Route(rules, others, fromX, fromY, goalX, goalY, accept, limit, leaning: true)
+            : null;
+
     public static bool Far(long x, long y, long fromX, long fromY, long distance)
     {
         Int128 dx = x - fromX, dy = y - fromY;
@@ -127,7 +171,7 @@ public static class Navigation
     }
 
     private static List<(long X, long Y)>? Search(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
-        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit)
+        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit, bool leaning)
     {
         var world = rules.Combat.World;
         int width = (int)(world.Width * Motion.Unit / Cell), height = (int)(world.Height * Motion.Unit / Cell);
@@ -149,7 +193,7 @@ public static class Navigation
             // A primeira célula vale pela posição real: junto a uma parede o centro dela pode cair dentro da parede.
             var (i, j) = (node % width, node / width);
             var (x, y) = node == start ? (fromX, fromY) : Center(i, j);
-            if (node == goal || (accept is not null && node != start && accept(x, y)) || Beside(x, y))
+            if (node == goal || (accept is not null && node != start && accept(x, y)) || Beside(node, x, y))
             {
                 var path = new List<(long X, long Y)>();
                 for (var at = node; at != start; at = from[at])
@@ -204,11 +248,11 @@ public static class Navigation
 
         // As arestas entre centros são do terreno e ficam em cache; as que saem da posição real, não.
         bool Walkable(int node, int direction, long ax, long ay, long bx, long by) =>
-            node == start ? Straight(rules, [], ax, ay, bx, by) : Edge(rules, node, direction, ax, ay, bx, by);
+            node == start ? Straight(rules, [], ax, ay, bx, by, leaning) : Edge(rules, node, direction, ax, ay, bx, by);
 
         // O destino encostado numa parede tem o centro da célula dentro dela: basta chegar ao lado e ir em linha reta.
-        bool Beside(long px, long py) =>
-            Math.Abs(px - goalX) <= Cell && Math.Abs(py - goalY) <= Cell && Straight(rules, [], px, py, goalX, goalY);
+        bool Beside(int node, long px, long py) =>
+            Math.Abs(px - goalX) <= Cell && Math.Abs(py - goalY) <= Cell && Straight(rules, [], px, py, goalX, goalY, leaning && node == start);
 
         int Index(long px, long py) => ((int)Math.Clamp(py / Cell, 0, height - 1) * width) + (int)Math.Clamp(px / Cell, 0, width - 1);
 

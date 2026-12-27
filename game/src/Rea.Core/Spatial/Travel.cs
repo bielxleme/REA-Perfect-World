@@ -226,24 +226,14 @@ public static class Travel
         return Math.Abs(body.X - x) <= near && Math.Abs(body.Y - y) <= near;
     }
 
-    /// <summary>
-    /// O próximo ponto até o destino; nulo se não há caminho. A grade não volta pela célula de onde sai: num canto apertado,
-    /// primeiro vai ao centro dela.
-    /// </summary>
+    /// <summary>O próximo ponto até o destino; nulo se não há caminho, nem saindo de uma beira (<see cref="Navigation.Recover"/>).</summary>
     private static (long X, long Y)? Way(SpatialRules rules, SpatialState state, int i, long x, long y)
     {
         var body = state.Bodies[i];
         var others = Behaviours.Others(state.Combatants, state.Bodies, i, -1);
-        (long X, long Y)? From(long fromX, long fromY) =>
-            Navigation.Next(rules, others, fromX, fromY, x, y, null, 0, 0, 0, rules.Travel!.Search);
-
-        if (From(body.X, body.Y) is { } way)
-        {
-            return way;
-        }
-
-        var (cx, cy) = ((body.X / Navigation.Cell * Navigation.Cell) + (Navigation.Cell / 2), (body.Y / Navigation.Cell * Navigation.Cell) + (Navigation.Cell / 2));
-        return (cx != body.X || cy != body.Y) && Navigation.Straight(rules, others, body.X, body.Y, cx, cy) && From(cx, cy) is not null ? (cx, cy) : null;
+        var limit = rules.Travel!.Search;
+        return Navigation.Route(rules, others, body.X, body.Y, x, y, null, limit)
+            ?? Navigation.Recover(rules, others, body.X, body.Y, x, y, null, limit);
     }
 
     private static SpatialState End(SpatialState state, int i, string reason, List<RpgEvent> events)

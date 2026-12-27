@@ -5,12 +5,14 @@ extends "res://terrain.gd"
 # ataque); LOTE-047-B: region-abilities-scenario.json (0.7.0, habilidades);
 # LOTE-048-A: region-items-scenario.json (0.8.0, itens por instância); LOTE-050-A: region-vitality-scenario.json (0.13.0,
 # regeneração, derrota e volta ao ponto seguro); LOTE052: o padrão passou a region-trainer-scenario.json (0.14.0, instrutora);
-# LOTE053: o padrão passou a region-merchant-scenario.json (0.15.0, mercadora). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
+# LOTE053: o padrão passou a region-merchant-scenario.json (0.15.0, mercadora); LOTE055-B: region-travel-scenario.json (0.16.0,
+# clique no chão anda até lá). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://ui_autoplay.gd")   # LOTE054; estende o merchant_autoplay.gd (LOTE053)
+const RegionAutoplay := preload("res://travel_autoplay.gd")   # LOTE055-B; estende o ui_autoplay.gd (LOTE054)
+const TravelLayer := preload("res://travel_layer.gd")   # LOTE055-B: clique no chão, marcadores e confirmação da retomada
 const UiWindows := preload("res://ui_windows.gd")   # LOTE054: tema, janelas e prioridade de entrada da interface
 const LootFx := preload("res://loot_fx.gd")
 const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
@@ -150,6 +152,9 @@ var _npc_positions: Array = []
 var vital := false
 var taught := false                # LOTE052 (EXPERIMENTAL): no 0.14.0 há instrutores (state.trainer); a barra só muda pelo estado
 var trading := false               # LOTE053 (EXPERIMENTAL): no 0.15.0 há também mercadores (state.merchant); Ouro e itens só mudam pelo estado
+var travelling := false            # LOTE055-B (EXPERIMENTAL): no 0.16.0 o personagem vai sozinho até o ponto clicado (fighter.travel)
+var travel: TravelLayer
+var resume_key: Key = KEY_Y
 var havens := {}                   # id -> nome do ponto seguro, do primeiro estado completo
 var vitality_stats := {"defeats": 0, "returns": 0, "snapped": 0}
 # LOTE-050-B (EXPERIMENTAL): autosave em pontos seguros (slot dedicado, preservando saves manuais), continuar (F6) e confirmação do R.
@@ -171,7 +176,7 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-merchant-scenario.json"
+	default_scenario = "res://region-travel-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -184,11 +189,14 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	trading = bridge.version == "0.15.0"
+	travelling = bridge.version == "0.16.0"
+	trading = travelling or bridge.version == "0.15.0"
 	taught = trading or bridge.version == "0.14.0"
 	vital = taught or bridge.version == "0.13.0"
 	# Um autosave por contrato: o "autosave" guarda sessões do 0.13.0 e o "trainer-autosave" as do 0.14.0; nenhum é sobrescrito por outro.
-	autosave_slot = "merchant-autosave" if trading else "trainer-autosave" if taught else "autosave"
+	autosave_slot = "travel-autosave" if travelling else "merchant-autosave" if trading else "trainer-autosave" if taught else "autosave"
+	if travel != null:
+		travel.reset()
 	havens = {}
 	questing = vital or bridge.version == "0.12.0"
 	_npc_positions.clear()
@@ -204,7 +212,12 @@ func reconnect(fault := "") -> bool:
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if trading:   # LOTE053: save próprio; F7 migra o "trainer" e, sem ele, o "trainer-autosave", o "vitality" e o "autosave"
+	if travelling:   # LOTE055-B: save próprio; F7 migra o "merchant" e, sem ele, o "merchant-autosave"
+		if not options.has("slot"):
+			slot = "travel"
+		if not options.has("legacy-slot"):
+			legacy_slot = "merchant"
+	elif trading:   # LOTE053: save próprio; F7 migra o "trainer" e, sem ele, o "trainer-autosave", o "vitality" e o "autosave"
 		if not options.has("slot"):
 			slot = "merchant"
 		if not options.has("legacy-slot"):
@@ -290,6 +303,40 @@ func _ready() -> void:
 	windows = UiWindows.new()
 	add_child(windows)
 	_build_confirm_restart()
+	resume_key = OS.find_keycode_from_string(str(_cfg("keys", "resume", "Y")))
+	travel = TravelLayer.new()
+	add_child(travel)
+	travel.setup(self)
+
+# --- Viagem até um ponto (LOTE055-B): a camada pede; o Core decide ---
+
+func tick() -> bool:
+	if travelling and travel != null:
+		travel.flush()
+	return super()
+
+# Perda de foco ou host incerto: o que se clicou e ainda não saiu não vale mais. Não se pede `stop`: a viagem é do Core.
+func stop_movement() -> void:
+	super()
+	if travel != null:
+		travel.supersede()
+
+# A prioridade do clique: janelas e modais já ficaram com ele; drops antes (_loot_input), depois criaturas, NPCs e o chão.
+func _pick(screen: Vector2) -> void:
+	if not travelling:
+		super(screen)
+		return
+	var prey := _creature_at(screen)
+	if not prey.is_empty():
+		command("target", {"target": prey})   # escolher não ataca nem interrompe a viagem (NAV-03)
+	else:
+		travel.click(screen)
+
+func _refusal(sent: Dictionary, code: String) -> void:
+	if travelling and sent.get("type") in travel.ORDERS:
+		travel.refused(sent, code)
+	else:
+		super(sent, code)
 
 # --- Ordens de ataque (LOTE-047-A) ---
 
@@ -304,6 +351,8 @@ func command(type: String, extra := {}) -> bool:
 	asked[type] = int(asked.get(type, 0)) + 1   # LOTE-049-A-R1: as suítes conferem que um clique num painel não pediu outra coisa
 	if combat and type == "attack" and not extra.has("attack"):
 		extra = {"attack": attack_of("melee")}
+	if travel != null and type in ["attack", "ability", "fetch", "cancel", "jump"]:
+		travel.supersede()   # um destino clicado antes e ainda não enviado não passa à frente desta ordem
 	var taken := super(type, extra)
 	if taken and combat and (type == "attack" or type == "fetch" or (type == "ability" and _seems_ready(extra["ability"]))):
 		latched = _held_input()
@@ -332,7 +381,13 @@ func _casting() -> bool:
 # quando a ordem termina.
 func _heading() -> int:
 	if latched != Vector2i.ZERO:
-		if _held_input() == latched and (predictor.driven_or_pending(actions) or _casting()):
+		var now := _held_input()
+		if travel != null and travel.pending():
+			# LOTE055-B: até o Core responder, as teclas já seguradas (ou soltas agora) não mudam nada: recusado o destino,
+			# a caminhada manual segue; aceito, soltá-las não cancela a viagem.
+			if now == latched or now == Vector2i.ZERO:
+				return predictor.intent
+		elif now == latched and (predictor.driven_or_pending(actions) or _casting()):
 			return Prediction.STOPPED
 		latched = Vector2i.ZERO
 	return super()
@@ -635,6 +690,8 @@ func _release_input() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and _interface_key(event):
 		return
+	if travelling and not broken and not paused and not views.is_empty() and _travel_input(event):
+		return
 	if vital and event is InputEventKey and event.pressed and not event.echo and not broken:
 		if event.keycode == KEY_R:
 			_ask_restart()
@@ -667,8 +724,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	super(event)
 
+func _travel_input(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if MOVES.has(event.keycode):   # uma tecla de movimento nova vence o destino ainda sem resposta; segue para o movimento
+			travel.supersede()
+			if travel.pending():
+				latched = Vector2i.ZERO
+		elif event.keycode == resume_key:
+			travel.resume()
+			return true
+	# Com a câmera no botão esquerdo, o direito é o de escolher e andar (ainda não há clique curto x arraste: NAV-12).
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and _cfg("camera", "rotate_button", "right") == "left":
+		var id := _drop_at(event.position)
+		if id.is_empty():
+			_pick(event.position)
+		else:
+			command("fetch", {"drop": id})
+		return true
+	return false
+
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 	_asking = tag
+	if tag != "advance" and travel != null and reply["ok"] and reply.has("state"):
+		travel.reset()   # carregar, reiniciar ou reconectar: o marcador e os pedidos eram da sessão anterior
 	if tag != "advance" and loot_fx != null and reply["ok"] and reply.has("state"):
 		loot_fx.clear()   # carregar, reiniciar ou reconectar: nada do que voava pertence à sessão nova
 	if combat and reply["ok"] and reply.has("state"):
@@ -688,6 +766,8 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 				view.erase("swing_u")
 				view.erase("cast_u")
 	super(tag, reply, late)
+	if travelling and travel != null and reply["ok"] and reply.has("state") and not views.is_empty():
+		travel.apply()
 	if looted and reply["ok"] and reply.has("state"):
 		_watch_auto(tag)
 		_watch_ground(tag)
@@ -710,7 +790,7 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		autosave_stats["continued"] += 1
 		_autosave_dirty = false
 		_note("Autosave carregado de \"%s\"" % autosave_slot)
-	var older: String = {"trainer": "trainer-autosave", "trainer-autosave": "vitality", "vitality": "autosave", "quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
+	var older: String = {"merchant": "merchant-autosave", "trainer": "trainer-autosave","trainer-autosave": "vitality", "vitality": "autosave", "quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
 	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
 		legacy_slot = older
 		_note("F7 tenta o save \"%s\"" % older)
@@ -1135,6 +1215,8 @@ func _update_hud() -> void:
 		inventory_panel.refresh(entity(hero_id), _now())
 	if looted and not entity(hero_id).is_empty():
 		_loot_hud(entity(hero_id))
+	if travelling and travel != null and not entity(hero_id).is_empty():
+		info.text += travel.hud_line()
 	if vital and not entity(hero_id).is_empty():
 		var left := revival_left(entity(hero_id))
 		if left >= 0:   # caído: a volta é automática; o R continua reiniciando a sessão inteira
@@ -1181,7 +1263,7 @@ func _save_refusal(code: String) -> String:
 				"SAVE_ALREADY_DROPS": "esse save já está no formato novo", "SAVE_ALREADY_LOOT": "esse save já está no formato novo",
 				"SAVE_ALREADY_WORLD": "esse save já está no formato novo", "SAVE_ALREADY_QUESTS": "esse save já está no formato novo",
 				"SAVE_ALREADY_VITALITY": "esse save já está no formato novo", "SAVE_ALREADY_TRAINER": "esse save já está no formato novo",
-				"SAVE_ALREADY_MERCHANT": "esse save já está no formato novo",
+				"SAVE_ALREADY_MERCHANT": "esse save já está no formato novo", "SAVE_ALREADY_TRAVEL": "esse save já está no formato novo",
 				"SAVE_PLACE_TAKEN": "não há lugar livre perto de onde o personagem estava: nada mudou",
 				"SAVE_GROUND_FULL": "o chão desse save não cabe na capacidade do cenário: nada mudou e nada foi descartado",
 				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
@@ -1191,19 +1273,21 @@ func _save_refusal(code: String) -> String:
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
 	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
-	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0"]:
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
 		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0"]:
+		if version == "0.16.0":   # na terceira linha, a única com folga em 1152 px
+			text = text.replace("F2 reconectar", "F2 reconectar · clique anda")
+		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
-		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0"]:
+		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
-		if version in ["0.12.0", "0.13.0", "0.14.0", "0.15.0"]:
+		if version in ["0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
 			text = text.replace(" inventário ·", " inventário · T falar · J missões ·")
-		if version in ["0.13.0", "0.14.0", "0.15.0"]:
+		if version in ["0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
 			text = text.replace("F9 carrega", "F6 continuar · F9 carrega")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
@@ -1430,6 +1514,8 @@ func _event(event: Dictionary) -> void:
 			_loot_event(event)
 		"talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "rewardwithheld", "questabandoned", "abilitylearned", "itembought", "itemsold":
 			_quest_event(event)
+		"travelstarted", "travelended", "travelheld":
+			travel.event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])
 			var target: Variant = views.get(event["target"])
@@ -1451,6 +1537,8 @@ func _event(event: Dictionary) -> void:
 				combat_stats["reactions"] += 1
 		"defeated":
 			var view: Variant = views.get(event["entity"])
+			if event["entity"] == hero_id and travel != null:
+				travel.supersede()   # derrotado: nada do que se clicou antes sai depois da volta
 			if event["entity"] == hero_id and vital and view != null:
 				_fall_hero(view)
 			elif view != null and view.has("creature"):

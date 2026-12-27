@@ -367,8 +367,12 @@ public static class Combat
         if (think || order.WayX < 0 || Behaviours.Arrived(body, order.WayX, order.WayY))
         {
             var others = Behaviours.Others(state.Combatants, state.Bodies, i, target);
-            if (Navigation.Next(rules, others, body.X, body.Y, prey.X, prey.Y, (x, y) => CanHit(rules, Behaviours.Standing(rules, body, x, y), prey, range),
-                0, 0, 0, SearchLimit) is not { } way)
+            bool Reaches(long x, long y) => CanHit(rules, Behaviours.Standing(rules, body, x, y), prey, range);
+            var found = Navigation.Next(rules, others, body.X, body.Y, prey.X, prey.Y, Reaches, 0, 0, 0, SearchLimit)
+                ?? (state.Combatants[i].Kind == Kind.Character
+                    ? Navigation.Recover(rules, others, body.X, body.Y, prey.X, prey.Y, Reaches, SearchLimit) // só a saída da beira
+                    : null);
+            if (found is not { } way)
             {
                 return Release(state, i, "unreachable", events);
             }

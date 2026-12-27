@@ -319,6 +319,11 @@ func _move_views(delta: float) -> void:
 
 # Escolhe a criatura viva mais próxima do clique, pela posição desenhada (o terreno tem alturas diferentes).
 func _pick(screen: Vector2) -> void:
+	var best := _creature_at(screen)
+	if not best.is_empty():
+		command("target", {"target": best})
+
+func _creature_at(screen: Vector2) -> String:
 	var best := ""
 	var nearest := 70.0
 	for e in state["entities"]:
@@ -331,8 +336,7 @@ func _pick(screen: Vector2) -> void:
 		if gap < nearest:
 			nearest = gap
 			best = e["id"]
-	if not best.is_empty():
-		command("target", {"target": best})
+	return best
 
 func _update_hud() -> void:
 	super()

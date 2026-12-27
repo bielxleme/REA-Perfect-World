@@ -868,6 +868,54 @@
       "reviewedOn": "2026-12-27",
       "result": "Thirty-six ART, SND and ANI decisions are approved conceptually only and are not implementation authorization. They preserve GD95, GD97, EVO, NAV, gates and external-tool authorization boundaries.",
       "auditPath": "decisions/ART-SND-ANI-DECISIONS.md"
+    },
+    {
+      "id": "SRC-114",
+      "kind": "lot-055-b-owner-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner authorization to implement LOTE055-B over be95d5bcaa14 (tag v0.1.82-lot055a): integrate authoritative click-to-move into the existing Godot client, with no client pathfinding and no gameplay, contract or navigation-budget change without a prior proposal. Implemented locally with targeted tests; full reproducible CI and human acceptance remain pending.",
+      "auditPath": "decisions/LOT-055-DECISIONS.md"
+    },
+    {
+      "id": "SRC-115",
+      "kind": "lot-055-b-r1-owner-correction-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner authorization for LOTE055-B-R1, restricted to navigation after defeat: the authoritative travel may leave the edge of a low block the body merely leans on. Core and independent validator changed; contracts, saves and scenarios unchanged. Implemented locally with targeted tests; full reproducible CI and human acceptance remain pending.",
+      "auditPath": "decisions/LOT-055-DECISIONS.md"
+    },
+    {
+      "id": "SRC-116",
+      "kind": "lot-055-b-r2-owner-correction-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner authorization for LOTE055-B-R2: reuse the initial-position edge recovery for travel, attack and pickup, with the jump-height step-down ceiling approved for that recovery only, and verify save compatibility. Implemented locally with targeted tests; a 0.15.0 save holding an attack that had given up on the edge is now refused, pending an owner decision.",
+      "auditPath": "decisions/LOT-055-DECISIONS.md"
+    },
+    {
+      "id": "SRC-117",
+      "kind": "lot-055-b-r2-owner-compatibility-decision",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner approved accepting the refusal, conditional on verifying its reach, with no functional change. Verification found the published ClientHost can produce the affected save when given a 0.16.0 scenario, so final confirmation remains pending. The human acceptance script for LOTE055-B was finalised.",
+      "auditPath": "decisions/LOT-055-DECISIONS.md"
+    },
+    {
+      "id": "SRC-118",
+      "kind": "lot-055-b-r3-owner-compatibility-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner withdrew the conditional option 1 and authorized LOTE055-B-R3: restricted historical replay so that 0.15.0 saves written by the published LOTE055-A keep loading, conditional on proven equivalence with be95d5b. Implemented locally with an exact historical fixture; no new save version, migration or contract change. Full reproducible CI and human acceptance remain pending.",
+      "auditPath": "decisions/LOT-055-DECISIONS.md"
+    },
+    {
+      "id": "SRC-119",
+      "kind": "lot-055-b-final-evidence-and-documentary-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Final owner evidence and general human acceptance for LOTE055-B/R1-R3: reproducible economic CI 20261227T072323Z-ad59c7ae PASSED 156/156, cached=0, ran=156, reused=0, leftovers=0; state LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED. Historical 0.15.0 replay remains limited to loading; SRC-117 conditional decision was superseded by SRC-118 R3 authorization.",
+      "auditPath": "history/LOT-055-B-CONSOLIDATION.md"
     }
   ],
   "provenance": {

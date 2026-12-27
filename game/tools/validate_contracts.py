@@ -166,8 +166,10 @@ def check_save_file(path, schema):
             failures.append(f"{label}: does not match rea.save {version}")
             continue
         if version in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0"):
-            found, counted = check_spatial_save(document)
+            found, counted, historical = check_spatial_save(document)
             failures += [f"{label}: {problem}" for problem in found]
+            if historical:
+                print(f"HISTORICAL {label}: accepted only by the LOTE055-A rules (no edge recovery)")
             checks += counted
             continue
         state = document["state"]
@@ -558,7 +560,16 @@ def check_field(scenario, result):
 
 
 def check_spatial_save(document):
-    """Origem, comandos e estado de um save 0.2.0: a origem reproduzida precisa dar o estado."""
+    """Origem, comandos e estado de um save 0.2.0: a origem reproduzida precisa dar o estado.
+    LOTE055-B-R3: se só isso falha num save 0.15.0, refaz uma vez pelas regras do LOTE055-A; o terceiro valor diz se foi assim que passou."""
+    problems, checks = check_origin(document)
+    found = check_replay(document)
+    historical = bool(found) and not problems and document["version"] == "0.15.0" and not check_replay(document, without_recovery=True)
+    return problems + ([] if historical else found), checks, historical
+
+
+def check_origin(document):
+    """O que não depende da reprodução."""
     origin, state = document["origin"], document["state"]
     problems, checks = [], 2
     keys = PLACE_PHYSICS if document["scenario"].get("physics") else PLACE
@@ -574,16 +585,30 @@ def check_spatial_save(document):
             problems.append("the first segment does not start without attacks")
         if getattr(initial, "sheet", None) != getattr(auto, "sheet", None):
             problems.append("the first segment does not start with the initial resources and abilities")
-    found, random = replay_motion(document["scenario"], bodies, origin["tick"], int(origin["random"]),
-                                  document["commands"], state["tick"], document["events"],
-                                  {e["id"] for e in origin["entities"] if e["alive"]}, auto)
-    problems += found + compare_motion(bodies, random, state, keys)
-    if auto:
-        problems += auto.compare(state, document["events"])
     for entity in [*origin["entities"], *state["entities"]]:
         checks += 1
         problems += check_basic(entity)
     return problems, checks
+
+
+def check_replay(document, without_recovery=False):
+    """Os comandos refeitos a partir da origem, contra o estado e os eventos gravados."""
+    origin, state = document["origin"], document["state"]
+    keys = PLACE_PHYSICS if document["scenario"].get("physics") else PLACE
+    bodies = {e["id"]: {key: e[key] for key in keys} for e in origin["entities"]}
+    auto = autonomy_of(document["scenario"], bodies, int(origin["random"]), origin)
+    if without_recovery:
+        auto.without_recovery = True
+    try:
+        problems, random = replay_motion(document["scenario"], bodies, origin["tick"], int(origin["random"]),
+                                         document["commands"], state["tick"], document["events"],
+                                         {e["id"] for e in origin["entities"] if e["alive"]}, auto)
+    except LookupError as error:
+        return [f"the replay looked for something that the save does not have: {error!r}"]
+    problems += compare_motion(bodies, random, state, keys)
+    if auto:
+        problems += auto.compare(state, document["events"])
+    return problems
 
 
 def check_result(path, document, results):

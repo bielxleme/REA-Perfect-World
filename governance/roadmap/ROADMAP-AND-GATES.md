@@ -199,4 +199,14 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 **Encerramento (LOTE055-A, `SRC-111`/`SRC-112`, sobre `9754b6e`):** recorte de Core, contratos e persistência da navegação concluído localmente com CI reproduzível `155/155`; aceite humano visual permanece `PENDING` e `LOTE055-B` não iniciou. Limites/grade/predição, supervisor e evolução multinível da CI permanecem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. Não altera gates ou sequência. [Registro](../../decisions/LOT-055-DECISIONS.md).
 
+**Atualização (LOTE055-B, `SRC-114`, sobre `be95d5b`):** o `LOTE055-A` foi publicado (`v0.1.82-lot055a`) e o `LOTE055-B` (clique para andar no cliente Godot) está implementado localmente com testes dirigidos; CI integral e aceite humano `PENDING`. Minimapa, mapa, planejador, bot e limite de rota por tick seguem `PENDING`. Não altera gates ou sequência. [Registro](../../decisions/LOT-055-DECISIONS.md).
+
+**Atualização (LOTE055-B-R1, `SRC-115`):** a viagem depois da derrota está corrigida localmente, com testes dirigidos; CI integral e aceite humano `PENDING`. Orçamento de buscas, processamento assíncrono e reformulação da navegação seguem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. Não altera gates ou sequência. [Registro](../../decisions/LOT-055-DECISIONS.md).
+
+**Atualização (LOTE055-B-R2, `SRC-116`):** ataque e coleta passaram a usar a recuperação na borda da viagem, com testes dirigidos; CI integral, aceite humano e decisão sobre saves locais `0.15.0` `PENDING`. Não altera gates ou sequência. [Registro](../../decisions/LOT-055-DECISIONS.md).
+
+**Atualização (LOTE055-B-R3, `SRC-118`):** a decisão sobre os saves `0.15.0` está encerrada: os do `LOTE055-A` publicado voltam a carregar, com equivalência conferida; CI integral e aceite humano `PENDING`. Não altera gates ou sequência. [Registro](../../decisions/LOT-055-DECISIONS.md).
+
 **Consolidação ART/SND/ANI (`SRC-113`):** 36 decisões conceituais não autorizam implementação, assets, parâmetros, integração externa ou mudança de gates. GD95/GD97 e a ordem existente prevalecem. [Registro](../../decisions/ART-SND-ANI-DECISIONS.md).
+
+**Encerramento LOTE055-B/R1–R3 (`SRC-119`):** navegação autoritativa no cliente foi aceita com ressalvas e CI `156/156`; não altera gates, sequência ou autoriza próximos sistemas. Pendências e evolução de CI seguem `PENDING`. [Registro](../../history/LOT-055-B-CONSOLIDATION.md).

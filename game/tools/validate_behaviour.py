@@ -304,10 +304,12 @@ class Autonomy:
         r = self.physics["radius"]
         return any(abs(ox - x) < 2 * r and abs(oy - y) < 2 * r for ox, oy in others) or any(abs(nx - x) < 2 * r and abs(ny - y) < 2 * r for nx, ny in self.npc_blocks)
 
-    def straight(self, others, start, end):
+    def straight(self, others, start, end, leaning=False):
+        """`leaning` (só a viagem, validate_travel.py): quem parte encostado numa beira pode descer dela uma vez."""
         dx, dy = end[0] - start[0], end[1] - start[1]
         steps = max(1, (max(abs(dx), abs(dy)) + SAMPLE - 1) // SAMPLE)
         z = contracts.support(self.terrain, self.physics, *start)
+        floor = self.brink(*start) if leaning else None
         for k in range(1, steps + 1):
             x, y = start[0] + dx * k // steps, start[1] + dy * k // steps
             if not (UNIT // 2 <= x <= self.world["width"] * UNIT - UNIT // 2 and UNIT // 2 <= y <= self.world["height"] * UNIT - UNIT // 2):
@@ -315,12 +317,15 @@ class Autonomy:
             if contracts.blocked(self.terrain, self.physics, x, y, z) or self.taken(others, x, y):
                 return False
             under = contracts.support(self.terrain, self.physics, x, y)
-            if under < z - self.physics["stepDown"]:
+            falls = under < z - self.physics["stepDown"]
+            if falls and (floor is None or under < floor - self.physics["stepDown"]):
                 return False
+            if floor is not None:
+                floor = None if falls else self.brink(x, y)
             z = under
         return True
 
-    def search(self, others, start_at, goal_at, accept, center, bound, limit):
+    def search(self, others, start_at, goal_at, accept, center, bound, limit, leaning=False):
         width, height = self.world["width"] * UNIT // CELL, self.world["height"] * UNIT // CELL
 
         def index(x, y):
@@ -337,7 +342,7 @@ class Autonomy:
 
         def walkable(node, direction, a, b):
             if node == start:
-                return self.straight([], a, b)
+                return self.straight([], a, b, leaning)
             key = node * 8 + direction
             if key not in self.edges:
                 self.edges[key] = self.straight([], a, b)
@@ -352,7 +357,7 @@ class Autonomy:
             closed.add(node)
             i, j = node % width, node // width
             here = start_at if node == start else middle(i, j)
-            beside = abs(here[0] - goal_at[0]) <= CELL and abs(here[1] - goal_at[1]) <= CELL and self.straight([], here, goal_at)
+            beside = abs(here[0] - goal_at[0]) <= CELL and abs(here[1] - goal_at[1]) <= CELL and self.straight([], here, goal_at, leaning and node == start)
             if node == goal or (accept is not None and node != start and accept(*here)) or beside:
                 path = []
                 while node != start:

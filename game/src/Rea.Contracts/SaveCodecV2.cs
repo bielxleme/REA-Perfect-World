@@ -82,6 +82,14 @@ public static class SaveCodecV2
     public static byte[] Write(SpatialSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
+        var (document, _) = Document(session);
+        return document.Length <= MaxBytes ? document : throw new SaveFormatException(false, "save exceeds the size limit");
+    }
+
+    /// <summary>O documento e onde termina a parte que não depende da reprodução: do contrato aos comandos.</summary>
+    private static (byte[] Document, int Given) Document(SpatialSession session)
+    {
+        var given = 0L;
         var document = ResultCodecV2.Write(writer =>
         {
             writer.WriteStartObject();
@@ -118,11 +126,12 @@ public static class SaveCodecV2
             }
 
             writer.WriteEndArray();
+            given = writer.BytesCommitted + writer.BytesPending;
             State(writer, "state", session.Rules, session.State);
             ResultCodecV3.Events(writer, session.Events);
             writer.WriteEndObject();
         });
-        return document.Length <= MaxBytes ? document : throw new SaveFormatException(false, "save exceeds the size limit");
+        return (document, checked((int)given));
     }
 
     /// <summary>Verdadeiro se o documento é um <c>rea.save</c> desta família.</summary>
@@ -138,9 +147,7 @@ public static class SaveCodecV2
         try
         {
             using var document = JsonDocument.Parse(utf8, Options(16));
-            var session = Read(document.RootElement, formulas);
-            Check(Write(session).AsSpan().SequenceEqual(utf8.Span), "the commands do not reproduce the saved state");
-            return session;
+            return Read(document.RootElement, utf8.Span, formulas);
         }
         catch (ContractViolation violation)
         {
@@ -156,7 +163,7 @@ public static class SaveCodecV2
         }
     }
 
-    private static SpatialSession Read(JsonElement root, IFormulaSet? formulas)
+    private static SpatialSession Read(JsonElement root, ReadOnlySpan<byte> utf8, IFormulaSet? formulas)
     {
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("contract", out var contract)
             || contract.ValueKind != JsonValueKind.String || !contract.ValueEquals(SaveCodec.Contract))
@@ -196,9 +203,62 @@ public static class SaveCodecV2
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
             (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
                 start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null, start.Rules.Training is not null, start.Rules.Commerce is not null, start.Rules.Travel is not null));
+        SpatialSession With(SpatialState state, List<RpgEvent> events) =>
+            new(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
+
+        // LOTE055-B-R3: só o 0.15.0 tem saves publicados por regras que mudaram depois (Navigation.Recover).
+        var earlier = version == VersionTravel;
+        RpgViolation? refused = null;
+        try
+        {
+            var events = new List<RpgEvent>();
+            var session = With(Field.Run(start.Rules, origin, commands, tick, events), events);
+            if (Document(session).Document.AsSpan().SequenceEqual(utf8))
+            {
+                return session;
+            }
+        }
+        catch (RpgViolation violation) when (earlier && violation.Error != RpgError.InvalidTick)
+        {
+            refused = violation; // um comando que valia quando foi gravado
+        }
+
+        return (earlier ? Earlier(With, origin, start.Rules, commands, tick, utf8) : null)
+            ?? throw (Exception?)refused ?? new SaveFormatException(false, "inconsistent save: the commands do not reproduce the saved state");
+    }
+
+    /// <summary>
+    /// LOTE055-B-R3: a sessão de um save do LOTE055-A publicado, reproduzida uma vez pelas regras dele, ou nulo. O que não depende da
+    /// reprodução (cenário, origem e comandos) já tem de ser igual, e o documento inteiro também, byte a byte. O estado gravado abre
+    /// um segmento, como em <see cref="SpatialSession.HoldTravel"/>: dali em diante só valem as regras de hoje.
+    /// </summary>
+    private static SpatialSession? Earlier(Func<SpatialState, List<RpgEvent>, SpatialSession> with, SpatialState origin, SpatialRules rules,
+        List<TimedCommand> commands, long tick, ReadOnlySpan<byte> utf8)
+    {
+        var (blank, given) = Document(with(origin, []));
+        if (!utf8.StartsWith(blank.AsSpan(0, given)))
+        {
+            return null;
+        }
+
         var events = new List<RpgEvent>();
-        var state = Field.Run(start.Rules, origin, commands, tick, events);
-        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
+        SpatialSession session;
+        try
+        {
+            session = with(Field.RunWithoutRecovery(rules, origin, commands, tick, events), events);
+        }
+        catch (RpgViolation)
+        {
+            return null; // também não valia lá: responde a recusa das regras de hoje
+        }
+
+        if (!Document(session).Document.AsSpan().SequenceEqual(utf8))
+        {
+            return null;
+        }
+
+        session.Roll();
+        return session;
     }
 
     private static MigrationSource? ReadSource(JsonElement item)

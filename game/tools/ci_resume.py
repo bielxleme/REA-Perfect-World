@@ -723,7 +723,7 @@ def build_step_plan(
     add("merchant-end-to-end", lambda: [python, "-I", "-B", "tools/test_merchant.py", dotnet, merchant], declared_outputs=(merchant / "merchant-result.json", merchant / "merchant-saves.db", merchant / "merchant-migration.db"))
     validation_results += [merchant / "merchant-result.json", merchant / "merchant-saves.db", merchant / "merchant-migration.db"]
 
-    travel = artifacts_dir / "travel"  # LOTE055-A: sem etapa no Godot (LOTE055-B)
+    travel = artifacts_dir / "travel"  # LOTE055-A; a etapa no Godot (LOTE055-B) vem depois da suíte da mercadora, que a semeia
     add("travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_travel.py", dotnet, travel], declared_outputs=(travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"))
     validation_results += [travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"]
 
@@ -836,6 +836,15 @@ def build_step_plan(
     add_godot("godot-merchant", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", merchant / "godot-merchant.json", "--suite", "merchant", "--scenario", game_root / "client" / "region-merchant-scenario.json", "--saves", merchant / "merchant-gui.db"], (merchant / "godot-merchant.json", merchant / "merchant-gui.db"))
     ui = artifacts_dir / "ui"
     add_godot("godot-ui-foundation", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", ui / "godot-ui-foundation.json", "--suite", "ui-foundation", "--scenario", game_root / "client" / "region-merchant-scenario.json", "--saves", ui / "ui-gui.db"], (ui / "godot-ui-foundation.json", ui / "ui-gui.db"))
+    # LOTE055-B: o banco começa como o que a suíte da mercadora deixou (save 0.15.0), para o F7 do cliente convertê-lo.
+    travel_gui = travel / "travel-gui.db"
+    add_godot(
+        "godot-travel",
+        lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", travel / "godot-travel.json", "--suite", "travel", "--scenario", game_root / "client" / "region-travel-scenario.json", "--saves", travel_gui, "--legacy-save", "1"],
+        (travel / "godot-travel.json", travel_gui),
+        (travel_gui,),
+        ((travel_gui, merchant / "merchant-gui.db"),),
+    )
 
     if engine:
         validation_results.extend([
@@ -853,6 +862,7 @@ def build_step_plan(
             trainer / "trainer-gui.db",
             merchant / "merchant-gui.db",
             ui / "ui-gui.db",
+            travel_gui,
         ])
 
     add("independent-validation", lambda: [python, "-I", "-B", "tools/validate_contracts.py", *validation_results])

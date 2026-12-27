@@ -54,6 +54,12 @@ var driven_fixes := 0
 var _ordered_at_confirm := false
 var _loose := false       # a posição prevista depende de uma condução do Core ainda não confirmada
 var _loose_at := {}       # tick -> `_loose` naquele tick
+# LOTE055-B: a viagem ativa que o Core confirmou: {x, y} é o destino e {wayX, wayY} o próximo ponto da rota dele (-1: sem rota).
+# A previsão não procura caminho: só repete, a cada tick, o rumo que o Core toma até esse ponto. Vazio: sem viagem andando.
+var route := {}
+var _overridden := 0      # último tick previsto com uma ordem que substitui a viagem; até o Core confirmá-lo, a rota não vale
+var _passed := false      # o ponto da rota foi alcançado na previsão: o seguinte é só do Core, o rumo se mantém
+const OVERRIDES := ["stop", "steer", "jump", "cancel", "attack", "ability", "fetch"]
 
 static func sine(angle: int) -> int:
 	angle = posmod(angle, HEADINGS)
@@ -84,6 +90,9 @@ func reset(hero: Dictionary, at: int, world: Dictionary) -> void:
 	_down = not hero.get("alive", true)
 	sent_tick = at
 	tick = at
+	route = route_of(hero)
+	_overridden = at
+	_passed = false
 	driven = _ordered(hero)
 	_ordered_at_confirm = driven
 	_loose = driven
@@ -120,7 +129,45 @@ func driven_or_pending(actions: Array) -> bool:
 	return driven or actions.any(func(c): return c["type"] in ["attack", "ability", "fetch"])
 
 static func _ordered(hero: Dictionary) -> bool:
-	return hero.get("fighter") is Dictionary and (hero["fighter"]["order"] != null or hero["fighter"].get("fetch") != null)
+	return hero.get("fighter") is Dictionary and (hero["fighter"]["order"] != null or hero["fighter"].get("fetch") != null or not route_of(hero).is_empty())
+
+# A viagem que está andando; suspensa (veio de um save) não conduz nada.
+static func route_of(hero: Dictionary) -> Dictionary:
+	var fighter: Variant = hero.get("fighter")
+	if not fighter is Dictionary or fighter.get("travel") == null or bool(fighter["travel"]["held"]):
+		return {}
+	var travel: Dictionary = fighter["travel"]
+	return {"x": int(travel["x"]), "y": int(travel["y"]), "wayX": int(travel["wayX"]), "wayY": int(travel["wayY"])}
+
+# A direção, das 256, que mais aponta para (dx, dy); empate, a menor. A mesma conta do Core (Behaviours.Toward).
+static func toward(dx: int, dy: int) -> int:
+	var best := 0
+	var most := -(1 << 62)
+	for heading_now in HEADINGS:
+		var dot := dx * sine(heading_now + 64) + dy * sine(heading_now)
+		if dot > most:
+			best = heading_now
+			most = dot
+	return best
+
+# A três quartos de um passo (no mínimo 6 cm) do ponto, em cada eixo, como o Core (Travel.Reached).
+static func _reached(b: Dictionary, x: int, y: int) -> bool:
+	@warning_ignore("integer_division")
+	var near := maxi(60_000, int(b["speed"]) / RATE * 3 / 4)
+	return absi(int(b["x"]) - x) <= near and absi(int(b["y"]) - y) <= near
+
+# Como o Core, depois dos comandos e antes do movimento, só com os pés no chão.
+func _follow(next: Dictionary) -> void:
+	if route.is_empty() or _overridden > confirmed_tick or not next["grounded"]:
+		return
+	if route["wayX"] < 0 or _reached(next, route["x"], route["y"]):
+		next["moving"] = false
+		return
+	if not _passed and _reached(next, route["wayX"], route["wayY"]):
+		_passed = true
+	next["moving"] = true
+	if not _passed:
+		next["heading"] = toward(route["wayX"] - int(next["x"]), route["wayY"] - int(next["y"]))
 
 # Uma ordem do jogador passa a condução ao Core; mover, parar, saltar ou cancelar a devolve.
 func _hand_over(entry: Dictionary, next: Dictionary) -> void:
@@ -142,6 +189,8 @@ func _hand_over(entry: Dictionary, next: Dictionary) -> void:
 
 func _play(entry: Dictionary) -> void:
 	var next := body.duplicate()
+	if entry["commands"].any(func(c): return c["type"] in OVERRIDES):
+		_overridden = tick + 1
 	if not physics.is_empty():
 		_hand_over(entry, next)
 	if entry["steered"]:
@@ -155,6 +204,7 @@ func _play(entry: Dictionary) -> void:
 		if next["grounded"] and entry["commands"].any(func(c): return c["type"] == "jump"):
 			next["vz"] = physics["jumpSpeed"]
 			next["grounded"] = false
+		_follow(next)
 		body = step_physics(next)
 	tick += 1
 	history[tick] = body
@@ -191,6 +241,8 @@ func discard() -> void:
 	driven = _ordered_at_confirm
 	body = history.get(sent_tick, confirmed)
 	tick = sent_tick
+	_overridden = mini(_overridden, sent_tick)
+	_passed = false
 	intent = sent_intent
 
 # Host incerto ou indisponível: além de descartar, mostra só o que o Core confirmou.
@@ -206,6 +258,17 @@ func confirm(hero: Dictionary, at: int) -> bool:
 	compared += 1
 	var loose: bool = _loose_at.get(at, false) or _ordered_at_confirm or _ordered(hero)
 	_ordered_at_confirm = _ordered(hero)
+	var had_route := not route.is_empty()
+	var rerouted := route != route_of(hero)
+	if rerouted:
+		route = route_of(hero)
+		_passed = false
+	# LOTE055-B: viagem aceita. Andar passou a ser do Core, não uma intenção do jogador: a falta de tecla não vira `stop`.
+	if not route.is_empty() and not unsent.any(func(e): return e["commands"].any(func(c): return c["type"] in ["stop", "steer"])):
+		intent = STOPPED
+		sent_intent = STOPPED
+		for entry in unsent:
+			entry["intent"] = STOPPED
 	for old in history.keys():
 		if old <= at:
 			history.erase(old)
@@ -235,13 +298,17 @@ func confirm(hero: Dictionary, at: int) -> bool:
 		driven_fixes += 1
 	elif not matches:
 		divergences += 1
-	if not matches or back or unsent.is_empty() or not hero.get("alive", true):
+	if not matches or back or rerouted or unsent.is_empty() or not hero.get("alive", true):
 		body = confirmed
 		tick = at
 		driven = _ordered(hero)
 		_loose = driven
+		_passed = false
+		_overridden = at
 		for entry in unsent:
 			_play(entry)
+	elif had_route or not route.is_empty():   # a viagem começou ou acabou sem diferença na posição
+		driven = _ordered(hero) or unsent.any(func(e): return e["commands"].any(func(c): return c["type"] in ["attack", "ability", "fetch"]))
 	return matches
 
 func position() -> Vector3:

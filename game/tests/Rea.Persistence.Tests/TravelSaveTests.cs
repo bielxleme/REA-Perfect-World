@@ -151,6 +151,75 @@ public sealed class TravelSaveTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// LOTE055-B-R2: o pátio com um objeto de 0,41 m que entra 15 cm sob o corpo do herói em (1,0; 3,5), como no ponto de retorno
+    /// do Vale, e o slime-a calmo e longe do alcance.
+    /// </summary>
+    private static SpatialSession OnTheEdge()
+    {
+        var document = JsonNode.Parse(Fixture("travel-fight.json"))!.AsObject();
+        (document["commands"], document["ticks"]) = (new JsonArray(), 0);
+        document["terrain"]!["surfaces"]!.AsArray().Add(new JsonObject
+        { ["x0"] = 500_000, ["y0"] = 3_650_000, ["x1"] = 1_900_000, ["y1"] = 4_150_000, ["axis"] = "none", ["h0"] = 411_000, ["h1"] = 411_000 });
+        foreach (var (id, x, y) in new[] { ("hero", 1_000_000, 3_500_000), ("slime-a", 1_500_000, 800_000), ("friend", 6_500_000, 2_300_000) })
+        {
+            var entity = document["entities"]!.AsArray().First(e => (string)e!["id"]! == id)!;
+            (entity["x"], entity["y"]) = (x, y);
+            if (id == "slime-a")
+            {
+                (entity["behavior"]!["profile"], entity["behavior"]!["patrol"]) = ("reactive", 0);
+            }
+        }
+
+        return SpatialSession.Start(Bytes(document));
+    }
+
+    /// <summary>
+    /// Uma viagem suspensa com o corpo na beira, como a versão anterior também gravava (um destino à mesma altura), carrega
+    /// igual: suspensa não calcula rota. Retomada, segue.
+    /// </summary>
+    [Fact]
+    public void A_travel_held_on_the_edge_loads_as_saved_and_resumes()
+    {
+        var s = OnTheEdge();
+        s.Apply(new MoveTo("hero", 1_400_000, 3_500_000));
+        s.Tick();
+        Assert.Single(s.HoldTravel());
+        Assert.Equal(411_000, Hero(s).Z);
+        Ticks(s, 30);
+        var store = SaveStore.Open(Db);
+        store.Save("edge", s, 0);
+        var loaded = store.LoadSpatial("edge").Session;
+        Assert.Equal(Written(s), Written(loaded));
+        Assert.True(Road(loaded)!.Held);
+
+        loaded.Apply(new ResumeTravel("hero"));
+        Ticks(loaded, 30);
+        Assert.Null(Road(loaded));
+        Assert.Equal(loaded.Result(), loaded.Replay());
+        store.Save("edge", loaded, 1);
+        Assert.Equal(loaded.Result(), store.LoadSpatial("edge").Session.Result());
+    }
+
+    [Theory]
+    [InlineData(1)] // ainda na beira
+    [InlineData(30)] // já no chão, a caminho
+    public void An_attack_leaving_the_edge_saves_loads_and_continues_the_same(int ticks)
+    {
+        var s = OnTheEdge();
+        s.Apply(new SelectTarget("hero", "slime-a"));
+        s.Apply(new Engage("hero", "slash"));
+        Ticks(s, ticks);
+        var store = SaveStore.Open(Db);
+        store.Save("charge", s, 0);
+        var loaded = store.LoadSpatial("charge").Session;
+        Assert.Equal(s.Result(), loaded.Result());
+        Ticks(s, 90);
+        Ticks(loaded, 90);
+        Assert.Equal(s.Result(), loaded.Result());
+        Assert.Contains(loaded.Events.OfType<Damaged>(), d => d.TargetId == "slime-a");
+    }
+
     /// <summary>A definição antiga no 0.16.0: a mesma, com o bloco da viagem.</summary>
     private static JsonObject Target(SpatialSession old)
     {

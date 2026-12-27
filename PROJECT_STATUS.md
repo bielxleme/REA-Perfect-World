@@ -4,12 +4,32 @@
 **Adendo documental:** GD30–GD54 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-097`); implementação, fórmulas, valores, limites e dependências técnicas permanecem `PENDING`. [Decisões e pendências](decisions/LOT-050-B-GD30-GD54-DECISIONS.md).
 **Adendo documental:** GD55–GD100 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-098`), somente no escopo conceitual. GD95 limita o escopo atual à versão clássica remasterizada; modalidade acelerada fica `PENDING` por prazo indeterminado. GD97 limita-se a P0–P4 e não reordena o roadmap. [Decisões e pendências](decisions/LOT-050-B-GD55-GD100-DECISIONS.md).
 **Publicação:** `LOTE051` (`CI-RES-01-B`) publicado (`7e3a926`; tag remota `v0.1.78-lot051`); `v0.1.77-lot050b`, `v0.1.76-ci-res01a` e tags anteriores preservadas.
-**Atualizado em:** 26/12/2026
+**Atualizado em:** 27/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+## LOTE055-B-R3 — saves do LOTE055-A publicado (27/12/2026, sobre o `R2` local)
+
+`IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / HISTORICAL_EQUIVALENCE_VERIFIED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-118`). Os saves `0.15.0` do `be95d5b` voltam a carregar, inclusive o do ataque que desistira na beira; sem formato novo, migração ou mudança de contrato. Substitui a opção 1 e a pendência de compatibilidade do `R2` abaixo. Limitações: saves intermediários locais do `R1`; a retenção de três revisões continua, então um save histórico importante deve ser copiado antes de gravar no mesmo slot. [Registro](decisions/LOT-055-DECISIONS.md).
+
+## LOTE055-B-R2 — recuperação na borda para ataque e coleta (27/12/2026, sobre o `R1` local)
+
+`IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / COMPATIBILITY_DECISION_PENDING / NOT_COMMITTED` (`SRC-116`). Uma só regra para viagem, ataque e coleta, apenas em cenários `0.16.0`; teto da altura do salto `APPROVED` para ela. Um save `0.15.0` com ataque que desistira na beira é recusado, com o arquivo preservado; o `ClientHost` publicado pode produzi-lo com cenário `0.16.0` externo. Opção 1 `APPROVED` com condição (`SRC-117`); confirmação final sobre esse alcance `PENDING`. Substitui a pendência do ataque abaixo. [Registro](decisions/LOT-055-DECISIONS.md).
+
+## LOTE055-B-R1 — navegação depois da derrota (27/12/2026, sobre o `LOTE055-B` local)
+
+`IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-115`). O primeiro clique depois da volta é aceito; mudança restrita à viagem, no Core e no validador; contratos, saves e cenários inalterados. `PENDING`: ataque a partir da beira, falso positivo do supervisor por reuso de PID, perfil para capturas com janela e orçamento de buscas por tick. Substitui a pendência do ponto de retorno abaixo. [Registro](decisions/LOT-055-DECISIONS.md).
+
+## LOTE055-B — navegação autoritativa no cliente Godot (27/12/2026, sobre `be95d5b`)
+
+`IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-114`). Clique no chão, marcadores, recusas, viagem suspensa e previsão no cliente; Core, host, contratos e saves inalterados; CI com `156` etapas, execução integral reservada ao proprietário. `PENDING`: limite de rota por tick, picos de busca e recusa a partir do ponto de retorno (propostas no registro). [Registro](decisions/LOT-055-DECISIONS.md).
+
+**Publicação do LOTE055-A (correção por anexo, `SRC-114`):** publicado em `be95d5bcaa14f81b6dfa47bbf3d1372666110dbd`, tag `v0.1.82-lot055a`. O registro abaixo, com `NOT_COMMITTED` e `LOTE055-B` não iniciado, é histórico.
 
 ## LOTE055-A — navegação inteligente no Core, contratos e persistência (26/12/2026, sobre `9754b6e`)
 
 `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED` (`SRC-111`/`SRC-112`). CI reproduzível `155/155`; sem interface no Godot (`LOTE055-B`, não iniciado). Limites e ressalvas permanecem `EXPERIMENTAL`/`PENDING`. [Registro](decisions/LOT-055-DECISIONS.md).
+
+**LOTE055-B/R1–R3 (`SRC-119`):** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI `156/156`, save 0.15 histórico só no carregamento, ressalvas preservadas. [Registro](history/LOT-055-B-CONSOLIDATION.md).
 
 **ART/SND/ANI (`SRC-113`):** 36 decisões `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; não altera gates, GD95/GD97 ou ferramentas externas. [Registro](decisions/ART-SND-ANI-DECISIONS.md).
 

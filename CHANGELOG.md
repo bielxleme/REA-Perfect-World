@@ -1,5 +1,40 @@
 # Changelog
 
+## LOTE055-B/R1–R3 (`SRC-119`, 27/12/2026)
+
+- `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI reproduzível `156/156`, `leftovers=0`;
+- reprodução histórica de save `0.15.0` limitada ao carregamento; ressalvas de navegação, contenção Godot, validação e supervisor preservadas. [Registro](history/LOT-055-B-CONSOLIDATION.md).
+
+## LOTE055-B-R3 — saves do LOTE055-A publicado (`SRC-118`, sobre o `R2` local, 27/12/2026)
+
+- `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / HISTORICAL_EQUIVALENCE_VERIFIED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`; encerra a decisão de compatibilidade do `R2`: a opção 1 não vale mais;
+- um save `0.15.0` que as regras de hoje não reproduzem é conferido uma vez, byte a byte, pelas regras do `LOTE055-A`; aceito, o estado abre um segmento e o jogo segue com as regras de hoje. Formato, contratos e migrações sem mudança;
+- 524 saves gravados pelo `be95d5b` carregam com o estado que ele próprio carrega, 144 pela via histórica; validador independente concorda e os identifica com `HISTORICAL`;
+- fixture histórica em `game/fixtures/saves/`; saves intermediários locais do `R1` não são cobertos. [Registro](decisions/LOT-055-DECISIONS.md).
+
+## LOTE055-B-R2 — recuperação na borda para ataque e coleta (`SRC-116`, sobre o `R1` local, 27/12/2026)
+
+- `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / COMPATIBILITY_DECISION_PENDING / NOT_COMMITTED`;
+- viagem, ataque e coleta usam a mesma recuperação (`Navigation.Recover`), só em cenários com viagem; teto da altura do salto `APPROVED` apenas para ela;
+- save `0.15.0` com ataque que desistira na beira passa a ser recusado; viagem suspensa e saves anteriores carregam iguais. `SRC-117`: opção 1 (aceitar) aprovada com condição; o `ClientHost` publicado também pode produzir esse save, e a confirmação final está pendente; roteiro de aceite finalizado;
+- `field.result.json` difere só pela quebra de linha final, desde o LOTE-045-A; não alterado. [Registro](decisions/LOT-055-DECISIONS.md).
+
+## LOTE055-B-R1 — navegação depois da derrota (`SRC-115`, sobre `be95d5b` e o `LOTE055-B` local, 27/12/2026)
+
+- `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`;
+- a viagem parte também de quem só se encosta na beira de um objeto baixo, como no ponto de retorno; substitui o achado `PENDING` do `LOTE055-B`;
+- validador independente atualizado; regressões no Core, no roteiro de ponta a ponta e na suíte Godot `travel`; contratos, saves e cenários sem mudança;
+- falha de contenção do Godot com janela explicada (compilação de shaders sem cache), sem mudar limites;
+- `PENDING`: ataque a partir da beira, falso positivo do supervisor por reuso de PID, orçamento de buscas por tick. [Registro](decisions/LOT-055-DECISIONS.md).
+
+## LOTE055-B — navegação autoritativa no cliente Godot (`SRC-114`, sobre `be95d5b`, 27/12/2026)
+
+- `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`; `LOTE055-A` publicado em `be95d5b` (`v0.1.82-lot055a`);
+- clique no chão pede `move-to`; marcador só depois do aceite; recusa em X com texto; viagem suspensa com janela de retomada; previsão segue o ponto de rota do Core, sem busca de caminho no cliente;
+- cliques seguidos limitados no cliente; o Core e o host continuam sem limite por tick (proposta registrada);
+- cenário `0.16.0` padrão da região, slot `travel`, migração do save da mercadora por F7; etapa `godot-travel` (CI `155` → `156`);
+- achado `PENDING`: depois de uma derrota o Core recusa a viagem até o herói descer do objeto junto ao ponto seguro. [Registro](decisions/LOT-055-DECISIONS.md) · [uso técnico](game/README.md).
+
 ## LOTE055-A — navegação inteligente: Core, contratos e persistência (`SRC-111`/`SRC-112`, sobre `9754b6e`, 26–27/12/2026)
 
 - `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`; CI `20261227T025302Z-10f41f7c` `155/155`, `leftovers=0`; NAV-01–NAV-12 preservadas;

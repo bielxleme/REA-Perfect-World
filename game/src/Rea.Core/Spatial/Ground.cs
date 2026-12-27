@@ -55,6 +55,25 @@ public static class Ground
         return best;
     }
 
+    /// <summary>
+    /// LOTE055-B-R1: a altura do chão sob o centro de um corpo que só se apoia na beira de algo mais alto que o degrau de
+    /// descida, e não mais alto que o próprio salto; nulo em qualquer outro apoio. É até onde a rota da viagem pode
+    /// descer ao sair de uma quina: andando para fora dela, o corpo já cai ali pelo movimento manual.
+    /// </summary>
+    internal static long? Below(Terrain terrain, Physics physics, long x, long y)
+    {
+        var under = Support(terrain, x, y, 1); // a menor base que ainda conta a quina como apoio
+        var drop = Support(terrain, x, y, physics.Radius) - under;
+        return drop > physics.StepDown && drop <= Leap(physics) ? under : null;
+    }
+
+    /// <summary>A altura máxima do salto, pela mesma soma por tick de <see cref="Step"/>.</summary>
+    internal static long Leap(Physics physics)
+    {
+        var ticks = physics.JumpSpeed / physics.Gravity;
+        return checked((ticks * physics.JumpSpeed) - (physics.Gravity * ticks * (ticks + 1) / 2));
+    }
+
     /// <summary>Verdadeiro se a rampa passa da inclinação caminhável.</summary>
     public static bool Steep(Surface surface, long maxGradient)
     {

@@ -142,6 +142,10 @@ class Fighting(Autonomy):
     def closing_margin(self, order, distance):
         return min(distance // 3, SLACK)
 
+    def approach(self, name, target, prey, accept):
+        """O próximo ponto até poder golpear, ou None."""
+        return self.route(name, target, prey["x"], prey["y"], accept, 0, RETURN_LIMIT)
+
     def follow(self, tick, index, name):
         f, body = self.fighters[name], self.bodies[name]
         order, target = f["order"], f["order"]["target"]
@@ -180,7 +184,7 @@ class Fighting(Autonomy):
             def accept(x, y):
                 return self.can_hit(dict(body, x=x, y=y, z=contracts.support(self.terrain, self.physics, x, y)), prey, distance)
 
-            way = self.route(name, target, prey["x"], prey["y"], accept, 0, RETURN_LIMIT)
+            way = self.approach(name, target, prey, accept)
             if way is None:
                 self.release(tick, name, "unreachable")
                 return

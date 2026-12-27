@@ -8,6 +8,7 @@ Parâmetros EXPERIMENTAIS.
 """
 import validate_contracts as contracts
 from validate_behaviour import CELL, STALL_DISTANCE, STALLS, THINK, squared, toward
+from validate_combat import RETURN_LIMIT
 from validate_merchant import Trading
 
 UNIT = contracts.UNIT
@@ -15,6 +16,8 @@ NEAR = 60_000
 
 
 class Travelling(Trading):
+    without_recovery = False  # LOTE055-B-R3: só para refazer um save do LOTE055-A (validate_contracts.check_spatial_save)
+
     def __init__(self, scenario, bodies, alive, random, state=None):
         super().__init__(scenario, bodies, alive, random, state)
         self.far_limit, self.search_limit = scenario["travel"]["range"], scenario["travel"]["search"]
@@ -26,21 +29,56 @@ class Travelling(Trading):
 
     # --- destino ---
 
+    def brink(self, x, y):
+        """LOTE055-B-R1: o chão sob o centro de quem só se encosta na beira de algo mais alto que o degrau de descida e que o salto
+        alcança; None em qualquer outro apoio. Uma superfície está sob o centro se o contém, com as bordas."""
+        floor = self.terrain["base"]
+        for s in self.terrain["surfaces"]:
+            if s["x0"] <= x <= s["x1"] and s["y0"] <= y <= s["y1"]:
+                floor = max(floor, contracts.support(dict(self.terrain, surfaces=[s]), dict(self.physics, radius=1), x, y))
+        apex, rise = 0, self.physics["jumpSpeed"] - self.physics["gravity"]
+        while rise > 0:
+            apex, rise = apex + rise, rise - self.physics["gravity"]
+        drop = contracts.support(self.terrain, self.physics, x, y) - floor
+        return floor if self.physics["stepDown"] < drop <= apex else None
+
     def road(self, name, x, y):
-        """O próximo ponto até (x, y), ou None: a linha reta, a grade, ou primeiro o centro da própria célula."""
+        """O próximo ponto da viagem até (x, y), ou None."""
+        found = self.leave(name, (x, y), None, self.search_limit, False)
+        return found or self.recover(name, (x, y), None, self.search_limit)
+
+    def way(self, name, drop):
+        """A coleta: a busca de sempre e, só se ela falha, a saída da beira."""
+        return super().way(name, drop) or self.recover(name, (drop["x"], drop["y"]), self.collects(name, drop), RETURN_LIMIT)
+
+    def approach(self, name, target, prey, accept):
+        """O ataque: a busca de sempre e, só se ela falha, a saída da beira (só personagens)."""
+        found = super().approach(name, target, prey, accept)
+        if found is None and self.kind[name] == "character":
+            found = self.recover(name, (prey["x"], prey["y"]), accept, RETURN_LIMIT, target)
+        return found
+
+    def recover(self, name, goal, accept, limit, target=None):
+        """Sem caminho, quem está só encostado numa beira tenta de novo podendo descer dela (viagem, ataque e coleta)."""
+        if self.without_recovery or self.brink(self.bodies[name]["x"], self.bodies[name]["y"]) is None:
+            return None
+        return self.leave(name, goal, accept, limit, True, target)
+
+    def leave(self, name, goal, accept, limit, leaning, target=None):
+        """A linha reta, a grade, ou primeiro o centro da própria célula."""
         body = self.bodies[name]
-        others = [(b["x"], b["y"]) for other, b in self.bodies.items() if other != name and other in self.alive]
+        others = [(b["x"], b["y"]) for other, b in self.bodies.items() if other not in (name, target) and other in self.alive]
 
         def route(start):
-            if self.straight(others, start, (x, y)):
-                return (x, y)
-            path = self.search(others, start, (x, y), None, (0, 0), 0, self.search_limit)
+            if self.straight(others, start, goal, leaning):
+                return goal
+            path = self.search(others, start, goal, accept, (0, 0), 0, limit, leaning)
             if path is None:
                 return None
             if not path:
-                return (x, y)
+                return goal
             for i in range(min(8, len(path)) - 1, 0, -1):
-                if self.straight(others, start, path[i]):
+                if self.straight(others, start, path[i], leaning):
                     return path[i]
             return path[0]
 
@@ -49,7 +87,7 @@ class Travelling(Trading):
         if found is not None:
             return found
         center = (body["x"] // CELL * CELL + CELL // 2, body["y"] // CELL * CELL + CELL // 2)
-        return center if center != here and self.straight(others, here, center) and route(center) is not None else None
+        return center if center != here and self.straight(others, here, center, leaning) and route(center) is not None else None
 
     def problem(self, name, x, y):
         """Por que (x, y) não serve de destino agora, ou None."""

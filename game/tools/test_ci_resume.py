@@ -217,8 +217,8 @@ class CiResumeTests(unittest.TestCase):
         tools = {"python": "python.exe", "dotnet": "dotnet.exe", "godot": "godot.exe", "pydeps": None}
         specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=True)
         # 124 do LOTE051, 9 do LOTE052 (2 headless, 5 recusas, trainer-end-to-end, godot-trainer), 10 do LOTE053 (2, 6, merchant-end-to-end, godot-merchant)
-        # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end)
-        self.assertEqual(len(specs), 155)
+        # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end) e 1 do LOTE055-B (godot-travel)
+        self.assertEqual(len(specs), 156)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -257,6 +257,14 @@ class CiResumeTests(unittest.TestCase):
             self.assertIn(step_id, by_id)
             self.assertEqual(by_id[step_id].seeded_inputs, ())
             self.assertEqual(by_id[step_id].seed_sources, ())
+        # LOTE055-B: a suíte da viagem começa do banco da mercadora e o devolve como saída própria, conferida pelo validador.
+        travel_db = self.tmp / "art" / "travel" / "travel-gui.db"
+        godot_travel = by_id["godot-travel"]
+        self.assertEqual(godot_travel.seeded_inputs, (travel_db,))
+        self.assertEqual(godot_travel.seed_sources, ((travel_db, merchant / "merchant-gui.db"),))
+        self.assertIn(travel_db, godot_travel.declared_outputs)
+        self.assertGreater(godot_travel.index, by_id["godot-merchant"].index)
+        self.assertIn(str(travel_db), [str(part) for part in by_id["independent-validation"].args_fn()])
         drops_crowd_outs = [p.name for p in by_id["godot-drops-crowd"].declared_outputs]
         self.assertEqual(drops_crowd_outs, ["godot-drops-crowd.json"])
 

@@ -339,6 +339,16 @@ public static class Field
         return next == commands.Count ? state : throw Fail(RpgError.InvalidTick, $"/commands/{next}/tick");
     }
 
+    /// <summary>
+    /// LOTE055-B-R3: <see cref="Run"/> pelas regras do LOTE055-A publicado, em que ninguém saía sozinho de uma beira. Só para conferir
+    /// um save gravado por ele; o jogo segue sempre com as regras de hoje.
+    /// </summary>
+    public static SpatialState RunWithoutRecovery(SpatialRules rules, SpatialState state, IReadOnlyList<TimedCommand> commands, long until, List<RpgEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return Run(rules with { WithoutRecovery = true }, state, commands, until, events);
+    }
+
     public static bool Inside(World world, long x, long y)
     {
         ArgumentNullException.ThrowIfNull(world);

@@ -29,6 +29,11 @@ var core_ms: Array[float] = []
 var pressed_usec := 0       # instante da tecla, dado pelos testes; sem ele, o da chegada do evento
 var _probes: Array[Dictionary] = []
 var _wanted := {}
+var sent_commands: Array = []   # LOTE055-B: os comandos do pedido em trânsito, para saber qual deles o Core recusou
+# LOTE055-B: cada correção da previsão: quanto a posição mudou (m) e, quando o desenho a alcança, em quanto tempo (ms).
+var corrections: Array[float] = []
+var correction_ms: Array[float] = []
+var _correcting := -1.0
 
 func _init() -> void:
 	default_scenario = "res://field-scenario.json"
@@ -96,7 +101,9 @@ func _pump() -> void:
 		return
 	if predictor.unsent.size() < MIN_BATCH and not predictor.urgent() and not manual:
 		return
-	send(predictor.take(), "advance")
+	var request := predictor.take()
+	if send(request, "advance"):
+		sent_commands = request["commands"]
 
 func idle() -> bool:
 	return bridge.idle() and predictor.unsent.is_empty()
@@ -152,6 +159,8 @@ func stop_movement() -> void:
 
 func _on_outcome(outcome: Dictionary) -> void:
 	super(outcome)
+	if outcome["kind"] in ["dropped", "unavailable"]:
+		sent_commands = []
 	if outcome["kind"] in ["uncertain", "unavailable"] and active:
 		_rest(predictor.hold_confirmed)
 		_probes.clear()
@@ -159,6 +168,9 @@ func _on_outcome(outcome: Dictionary) -> void:
 			active = false
 
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
+	var asked_now := sent_commands
+	if tag != "move":
+		sent_commands = []
 	super(tag, reply, late)
 	if not reply["ok"]:
 		if tag == "advance":  # nunca esperado: o pedido foi recusado inteiro; volta ao estado do Core
@@ -183,7 +195,8 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 	for refused in reply.get("rejected", []):
 		last_error = refused["code"]
 		rejections.append(last_error)
-		_note("recusado: " + last_error)
+		var index := int(refused.get("index", -1))
+		_refusal(asked_now[index] if index >= 0 and index < asked_now.size() else {}, last_error)
 	_correct(func(): predictor.confirm(entity(hero_id), at))
 	var now := Time.get_ticks_usec()
 	for probe in _probes:
@@ -192,6 +205,10 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 			_sample(core_ms, now - probe["at"])
 	_probes = _probes.filter(func(p): return not (p.has("core") and p["seen"]))
 
+# Um comando do lote que o Core recusou. A cena pode explicá-lo de outro jeito.
+func _refusal(_command: Dictionary, code: String) -> void:
+	_note("recusado: " + code)
+
 # Muda a previsão sem salto na tela: a diferença vira um deslocamento visual que some aos poucos.
 func _correct(change: Callable) -> void:
 	var old := predictor.position()
@@ -199,6 +216,10 @@ func _correct(change: Callable) -> void:
 	if not predictor.position().is_equal_approx(old):
 		before = predictor.position()
 		error = (views[hero_id]["node"].position - before).limit_length(3.0)
+		if corrections.size() < SAMPLES:
+			corrections.append(old.distance_to(before))
+		if _correcting < 0.0:
+			_correcting = 0.0
 
 # Para a previsão: a tela desliza do que mostrava até a posição que fica, sem passar dela.
 func _rest(change: Callable) -> void:
@@ -222,6 +243,12 @@ func _drive_movement(_delta: float) -> void:
 func _move_views(delta: float) -> void:
 	var fraction := _fraction()
 	error = Vector3.ZERO if error.length() < 0.002 else error * exp(-15.0 * delta)
+	if _correcting >= 0.0:
+		if error == Vector3.ZERO:
+			_sample(correction_ms, _correcting * 1_000_000.0)
+			_correcting = -1.0
+		else:
+			_correcting += delta
 	var turn := 1.0 - exp(-float(_cfg("movement", "turn_speed", 14.0)) * delta)
 	for id in views:
 		var node: Node3D = views[id]["node"]

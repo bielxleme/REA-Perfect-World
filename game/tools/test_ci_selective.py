@@ -222,6 +222,7 @@ class SelectiveTests(unittest.TestCase):
         for step_id in ("merchant-end-to-end", "godot-merchant", "headless-merchant-fight-1", "headless-rejects-v15-repeated-request"):  # LOTE053
             self.assertEqual(modes[step_id], ci_selective.REUSE)
         self.assertEqual(modes["godot-ui-foundation"], ci_selective.REUSE)  # LOTE054
+        self.assertEqual(modes["godot-travel"], ci_selective.REUSE)  # LOTE055-B
         for step_id in ("travel-end-to-end", "headless-travel-fight-1", "headless-rejects-v16-move-too-far"):  # LOTE055-A
             self.assertEqual(modes[step_id], ci_selective.REUSE)
         self.assertEqual(ci_selective.IGNORED_TREE_DIRS, ci_resume.IGNORED_TREE_DIRS)
