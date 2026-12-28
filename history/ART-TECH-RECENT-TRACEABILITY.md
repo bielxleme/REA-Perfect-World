@@ -13,6 +13,12 @@
 | Qualidade artística | ATD-07 | Complementa ART-10/12, GD89–91 e EVO-10/13. |
 | Assistente de conjuração contextual | ATD-08 (`SRC-124`) | Complementa GD15–16, GD41–43, GD50, NAV-06 e UI/UX 07-B; recomendação determinística, não conjuração. |
 | Macros inteligentes | ATD-09 (`SRC-124`) | Complementa GD78, GD15–16, GD41–43, NAV-04 e ATD-08; ativação manual e validação por pedido no Core. |
+| Laboratório audiovisual, cinematográficas e chefes | ATD-10 (`SRC-125`) | Complementa ART/SND/ANI e ATD-01; sem sistema paralelo ou mudança de regras. |
+| Identidade/evolução/personalização audiovisual | ATD-11–13 (`SRC-125`) | Complementa ART/SND/ANI, GD73–74 e ATD-01/03; exemplos e parâmetros pendentes. |
+| Ambiente e sinergias | ATD-14–15 (`SRC-125`) | Complementa ATD-04/05, GD32/GD44/GD48–49; Core conserva consequências. |
+| Enciclopédia, treino, relatórios e diário | ATD-16–19 (`SRC-125`) | Complementa GD50/GD52/GD56/GD75–81/GD90, UI/UX e assistentes; não duplica SimLab ou Studio. |
+| Seis vídeos adicionais | Biblioteca de referências (`SRC-125`) | Análise visual relatada; autoria, licença e detalhe individual não fornecidos. |
+| SFX Designer | Catálogo, revisão 06 (`SRC-126`) | Página do fornecedor, não confirmação da ferramenta mostrada nem autorização de integração. |
 | 16 vídeos | Biblioteca de referências | Relato visual; sem avaliação auditiva detalhada ou redistribuição. |
 | Effekseer e skill | Catálogo, revisão 05 (`SRC-123`) | Referência técnica, não instalação/integração. |
 | Publicação LOTE056 | `SRC-122`, LOTE056 | `aa693507…` / `v0.1.84-lot056`; fechamento anterior preservado. |
@@ -22,3 +28,5 @@
 Não há nesta árvore registros consolidados CHR, VFX, WLD, ENV ou ARC, nem arquivos/links dos 16 vídeos. Autoria, origem pública, licenças, versões, outputs e compatibilidade prática das referências externas permanecem `UNVERIFIED`. A referência ao comando `/sfx-designer` não identifica ferramenta, autor ou disponibilidade pública.
 
 `SRC-124` é síntese aprovada das duas decisões de assistência/automação. Não fornece parâmetro final de habilidade, custo, limiar, interface, schema, contrato ou save; exemplos discutidos são ilustrativos. Automação autônoma, repetição contínua e políticas competitivas PvP permanecem `PENDING`.
+
+`SRC-125` não fixa identidade de vídeos, fórmulas, valores, interfaces, assets ou licenças. `SRC-126` preserva alegações do fornecedor como evidência documental não verificada; a correspondência com o comando visto nos vídeos permanece `UNVERIFIED`.

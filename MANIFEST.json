@@ -956,6 +956,22 @@
       "reviewedOn": "2026-12-27",
       "result": "Owner-approved Option D conceptual directions for a deterministic contextual casting assistant and intelligent macros. The assistant recommends learned and applicable abilities but never casts; macros begin through manual activation, allow immediate cancellation, and require Core validation for each action. No external in-game AI, autonomous automation, continuous repetition or PvP automation is authorized. Illustrative UI, ability names, costs and thresholds are not balance parameters.",
       "auditPath": "decisions/ART-TECH-RECENT-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-125",
+      "kind": "audiovisual-skills-and-intelligent-player-assistance-owner-approved-synthesis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner-approved conceptual directions for integrated animation/VFX/SFX production, audiovisual identity and procedural evolution, cosmetic personalization, selective Core-authoritative environmental interactions and synergies, skill encyclopedia, isolated training/build simulation, post-combat reports and evolution diary. Six new videos are recorded only as visually assessed references; authorship, licensing and detailed techniques are unavailable. All decisions remain APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT.",
+      "auditPath": "history/ART-TECH-RECENT-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-126",
+      "kind": "sfx-designer-vendor-page-documentary-review",
+      "accessibility": "AVAILABLE_PUBLIC_WEB",
+      "reviewedOn": "2026-12-27",
+      "result": "Vendor page for SFX Designer records claimed Claude Code workflow, WAV/MP3 outputs, layered processing, recipes, recordings and stated dependencies. Claims, licensing, generated-output rights, dependencies, security, resource use and compatibility have not been independently validated. The exact correspondence with the /sfx-designer command observed in videos is unconfirmed.",
+      "auditPath": "governance/tools/TOOL-CATALOG.md"
     }
   ],
   "provenance": {

@@ -37,3 +37,13 @@ As propostas de níveis de qualidade de água, LOD automático, pré-geração d
 | capacidade associada | `vfx-review` | Parte do registro anterior | `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE` | Revisor independente no mesmo repositório; não cria dependência duplicada. |
 
 Nenhuma referência foi instalada, executada, baixada ou integrada. Uma POC futura deve ser isolada e reversível, usar apenas material original/licenciado, medir recursos e confirmar o renderer Compatibility, sem acoplar Core, saves, supervisor ou CI funcional.
+
+## Revisão 06 — produção de SFX candidata
+
+**Fonte:** `SRC-126`, página pública do fornecedor consultada; alegações não são validação independente.
+
+| ID | Ferramenta | Classe / prioridade | Estado | Limites |
+|---|---|---|---|---|
+| `sfx-designer` | SFX Designer | `POC_REQUIRED / HIGH_PRIORITY` | `NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE` | Fornecedor descreve skill de Claude Code, camadas, outputs, stems, receitas e relatórios. Licença, direitos de output, procedência de gravações, contas, downloads, dependências, Python/ffmpeg, recursos e compatibilidade REA permanecem `UNVERIFIED`. |
+
+Não foi confirmada a correspondência exata com o comando `/sfx-designer` visto nos vídeos. Nenhum download, instalação, asset, conta externa ou integração é autorizado.

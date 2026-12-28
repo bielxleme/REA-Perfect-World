@@ -19,6 +19,12 @@
 - ATD-08/09 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: recomendação contextual determinística sem conjuração e macros visuais ativadas manualmente, canceláveis, com validação de cada ação pelo Core;
 - compatíveis com GD15–16, GD41–43, GD50, GD78, NAV, assistente de builds e UI/UX; sem parâmetros definitivos, IA externa, automação autônoma, repetição contínua ou políticas PvP. [Decisões](decisions/ART-TECH-RECENT-DIRECTIONS.md).
 
+## Habilidades, audiovisual e assistência inteligente (`SRC-125`/`SRC-126`, 27/12/2026)
+
+- ATD-10–ATD-19 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: produção audiovisual integrada, identidade/evolução/cosméticos, ambiente, sinergias, enciclopédia, treino, relatórios e diário;
+- seis vídeos adicionados somente como referências visuais, sem autoria, licença ou validação auditiva confirmadas; painéis Ruptura de Correntes, relatório pós-combate e diário de evolução permanecem protótipos candidatos;
+- SFX Designer registrado como `POC_REQUIRED / HIGH_PRIORITY / NOT_VALIDATED / NOT_AUTHORIZED_TO_INTEGRATE`; alegações do fornecedor e correspondência com o comando visto são `UNVERIFIED`. [Decisões](decisions/ART-TECH-RECENT-DIRECTIONS.md) · [catálogo](governance/tools/TOOL-CATALOG.md).
+
 ## LOTE055-B/R1–R3 (`SRC-119`, 27/12/2026)
 
 - `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI reproduzível `156/156`, `leftovers=0`;

@@ -11,5 +11,11 @@
 | REF-DIR-UI | UI | GD51/GD60, EVO-14 e UI/UX 09 | Conforto, acessibilidade, intensidade e indicadores essenciais | ATD-03; conceitual | Não é ferramenta nem asset. |
 | REF-DIR-PHY | PHY | ART-06/09, GD32 e ATD-04/05 | Separação decoração/autoridade; efeitos temporários | ATD-04/05; conceitual | Não é ferramenta nem asset. |
 | REF-TOOL-SFX-DESIGNER | TOOLS | Comando visto nos vídeos | `/sfx-designer` | Referência não identificada | Origem, licença, disponibilidade e POC `UNVERIFIED`; não propor integração. |
+| REF-VID-17 | VFX, ANI, SND | Vídeo fornecido pelo proprietário; autoria/origem `UNVERIFIED` | Avaliação visual relatada; técnica individual não fornecida | Candidato conceitual para ATD-10–13 | Licença `UNVERIFIED`; POC somente com fonte identificada/autorização. |
+| REF-VID-18 | VFX, ANI, SND | Vídeo fornecido pelo proprietário; autoria/origem `UNVERIFIED` | Avaliação visual relatada; técnica individual não fornecida | Candidato conceitual para ATD-10–13 | Licença `UNVERIFIED`; POC somente com fonte identificada/autorização. |
+| REF-VID-19 | VFX, ANI, SND | Vídeo fornecido pelo proprietário; autoria/origem `UNVERIFIED` | Avaliação visual relatada; técnica individual não fornecida | Candidato conceitual para ATD-10–13 | Licença `UNVERIFIED`; POC somente com fonte identificada/autorização. |
+| REF-VID-20 | VFX, ANI, SND | Vídeo fornecido pelo proprietário; autoria/origem `UNVERIFIED` | Avaliação visual relatada; técnica individual não fornecida | Candidato conceitual para ATD-10–13 | Licença `UNVERIFIED`; POC somente com fonte identificada/autorização. |
+| REF-VID-21 | UI, TOOLS | Vídeo fornecido pelo proprietário; autoria/origem `UNVERIFIED` | Avaliação visual relatada; técnica individual não fornecida | Candidato conceitual para ATD-16–19 | Licença `UNVERIFIED`; POC somente com fonte identificada/autorização. |
+| REF-VID-22 | UI, TOOLS | Vídeo fornecido pelo proprietário; autoria/origem `UNVERIFIED` | Avaliação visual relatada; técnica individual não fornecida | Candidato conceitual para ATD-16–19 | Licença `UNVERIFIED`; POC somente com fonte identificada/autorização. |
 
 Esta biblioteca é de descoberta e rastreabilidade, não catálogo de assets, nem aprovação técnica, visual ou de redistribuição.
