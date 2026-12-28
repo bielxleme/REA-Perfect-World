@@ -1,5 +1,11 @@
 # Changelog
 
+## Direções de masmorras, mundo vivo e companheiros (`SRC-134`, 28/12/2026)
+
+- DCH-01–10, WLI-01–10 e CMP-01–10: `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; WLI-P01 (Biblioteca do Viajante) permanece `PROPOSED`;
+- complementam registros existentes sem autorizar lote, implementação, assets, fórmulas, contratos, saves, dependências ou alteração de gates;
+- publicação do LOTE058-A anexada: `2ec6db15` / `v0.1.86-lot058a`; CI `166/166`, `leftovers=0`, 1086 checks e ressalvas históricas preservadas. [DCH](decisions/DUNGEONS-CHIEFS-CHALLENGES-DIRECTIONS.md) · [WLI](decisions/LIVING-WORLD-IMMERSION-DIRECTIONS.md) · [CMP](decisions/COMPANIONS-PETS-MOUNTS-DIRECTIONS.md).
+
 ## LOTE058-A — navegação autoritativa de longa distância (`SRC-131`/`SRC-132`, sobre `d78d04c`, 28/12/2026)
 
 - `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI economic reproduzível `20261228T135232Z-b298de19` `PASSED 166/166`, `leftovers=0`; tentativa anterior bloqueada pela configuração de SDK antes de qualquer etapa concluída, seguida da correção das variáveis e da reinicialização exclusiva do estado da CI pelo proprietário;

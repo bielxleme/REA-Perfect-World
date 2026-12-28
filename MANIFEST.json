@@ -1028,6 +1028,14 @@
       "reviewedOn": "2026-12-28",
       "result": "Owner approved D58-01, D58-02 and D58-03. D58-04 was approved conditional on preserving the defeated condition and respecting revival rules. Documentation audit confirmed ToLongTravel retains Alive=false, rebases only the remaining Vitals.Revive time to tick 0, and LongTravelSaveTests verifies revival occurs only after that remaining time. No functional code, CI, LOTE058-B or parallel-discussion change is authorized.",
       "auditPath": "decisions/LOT-058-DECISIONS.md"
+    },
+    {
+      "id": "SRC-134",
+      "kind": "dungeons-living-world-companions-conceptual-directions-and-lot-058a-publication",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / SYNTHESIS_NOT_LITERAL",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner-approved sanitized synthesis of thirty conceptual directions: DCH-01 through DCH-10 (dungeons, bosses and challenges), WLI-01 through WLI-10 (living world and immersion), and CMP-01 through CMP-10 (companions, pets and mounts). Each remains APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT; WLI-P01 remains PROPOSED. Confirms publication of LOTE058-A at 2ec6db15efece7be73809efb8ef0304bb77b74b2 / annotated tag v0.1.86-lot058a, preserving SRC-132 CI 166/166, run 20261228T135232Z-b298de19, leftovers=0, 1086 documentary checks and caveats. Not a literal transcript and provides no assets, prototypes, licenses, formulas or technical validation.",
+      "auditPath": "decisions/DUNGEONS-CHIEFS-CHALLENGES-DIRECTIONS.md"
     }
   ],
   "provenance": {

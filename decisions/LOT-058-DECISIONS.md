@@ -1,8 +1,10 @@
 # LOTE058-A — navegação autoritativa de longa distância
 
-**Fontes:** `SRC-129` (candidato conceitual), `SRC-131` (pedido de planejamento, plano apresentado e autorização de implementação do `LOTE058-A`), `SRC-132` (evidência final de CI e encerramento documental) e `SRC-133` (aprovação posterior de D58-01–D58-04), 28/12/2026, sobre `d78d04c` (`main` = `origin/main` na conferência de partida; a tag funcional `v0.1.85-lot057` aponta para `4d1b364`, e a consolidação PCR-01–11, publicada depois em `d78d04c`, é exclusivamente documental e não tem tag própria).
+**Fontes:** `SRC-129` (candidato conceitual), `SRC-131` (pedido de planejamento, plano apresentado e autorização de implementação do `LOTE058-A`), `SRC-132` (evidência final de CI e encerramento documental), `SRC-133` (aprovação posterior de D58-01–D58-04) e `SRC-134` (publicação posterior), 28/12/2026, sobre `d78d04c` (`main` = `origin/main` na conferência de partida; a tag funcional `v0.1.85-lot057` aponta para `4d1b364`, e a consolidação PCR-01–11, publicada depois em `d78d04c`, é exclusivamente documental e não tem tag própria).
 
 **Estado de encerramento documental:** `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. O aceite humano da interface permanece `PENDING` para o `LOTE058-B` (cliente), `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`.
+
+**Publicação posterior (`SRC-134`):** o LOTE058-A foi publicado em `2ec6db15efece7be73809efb8ef0304bb77b74b2`, tag anotada `v0.1.86-lot058a`. O estado acima, a CI `166/166` (`20261228T135232Z-b298de19`), `leftovers=0`, as 1086 verificações documentais e todas as ressalvas permanecem históricos; este anexo não inicia o LOTE058-B.
 
 ## Decisões do proprietário (`APPROVED`)
 

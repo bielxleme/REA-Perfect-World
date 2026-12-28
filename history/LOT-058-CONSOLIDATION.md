@@ -1,8 +1,10 @@
 # Entrega local — LOTE058-A: navegação autoritativa de longa distância
 
 **Base:** `d78d04c247c18acda26550a0ad717f6bd6c2c133`.
-**Fontes:** `SRC-129`, `SRC-131`, `SRC-132` e `SRC-133`.
+**Fontes:** `SRC-129`, `SRC-131`, `SRC-132`, `SRC-133` e `SRC-134`.
 **Estado:** `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`.
+
+**Publicação posterior (`SRC-134`):** publicado em `2ec6db15efece7be73809efb8ef0304bb77b74b2`, tag anotada `v0.1.86-lot058a`. CI `20261228T135232Z-b298de19` `PASSED 166/166`, `leftovers=0`, 1086 verificações documentais e ressalvas preservadas são históricos; o anexo não promove o LOTE058-B.
 
 O que foi decidido, implementado e interpretado está no [registro do lote](../decisions/LOT-058-DECISIONS.md). Aqui, só a evidência.
 
