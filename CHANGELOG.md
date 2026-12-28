@@ -1,5 +1,13 @@
 # Changelog
 
+## Encerramento LOTE059-B (`SRC-143`)
+
+- CI reproduzível `20261228T221952Z-0cdcc8f6` `PASSED 167/167`, `leftovers=0`, aceite técnico e HEAD do manifesto igual ao Git local. Hash das fontes abrangidas coincide; associação histórica de HEAD do LOTE058-B permanece `UNVERIFIED`. [Evidência](history/LOT-059-B-VALIDATION.md).
+
+## LOTE059-B (`SRC-142`)
+
+- Resolução nativa do Git com hash completo, falhas `UNVERIFIED` com motivo e apresentação compacta, compatível com manifestos antigos. SRC-141 publicado em `3291c79`. [Decisão](decisions/LOT-059-B-DECISIONS.md).
+
 ## Complementos de sistemas (`SRC-141`)
 
 - CCX-01–07 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, complementando armazéns, recursos, macros, guildas, combate ambiental, expedições e legado. SRC-139/140 publicados em `48308cd`. [Decisões](decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md) · [rastreabilidade](history/COMPLEMENTARY-SYSTEMS-TRACEABILITY.md).

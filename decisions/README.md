@@ -1,5 +1,9 @@
 # Índice de decisões
 
+[LOTE059-B (`SRC-142`)](LOT-059-B-DECISIONS.md) registra autorização, resolução nativa do Git e compatibilidade histórica. [Validação direcionada](../history/LOT-059-B-VALIDATION.md).
+
+Encerramento posterior `SRC-143`: CI reproduzível `167/167` e aceite técnico registrados; identidade histórica do LOTE058-B segue `UNVERIFIED`. [Evidência](../history/LOT-059-B-VALIDATION.md).
+
 [CCX-01–07 (`SRC-141`)](COMPLEMENTARY-SYSTEMS-DIRECTIONS.md) complementam decisões existentes e permanecem `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`.
 
 `SRC-140` resolve conceitualmente a pendência GD45/ACB-08 por comportamento da criatura e aprova a ordem LOTE059-B → LOTE059-A. Os planos seguem `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`; a referência posterior a pendência registra o estado histórico. [Decisão](ADVANCED-COMBAT-DIRECTIONS.md).

@@ -1,5 +1,9 @@
 # Estado documental — REA Perfect World
 
+**Encerramento LOTE059-B (`SRC-143`):** `LOCAL_CONSOLIDATED / TECHNICAL_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. CI `167/167`; HEAD do manifesto corresponde ao Git local e hash das fontes abrangidas coincide. A referência abaixo a CI pendente é histórica. [Evidência](history/LOT-059-B-VALIDATION.md).
+
+**LOTE059-B (`SRC-142`):** identificação Git corrigida localmente sobre `3291c79`, publicação de SRC-141. `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / NOT_COMMITTED`. LOTE059-A segue `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. [Registro](decisions/LOT-059-B-DECISIONS.md).
+
 **Complementos (`SRC-141`):** CCX-01–07 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; parâmetros e detalhes multiplayer pendentes. SRC-139/140 publicados em `48308cd`. [Registro](decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md).
 
 **Resolução posterior (`SRC-140`):** GD45/ACB-08 conciliadas conceitualmente por comportamento da criatura, sem autorizar implementação. Ordem LOTE059-B → LOTE059-A aprovada; planos `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. A pendência histórica abaixo foi resolvida. [Decisão](decisions/ADVANCED-COMBAT-DIRECTIONS.md).

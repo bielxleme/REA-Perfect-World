@@ -233,6 +233,10 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 **Complementos (`SRC-141`):** SRC-139/140 publicados em `48308cd`; CCX-01–07 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, sem alteração de gates ou ordem 059-B → 059-A. [Decisões](../../decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md).
 
+**LOTE059-B (`SRC-142`):** autorizado e implementado localmente sobre `3291c79` (publicação SRC-141), com testes direcionados e CI integral pendente. Ordem 059-B → 059-A preservada; 059-A permanece `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. [Registro](../../decisions/LOT-059-B-DECISIONS.md).
+
+**Encerramento posterior (`SRC-143`):** LOTE059-B recebeu CI reproduzível `167/167` e aceite técnico, com correspondência de HEAD e fontes atuais. A menção anterior a CI pendente é histórica; LOTE059-A permanece `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. [Evidência](../../history/LOT-059-B-VALIDATION.md).
+
 **Publicação e direções conceituais (`SRC-134`):** LOTE058-A foi publicado em `2ec6db15` (`v0.1.86-lot058a`); o encerramento, CI `166/166`, `leftovers=0`, 1086 checks e ressalvas são históricos. DCH-01–10, WLI-01–10 e CMP-01–10 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; WLI-P01 é `PROPOSED`. Não iniciam LOTE058-B, não reordenam gates e não autorizam implementação, assets, contratos, saves, multiplayer ou ferramentas. [Registros](../../decisions/DUNGEONS-CHIEFS-CHALLENGES-DIRECTIONS.md).
 
 **Profissões, fabricação, recursos e armazenamento (`SRC-130`):** PCR-01–PCR-11 são complementos conceituais `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Reutilizam a direção de GD65–GD68, GD59/GD61, EVO, economia, assistentes e UI/UX sem iniciar lote, reordenar gates ou autorizar contratos, schemas, saves, receitas, valores, probabilidades, armazenamento remoto, renovação offline ou multiplayer. O LOTE057 foi publicado em `4d1b364` (`v0.1.85-lot057`); seu encerramento permanece histórico em `SRC-129`. [Registro](../../decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md).

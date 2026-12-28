@@ -494,5 +494,84 @@ class CiResumeTests(unittest.TestCase):
             self.assertEqual(self.tmp_db.read_bytes(), b"MUTATED-BY-GODOT")
 
 
+class GitIdentityTests(unittest.TestCase):
+    def test_legacy_resume_status_and_written_reports_keep_original_head(self):
+        manifest = {"run_id": "legacy", "status": "FAILED", "profile": "economic",
+                    "reproducible": True, "git_head": "ref: refs/he", "total_steps": 0,
+                    "source_tree_hash": "source", "env_fingerprint": "env",
+                    "tools_fingerprint": {}, "deps_fingerprint": "deps"}
+        ci_resume._validate_manifest_for_resume(
+            manifest, source_hash="source", env_fp="env", tools_fp={}, deps_fp="deps", reproducible=True,
+        )
+        with tempfile.TemporaryDirectory(prefix="rea-legacy-identity-") as folder:
+            root = Path(folder)
+            run = root / "runs" / "legacy"
+            run.mkdir(parents=True)
+            ci_resume.atomic_write_json(root / "current-run.json", {"run_id": "legacy"})
+            ci_resume.atomic_write_json(run / "manifest.json", manifest)
+            ci_resume._write_reports(run, manifest, [], 0, 0)
+            status = ci_resume.query_status(root)
+            self.assertEqual(status["git_head"], "ref: refs/he")
+            self.assertEqual(status["git_head_status"], "UNVERIFIED")
+            self.assertEqual(status["git_head_reason"], "legacy_manifest_without_resolution_metadata")
+            for name in ("manifest.json", "summary.compact.json", "report-full.json"):
+                data = ci_resume.read_json(run / name)
+                if name == "report-full.json":
+                    data = data["manifest"]
+                self.assertEqual(data["git_head"], "ref: refs/he")
+
+    def test_real_git_loose_packed_and_detached(self):
+        with tempfile.TemporaryDirectory(prefix="rea-git-identity-") as folder:
+            root = Path(folder)
+
+            def git(*args):
+                return ci_resume.subprocess.run(
+                    ["git", "-c", "user.name=REA test", "-c", "user.email=test@example.invalid",
+                     "-c", "commit.gpgsign=false", *args], cwd=root, check=True,
+                    capture_output=True, text=True,
+                ).stdout.strip()
+
+            git("init")
+            git("commit", "--allow-empty", "-m", "identity fixture")
+            expected = git("rev-parse", "HEAD")
+            for mode in ("loose", "packed", "detached"):
+                if mode == "packed":
+                    git("pack-refs", "--all", "--prune")
+                elif mode == "detached":
+                    git("checkout", "--detach", expected)
+                with self.subTest(mode=mode):
+                    identity = ci_resume.read_git_identity(root)
+                    self.assertEqual(identity, {"git_head": expected, "git_head_status": "VERIFIED", "git_head_reason": ""})
+                    self.assertEqual(ci_resume.read_git_head(root), expected)
+
+    def test_resolution_failures_are_explicit(self):
+        cases = [
+            (FileNotFoundError(), "git_unavailable_or_unreadable_repository"),
+            (ci_resume.subprocess.TimeoutExpired("git", 5), "git_resolution_timeout"),
+            (ci_resume.subprocess.CompletedProcess([], 128, "", "private details"), "git_resolution_failed_exit_128"),
+            (ci_resume.subprocess.CompletedProcess([], 0, "ref: refs/he", ""), "invalid_git_object_id"),
+            (ci_resume.subprocess.CompletedProcess([], 0, "a" * 40 + "\nextra", ""), "invalid_git_object_id"),
+        ]
+        for value, reason in cases:
+            kwargs = {"side_effect": value} if isinstance(value, Exception) else {"return_value": value}
+            with self.subTest(reason=reason), mock.patch.object(ci_resume.subprocess, "run", **kwargs):
+                self.assertEqual(ci_resume.read_git_identity(), {
+                    "git_head": "UNVERIFIED", "git_head_status": "UNVERIFIED", "git_head_reason": reason,
+                })
+
+    def test_json_and_compact_preserve_legacy_and_full_identity(self):
+        legacy = {"run_id": "fixture", "status": "PASSED", "profile": "economic",
+                  "reproducible": True, "git_head": "ref: refs/he", "total_steps": 0}
+        for identity in ({}, {"git_head": "a" * 40, "git_head_status": "VERIFIED", "git_head_reason": ""},
+                         {"git_head": "UNVERIFIED", "git_head_status": "UNVERIFIED", "git_head_reason": "git_resolution_timeout"}):
+            manifest = {**legacy, **identity}
+            summary = ci_resume._build_compact_summary(manifest, [], 0, 0)
+            self.assertEqual(json.loads(json.dumps(summary))["git_head"], manifest["git_head"])
+            line = ci_resume._format_compact_line(summary)
+            expected = "a" * 12 if identity.get("git_head_status") == "VERIFIED" else manifest["git_head"]
+            self.assertIn("head=" + expected, line)
+            self.assertEqual(legacy["git_head"], "ref: refs/he")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

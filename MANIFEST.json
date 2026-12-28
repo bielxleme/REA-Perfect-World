@@ -1092,6 +1092,22 @@
       "reviewedOn": "2026-12-28",
       "result": "Owner-approved conceptual complements CCX-01 through CCX-07 cover storage, renewable resources, contextual macros, guild participation, aerial and aquatic combat, expeditions and economic legacy. APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT; parameters and multiplayer details remain pending. SRC-139 and SRC-140 published in 48308cd1ae8bc904fe6cfa8d8b00561b14e6f94d.",
       "auditPath": "decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-142",
+      "kind": "lot-059-b-native-git-identity-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner authorized LOTE059-B on 3291c79b4a389dd51d30ba48889b3bfba53127da, publication of SRC-141. Native Git resolution, full IDs, explicit UNVERIFIED reasons and targeted regression tests. Historical evidence preserved; LOTE059-A not authorized; no full CI or publication performed.",
+      "auditPath": "decisions/LOT-059-B-DECISIONS.md"
+    },
+    {
+      "id": "SRC-143",
+      "kind": "lot-059-b-reproducible-ci-technical-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / PARTIALLY_VERIFIED",
+      "reviewedOn": "2026-12-28",
+      "result": "Reproducible economic CI 20261228T221952Z-0cdcc8f6 PASSED 167/167, leftovers=0. Manifest HEAD 3291c79b4a389dd51d30ba48889b3bfba53127da VERIFIED matches local Git; source_tree_hash f48efc301cf8208e2b6a50736ea9adc2e51c322d931c4d538c0e7e3e77d6d70d matches current covered source tree and is distinct from commit identity. Compact display derives head=3291c79b4a38; historical terminal capture not independently located. Technical acceptance recorded; prior LOTE058-B HEAD association remains UNVERIFIED.",
+      "auditPath": "history/LOT-059-B-VALIDATION.md"
     }
   ],
   "provenance": {

@@ -274,6 +274,8 @@
 - [LOTE058-B (`SRC-136`): encerramento, aceite, CI e ressalva de proveniência](history/LOT-058-CONSOLIDATION.md)
 - [LOTE058-B (`SRC-137`): aprovação final D58-05–07](decisions/LOT-058-DECISIONS.md)
 - [Combate avançado (`SRC-139`)](decisions/ADVANCED-COMBAT-DIRECTIONS.md) · [rastreabilidade](history/ADVANCED-COMBAT-TRACEABILITY.md)
+- [LOTE059-B (`SRC-142`)](decisions/LOT-059-B-DECISIONS.md) · [validação](history/LOT-059-B-VALIDATION.md)
+- [Encerramento técnico LOTE059-B (`SRC-143`)](history/LOT-059-B-VALIDATION.md)
 - [Complementos de sistemas (`SRC-141`)](decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md) · [rastreabilidade](history/COMPLEMENTARY-SYSTEMS-TRACEABILITY.md)
 - [Resolução GD45/ACB-08 e ordem LOTE059 (`SRC-140`)](decisions/ADVANCED-COMBAT-DIRECTIONS.md)
 - [Moradia e propriedades (`SRC-138`)](decisions/HOUSING-PROPERTIES-DIRECTIONS.md) · [rastreabilidade](history/HOUSING-PROPERTIES-TRACEABILITY.md)

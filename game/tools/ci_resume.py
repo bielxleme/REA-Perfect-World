@@ -347,16 +347,37 @@ def compute_env_fingerprint(reproducible: bool, godot_enabled: bool) -> str:
 
 
 def read_git_head(repo_root: Path = REPO_ROOT) -> str:
-    git_dir = repo_root / ".git"
-    head_file = git_dir / "HEAD"
-    if not head_file.is_file():
-        return "unknown"
-    head = head_file.read_text(encoding="utf-8").strip()
-    if head.startswith("ref: "):
-        ref_path = git_dir / head[5:].strip()
-        if ref_path.is_file():
-            return ref_path.read_text(encoding="utf-8").strip()[:12]
-    return head[:12]
+    return read_git_identity(repo_root)["git_head"]
+
+
+def read_git_identity(repo_root: Path = REPO_ROOT) -> dict[str, str]:
+    """Resolve once for new runs; historical manifests keep their original identity."""
+    reason = ""
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=repo_root,
+            capture_output=True, text=True, encoding="ascii", errors="replace", timeout=5, check=False,
+        )
+        head = result.stdout.strip()
+        if result.returncode != 0:
+            reason = f"git_resolution_failed_exit_{result.returncode}"
+        elif len(head) not in (40, 64) or any(c not in "0123456789abcdefABCDEF" for c in head):
+            reason = "invalid_git_object_id"
+        else:
+            return {"git_head": head.lower(), "git_head_status": "VERIFIED", "git_head_reason": ""}
+    except subprocess.TimeoutExpired:
+        reason = "git_resolution_timeout"
+    except OSError:
+        reason = "git_unavailable_or_unreadable_repository"
+    return {"git_head": "UNVERIFIED", "git_head_status": "UNVERIFIED", "git_head_reason": reason}
+
+
+def git_identity_fields(manifest: dict[str, Any]) -> dict[str, str]:
+    """Legacy identity is reported as recorded, without retrospective verification."""
+    return {
+        "git_head_status": manifest.get("git_head_status", "UNVERIFIED"),
+        "git_head_reason": manifest.get("git_head_reason", "legacy_manifest_without_resolution_metadata"),
+    }
 
 
 def dll_path(root: Path, project: str, folder: str = "src") -> Path:
@@ -976,6 +997,7 @@ def _build_compact_summary(
         "profile": manifest["profile"],
         "reproducible": manifest["reproducible"],
         "git_head": manifest["git_head"],
+        **git_identity_fields(manifest),
         "done": len(steps_records),
         "total": manifest["total_steps"],
         "cached": cached_count,
@@ -1053,6 +1075,10 @@ def _format_compact_line(compact: dict[str, Any]) -> str:
     )
     if compact.get("reason"):
         base += f" reason={compact['reason']}"
+    head = compact.get("git_head", "UNVERIFIED")
+    base += f" head={head[:12] if compact.get('git_head_status') == 'VERIFIED' else head}"
+    if compact.get("git_head_reason"):
+        base += f" head_reason={compact['git_head_reason']}"
     return base
 
 
@@ -1178,7 +1204,7 @@ def run_ci(
                 "profile": "economic",
                 "reproducible": reproducible,
                 "godot_enabled": godot_enabled,
-                "git_head": read_git_head(),
+                **read_git_identity(),
                 "source_tree_hash": source_hash,
                 "env_fingerprint": env_fp,
                 "tools_fingerprint": tools_fp,
@@ -1556,6 +1582,7 @@ def query_status(state_dir: Path | None = None) -> dict[str, Any]:
             "profile": m["profile"],
             "reproducible": m["reproducible"],
             "git_head": m["git_head"],
+            **git_identity_fields(m),
             "done": len(records),
             "total": m["total_steps"],
             "cached": data.get("cached", 0),
