@@ -54,6 +54,14 @@ func _init() -> void:
 	_area.add_child(body)
 	visibility_changed.connect(cancel_drag)
 
+# Um botão a mais na barra de título, antes de restaurar e fechar (LOTE057: abrir o mapa regional pelo minimapa).
+func add_tool(hint: String, icon: Callable) -> Button:
+	var row := reset_button.get_parent()
+	row.add_theme_constant_override("separation", 1)   # o título continua inteiro numa janela estreita como o minimapa
+	var button := _tool(row, hint, icon)
+	row.move_child(button, reset_button.get_index())
+	return button
+
 # Sem foco de teclado: espaço e setas continuam sendo do jogo. Os ícones são desenhados: não dependem dos glifos da fonte.
 func _tool(row: HBoxContainer, hint: String, icon: Callable) -> Button:
 	var button := Button.new()

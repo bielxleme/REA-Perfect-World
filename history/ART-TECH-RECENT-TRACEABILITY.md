@@ -22,6 +22,8 @@
 | 16 vídeos | Biblioteca de referências | Relato visual; sem avaliação auditiva detalhada ou redistribuição. |
 | Effekseer e skill | Catálogo, revisão 05 (`SRC-123`) | Referência técnica, não instalação/integração. |
 | Publicação LOTE056 | `SRC-122`, LOTE056 | `aa693507…` / `v0.1.84-lot056`; fechamento anterior preservado. |
+| Publicação ATD-01–09 | `SRC-127` | `5e43ec76dd4a…` em `origin/main`, sem tag; somente documentação. |
+| Publicação ATD-10–19 | `SRC-127` | `582274b73d6f…` em `origin/main`, sem tag; somente documentação. |
 
 ## Lacunas preservadas
 

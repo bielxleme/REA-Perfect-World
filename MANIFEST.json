@@ -972,6 +972,30 @@
       "reviewedOn": "2026-12-27",
       "result": "Vendor page for SFX Designer records claimed Claude Code workflow, WAV/MP3 outputs, layered processing, recipes, recordings and stated dependencies. Claims, licensing, generated-output rights, dependencies, security, resource use and compatibility have not been independently validated. The exact correspondence with the /sfx-designer command observed in videos is unconfirmed.",
       "auditPath": "governance/tools/TOOL-CATALOG.md"
+    },
+    {
+      "id": "SRC-127",
+      "kind": "atd-01-19-publication-verification",
+      "accessibility": "POINT_IN_TIME_ONLY",
+      "reviewedOn": "2026-12-27",
+      "result": "ATD-01-09 published in 5e43ec76dd4a86f93a8706aac37fcf9d2a9106d3 and ATD-10-19 in 582274b73d6fdbfa1c7328b4fb104b253b7c7893, both on origin/main, without tag, documentation only. All directions remain APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT; D56-01-D56-07 remain PROPOSED.",
+      "auditPath": "history/ART-TECH-RECENT-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-128",
+      "kind": "lot-057-planning-and-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-27",
+      "result": "Owner requested the plan and approved implementation of LOTE057 (interactive regional map) on 582274b: D1 regional map as next lot, D2 click movement reusing only the existing move-to, D3 M key, fixed North, non-modal window and filters independent from the minimap, D4 record the ATD publication; architecture B (independent window with a shared cartographic component). Core, host, contracts, saves, scenarios, fixtures and supervisor preserved; no external dependencies; no commit, tag, push or reset. Full reproducible CI and human acceptance remain with the owner.",
+      "auditPath": "decisions/LOT-057-DECISIONS.md"
+    },
+    {
+      "id": "SRC-129",
+      "kind": "lot-057-final-ci-human-acceptance-and-lot-058-conceptual-candidate",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Final owner evidence for LOTE057: reproducible economic CI 20261228T020059Z-1e789964 PASSED 158/158, cached=0, ran=158, reused=0, leftovers=0, elapsed_s=1922.3, cpu_s=1243.19, min_free_mib=5645, max_job_mib=400.2, max_sup_mib=33.6, git_head=582274b73d6f; general human acceptance recorded, with X cancellation behavior clarified. Also records the conceptually approved, not authorized LOTE058 candidate for long-distance navigation, historical compatibility, explicit migration and differentiating unreachable destinations from computational-budget exhaustion.",
+      "auditPath": "history/LOT-057-CONSOLIDATION.md"
     }
   ],
   "provenance": {

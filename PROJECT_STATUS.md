@@ -7,6 +7,14 @@
 **Atualizado em:** 27/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
 
+## LOTE057 — mapa regional interativo (27/12/2026, sobre `582274b`)
+
+`LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-128`/`SRC-129`). Janela regional no cliente Godot (tecla `M`): zoom, deslocamento, centralização, filtros, legenda, lista de pontos com distância em linha reta e destino pelo `move-to`; desenho/textura compartilhados com o minimapa. Core, host, contratos, saves, cenários, fixtures e supervisor sem mudança. CI economic reproduzível `20261228T020059Z-1e789964` `PASSED 158/158`, `leftovers=0`; aceite humano geral registrado, sem resultados individuais inferidos. D57-01–D57-08 `PROPOSED`; ressalvas de janela, `WerFault.exe`, 30 m/4.000 células e refinamento visual preservadas. [Encerramento](history/LOT-057-CONSOLIDATION.md) · [decisões](decisions/LOT-057-DECISIONS.md).
+
+**LOTE058 candidato (`SRC-129`):** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` para navegação longa, compatibilidade histórica, migração explícita e distinção entre inacessibilidade e orçamento de busca esgotado. Não é plano ou próximo lote. [Registro](decisions/LOT-058-CANDIDATE.md).
+
+**Publicação das consolidações ATD-01–19 (`SRC-127`):** `5e43ec76dd4a` e `582274b73d6f`, em `origin/main`, sem tag, somente documentação; estados inalterados.
+
 ## LOTE056 — fundação cartográfica e minimapa funcional (27/12/2026, sobre `d6770a4`)
 
 `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-120`/`SRC-121`, estado histórico do encerramento). Publicado depois em `aa693507c0f60554ebba73bfe210e4a2ffc19820` / `v0.1.84-lot056` (`SRC-122`). Minimapa no cliente Godot (terreno, trilhas, marcadores, zoom, orientação e destino pelo `move-to`), sem alteração de Core, host, contratos, saves, cenários ou supervisor. CI economic reproduzível `20261227T175355Z-c8987d4e`: `PASSED 157/157`, `leftovers=0`; aceite funcional geral registrado, sem resultados individuais inferidos. `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`: mapa regional/mundial, exploração, rotas, novas câmeras e refinamentos visuais. Ressalvas: pico em janela, meta de redesenho não garantida e desvio de câmera por obstáculos. [Encerramento](history/LOT-056-CONSOLIDATION.md) · [decisões](decisions/LOT-056-DECISIONS.md).

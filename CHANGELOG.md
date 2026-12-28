@@ -1,5 +1,21 @@
 # Changelog
 
+## LOTE057 — mapa regional interativo (`SRC-128`/`SRC-129`, sobre `582274b`, 27–28/12/2026)
+
+- `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI economic reproduzível `20261228T020059Z-1e789964` `PASSED 158/158`, `leftovers=0`, e aceite humano geral sem resultados individuais inferidos;
+- mapa regional no cliente Godot (tecla `M` ou botão no minimapa): zoom 1×/2×/4×, deslocamento, centralização, filtros próprios, legenda, lista de pontos com distância em linha reta e clique que pede o `move-to`; arrastar nunca pede;
+- desenho extraído para `map_canvas.gd`, compartilhado com o minimapa, sobre a mesma imagem do terreno;
+- Core, host, contratos, saves, cenários, fixtures e supervisor sem mudança; sem dependências externas;
+- suíte Godot `region-map`; CI de `157` para `158` etapas; D57-01–D57-08 permanecem `PROPOSED`. Ressalvas: pico em janela, `WerFault.exe` inconclusivo, pixelização, distância em `800×600`, gerador de manifesto e limites herdados de `30 m`/`4.000` células. [Encerramento](history/LOT-057-CONSOLIDATION.md) · [registro](decisions/LOT-057-DECISIONS.md).
+
+## LOTE058 candidato conceitual (`SRC-129`, 28/12/2026)
+
+- `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: navegação de longa distância, compatibilidade histórica, migração explícita e distinção entre destino inacessível e orçamento computacional esgotado; sem plano, implementação ou alteração da etapa seguinte. [Registro](decisions/LOT-058-CANDIDATE.md).
+
+## Publicação das consolidações ATD-01–19 (`SRC-127`, 27/12/2026)
+
+- ATD-01–09 em `5e43ec76dd4a` e ATD-10–19 em `582274b73d6f`, em `origin/main`, sem tag, somente documentação; estados inalterados (`APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`).
+
 ## LOTE056 — fundação cartográfica e minimapa funcional (`SRC-120`/`SRC-121`, sobre `d6770a4`, 27/12/2026)
 
 - `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI economic reproduzível `20261227T175355Z-c8987d4e` `PASSED 157/157`, `leftovers=0`, e aceite humano geral sem resultados individuais inferidos;

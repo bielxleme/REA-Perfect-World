@@ -11,9 +11,10 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://minimap_autoplay.gd")   # LOTE056; estende o travel_autoplay.gd (LOTE055-B)
+const RegionAutoplay := preload("res://region_map_autoplay.gd")   # LOTE057; estende o minimap_autoplay.gd (LOTE056)
 const TravelLayer := preload("res://travel_layer.gd")   # LOTE055-B: clique no chão, marcadores e confirmação da retomada
 const Minimap := preload("res://minimap.gd")   # LOTE056: o minimapa dos cenários com viagem
+const RegionMap := preload("res://region_map.gd")   # LOTE057: o mapa regional, sobre a mesma imagem do minimapa
 const UiWindows := preload("res://ui_windows.gd")   # LOTE054: tema, janelas e prioridade de entrada da interface
 const LootFx := preload("res://loot_fx.gd")
 const QuestLayer := preload("res://quest_layer.gd")   # LOTE-049-A: NPCs, conversa e diário
@@ -158,6 +159,8 @@ var travel: TravelLayer
 var resume_key: Key = KEY_Y
 var minimap: Minimap
 var map_key: Key = KEY_N
+var region_map: RegionMap
+var region_map_key: Key = KEY_M    # LOTE057; na loja a tecla continua sendo "quantidade máxima"
 var havens := {}                   # id -> nome do ponto seguro, do primeiro estado completo
 var vitality_stats := {"defeats": 0, "returns": 0, "snapped": 0}
 # LOTE-050-B (EXPERIMENTAL): autosave em pontos seguros (slot dedicado, preservando saves manuais), continuar (F6) e confirmação do R.
@@ -202,6 +205,8 @@ func reconnect(fault := "") -> bool:
 		travel.reset()
 	if minimap != null:
 		minimap.reset()
+	if region_map != null:
+		region_map.reset()
 	havens = {}
 	questing = vital or bridge.version == "0.12.0"
 	_npc_positions.clear()
@@ -316,6 +321,10 @@ func _ready() -> void:
 	minimap = Minimap.new()
 	add_child(minimap)
 	minimap.setup(self)
+	region_map_key = OS.find_keycode_from_string(str(_cfg("keys", "region_map", "M")))
+	region_map = RegionMap.new()
+	add_child(region_map)
+	region_map.setup(self)
 
 # --- Viagem até um ponto (LOTE055-B): a camada pede; o Core decide ---
 
@@ -709,6 +718,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			continue_autosave()
 			return
 	if questing and quest_layer != null and not broken and not paused and not views.is_empty() and quest_layer.handle_key(event):
+		return
+	# LOTE057: depois da conversa, porque na loja esta tecla é "quantidade máxima".
+	if travelling and not broken and not paused and not views.is_empty() and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == region_map_key:
+		region_map.toggle()
 		return
 	if looted and inventory_panel != null and not broken and not paused and not views.is_empty() and _loot_input(event):
 		return

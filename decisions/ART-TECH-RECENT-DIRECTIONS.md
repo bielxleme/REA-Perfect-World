@@ -40,3 +40,7 @@ Este registro complementa ART-01–12, SND-01–12, ANI-01–12, GD32, GD51, GD6
 ## Publicação do LOTE056
 
 `SRC-122` confirma a publicação efetiva em `aa693507c0f60554ebba73bfe210e4a2ffc19820`, tag `v0.1.84-lot056`. O encerramento local anterior continua histórico; D56-01–D56-07 permanecem `PROPOSED` e não são promovidas por esta publicação.
+
+## Publicação das consolidações ATD-01–19 (`SRC-127`)
+
+ATD-01–09 foram publicadas em `5e43ec76dd4a86f93a8706aac37fcf9d2a9106d3` e ATD-10–19 em `582274b73d6fdbfa1c7328b4fb104b253b7c7893` (27/12/2026), em `origin/main`, sem tag, somente documentação. Os estados não mudam: `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; D56-01–D56-07 seguem `PROPOSED`. Registro feito junto do [LOTE057](LOT-057-DECISIONS.md), que não implementa nenhuma dessas direções.

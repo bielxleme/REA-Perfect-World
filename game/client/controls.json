@@ -24,7 +24,8 @@
     "cancel": "X",
     "inventory": "I",
     "resume": "Y",
-    "map": "N"
+    "map": "N",
+    "region_map": "M"
   },
   "minimap": {
     "show": true,

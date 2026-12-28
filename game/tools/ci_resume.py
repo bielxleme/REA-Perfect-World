@@ -847,6 +847,8 @@ def build_step_plan(
     )
     minimap = artifacts_dir / "minimap"  # LOTE056: o minimapa sobre o mesmo cenário 0.16.0, com o próprio banco
     add_godot("godot-minimap", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", minimap / "godot-minimap.json", "--suite", "minimap", "--scenario", game_root / "client" / "region-travel-scenario.json", "--saves", minimap / "minimap-gui.db"], (minimap / "godot-minimap.json", minimap / "minimap-gui.db"))
+    region_map = artifacts_dir / "region-map"  # LOTE057: o mapa regional sobre o mesmo cenário, com o próprio banco
+    add_godot("godot-region-map", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", region_map / "godot-region-map.json", "--suite", "region-map", "--scenario", game_root / "client" / "region-travel-scenario.json", "--saves", region_map / "region-map-gui.db"], (region_map / "godot-region-map.json", region_map / "region-map-gui.db"))
 
     if engine:
         validation_results.extend([
@@ -866,6 +868,7 @@ def build_step_plan(
             ui / "ui-gui.db",
             travel_gui,
             minimap / "minimap-gui.db",
+            region_map / "region-map-gui.db",
         ])
 
     add("independent-validation", lambda: [python, "-I", "-B", "tools/validate_contracts.py", *validation_results])

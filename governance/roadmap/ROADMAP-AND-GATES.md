@@ -213,6 +213,10 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 **Encerramento LOTE056 (`SRC-120`/`SRC-121`, sobre `d6770a4`):** o `LOTE055-B` foi publicado (`v0.1.83-lot055b`). Fundação cartográfica e minimapa receberam CI economic reproduzível `PASSED 157/157` e aceite funcional geral, com ressalvas; não alteram gates ou sequência. Mapa regional/mundial, exploração progressiva, rotas regionais, novas perspectivas de câmera e refinamentos visuais seguem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. [Encerramento](../../history/LOT-056-CONSOLIDATION.md).
 
+**Encerramento LOTE057 (`SRC-128`/`SRC-129`, sobre `582274b`):** mapa regional interativo no cliente Godot recebeu CI economic reproduzível `PASSED 158/158` e aceite geral, com ressalvas; não altera gates nem sequência. Mapa mundial, rotas regionais, exploração e refinamentos visuais seguem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. [Encerramento](../../history/LOT-057-CONSOLIDATION.md).
+
+**LOTE058 candidato (`SRC-129`):** navegação de longa distância, compatibilidade histórica, migração explícita e distinção entre inacessibilidade/orçamento são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Não inicia lote, não reordena gates e não altera o limite atual. [Registro](../../decisions/LOT-058-CANDIDATE.md).
+
 **Publicação e direções complementares (`SRC-122`):** LOTE056 foi publicado em `aa693507` (`v0.1.84-lot056`). ATD-01–ATD-07 são conceituais e não autorizam implementação, reordenação de gates, lote, dependência ou mudança de renderer. Pesquisa/POC de VFX e laboratórios artísticos pesados permanecem separadas da CI funcional e dependem de autorização. [Registro](../../decisions/ART-TECH-RECENT-DIRECTIONS.md).
 
 **Assistência e macros (`SRC-124`):** ATD-08/09 são conceituais; recomendação não conjura, macros começam manualmente e cada ação passa pelo Core. Automação autônoma, repetição contínua, PvP, contratos/saves, parâmetros e próximo lote permanecem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. Não altera gates ou sequência. [Registro](../../decisions/ART-TECH-RECENT-DIRECTIONS.md).
