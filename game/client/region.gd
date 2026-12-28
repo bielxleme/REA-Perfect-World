@@ -6,12 +6,13 @@ extends "res://terrain.gd"
 # LOTE-048-A: region-items-scenario.json (0.8.0, itens por instância); LOTE-050-A: region-vitality-scenario.json (0.13.0,
 # regeneração, derrota e volta ao ponto seguro); LOTE052: o padrão passou a region-trainer-scenario.json (0.14.0, instrutora);
 # LOTE053: o padrão passou a region-merchant-scenario.json (0.15.0, mercadora); LOTE055-B: region-travel-scenario.json (0.16.0,
-# clique no chão anda até lá). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
+# clique no chão anda até lá); LOTE058-B: region-long-travel-scenario.json (0.17.0, destinos de longa distância; o 0.16.0 segue
+# aceito). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://region_map_autoplay.gd")   # LOTE057; estende o minimap_autoplay.gd (LOTE056)
+const RegionAutoplay := preload("res://long_travel_autoplay.gd")   # LOTE058-B; estende o region_map_autoplay.gd (LOTE057)
 const TravelLayer := preload("res://travel_layer.gd")   # LOTE055-B: clique no chão, marcadores e confirmação da retomada
 const Minimap := preload("res://minimap.gd")   # LOTE056: o minimapa dos cenários com viagem
 const RegionMap := preload("res://region_map.gd")   # LOTE057: o mapa regional, sobre a mesma imagem do minimapa
@@ -154,7 +155,7 @@ var _npc_positions: Array = []
 var vital := false
 var taught := false                # LOTE052 (EXPERIMENTAL): no 0.14.0 há instrutores (state.trainer); a barra só muda pelo estado
 var trading := false               # LOTE053 (EXPERIMENTAL): no 0.15.0 há também mercadores (state.merchant); Ouro e itens só mudam pelo estado
-var travelling := false            # LOTE055-B (EXPERIMENTAL): no 0.16.0 o personagem vai sozinho até o ponto clicado (fighter.travel)
+var travelling := false            # LOTE055-B (EXPERIMENTAL): no 0.16.0 e no 0.17.0 (LOTE058-B) o personagem vai sozinho até o ponto clicado
 var travel: TravelLayer
 var resume_key: Key = KEY_Y
 var minimap: Minimap
@@ -182,7 +183,7 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-travel-scenario.json"
+	default_scenario = "res://region-long-travel-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
@@ -195,12 +196,13 @@ func reconnect(fault := "") -> bool:
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	travelling = bridge.version == "0.16.0"
+	var far := bridge.version == "0.17.0"   # LOTE058-B: navegação de longa distância
+	travelling = far or bridge.version == "0.16.0"
 	trading = travelling or bridge.version == "0.15.0"
 	taught = trading or bridge.version == "0.14.0"
 	vital = taught or bridge.version == "0.13.0"
 	# Um autosave por contrato: o "autosave" guarda sessões do 0.13.0 e o "trainer-autosave" as do 0.14.0; nenhum é sobrescrito por outro.
-	autosave_slot = "travel-autosave" if travelling else "merchant-autosave" if trading else "trainer-autosave" if taught else "autosave"
+	autosave_slot = "long-travel-autosave" if far else "travel-autosave" if travelling else "merchant-autosave" if trading else "trainer-autosave" if taught else "autosave"
 	if travel != null:
 		travel.reset()
 	if minimap != null:
@@ -222,7 +224,12 @@ func reconnect(fault := "") -> bool:
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if travelling:   # LOTE055-B: save próprio; F7 migra o "merchant" e, sem ele, o "merchant-autosave"
+	if far:   # LOTE058-B: save próprio; F7 migra o "travel" e, sem ele, o "travel-autosave", o "merchant" e o "merchant-autosave"
+		if not options.has("slot"):
+			slot = "long-travel"
+		if not options.has("legacy-slot"):
+			legacy_slot = "travel"
+	elif travelling:   # LOTE055-B: save próprio; F7 migra o "merchant" e, sem ele, o "merchant-autosave"
 		if not options.has("slot"):
 			slot = "travel"
 		if not options.has("legacy-slot"):
@@ -818,7 +825,10 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		autosave_stats["continued"] += 1
 		_autosave_dirty = false
 		_note("Autosave carregado de \"%s\"" % autosave_slot)
-	var older: String = {"merchant": "merchant-autosave", "trainer": "trainer-autosave","trainer-autosave": "vitality", "vitality": "autosave", "quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
+	# LOTE058-B: o F7 diz de qual save saiu a cópia (o que o Core informa ter convertido).
+	if bridge.version == "0.17.0" and tag == "migrate" and reply["ok"] and reply.has("save"):
+		_note("F7 converteu uma cópia do save \"%s\" para \"%s\"; o original continua lá" % [reply["save"].get("migratedFrom", legacy_slot), reply["save"]["slot"]])
+	var older: String = {"travel": "travel-autosave", "travel-autosave": "merchant", "merchant": "merchant-autosave","trainer": "trainer-autosave","trainer-autosave": "vitality", "vitality": "autosave", "quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
 	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
 		legacy_slot = older
 		_note("F7 tenta o save \"%s\"" % older)
@@ -1292,6 +1302,7 @@ func _save_refusal(code: String) -> String:
 				"SAVE_ALREADY_WORLD": "esse save já está no formato novo", "SAVE_ALREADY_QUESTS": "esse save já está no formato novo",
 				"SAVE_ALREADY_VITALITY": "esse save já está no formato novo", "SAVE_ALREADY_TRAINER": "esse save já está no formato novo",
 				"SAVE_ALREADY_MERCHANT": "esse save já está no formato novo", "SAVE_ALREADY_TRAVEL": "esse save já está no formato novo",
+				"SAVE_ALREADY_LONG_TRAVEL": "esse save já está no formato novo",
 				"SAVE_PLACE_TAKEN": "não há lugar livre perto de onde o personagem estava: nada mudou",
 				"SAVE_GROUND_FULL": "o chão desse save não cabe na capacidade do cenário: nada mudou e nada foi descartado",
 				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
@@ -1301,21 +1312,21 @@ func _save_refusal(code: String) -> String:
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
 	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
-	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
 		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if version == "0.16.0":   # na terceira linha, a única com folga em 1152 px
+		if version in ["0.16.0", "0.17.0"]:   # na terceira linha, a única com folga em 1152 px
 			text = text.replace("F2 reconectar", "F2 reconectar · clique anda")
-		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
+		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
-		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
+		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
-		if version in ["0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
+		if version in ["0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
 			text = text.replace(" inventário ·", " inventário · T falar · J missões ·")
-		if version in ["0.13.0", "0.14.0", "0.15.0", "0.16.0"]:
+		if version in ["0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
 			text = text.replace("F9 carrega", "F6 continuar · F9 carrega")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])

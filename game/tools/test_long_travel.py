@@ -286,6 +286,9 @@ def main():
     dotnet, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     scenario = prepare(out)
+    client = travel.OLD.with_name("region-long-travel-scenario.json")  # LOTE058-B: o cliente joga o cenário que se testa aqui
+    check(json.loads(client.read_text(encoding="utf-8")) == json.loads(scenario.read_text(encoding="utf-8")),
+          "the client scenario differs from the tested one")
     world.use(scenario, VALIDATOR)
     session, far = journey(dotnet, scenario)
     determinism(dotnet, out, scenario, session)

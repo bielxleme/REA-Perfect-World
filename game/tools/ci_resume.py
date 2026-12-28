@@ -733,7 +733,7 @@ def build_step_plan(
     add("travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_travel.py", dotnet, travel], declared_outputs=(travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"))
     validation_results += [travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"]
 
-    long_travel = artifacts_dir / "long-travel"  # LOTE058-A: só headless e ClientHost; o cliente Godot continua no 0.16.0
+    long_travel = artifacts_dir / "long-travel"  # LOTE058-A: headless e ClientHost; o cliente Godot (LOTE058-B) vem adiante
     long_travel_outputs = (long_travel / "long-travel-result.json", long_travel / "long-travel-saves.db", long_travel / "long-travel-migration.db")
     add("long-travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_long_travel.py", dotnet, long_travel], declared_outputs=long_travel_outputs)
     validation_results += long_travel_outputs
@@ -856,7 +856,16 @@ def build_step_plan(
         (travel_gui,),
         ((travel_gui, merchant / "merchant-gui.db"),),
     )
-    minimap = artifacts_dir / "minimap"  # LOTE056: o minimapa sobre o mesmo cenário 0.16.0, com o próprio banco
+    # LOTE058-B: cópia do banco que a suíte do 0.16.0 deixou (save 0.15.0 com viagem em andamento); o original não é tocado.
+    long_travel_gui = long_travel / "long-travel-gui.db"
+    add_godot(
+        "godot-long-travel",
+        lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", long_travel / "godot-long-travel.json", "--suite", "long-travel", "--scenario", game_root / "client" / "region-long-travel-scenario.json", "--saves", long_travel_gui, "--legacy-save", "1"],
+        (long_travel / "godot-long-travel.json", long_travel_gui),
+        (long_travel_gui,),
+        ((long_travel_gui, travel_gui),),
+    )
+    minimap =artifacts_dir / "minimap"  # LOTE056: o minimapa sobre o mesmo cenário 0.16.0, com o próprio banco
     add_godot("godot-minimap", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", minimap / "godot-minimap.json", "--suite", "minimap", "--scenario", game_root / "client" / "region-travel-scenario.json", "--saves", minimap / "minimap-gui.db"], (minimap / "godot-minimap.json", minimap / "minimap-gui.db"))
     region_map = artifacts_dir / "region-map"  # LOTE057: o mapa regional sobre o mesmo cenário, com o próprio banco
     add_godot("godot-region-map", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", region_map / "godot-region-map.json", "--suite", "region-map", "--scenario", game_root / "client" / "region-travel-scenario.json", "--saves", region_map / "region-map-gui.db"], (region_map / "godot-region-map.json", region_map / "region-map-gui.db"))
@@ -878,6 +887,7 @@ def build_step_plan(
             merchant / "merchant-gui.db",
             ui / "ui-gui.db",
             travel_gui,
+            long_travel_gui,
             minimap / "minimap-gui.db",
             region_map / "region-map-gui.db",
         ])

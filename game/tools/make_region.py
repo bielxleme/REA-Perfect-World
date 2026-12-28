@@ -15,7 +15,9 @@ Escreve em game/client:
   region-merchant-scenario.json  o da instrutora em rea.scenario 0.15.0 (LOTE053): a Mercadora Tessa e o bloco `merchant`, com
                         preços de compra e venda EXPERIMENTAIS.
   region-travel-scenario.json  o da mercadora em rea.scenario 0.16.0 (LOTE055-B): o bloco `travel`, com os tetos EXPERIMENTAIS.
-  region-art.json      manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
+  region-long-travel-scenario.json  o mesmo em rea.scenario 0.17.0 (LOTE058-B): só o alcance (80 m) e o orçamento da busca (8000)
+                        mudam, os limites EXPERIMENTAIS avaliados no LOTE058-A; terreno, entidades e regras são os mesmos.
+  region-art.json     manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.
 `--check` não escreve: regenera tudo na memória, confere byte a byte com os arquivos e roda as verificações geométricas.
@@ -873,6 +875,18 @@ def travelling(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE058-B: os tetos da navegação longa que o LOTE058-A avaliou no Vale (diagonal de 79 m; maior busca medida 7840).
+LONG_TRAVEL = {"id": "valley-travel", "version": "0.1.0", "range": 80 * M, "search": 8000}
+
+
+def long_travelling(document):
+    """O cenário 0.17.0 (LOTE058-B): o 0.16.0 com os tetos da navegação longa; o save do 0.16.0 e o da mercadora migram para ele."""
+    copy = json.loads(travelling(document))
+    copy["version"] = "0.17.0"
+    copy["travel"] = dict(LONG_TRAVEL)
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -901,7 +915,8 @@ def main():
             and (CLIENT / "region-journey-scenario.json").read_bytes() == journey(document).encode() \
             and (CLIENT / "region-trainer-scenario.json").read_bytes() == training(document).encode() \
             and (CLIENT / "region-merchant-scenario.json").read_bytes() == trading(document).encode() \
-            and (CLIENT / "region-travel-scenario.json").read_bytes() == travelling(document).encode()
+            and (CLIENT / "region-travel-scenario.json").read_bytes() == travelling(document).encode() \
+            and (CLIENT / "region-long-travel-scenario.json").read_bytes() == long_travelling(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -920,6 +935,7 @@ def main():
     (CLIENT / "region-trainer-scenario.json").write_text(training(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-merchant-scenario.json").write_text(trading(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-travel-scenario.json").write_text(travelling(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-long-travel-scenario.json").write_text(long_travelling(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

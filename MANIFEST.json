@@ -1036,6 +1036,30 @@
       "reviewedOn": "2026-12-28",
       "result": "Owner-approved sanitized synthesis of thirty conceptual directions: DCH-01 through DCH-10 (dungeons, bosses and challenges), WLI-01 through WLI-10 (living world and immersion), and CMP-01 through CMP-10 (companions, pets and mounts). Each remains APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT; WLI-P01 remains PROPOSED. Confirms publication of LOTE058-A at 2ec6db15efece7be73809efb8ef0304bb77b74b2 / annotated tag v0.1.86-lot058a, preserving SRC-132 CI 166/166, run 20261228T135232Z-b298de19, leftovers=0, 1086 documentary checks and caveats. Not a literal transcript and provides no assets, prototypes, licenses, formulas or technical validation.",
       "auditPath": "decisions/DUNGEONS-CHIEFS-CHALLENGES-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-135",
+      "kind": "lot-058-b-planning-and-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner requested the LOTE058-B plan for review and then authorized its implementation including P1-P5 on e9617ecbd9fc56622fcf4ae4710516c3e3d70bc9: Godot client on 0.17.0 as default with explicit 0.16.0 compatibility; F7 reports the source slot, keeps priority travel, travel-autosave, merchant, merchant-autosave, honours --legacy-slot, never overwrites and F9 never migrates; camera unchanged and real ground-click reach measured; all applicable refusal codes checked without new codes or contract changes; previous order preserved and no automatic resend; godot-travel source database preserved in CI; scenario and geometry matching LOTE058-A limits without terrain changes; Core, host, contracts, historical saves, fixtures and supervisor preserved; persistence optimisation not started; no full CI, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-058-DECISIONS.md"
+    },
+    {
+      "id": "SRC-136",
+      "kind": "lot-058-b-final-ci-and-general-human-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Recovered execution manifest and summary confirm CI 20261228T174810Z-9572936d PASSED 167/167 and leftovers=0; owner confirms general human acceptance. CI git_head is ref: refs/he; historical association to externally observed HEAD e9617ecbd9fc56622fcf4ae4710516c3e3d70bc9 remains UNVERIFIED. Current CI source tree fingerprint matches the recovered manifest; this is not a Git commit hash. D58-05-07 remain PROPOSED.",
+      "auditPath": "history/LOT-058-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-137",
+      "kind": "lot-058-b-owner-approval-d58-05-07",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner explicitly approves D58-05, D58-06 and D58-07 and accepts the historical HEAD association as UNVERIFIED without another CI. Preserves CI 20261228T174810Z-9572936d PASSED 167/167, leftovers=0, recovered manifest and fingerprints, matching current source tree fingerprint, original git_head ref: refs/he, general human acceptance and caveats.",
+      "auditPath": "decisions/LOT-058-DECISIONS.md"
     }
   ],
   "provenance": {

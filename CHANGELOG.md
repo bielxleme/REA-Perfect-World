@@ -1,5 +1,22 @@
 # Changelog
 
+## Aprovação documental final LOTE058-B (`SRC-137`)
+
+- D58-05–07 `APPROVED`; proprietário aceita a associação histórica do HEAD `UNVERIFIED` sem nova CI. Evidências e ressalvas preservadas. [Decisão](decisions/LOT-058-DECISIONS.md).
+
+## Encerramento LOTE058-B (`SRC-136`)
+
+- Manifesto e resumo recuperados confirmam CI `20261228T174810Z-9572936d` `PASSED 167/167`, `leftovers=0`; proprietário confirmou aceite geral “Deu tudo certo”. A CI registrou `git_head=ref: refs/he`; associação histórica ao HEAD externo `e9617ec` permanece `UNVERIFIED`. O fingerprint atual das fontes coincide com o registrado. Estado anterior abaixo é histórico. [Encerramento](history/LOT-058-CONSOLIDATION.md).
+
+## LOTE058-B — cliente Godot na navegação `0.17.0` (`SRC-135`, sobre `e9617ec`, 28/12/2026)
+
+- `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`;
+- o cenário padrão de `region.tscn` passa a `0.17.0` (80 m, 8.000 células); o `0.16.0` continua por `--scenario`;
+- slots `long-travel` e `long-travel-autosave`; F7 procura `travel`, `travel-autosave`, `merchant`, `merchant-autosave` e diz de qual converteu; F9 não migra;
+- mensagens para `SEARCH_EXHAUSTED`, `ROUTE_BUDGET`, `ENTITY_DEFEATED` e fim `exhausted`, sem reenvio e com a ordem anterior preservada;
+- suíte `long-travel` (292 verificações) e regressões `223/368/308/564`, sem divergências; CI de `166` para `167` etapas, ainda não executada por inteiro;
+- ressalvas: meta de salvar/carregar abaixo de 2 s não atingida e não medida de novo; clique no chão limitado pela câmera (cerca de 17 m no zoom padrão, até 29 m no máximo); sem aceite humano. [Decisões](decisions/LOT-058-DECISIONS.md) · [evidência](history/LOT-058-CONSOLIDATION.md).
+
 ## Direções de masmorras, mundo vivo e companheiros (`SRC-134`, 28/12/2026)
 
 - DCH-01–10, WLI-01–10 e CMP-01–10: `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; WLI-P01 (Biblioteca do Viajante) permanece `PROPOSED`;

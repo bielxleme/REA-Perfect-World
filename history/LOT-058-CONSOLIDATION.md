@@ -69,3 +69,75 @@ Ressalvas vigentes: a meta de salvar/carregar abaixo de 2 s não foi atingida; o
 ## Aprovação de D58-01–D58-04 (`SRC-133`)
 
 D58-01, D58-02 e D58-03 foram aprovadas. D58-04 foi aprovada condicionada à preservação da derrota e das regras de renascimento. A conferência confirma que `ToLongTravel` preserva o combatente caído e converte o prazo absoluto de retorno em seu tempo restante ao reiniciar a sessão no tick 0. O teste `A_fallen_hero_keeps_only_the_time_left_to_return` verifica estado caído antes da migração, igualdade do prazo restante no destino e retorno à vida somente após esse prazo. Assim, D58-04 está `APPROVED`; a deficiência histórica das migrações anteriores continua ressalva, não é corrigida nem promovida por esta aprovação.
+
+# Entrega local — LOTE058-B: cliente Godot na navegação `0.17.0`
+
+## Encerramento documental — evidência do proprietário
+
+CI `20261228T174810Z-9572936d`: `PASSED 167/167`, `reproducible=true`, `selective=false`, `profile=economic`, `cached=0`, `ran=167`, `reused=0`, `elapsed_s=2642.0`, `cpu_s=2048.43`, `leftovers=0`, `min_free_mib=3119`, `max_job_mib=393.2`, `max_sup_mib=32.2`. Aceite humano geral: “Deu tudo certo”; sem resultados individuais inferidos.
+
+O `git_head` da CI é literalmente `ref: refs/he`; o Git consultado externamente indica `e9617ecbd9fc56622fcf4ae4710516c3e3d70bc9`. A associação histórica entre a execução e esse commit permanece `UNVERIFIED`. O manifesto e o resumo originais foram recuperados e confirmam a execução e seus fingerprints. `read_git_head` retorna os primeiros 12 caracteres de HEAD quando a referência não existe como arquivo solto; a referência atual está em `packed-refs`, explicando o valor truncado sem comprovar a configuração histórica.
+
+**Complemento de evidência:** `source_tree_hash=adfbbbd826d03d95d577693363278ef5f8d59e41fd1c087f1c5fb59d2b48f4dd`; `deps_fingerprint=eff61817cbd57d329c0d78bb3935a233e6fdfd535d07028a289efdd934535081`; `env_fingerprint=10c7c8fb8d8dd746c90a99acde73fe910777da7c60ff5faa1c2c13a28e04c4d1`. SHA-256: dotnet `64a0b49be5cce1c90c1d980fc195eb851be503fc6c66a314df5ccfd06308b0cd`, Godot `ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424`, Python `7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203` (informados pelo proprietário). O cálculo atual por `compute_source_tree_hash` coincide com o manifesto: abrange arquivos e tamanhos de `game` e `toolkit`, incluindo alterações locais e excluindo diretórios ignorados pela CI. Isto confirma correspondência do conteúdo abrangido no momento da conferência, não equivalência a hash de commit nem identidade histórica do HEAD. A cópia reproduzível existe; sua associação ao commit não foi comprovada.
+
+Estado: `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`, com CI e aceite relatados pelo proprietário. D58-05–07 permanecem `PROPOSED`. A execução em segundo plano configurável com redução de custo de renderização e a correção do registro `git_head` na CI são melhorias distintas `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`; a causa técnica do comportamento em segundo plano não foi investigada. Ressalvas anteriores permanecem, inclusive duração de persistência, margem de busca, previsão, prioridade de F7 e respostas sintéticas.
+
+**Aprovação posterior (`SRC-137`):** D58-05–07 são `APPROVED`; a classificação `PROPOSED` acima é histórica. O proprietário aceitou a associação histórica do HEAD como `UNVERIFIED`, sem nova CI. As evidências recuperadas e todas as ressalvas e melhorias não autorizadas permanecem preservadas.
+
+**Base:** `e9617ecbd9fc56622fcf4ae4710516c3e3d70bc9`. **Fonte:** `SRC-135`. **Estado:** `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`. Decisões no [registro do lote](../decisions/LOT-058-DECISIONS.md).
+
+## O que mudou
+
+| Arquivo | Papel |
+| --- | --- |
+| `game/tools/make_region.py`, `game/client/region-long-travel-scenario.json` | cenário `0.17.0` gerado; difere do `0.16.0` e do da mercadora só em `version` e `travel` |
+| `game/client/region.gd` | versão `0.17.0`, cenário padrão, slots, ordem do F7 e aviso da origem |
+| `game/client/travel_layer.gd` | recusas e o fim `exhausted` (antes causaria erro de script: faltava o contador) |
+| `game/client/long_travel_autoplay.gd` | suíte `long-travel` |
+| `game/tools/ci_resume.py`, `test_ci_resume.py`, `test_ci_selective.py` | etapa `godot-long-travel` sobre cópia do banco da `godot-travel`; de `166` para `167` etapas |
+| `game/tools/test_long_travel.py` | confere que o cenário do cliente é o testado |
+
+Core, host, contratos, schemas, fixtures, testes .NET e supervisor sem mudança.
+
+## Testes (28/12/2026, sob o supervisor, perfil Econômico)
+
+| Verificação | Resultado |
+| --- | --- |
+| compilação `Release` da solução | 0 avisos, 0 erros |
+| Godot `long-travel` (`0.17.0`, sem janela) | 292 verificações, 0 divergências |
+| Godot `merchant`, `travel`, `minimap`, `region-map` (regressão) | 223, 368, 308 e 564 verificações, 0 divergências |
+| `test_long_travel.py` | todas as verificações |
+| `make_region.py --check` | arquivos idênticos aos versionados |
+| `test_ci_resume.py` / `test_ci_selective.py` | 11 e 27 testes |
+| validação independente dos bancos e saídas de `long-travel` e `travel` | `895/895` |
+| banco de origem da `godot-travel` | SHA-256 igual antes e depois da suíte longa |
+
+Não executados: CI integral reproduzível, testes .NET (nenhum código .NET mudou), as demais suítes do Godot, execução com janela (nenhuma imagem conferida) e aceite humano.
+
+## Medições
+
+Alcance do clique no chão, a partir de `(24, 38)`, janela 1152×648, amostra a cada 12 px, fora do HUD e das janelas (metros em linha reta):
+
+| Zoom | câmera a 0° | 90° | 180° | −90° |
+| --- | --- | --- | --- | --- |
+| 9 (padrão) | 16,9 | 17,7 | 17,0 | 17,8 |
+| 16 (máximo) | 29,4 | 28,0 à vista; 25,3 aceito | 24,9 à vista; 23,4 aceito | 27,6 |
+
+O limite é visual: o Core não recusou nenhum desses pontos por distância (alcance de 80 m, diagonal do Vale de 79 m). Os pontos à vista não aceitos voltaram `NO_ROUTE`.
+
+| Medida | Resultado |
+| --- | --- |
+| destino pelo mapa regional / pelo minimapa | 36,0 m / 35,9 m, ambos alcançados |
+| 36 m com o relógio do motor | 7,0 s, 106 respostas, 3 correções da previsão, a maior de 0,56 m (na suíte `travel`, trechos curtos no `0.16.0`: 6 correções, a maior de 0,29 m) |
+| F5 / F9 num percurso longo, sessão curta (1.338 ticks) | 299 ms / 300 e 283 ms |
+| pico de memória do job | 167 MiB na suíte longa; 182 MiB no máximo entre as cinco (limite 480) |
+| duração das suítes | `merchant` 31 s, `travel` 109 s, `long-travel` 104 s, `minimap` 65 s, `region-map` 89 s |
+
+## Ressalvas
+
+- A meta de salvar/carregar abaixo de 2 s continua **não atingida**: os 3,4–3,7 s / 2,7–2,8 s do LOTE058-A são de um segmento quase cheio e não foram medidos de novo; os tempos acima são de sessão curta. Otimização `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`.
+- A folga do orçamento de busca no Vale segue em cerca de 2%; o terreno não mudou.
+- `ENTITY_DEFEATED` e o fim `exhausted` foram conferidos no cliente com resposta montada na suíte, não provocados no jogo.
+- O F7 prefere o save manual `travel` mesmo que o `travel-autosave` seja mais novo.
+- Quem já jogava o `0.16.0` abre o padrão sem save: precisa do F7 (ou de `--scenario` do `0.16.0`).
+- Aceite humano da interface `PENDING`.

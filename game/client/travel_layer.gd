@@ -16,8 +16,13 @@ const GOING := Color(0.35, 0.85, 1.0)
 const HELD := Color(1.0, 0.75, 0.2)
 const REFUSED := Color(1.0, 0.35, 0.3)
 const REASONS := {"DESTINATION_BLOCKED": "destino ocupado ou intransitável", "OUT_OF_RANGE": "destino longe demais",
-	"NO_ROUTE": "sem caminho até o destino", "NOTHING_TO_RESUME": "nenhuma viagem suspensa"}
-const ENDED := {"arrived": "Chegou ao destino", "cancelled": "Viagem cancelada", "unreachable": "Destino inalcançável: viagem encerrada"}
+	"NO_ROUTE": "sem caminho até o destino", "NOTHING_TO_RESUME": "nenhuma viagem suspensa",
+	"SEARCH_EXHAUSTED": "busca no limite: caminho não achado (pode existir)",   # LOTE058-B: o Core não provou que não há
+	"ROUTE_BUDGET": "muitos pedidos de rota: peça de novo", "ENTITY_DEFEATED": "o personagem está derrotado"}
+const SHORT := {"SEARCH_EXHAUSTED": "busca no limite"}   # no X e nos mapas (o minimapa tem 192 px); o texto inteiro vai na mensagem
+const NOT_THE_PLACE := ["ROUTE_BUDGET", "ENTITY_DEFEATED"]   # recusas que não são sobre o ponto clicado: sem X nele
+const ENDED := {"arrived": "Chegou ao destino", "cancelled": "Viagem cancelada", "unreachable": "Destino inalcançável: viagem encerrada",
+	"exhausted": "Viagem encerrada: busca no limite"}
 
 var scene: Node3D                  # region.gd
 var spacing := 6
@@ -28,8 +33,8 @@ var marked := {}                   # {x, y, held} do marcador desenhado
 var cross: Node3D                  # a última recusa
 var rejected := {}                 # {x, y, reason} enquanto o X estiver na tela (o minimapa também o desenha)
 var window: UiWindow               # viagem suspensa
-var stats := {"clicks": 0, "sent": 0, "refused": 0, "accepted": 0, "arrived": 0, "cancelled": 0, "unreachable": 0, "held": 0,
-	"npc": 0, "hud": 0, "crosses": 0}
+var stats := {"clicks": 0, "sent": 0, "refused": 0, "accepted": 0, "arrived": 0, "cancelled": 0, "unreachable": 0, "exhausted": 0,
+	"held": 0, "npc": 0, "hud": 0, "crosses": 0}
 var _dismissed := false            # a janela da viagem suspensa foi fechada: continuam Y, X e o texto do HUD
 
 func setup(owner_scene: Node3D) -> void:
@@ -238,7 +243,8 @@ func event(incoming: Dictionary) -> void:
 			var problem: Variant = incoming.get("problem")
 			scene._note("Viagem carregada e suspensa%s" % ("" if problem == null else " (%s)" % REASONS.get(problem, problem)))
 
-# Um pedido de rota recusado: forma própria (um X) e texto no lugar clicado, além da cor. A viagem anterior não muda.
+# Um pedido de rota recusado: forma própria (um X) e texto no lugar clicado, além da cor. A viagem anterior não muda e nada
+# é reenviado sozinho.
 func refused(command: Dictionary, code: String) -> void:
 	stats["refused"] += 1
 	var reason: String = REASONS.get(code, code)
@@ -246,6 +252,9 @@ func refused(command: Dictionary, code: String) -> void:
 		scene._note("recusado: retomada, " + reason)
 		return
 	scene._note("recusado: " + reason)
+	if code in NOT_THE_PLACE:
+		return
+	var mark: String = SHORT.get(code, reason)
 	if cross != null:
 		cross.queue_free()
 	cross = Node3D.new()
@@ -254,10 +263,10 @@ func refused(command: Dictionary, code: String) -> void:
 		var bar := _part(_box(Vector3(0.9, 0.07, 0.13)), REFUSED)
 		bar.rotation.y = turn
 		cross.add_child(bar)
-	cross.add_child(_label(reason, REFUSED, 0.55))
+	cross.add_child(_label(mark, REFUSED, 0.55))
 	add_child(cross)
 	cross.position = _spot(int(command["x"]), int(command["y"]))
-	rejected = {"x": int(command["x"]), "y": int(command["y"]), "reason": reason}
+	rejected = {"x": int(command["x"]), "y": int(command["y"]), "reason": mark}
 	stats["crosses"] += 1
 	var mine := cross
 	var tween := mine.create_tween()

@@ -71,3 +71,51 @@ Ressalvas preservadas: salvar/carregar o segmento andando não atingiu a meta ab
 ## Fora do escopo (`PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`)
 
 Cliente Godot, controles, marcadores e migração de slots pelo cliente (`LOTE058-B`); busca hierárquica ou em pedaços, regiões maiores que o Vale, rotas entre regiões e viagem automática.
+
+# LOTE058-B — cliente Godot na navegação `0.17.0`
+
+**Encerramento posterior (`SRC-136`):** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. CI `20261228T174810Z-9572936d` `PASSED 167/167`, `leftovers=0`, e aceite geral “Deu tudo certo”. CI registrou `git_head=ref: refs/he`; HEAD externo `e9617ecbd9fc56622fcf4ae4710516c3e3d70bc9`. Associação histórica `UNVERIFIED`; manifesto e fingerprints recuperados, hash das fontes atuais coincidente. D58-05–07 permanecem `PROPOSED`. O estado inicial abaixo é histórico. [Ressalvas](../history/LOT-058-CONSOLIDATION.md).
+
+**Fonte:** `SRC-135` (pedido de plano e autorização de implementação), 28/12/2026, sobre `e9617ec`. O texto acima sobre o `LOTE058-B` é histórico, anterior a esta autorização.
+
+**Estado:** `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`.
+
+## Decisões do proprietário (`APPROVED`)
+
+| Nº | Decisão |
+| --- | --- |
+| P1 | o cenário padrão de `res://region.tscn` passa a `0.17.0`; o `0.16.0` continua por `--scenario` |
+| P2 | slots `long-travel` e `long-travel-autosave`; o F7 procura `travel`, `travel-autosave`, `merchant` e `merchant-autosave`, nesta ordem |
+| P3 | a câmera não muda; destino longo pelo minimapa e pelo mapa regional |
+| P4 | recusas que o Vale não produz são testadas com cenários temporários de limites menores |
+| P5 | `ROUTE_BUDGET` testado com dois pedidos no mesmo tick; o fim `exhausted`, com evento montado no cliente |
+
+Complementos: informar qual slot o F7 usou; permitir `--legacy-slot`; o F9 nunca migra; medir o alcance real do clique; conferir todos os códigos de recusa sem criar códigos nem mudar contratos; preservar a ordem anterior e não reenviar; não tocar o banco de origem da etapa `godot-travel`; não modificar o terreno; preservar Core, host, contratos, saves, fixtures e supervisor; não otimizar a persistência; sem CI integral, commit, tag, push ou reset; sem moradia, propriedades ou outros blocos.
+
+## Códigos de recusa aplicáveis
+
+O plano dizia seis e enumerava cinco. Conferidos no Core e no host, são **sete**:
+
+| Código | Origem | No cliente |
+| --- | --- | --- |
+| `OUT_OF_RANGE` | Core | X e "destino longe demais" |
+| `DESTINATION_BLOCKED` | Core | X e "destino ocupado ou intransitável" |
+| `NO_ROUTE` | Core | X e "sem caminho até o destino" |
+| `SEARCH_EXHAUSTED` | Core | X "busca no limite"; mensagem "busca no limite: caminho não achado (pode existir)" |
+| `NOTHING_TO_RESUME` | Core | só mensagem |
+| `ENTITY_DEFEATED` | Core | só mensagem (queda entre o clique e o tick) |
+| `ROUTE_BUDGET` | host | só mensagem: "muitos pedidos de rota: peça de novo" |
+
+`UNKNOWN_ENTITY`, `NOT_CONTROLLABLE` e `INVALID_TARGET` não são alcançáveis pelos pedidos deste cliente.
+
+## Interpretações da implementação (`PROPOSED`)
+
+| Nº | Interpretação | Motivo |
+| --- | --- | --- |
+| D58-05 | no X e nos mapas, `SEARCH_EXHAUSTED` usa o texto curto "busca no limite"; a mensagem leva o texto inteiro | o texto inteiro não cabe nos 192 px do minimapa |
+| D58-06 | recusas que não são sobre o ponto clicado (`ROUTE_BUDGET`, `ENTITY_DEFEATED`) não marcam o ponto | um X ali diria que o lugar é o problema |
+| D58-07 | a mensagem com o slot de origem do F7 aparece só no `0.17.0` | não mudar a apresentação dos contratos anteriores |
+
+**Aprovação posterior (`SRC-137`):** D58-05, D58-06 e D58-07 estão `APPROVED`. O estado `PROPOSED` acima e em `SRC-135`/`SRC-136` é histórico. O proprietário aceitou a associação histórica do HEAD como `UNVERIFIED`, sem nova CI; preservam-se `git_head=ref: refs/he`, manifesto e fingerprints recuperados, correspondência do hash atual das fontes abrangidas, CI `20261228T174810Z-9572936d` `PASSED 167/167`, `leftovers=0`, aceite geral e ressalvas.
+
+Medições e testes: [evidência do LOTE058-B](../history/LOT-058-CONSOLIDATION.md).

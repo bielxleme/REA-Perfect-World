@@ -51,6 +51,12 @@ O [LOTE057](LOT-057-DECISIONS.md) (`SRC-128`/`SRC-129`) registra o mapa regional
 
 O [LOTE058-A](LOT-058-DECISIONS.md) (`SRC-131`–`SRC-133`) encerrou documentalmente a navegação autoritativa de longa distância no Core, contratos, persistência e host (`80 m` e `8.000` células `EXPERIMENTAL`): `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`, CI `166/166`. D58-01–D58-04 estão `APPROVED`; D58-04 teve preservação de derrota/renascimento confirmada em código e teste. O aceite de interface e o `LOTE058-B` (cliente) continuam `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. [Encerramento](../history/LOT-058-CONSOLIDATION.md). O parágrafo anterior sobre o candidato é histórico.
 
+O [LOTE058-B](LOT-058-DECISIONS.md) (`SRC-135`) integra o cliente Godot à navegação `0.17.0`, com autorização do proprietário: `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / HUMAN_ACCEPTANCE_PENDING / NOT_COMMITTED`. P1–P5 são do proprietário; D58-05–D58-07 continuam `PROPOSED`. O parágrafo anterior sobre o `LOTE058-B` é histórico.
+
+Encerramento posterior (`SRC-136`): CI `167/167` e aceite geral relatados pelo proprietário; associação histórica do run ao HEAD externo permanece `UNVERIFIED`, pois a CI gravou `ref: refs/he`. O estado inicial acima é histórico. [Evidência](../history/LOT-058-CONSOLIDATION.md).
+
+Aprovação final (`SRC-137`): D58-05–07 `APPROVED`; a ressalva de associação histórica `UNVERIFIED` foi aceita sem nova CI. As classificações anteriores são históricas.
+
 As direções [DCH-01–DCH-10](DUNGEONS-CHIEFS-CHALLENGES-DIRECTIONS.md), [WLI-01–WLI-10](LIVING-WORLD-IMMERSION-DIRECTIONS.md) e [CMP-01–CMP-10](COMPANIONS-PETS-MOUNTS-DIRECTIONS.md) (`SRC-134`) são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Complementam GD, EVO, ATD, NAV, PCR e UI/UX sem criar sistemas paralelos, alterar gates, iniciar lote ou autorizar assets, fórmulas, contratos, saves ou implementação. WLI-P01 permanece `PROPOSED`.
 
 As [direções de profissões, fabricação, recursos e armazenamento](PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md) (`SRC-130`) consolidam PCR-01–PCR-11 como `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Complementam GD, EVO, E, ATD e UI/UX sem criar lote, fórmulas, receitas, contratos, saves ou implementação. Referências visuais são candidatas; balanceamento, persistência, renovação offline, acesso remoto e multiplayer permanecem `PENDING`.

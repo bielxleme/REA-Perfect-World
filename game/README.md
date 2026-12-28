@@ -128,9 +128,23 @@ Viagem de longa distância (LOTE058-A, só Core, host e persistência, limites `
 - uma busca que para no orçamento com células ainda por abrir é recusada com `SEARCH_EXHAUSTED` (e uma viagem abandonada por isso termina com o motivo `exhausted`); `NO_ROUTE` e `unreachable` ficam para quando a busca se esgota sem caminho;
 - o `ClientHost` leva ao Core um pedido de rota (`move-to` ou `resume-travel`) por personagem por tick e quatro por `advance`; o que passa disso volta com `ROUTE_BUDGET`, não é gravado e não depende de relógio. `cancel` e os demais comandos nunca contam;
 - o save `0.16.0` guarda a sessão. Os saves `0.15.0` (inclusive o do LOTE055-A publicado) e `0.14.0` continuam carregando nos próprios cenários e migram por pedido explícito (`SaveStore.MigrateToLongTravel`), em slot vazio, com backup `pre-long-travel` e o original intacto; a viagem em andamento chega suspensa;
-- o cliente Godot continua no `0.16.0`; a integração visual é o LOTE058-B, não iniciado.
 
 Testes: `tests/Rea.Core.Tests/LongTravelTests.cs`, `tests/Rea.Persistence.Tests/LongTravelSaveTests.cs` e `tools/test_long_travel.py`. Registro: [LOTE058](../decisions/LOT-058-DECISIONS.md).
+
+No cliente (LOTE058-B), o cenário padrão de `res://region.tscn` passou a ser `client/region-long-travel-scenario.json` (`0.17.0`, 80 m e 8.000 células, gerado por `tools/make_region.py`; terreno, entidades e regras iguais aos do `0.16.0`). O `0.16.0` continua aceito com `--scenario <abs>/client/region-travel-scenario.json`, com os slots dele. No `0.17.0`:
+
+- o save vai para o slot `long-travel` e o automático para `long-travel-autosave`; F9 carrega e nunca converte;
+- F7 converte uma cópia do primeiro save que achar, nesta ordem: `travel`, `travel-autosave`, `merchant`, `merchant-autosave`; diz de qual saiu, nunca sobrescreve, e `--legacy-slot <nome>` escolhe a origem sem procurar outra;
+- o destino longo vai pelo minimapa (nível "região") ou pelo mapa regional (`M`). O clique no chão só alcança o que a câmera mostra;
+- `OUT_OF_RANGE`, `DESTINATION_BLOCKED`, `NO_ROUTE` e `SEARCH_EXHAUSTED` marcam o ponto com um X; `ROUTE_BUDGET`, `ENTITY_DEFEATED` e `NOTHING_TO_RESUME` só avisam. A ordem anterior continua e nada é reenviado.
+
+```powershell
+$env:REA_DOTNET = '<sdk>\dotnet.exe'
+$env:REA_GODOT = '<godot.exe>'
+python -B game/tools/contained.py $env:REA_GODOT --path game/client res://region.tscn -- --scenario "$PWD\game\client\region-long-travel-scenario.json" --saves <pasta>\saves.db
+```
+
+Suíte: `res://region.tscn -- --suite long-travel --scenario <abs>/client/region-long-travel-scenario.json --saves <db>` (com `--legacy-save 1`, o banco é uma cópia do que a suíte `travel` deixou).
 
 No cliente (LOTE055-B), o cenário padrão de `res://region.tscn` passou a ser `client/region-travel-scenario.json` (o da mercadora em `0.16.0`); o save vai para o slot `travel`, o automático para `travel-autosave`, e F7 migra o do slot `merchant` (sem ele, o `merchant-autosave`). Clicar no chão pede a viagem (`client/travel_layer.gd`): o destino só ganha marcador (anel e seta) quando o Core aceita; a recusa aparece como um X com texto no ponto clicado; a viagem carregada aparece com marcador próprio e a janela "Viagem suspensa" (`Y` retoma, `X` descarta). A prioridade do clique é modal, janelas e HUD, item no chão, criatura, NPC (só avisa: não há aproximação) e chão. O cliente não procura caminho: repete o rumo até o ponto de rota que o Core publica (`client/prediction.gd`) e não prevê nada antes da confirmação. Cliques seguidos viram no máximo um pedido em trânsito e um a cada `movement.click_spacing_ticks` (6), vencendo o último; essa proteção é do cliente, o Core e o host continuam sem limite por tick. Em `client/controls.json`: `movement.click_to_move`, `movement.click_spacing_ticks` e `keys.resume`; com `camera.rotate_button` em `left`, anda-se com o botão direito. Quem está só encostado na beira de um objeto mais alto que o degrau e não mais alto que o salto (como no ponto de retorno do Vale) sai dali viajando, atacando ou buscando um item (LOTE055-B-R1/R2, `Navigation.Recover`, só em cenários `0.16.0`); com o centro do corpo sobre o objeto, o Core ainda recusa até ele descer pelas teclas. Testes: a suíte Godot `travel` (`res://region.tscn -- --suite travel --saves <db>`; com `--legacy-save 1`, o banco já traz o save da mercadora e ela começa pela migração).
 
