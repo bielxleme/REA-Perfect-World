@@ -74,6 +74,8 @@ Cliente Godot, controles, marcadores e migração de slots pelo cliente (`LOTE05
 
 # LOTE058-B — cliente Godot na navegação `0.17.0`
 
+**Publicação posterior (`SRC-138`):** `f6d1ceb1cd629e8a380617aa596d1cd31588a1c3`, tag `v0.1.87-lot058b`. Permanecem históricos a CI `20261228T174810Z-9572936d` `PASSED 167/167`, `leftovers=0`, 1115 checks documentais, aceite geral e D58-05–07 aprovadas. O `source_tree_hash` atual abrangido coincidiu com a execução; a associação histórica do HEAD permanece `UNVERIFIED` e o valor registrado é `ref: refs/he`. Ressalvas preservadas.
+
 **Encerramento posterior (`SRC-136`):** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. CI `20261228T174810Z-9572936d` `PASSED 167/167`, `leftovers=0`, e aceite geral “Deu tudo certo”. CI registrou `git_head=ref: refs/he`; HEAD externo `e9617ecbd9fc56622fcf4ae4710516c3e3d70bc9`. Associação histórica `UNVERIFIED`; manifesto e fingerprints recuperados, hash das fontes atuais coincidente. D58-05–07 permanecem `PROPOSED`. O estado inicial abaixo é histórico. [Ressalvas](../history/LOT-058-CONSOLIDATION.md).
 
 **Fonte:** `SRC-135` (pedido de plano e autorização de implementação), 28/12/2026, sobre `e9617ec`. O texto acima sobre o `LOTE058-B` é histórico, anterior a esta autorização.

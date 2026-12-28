@@ -72,6 +72,8 @@ D58-01, D58-02 e D58-03 foram aprovadas. D58-04 foi aprovada condicionada à pre
 
 # Entrega local — LOTE058-B: cliente Godot na navegação `0.17.0`
 
+**Publicação posterior (`SRC-138`):** `f6d1ceb1cd629e8a380617aa596d1cd31588a1c3` / `v0.1.87-lot058b`; CI `20261228T174810Z-9572936d` `PASSED 167/167`, `leftovers=0`, 1115 checks documentais, aceite geral e D58-05–07 aprovadas preservados como histórico. Hash das fontes abrangidas coincidente; associação histórica do HEAD `UNVERIFIED`, valor de CI `ref: refs/he`. Ressalvas inalteradas.
+
 ## Encerramento documental — evidência do proprietário
 
 CI `20261228T174810Z-9572936d`: `PASSED 167/167`, `reproducible=true`, `selective=false`, `profile=economic`, `cached=0`, `ran=167`, `reused=0`, `elapsed_s=2642.0`, `cpu_s=2048.43`, `leftovers=0`, `min_free_mib=3119`, `max_job_mib=393.2`, `max_sup_mib=32.2`. Aceite humano geral: “Deu tudo certo”; sem resultados individuais inferidos.

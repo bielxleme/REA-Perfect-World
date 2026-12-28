@@ -1,5 +1,10 @@
 # Changelog
 
+## Moradia, identidade e guildas (`SRC-138`)
+
+- HOU-01–10, IDN-01–03 e GLD-01–10 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; personalização física anterior reafirmada sem duplicação. Custos, limites, fórmulas, multiplayer e viabilidade `PENDING`.
+- Publicação LOTE058-B `f6d1ceb` / `v0.1.87-lot058b`, CI `167/167`, aceite e ressalva histórica de HEAD `UNVERIFIED` preservados. [Decisões](decisions/HOUSING-PROPERTIES-DIRECTIONS.md).
+
 ## Aprovação documental final LOTE058-B (`SRC-137`)
 
 - D58-05–07 `APPROVED`; proprietário aceita a associação histórica do HEAD `UNVERIFIED` sem nova CI. Evidências e ressalvas preservadas. [Decisão](decisions/LOT-058-DECISIONS.md).

@@ -1060,6 +1060,14 @@
       "reviewedOn": "2026-12-28",
       "result": "Owner explicitly approves D58-05, D58-06 and D58-07 and accepts the historical HEAD association as UNVERIFIED without another CI. Preserves CI 20261228T174810Z-9572936d PASSED 167/167, leftovers=0, recovered manifest and fingerprints, matching current source tree fingerprint, original git_head ref: refs/he, general human acceptance and caveats.",
       "auditPath": "decisions/LOT-058-DECISIONS.md"
+    },
+    {
+      "id": "SRC-138",
+      "kind": "housing-identity-guilds-conceptual-directions-and-lot-058b-publication",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / SYNTHESIS_NOT_LITERAL",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner-approved synthesis of 23 conceptual directions HOU-01-10, IDN-01-03 and GLD-01-10, APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT. Existing character customization is reaffirmed, not duplicated. Confirms LOTE058-B publication f6d1ceb1cd629e8a380617aa596d1cd31588a1c3 / v0.1.87-lot058b; preserves CI 167/167, run 20261228T174810Z-9572936d, leftovers=0, 1115 documentary checks, human acceptance, approved D58-05-07, matching source tree fingerprint and UNVERIFIED historical HEAD association. No original assets, licenses or technical validation supplied.",
+      "auditPath": "decisions/HOUSING-PROPERTIES-DIRECTIONS.md"
     }
   ],
   "provenance": {

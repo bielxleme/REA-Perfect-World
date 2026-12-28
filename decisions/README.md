@@ -1,5 +1,7 @@
 # Índice de decisões
 
+`SRC-138`: [HOU-01–10](HOUSING-PROPERTIES-DIRECTIONS.md), [IDN-01–03](CHARACTER-IDENTITY-DIRECTIONS.md) e [GLD-01–10](GUILDS-ORGANIZATIONS-DIRECTIONS.md) são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; regras e parâmetros técnicos permanecem pendentes.
+
 ## Fonte e cobertura
 
 | Faixa | Cobertura | Estado |

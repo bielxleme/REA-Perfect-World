@@ -1,5 +1,7 @@
 # Estado documental — REA Perfect World
 
+**Adendo `SRC-138`:** HOU-01–10, IDN-01–03 e GLD-01–10 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; personalização física anterior reafirmada. Publicação LOTE058-B `f6d1ceb` / `v0.1.87-lot058b`, CI `167/167`, aceite e ressalva de HEAD `UNVERIFIED` preservados. [Moradia](decisions/HOUSING-PROPERTIES-DIRECTIONS.md) · [identidade](decisions/CHARACTER-IDENTITY-DIRECTIONS.md) · [guildas](decisions/GUILDS-ORGANIZATIONS-DIRECTIONS.md).
+
 **Versão formal:** 0.1.76-ci-res01a (LOTE-050-B encerrado sobre `0c8a21f` e publicado; tag remota `v0.1.77-lot050b` → `91d574e`; HEAD publicado `148617d`, conforme `SRC-099`)
 **Adendo documental:** GD30–GD54 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-097`); implementação, fórmulas, valores, limites e dependências técnicas permanecem `PENDING`. [Decisões e pendências](decisions/LOT-050-B-GD30-GD54-DECISIONS.md).
 **Adendo documental:** GD55–GD100 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-098`), somente no escopo conceitual. GD95 limita o escopo atual à versão clássica remasterizada; modalidade acelerada fica `PENDING` por prazo indeterminado. GD97 limita-se a P0–P4 e não reordena o roadmap. [Decisões e pendências](decisions/LOT-050-B-GD55-GD100-DECISIONS.md).
