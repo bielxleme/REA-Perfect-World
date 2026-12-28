@@ -13,6 +13,8 @@
 
 **LOTE058 candidato (`SRC-129`):** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` para navegação longa, compatibilidade histórica, migração explícita e distinção entre inacessibilidade e orçamento de busca esgotado. Não é plano ou próximo lote. [Registro](decisions/LOT-058-CANDIDATE.md).
 
+**Direções de profissões, fabricação, recursos e armazenamento (`SRC-130`):** PCR-01–PCR-11 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Complementam GD65–GD68, GD59/GD61, EVO, E05–E09/E11/E13/E17, ATD e UI/UX sem implementação, lotes, receitas, fórmulas, contratos ou saves. O `LOTE057` está publicado em `4d1b364` / `v0.1.85-lot057`; sua CI `158/158` e aceite permanecem evidência histórica de `SRC-129`. [Decisões](decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md) · [rastreabilidade](history/PROFESSIONS-CRAFTING-RESOURCES-TRACEABILITY.md).
+
 **Publicação das consolidações ATD-01–19 (`SRC-127`):** `5e43ec76dd4a` e `582274b73d6f`, em `origin/main`, sem tag, somente documentação; estados inalterados.
 
 ## LOTE056 — fundação cartográfica e minimapa funcional (27/12/2026, sobre `d6770a4`)

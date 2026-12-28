@@ -1,6 +1,6 @@
 # LOTE057 — mapa regional interativo
 
-**Fontes:** `SRC-128` (pedido de planejamento e autorização de implementação), `SRC-127` (publicação das consolidações ATD-01–19) e `SRC-129` (evidência final de CI, aceite e decisão conceitual posterior), 27/12/2026, sobre `582274b` (`main` = `origin/main` na conferência de partida; a tag funcional `v0.1.84-lot056` aponta para `aa693507`).
+**Fontes:** `SRC-128` (pedido de planejamento e autorização de implementação), `SRC-127` (publicação das consolidações ATD-01–19), `SRC-129` (evidência final de CI, aceite e decisão conceitual posterior) e `SRC-130` (anexo de publicação posterior), 27–28/12/2026, sobre `582274b` (`main` = `origin/main` na conferência de partida; a tag funcional `v0.1.84-lot056` aponta para `aa693507`).
 
 **Estado de encerramento documental:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`.
 
@@ -136,3 +136,7 @@ D57-01–D57-08 permanecem `PROPOSED`. Ressalvas preservadas: ocorrência inconc
 ## Candidato LOTE058 (`SRC-129`)
 
 `LOTE058` é `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: candidato para navegação de longa distância, preservação de compatibilidade histórica, migração explícita e distinção entre inacessibilidade e esgotamento do orçamento computacional. Não há plano, implementação, alteração de Core, contrato, save, CI ou próximo lote autorizados por este registro.
+
+## Publicação posterior (`SRC-130`)
+
+O `LOTE057` foi publicado em `4d1b3641bd40e3d523cd96154871ec33c46dcb48`, com a tag anotada `v0.1.85-lot057`. A CI reproduzível `20261228T020059Z-1e789964` (`PASSED 158/158`) e o aceite humano geral permanecem registrados em `SRC-129`; este anexo não altera seu estado histórico, ressalvas ou D57-01–D57-08 (`PROPOSED`).

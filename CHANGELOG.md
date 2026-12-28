@@ -1,5 +1,11 @@
 # Changelog
 
+## Direções de profissões, fabricação, recursos e armazenamento (`SRC-130`, 28/12/2026)
+
+- PCR-01–PCR-11 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: fabricação, profissões, qualidade/distribuição de recursos, receitas, reciclagem, personalização, reparação, armazém e contratos profissionais;
+- complementam decisões econômicas, GD, EVO, ATD e UI/UX, sem reclassificar lotes/gates, autorizar implementação ou fixar receitas, valores, fórmulas, probabilidades e recompensas;
+- referências de oficina/painéis são somente candidatas; persistência, renovação offline, acesso remoto, multiplayer e balanceamento seguem `PENDING`. O `LOTE057` publicado em `4d1b364` / `v0.1.85-lot057` conserva evidência CI `158/158` e aceite em `SRC-129`. [Decisões](decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md) · [rastreabilidade](history/PROFESSIONS-CRAFTING-RESOURCES-TRACEABILITY.md).
+
 ## LOTE057 — mapa regional interativo (`SRC-128`/`SRC-129`, sobre `582274b`, 27–28/12/2026)
 
 - `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI economic reproduzível `20261228T020059Z-1e789964` `PASSED 158/158`, `leftovers=0`, e aceite humano geral sem resultados individuais inferidos;

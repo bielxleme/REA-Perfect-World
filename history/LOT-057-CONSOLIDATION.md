@@ -1,7 +1,7 @@
 # Encerramento documental — LOTE057: mapa regional interativo
 
 **Base:** `582274b73d6fdbfa1c7328b4fb104b253b7c7893`.
-**Fontes:** `SRC-127`–`SRC-129`.
+**Fontes:** `SRC-127`–`SRC-130`.
 **Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`.
 
 ## Auditoria de escopo
@@ -25,3 +25,7 @@ O proprietário confirmou os demais itens do roteiro como funcionais. A tecla `X
 - Limite experimental de `30 m` e orçamento de `4.000` células são herdados do LOTE055; não são regressão do LOTE057.
 - D57-01–D57-08 permanecem `PROPOSED`.
 - LOTE058 é somente candidato `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, para navegação longa, compatibilidade histórica, migração explícita e distinção entre inacessibilidade e orçamento esgotado.
+
+## Publicação posterior (`SRC-130`)
+
+O LOTE057 foi publicado em `4d1b3641bd40e3d523cd96154871ec33c46dcb48`, tag anotada `v0.1.85-lot057`. O estado local acima, a CI `20261228T020059Z-1e789964` `PASSED 158/158` e o aceite humano geral são históricos e permanecem atribuídos a `SRC-129`; nenhuma ressalva ou interpretação D57 é promovida por este anexo.

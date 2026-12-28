@@ -996,6 +996,14 @@
       "reviewedOn": "2026-12-28",
       "result": "Final owner evidence for LOTE057: reproducible economic CI 20261228T020059Z-1e789964 PASSED 158/158, cached=0, ran=158, reused=0, leftovers=0, elapsed_s=1922.3, cpu_s=1243.19, min_free_mib=5645, max_job_mib=400.2, max_sup_mib=33.6, git_head=582274b73d6f; general human acceptance recorded, with X cancellation behavior clarified. Also records the conceptually approved, not authorized LOTE058 candidate for long-distance navigation, historical compatibility, explicit migration and differentiating unreachable destinations from computational-budget exhaustion.",
       "auditPath": "history/LOT-057-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-130",
+      "kind": "professions-crafting-resources-and-storage-conceptual-directions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / SYNTHESIS_NOT_LITERAL",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner-approved synthesis of eleven conceptual directions for intelligent and safe crafting, independent professions, resource quality and distribution, recipe learning, dismantling/recycling, customized crafting, repair/maintenance, intelligent storage, and professional contracts. Each is APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT. The source confirms the LOTE057 publication at 4d1b3641bd40e3d523cd96154871ec33c46dcb48 / annotated tag v0.1.85-lot057 and preserves its prior reproducible CI 158/158 and human acceptance as SRC-129 evidence. It is not a literal transcript and supplies no assets, recipes, formulas, probabilities, licenses or technical validation.",
+      "auditPath": "decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md"
     }
   ],
   "provenance": {

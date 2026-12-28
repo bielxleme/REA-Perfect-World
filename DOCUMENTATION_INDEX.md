@@ -268,6 +268,8 @@
 - [Encerramento documental LOTE057: auditoria, CI `158/158`, aceite e ressalvas](history/LOT-057-CONSOLIDATION.md)
 - [LOTE058: candidato conceitual de navegação longa](decisions/LOT-058-CANDIDATE.md)
 - [Direções artísticas, tecnológicas, habilidades e assistência (ATD-01–ATD-19)](decisions/ART-TECH-RECENT-DIRECTIONS.md)
+- [Direções de profissões, fabricação, recursos e armazenamento (PCR-01–PCR-11)](decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md)
+- [Rastreabilidade das direções PCR-01–PCR-11](history/PROFESSIONS-CRAFTING-RESOURCES-TRACEABILITY.md)
 - [Rastreabilidade das direções artísticas/técnicas recentes](history/ART-TECH-RECENT-TRACEABILITY.md)
 - [Biblioteca de referências de arte, tecnologia e vídeos](governance/references/ART-TECH-VIDEO-REFERENCE-LIBRARY.md)
 - [Saves históricos usados como regressão: procedência, receita e SHA-256](game/fixtures/saves/README.md)
