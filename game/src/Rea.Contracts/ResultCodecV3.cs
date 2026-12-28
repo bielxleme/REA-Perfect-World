@@ -53,8 +53,11 @@ public static class ResultCodecV3
     /// <summary>LOTE055-A: o 0.15.0 com <c>travel</c> no combate de cada entidade e os eventos <c>travel-started</c> e <c>travel-ended</c>.</summary>
     public const string VersionTravel = "0.16.0";
 
+    /// <summary>LOTE058-A: o 0.16.0 com o fim de viagem <c>exhausted</c> e a recusa <c>SEARCH_EXHAUSTED</c>.</summary>
+    public const string VersionLongTravel = "0.17.0";
+
     public static string VersionOf(SpatialRules rules) =>
-        rules.Travel is not null ? VersionTravel : rules.Commerce is not null ? VersionMerchant :rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        rules.Travel is { Extended: true } ? VersionLongTravel : rules.Travel is not null ? VersionTravel : rules.Commerce is not null ? VersionMerchant :rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
 
     public static (bool Accepted, byte[] Document) Execute(ReadOnlyMemory<byte> scenario)
     {
@@ -100,7 +103,8 @@ public static class ResultCodecV3
     public static byte[] Rejected(string code, string path, string version = Version) => ResultCodecV2.Rejected(code, path, version);
 
     private static string Declared(ReadOnlyMemory<byte> scenario) =>
-        ScenarioCodecV3.DeclaresTravel(scenario) ? VersionTravel
+        ScenarioCodecV3.DeclaresLongTravel(scenario) ? VersionLongTravel
+        : ScenarioCodecV3.DeclaresTravel(scenario) ? VersionTravel
         : ScenarioCodecV3.DeclaresMerchant(scenario) ? VersionMerchant
         : ScenarioCodecV3.DeclaresTrainer(scenario) ? VersionTrainer
         : ScenarioCodecV3.DeclaresVitality(scenario) ? VersionVitality

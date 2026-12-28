@@ -1,0 +1,69 @@
+# Entrega local — LOTE058-A: navegação autoritativa de longa distância
+
+**Base:** `d78d04c247c18acda26550a0ad717f6bd6c2c133`.
+**Fontes:** `SRC-129`, `SRC-131`, `SRC-132` e `SRC-133`.
+**Estado:** `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`.
+
+O que foi decidido, implementado e interpretado está no [registro do lote](../decisions/LOT-058-DECISIONS.md). Aqui, só a evidência.
+
+## Testes (28/12/2026, perfil Econômico do supervisor salvo indicação)
+
+| Verificação | Resultado |
+| --- | --- |
+| compilação `Release` da solução | 0 avisos, 0 erros |
+| `Rea.Core.Tests` / `Rea.Persistence.Tests` / `Rea.SimLab.Tests` | `749/749`, `183/183`, `53/53` |
+| `test_long_travel.py` (processos reais) | todas as verificações |
+| regressões ponta a ponta dos lotes anteriores (18 scripts) | todas passaram |
+| validação independente, fixtures e saídas do `LOTE058-A` | `657/657` |
+| validação independente, saídas das regressões no conjunto que a CI entrega | `1944/1944` |
+| `test_validate_contracts.py` / `test_ci_resume.py` / `test_ci_selective.py` | 45, 11 e 27 testes |
+| Godot `merchant`, `travel`, `minimap`, `region-map` (cliente `0.16.0`, sem janela) | 223, 368, 308 e 564 verificações, 0 divergências |
+| `node tools/documentation/validate-docs.mjs` | passou (1081 verificações) |
+
+Não executados: CI integral reproduzível, `test_contained.py` (o supervisor não mudou), as demais suítes do Godot (o cliente não mudou) e aceite humano (não há interface nova).
+
+## Suficiência do orçamento de 8.000 células no Vale
+
+Sonda temporária, fora do repositório, sobre `region-travel-scenario.json` no `0.17.0`:
+
+- grade de 112 × 112; o maior conjunto alcançável a partir do centro de uma célula é de 7.740 células;
+- 2.411.936 combinações de posição real (100 pontos por célula, com e sem saída de beira): o maior conjunto aberto por um primeiro passo é de **7.840** células, nenhuma acima de 8.000;
+- 17 origens (acampamento, cantos, bordas e vizinhança de criaturas e NPCs), com os corpos no lugar: nenhum `SEARCH_EXHAUSTED` e nenhum `NO_ROUTE` para célula que a grade alcança.
+
+A folga é de 160 células (2%). Ela vale para o Vale como está: uma mudança de relevo que junte áreas hoje separadas pode estourar o orçamento. `LongTravelTests` falha se o alcance a partir do centro de alguma célula passar de 8.000.
+
+## Desempenho (ClientHost real, no supervisor: CPU a 25%, job de 480 MiB)
+
+| Medida | Alvo do plano | Resultado |
+| --- | --- | --- |
+| `move-to` aceito, processo quente | p95 < 33 ms | mediana 1,0 ms, p95 2,7 ms, máximo 13,7 ms (n=292) |
+| recusa `NO_ROUTE`, processo quente | — | mediana 14,5 ms, p95 21,9 ms, máximo 36,7 ms (n=106) |
+| primeira recusa de um processo | ≤ 1,2 s | 614 ms |
+| busca esgotada (96 × 96 m, destino cercado) | ≤ 1,2 s | a frio 177 ms; quente p95 45 ms |
+| rajada: 32 `move-to` em 8 ticks (4 ao Core) | — | mediana 45 ms, p95 65 ms, máximo 602 ms (a primeira) |
+| salvar / carregar, segmento quase cheio e andando (26.400 ticks) | < 2 s | **3,4–3,7 s / 2,7–2,8 s: não atingido** |
+| salvar / carregar, 9.996 rotas aceitas em 9.996 ticks | < 2 s | 2,2 s / 1,8 s |
+| pico de memória do job | ≤ 480 MiB | 83 MiB nas medições; 190 MiB nos testes; 183 MiB no Godot |
+
+O alvo de salvar e carregar não foi atingido, mas o custo não é do lote: a mesma carga no `0.16.0` levou 3,67 s para salvar e 2,52 s para carregar, e um segmento do mesmo tamanho sem ninguém andando, 0,22 s. O tempo é o da reprodução dos ticks de caminhada, que a gravação faz duas vezes. Fica dentro do limite de 20 s do cliente. Reduzir isso é trabalho próprio (`PENDING`).
+
+## Limitações e pendências
+
+- Valores de alcance, orçamento e proteção `EXPERIMENTAL`; só o Vale e pátios sintéticos foram medidos.
+- Regiões maiores pedem outra busca (hierárquica ou em pedaços), fora deste lote.
+- O orçamento de 8.000 não é alcançável como `SEARCH_EXHAUSTED` no Vale: o caso é testado com orçamento reduzido e num mapa sintético maior.
+- As migrações anteriores não recontam o retorno de um personagem caído (achado; só a nova reconta).
+- `derive_contracts_0_17.py` foi rodado uma vez para gerar os quatro schemas; os schemas gerados é que valem.
+- `LOTE058-B` (cliente) não iniciado e não autorizado.
+
+## Auditoria e encerramento documental (`SRC-132`)
+
+O diff confirma que o Core conserva a autoridade de rota, aceitação, recusa, suspensão e fim da viagem. O host somente impõe o limite determinístico de um pedido de rota por personagem/tick e quatro por `advance`; `cancel` não entra nessa contenção. `NO_ROUTE` prova ausência de rota dentro da busca concluída, `SEARCH_EXHAUSTED` registra busca limitada com células ainda abertas e `ROUTE_BUDGET` é recusa de proteção do host. Contratos `0.17.0` e save `0.16.0` foram adicionados sem remover os contratos anteriores. A migração explícita de saves `0.14.0`/`0.15.0` exige destino vazio, conserva o original, gera backup `pre-long-travel` e suspende a viagem migrada. O diff não contém mudanças funcionais no cliente Godot, supervisor, combate, coleta ou criaturas.
+
+CI economic reproduzível `20261228T135232Z-b298de19`: `PASSED 166/166`; `reproducible=true`, `selective=false`, `cached=0`, `ran=166`, `reused=0`, `leftovers=0`, `elapsed_s=2319.3`, `cpu_s=1689.07`, `max_job_mib=394.4`, `max_sup_mib=31.8`, `min_free_mib=6592`. A tentativa anterior falhou por configuração do ambiente SDK antes de qualquer etapa concluída. O proprietário corrigiu as variáveis e reinicializou exclusivamente o estado da CI.
+
+Ressalvas vigentes: a meta de salvar/carregar abaixo de 2 s não foi atingida; otimização futura de persistência é `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. O orçamento `EXPERIMENTAL` de 8.000 células alcançou 7.840 no Vale, margem aproximada de 2%; reavaliar quando a região mudar. O defeito histórico de migrações de personagens caídos permanece nas migrações anteriores. Busca esgotada foi testada em condições sintéticas, e as 2.411.936 combinações medidas não constituem prova universal. Aceite humano da interface é `PENDING` para o LOTE058-B, não autorizado.
+
+## Aprovação de D58-01–D58-04 (`SRC-133`)
+
+D58-01, D58-02 e D58-03 foram aprovadas. D58-04 foi aprovada condicionada à preservação da derrota e das regras de renascimento. A conferência confirma que `ToLongTravel` preserva o combatente caído e converte o prazo absoluto de retorno em seu tempo restante ao reiniciar a sessão no tick 0. O teste `A_fallen_hero_keeps_only_the_time_left_to_return` verifica estado caído antes da migração, igualdade do prazo restante no destino e retorno à vida somente após esse prazo. Assim, D58-04 está `APPROVED`; a deficiência histórica das migrações anteriores continua ressalva, não é corrigida nem promovida por esta aprovação.

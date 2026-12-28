@@ -325,7 +325,8 @@ class Autonomy:
             z = under
         return True
 
-    def search(self, others, start_at, goal_at, accept, center, bound, limit, leaning=False):
+    def search(self, others, start_at, goal_at, accept, center, bound, limit, leaning=False, report=None):
+        """`report` (LOTE058-A): recebe True quando a busca para no limite ainda tendo célula por abrir."""
         width, height = self.world["width"] * UNIT // CELL, self.world["height"] * UNIT // CELL
 
         def index(x, y):
@@ -381,6 +382,8 @@ class Autonomy:
                     order += 1
                     h = guess(following)
                     heapq.heappush(cells, (spent + h, h, order, following))
+        if report is not None and any(cell[3] not in closed for cell in cells):
+            report.append(True)
         return None
 
     def compare(self, state, events):

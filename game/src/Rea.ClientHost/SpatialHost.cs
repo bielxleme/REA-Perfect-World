@@ -17,9 +17,13 @@ internal sealed class SpatialHost
     /// (LOTE-046-C); "0.6.0" com ciclo de ataque (LOTE-047-A); "0.7.0" com habilidades (LOTE-047-B); "0.8.0" com itens por instância (LOTE-048-A);
     /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B); "0.10.0" com a ida até um drop (LOTE-048-B-R1); "0.11.0" com o
     /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A); "0.13.0" com regeneração e pontos seguros (LOTE-050-A);
-    /// "0.14.0" com instrutores (LOTE052); "0.15.0" com mercadores (LOTE053); "0.16.0" com a viagem até um ponto (LOTE055-A).
+    /// "0.14.0" com instrutores (LOTE052); "0.15.0" com mercadores (LOTE053); "0.16.0" com a viagem até um ponto (LOTE055-A);
+    /// "0.17.0" com a viagem de longa distância (LOTE058-A).
     /// </summary>
     public string Version { get; }
+
+    /// <summary>LOTE058-A: pedidos de rota (<c>move-to</c> e <c>resume-travel</c>) que um <c>advance</c> leva ao Core, no 0.17.0.</summary>
+    private const int RoutesPerAdvance = 4;
 
     private readonly byte[] _scenario;
     private readonly JsonNode _definition;
@@ -97,6 +101,11 @@ internal sealed class SpatialHost
     /// Em cada tick: comandos do jogador, decisões das criaturas, movimento. Um comando recusado pelo Core (longe, cedo,
     /// sem energia) volta em <c>rejected</c> e não impede o resto do lote; um pedido inválido não aplica nada.
     /// </summary>
+    /// <remarks>
+    /// LOTE058-A: no 0.17.0, cada rota custa uma busca na região. Um personagem leva ao Core um pedido por tick, e um
+    /// <c>advance</c>, no máximo <see cref="RoutesPerAdvance"/>; o que passa disso volta com <c>ROUTE_BUDGET</c>, não chega ao
+    /// Core e não é gravado. Conta só a ordem dos comandos, sem relógio; cancelar e os demais comandos nunca contam.
+    /// </remarks>
     private byte[] Advance(long seq, AdvanceRequest request)
     {
         if (request.From != _session.State.Tick)
@@ -118,13 +127,29 @@ internal sealed class SpatialHost
         var events = new List<RpgEvent>();
         var rejected = new List<(int Index, string Code)>();
         var next = 0;
+        var limited = _session.Rules.Travel is { Extended: true };
+        var routes = 0;
+        var asked = new HashSet<string>(StringComparer.Ordinal);
         for (var tick = 0; tick < request.Ticks; tick++)
         {
+            asked.Clear();
             for (; next < request.Commands.Count && request.Commands[next].Tick == _session.State.Tick; next++)
             {
+                var command = request.Commands[next].Command;
+                if (limited && command is MoveTo or ResumeTravel)
+                {
+                    if (routes == RoutesPerAdvance || !asked.Add(command.EntityId))
+                    {
+                        rejected.Add((next, "ROUTE_BUDGET"));
+                        continue;
+                    }
+
+                    routes++;
+                }
+
                 try
                 {
-                    events.AddRange(_session.Apply(request.Commands[next].Command));
+                    events.AddRange(_session.Apply(command));
                 }
                 catch (RpgViolation violation)
                 {
@@ -244,7 +269,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Vitality is not null && loaded.Session.Rules.Vitality is null) // LOTE-050-A
             || (_session.Rules.Training is not null && loaded.Session.Rules.Training is null) // LOTE052
             || (_session.Rules.Commerce is not null && loaded.Session.Rules.Commerce is null) // LOTE053
-            || (_session.Rules.Travel is not null && loaded.Session.Rules.Travel is null)) // LOTE055-A
+            || (_session.Rules.Travel is not null && loaded.Session.Rules.Travel is null) // LOTE055-A
+            || (_session.Rules.Travel is { Extended: true } && loaded.Session.Rules.Travel is not { Extended: true })) // LOTE058-A
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -267,7 +293,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Travel is not null ? store.MigrateToTravel(from, slot, _scenario)
+            var terrain = _session.Rules.Travel is { Extended: true } ? store.MigrateToLongTravel(from, slot, _scenario) // LOTE058-A
+                : _session.Rules.Travel is not null ? store.MigrateToTravel(from, slot, _scenario)
                 : _session.Rules.Commerce is not null ? store.MigrateToMerchant(from, slot, _scenario)
                 : _session.Rules.Training is not null ? store.MigrateToTrainer(from, slot, _scenario)
                 : _session.Rules.Vitality is not null ? store.MigrateToVitality(from, slot, _scenario)
@@ -282,7 +309,8 @@ internal sealed class SpatialHost
                 : store.MigrateToTerrain(from, slot, _scenario);
             _session = terrain.Session;
             _revisions[slot] = terrain.Revision;
-            return Snapshot(seq, [], writer => Session.Stored(writer, slot, terrain.Revision, null, from), true);
+            // A viagem que veio suspensa da migração se anuncia como a de um save carregado; sem viagem, não há evento.
+            return Snapshot(seq, _session.HoldTravel(), writer => Session.Stored(writer, slot, terrain.Revision, null, from), true);
         }
 
         var converted = SpatialMigration.Convert(store.Load(from).Session.ScenarioDocument);

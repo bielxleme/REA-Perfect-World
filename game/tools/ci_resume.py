@@ -71,6 +71,7 @@ HEADLESS_SCENARIOS = (
     "trainer-fight",
     "merchant-fight",
     "travel-fight",
+    "long-travel",
 )
 INVALID_FIXTURES = (
     "leaves-world",
@@ -118,6 +119,11 @@ INVALID_FIXTURES = (
     "v16-resume-nothing",
     "v16-resume-a-walking-travel",
     "v16-move-too-far",
+    "v17-range-beyond-limit",
+    "v17-search-beyond-limit",
+    "v17-move-onto-the-wall",
+    "v17-move-exhausted",
+    "v16-move-beyond-thirty",
 )
 IGNORED_TREE_DIRS = frozenset({"bin", "obj", ".venv", "artifacts", "__pycache__", ".godot", ".git"})
 
@@ -726,6 +732,11 @@ def build_step_plan(
     travel = artifacts_dir / "travel"  # LOTE055-A; a etapa no Godot (LOTE055-B) vem depois da suíte da mercadora, que a semeia
     add("travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_travel.py", dotnet, travel], declared_outputs=(travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"))
     validation_results += [travel / "travel-result.json", travel / "travel-saves.db", travel / "travel-migration.db"]
+
+    long_travel = artifacts_dir / "long-travel"  # LOTE058-A: só headless e ClientHost; o cliente Godot continua no 0.16.0
+    long_travel_outputs = (long_travel / "long-travel-result.json", long_travel / "long-travel-saves.db", long_travel / "long-travel-migration.db")
+    add("long-travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_long_travel.py", dotnet, long_travel], declared_outputs=long_travel_outputs)
+    validation_results += long_travel_outputs
 
     godot_skip = None if engine else "REA_GODOT is not set"
 

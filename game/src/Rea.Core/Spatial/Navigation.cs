@@ -1,6 +1,15 @@
 namespace Rea.Core.Spatial;
 
 /// <summary>
+/// LOTE058: o que as buscas de uma mesma decisão disseram além do ponto. <see cref="Exhausted"/>: alguma parou no limite de
+/// células ainda tendo o que abrir. Não muda o que se encontra.
+/// </summary>
+internal sealed class SearchReport
+{
+    public bool Exhausted { get; set; }
+}
+
+/// <summary>
 /// LOTE-046-C (EXPERIMENTAL): linha de visão e rota das criaturas sobre a geometria do LOTE-045-B. Só inteiros, sem
 /// relógio e sem sorteio: a mesma geometria e as mesmas posições dão sempre a mesma resposta. O cache de arestas é
 /// derivado do terreno (que não muda) e não faz parte do estado.
@@ -102,7 +111,11 @@ public static class Navigation
     /// <paramref name="leaning"/> vale só para os trechos que saem da posição real, como em <see cref="Straight"/>.
     /// </summary>
     public static (long X, long Y)? Next(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
-        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit, bool leaning = false)
+        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit, bool leaning = false) =>
+        Step(rules, others, fromX, fromY, goalX, goalY, accept, centerX, centerY, bound, limit, leaning, null);
+
+    private static (long X, long Y)? Step(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
+        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit, bool leaning, SearchReport? report)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(others);
@@ -111,7 +124,7 @@ public static class Navigation
             return (goalX, goalY);
         }
 
-        var path = Search(rules, others, fromX, fromY, goalX, goalY, accept, centerX, centerY, bound, limit, leaning);
+        var path = Search(rules, others, fromX, fromY, goalX, goalY, accept, centerX, centerY, bound, limit, leaning, report);
         if (path is null)
         {
             return null;
@@ -138,9 +151,9 @@ public static class Navigation
     /// sai, então num canto apertado primeiro vai ao centro dela.
     /// </summary>
     internal static (long X, long Y)? Route(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
-        long goalX, long goalY, Func<long, long, bool>? accept, int limit, bool leaning = false)
+        long goalX, long goalY, Func<long, long, bool>? accept, int limit, bool leaning = false, SearchReport? report = null)
     {
-        (long X, long Y)? From(long x, long y) => Next(rules, others, x, y, goalX, goalY, accept, 0, 0, 0, limit, leaning);
+        (long X, long Y)? From(long x, long y) => Step(rules, others, x, y, goalX, goalY, accept, 0, 0, 0, limit, leaning, report);
 
         if (From(fromX, fromY) is { } way)
         {
@@ -159,9 +172,9 @@ public static class Navigation
     /// saves publicados, que precisam reproduzir os comandos como foram.
     /// </summary>
     internal static (long X, long Y)? Recover(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
-        long goalX, long goalY, Func<long, long, bool>? accept, int limit) =>
+        long goalX, long goalY, Func<long, long, bool>? accept, int limit, SearchReport? report = null) =>
         rules.Travel is not null && !rules.WithoutRecovery && Ground.Below(rules.Terrain!, rules.Physics!, fromX, fromY) is not null
-            ? Route(rules, others, fromX, fromY, goalX, goalY, accept, limit, leaning: true)
+            ? Route(rules, others, fromX, fromY, goalX, goalY, accept, limit, leaning: true, report)
             : null;
 
     public static bool Far(long x, long y, long fromX, long fromY, long distance)
@@ -171,7 +184,8 @@ public static class Navigation
     }
 
     private static List<(long X, long Y)>? Search(SpatialRules rules, IReadOnlyList<(long X, long Y)> others, long fromX, long fromY,
-        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit, bool leaning)
+        long goalX, long goalY, Func<long, long, bool>? accept, long centerX, long centerY, long bound, int limit, bool leaning,
+        SearchReport? report)
     {
         var world = rules.Combat.World;
         int width = (int)(world.Width * Motion.Unit / Cell), height = (int)(world.Height * Motion.Unit / Cell);
@@ -240,6 +254,19 @@ public static class Navigation
                     from[next] = node;
                     var h = Heuristic(next);
                     open.Enqueue(next, (spent + h, h, ++order));
+                }
+            }
+        }
+
+        // LOTE058: parou no limite com células ainda por abrir? Então não provou que não há caminho.
+        if (report is not null)
+        {
+            while (open.TryDequeue(out var left, out _))
+            {
+                if (!closed.Contains(left))
+                {
+                    report.Exhausted = true;
+                    break;
                 }
             }
         }

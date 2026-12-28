@@ -11,5 +11,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="../../fixtures/**/*.json" Link="fixtures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- LOTE058-A: o Vale do cliente, para conferir o orçamento de busca sobre o mapa de verdade. -->
+    <None Include="../../client/region-travel-scenario.json" Link="fixtures/region-travel-scenario.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

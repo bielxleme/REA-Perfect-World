@@ -4,8 +4,12 @@
 **Adendo documental:** GD30–GD54 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-097`); implementação, fórmulas, valores, limites e dependências técnicas permanecem `PENDING`. [Decisões e pendências](decisions/LOT-050-B-GD30-GD54-DECISIONS.md).
 **Adendo documental:** GD55–GD100 estão `APPROVED / NOT_IMPLEMENTED` (`SRC-098`), somente no escopo conceitual. GD95 limita o escopo atual à versão clássica remasterizada; modalidade acelerada fica `PENDING` por prazo indeterminado. GD97 limita-se a P0–P4 e não reordena o roadmap. [Decisões e pendências](decisions/LOT-050-B-GD55-GD100-DECISIONS.md).
 **Publicação:** `LOTE051` (`CI-RES-01-B`) publicado (`7e3a926`; tag remota `v0.1.78-lot051`); `v0.1.77-lot050b`, `v0.1.76-ci-res01a` e tags anteriores preservadas.
-**Atualizado em:** 27/12/2026
+**Atualizado em:** 28/12/2026
 **Estado:** PARTIAL_CORPUS — consolidação integral ainda BLOCKED por anexos, assets, protótipos, licenças e evidências técnicas ausentes. TK-03 `PARTIAL`.
+
+## LOTE058-A — navegação de longa distância (28/12/2026, sobre `d78d04c`)
+
+`LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (`SRC-131`–`SRC-133`). Cenário, resultado e cliente `0.17.0` e save `0.16.0`: destinos até `80 m`, busca até `8.000` células (`EXPERIMENTAL`), `SEARCH_EXHAUSTED` distinto de `NO_ROUTE`, proteção `ROUTE_BUDGET` no host e migração explícita com backup. CI economic reproduzível `20261228T135232Z-b298de19` `PASSED 166/166`, `leftovers=0`; tentativa anterior bloqueada por SDK antes de qualquer etapa concluída, corrigida com reinicialização exclusiva do estado da CI. D58-01–D58-04 são `APPROVED`; D58-04 conserva derrota e prazo restante de renascimento, confirmado em código e teste. Cliente Godot continua no `0.16.0`; aceite de interface e `LOTE058-B` seguem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`. [Encerramento](history/LOT-058-CONSOLIDATION.md) · [decisões](decisions/LOT-058-DECISIONS.md). A consolidação PCR-01–11 foi publicada em `d78d04c`, exclusivamente documental e sem tag.
 
 ## LOTE057 — mapa regional interativo (27/12/2026, sobre `582274b`)
 

@@ -267,6 +267,8 @@
 - [LOTE057: mapa regional interativo, interpretações, medições, limitações e roteiro de aceite](decisions/LOT-057-DECISIONS.md)
 - [Encerramento documental LOTE057: auditoria, CI `158/158`, aceite e ressalvas](history/LOT-057-CONSOLIDATION.md)
 - [LOTE058: candidato conceitual de navegação longa](decisions/LOT-058-CANDIDATE.md)
+- [LOTE058-A (`SRC-131`–`SRC-133`): navegação autoritativa de longa distância, decisões aprovadas e encerramento](decisions/LOT-058-DECISIONS.md)
+- [Encerramento documental LOTE058-A (`SRC-132`/`SRC-133`): auditoria, CI `166/166`, medições e ressalvas](history/LOT-058-CONSOLIDATION.md)
 - [Direções artísticas, tecnológicas, habilidades e assistência (ATD-01–ATD-19)](decisions/ART-TECH-RECENT-DIRECTIONS.md)
 - [Direções de profissões, fabricação, recursos e armazenamento (PCR-01–PCR-11)](decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md)
 - [Rastreabilidade das direções PCR-01–PCR-11](history/PROFESSIONS-CRAFTING-RESOURCES-TRACEABILITY.md)

@@ -146,6 +146,7 @@ public static class ResultCodecV2
         RpgError.DestinationBlocked => "DESTINATION_BLOCKED", // só no contrato 0.16.0, como os dois seguintes
         RpgError.NoRoute => "NO_ROUTE",
         RpgError.NothingToResume => "NOTHING_TO_RESUME",
+        RpgError.SearchExhausted => "SEARCH_EXHAUSTED", // só no contrato 0.17.0
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 

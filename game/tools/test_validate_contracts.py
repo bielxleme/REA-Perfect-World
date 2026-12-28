@@ -438,6 +438,33 @@ class TravelReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class LongTravelReplayTests(unittest.TestCase):
+    """LOTE058-A: o replay independente do 0.17.0 aceita o destino além de 30 m e acusa o que não bate, inclusive o motivo do fim."""
+
+    def problems(self, edit=lambda scenario, document: None):
+        path = v.ROOT / "fixtures" / "valid" / "long-travel.result.json"
+        scenario, document = v.load(path.with_name("long-travel.json")), v.load(path)
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def command(scenario):
+            return next(c for c in scenario["commands"] if c["type"] == "move-to")
+
+        for name, edit in {
+            "another far destination": lambda s, d: command(s).update(x=44_000_000),
+            "beyond the range": lambda s, d: s["travel"].update(range=30_000_000),
+            "a budget too small to have started": lambda s, d: s["travel"].update(search=64),
+            "a given up travel reported as exhausted": lambda s, d: next(
+                e for e in d["events"] if e["type"] == "travel-ended").update(reason="exhausted"),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+
 class TravelEdgeTests(unittest.TestCase):
     """LOTE055-B-R1: de que altura a viagem parte quando o corpo só se encosta na beira de algo."""
 

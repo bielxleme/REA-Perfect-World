@@ -1004,6 +1004,30 @@
       "reviewedOn": "2026-12-28",
       "result": "Owner-approved synthesis of eleven conceptual directions for intelligent and safe crafting, independent professions, resource quality and distribution, recipe learning, dismantling/recycling, customized crafting, repair/maintenance, intelligent storage, and professional contracts. Each is APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT. The source confirms the LOTE057 publication at 4d1b3641bd40e3d523cd96154871ec33c46dcb48 / annotated tag v0.1.85-lot057 and preserves its prior reproducible CI 158/158 and human acceptance as SRC-129 evidence. It is not a literal transcript and supplies no assets, recipes, formulas, probabilities, licenses or technical validation.",
       "auditPath": "decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-131",
+      "kind": "lot-058-planning-and-lot-058a-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner requested the LOTE058 plan and authorized implementing only LOTE058-A (authoritative long-distance navigation) on d78d04c247c18acda26550a0ad717f6bd6c2c133: experimental 80 m range and 8,000-cell search budget; host protection of one route request per character per tick and four per advance; split into 058-A and 058-B; direct migration of 0.14.0 and 0.15.0 saves including the R3 historical compatibility; scenario, result and client 0.17.0 and save 0.16.0; new slots and pre-long-travel backup. Godot client stays on 0.16.0; no external dependencies, full reproducible CI, commit, tag, push or reset. Also asks to record the documentation-only publication of PCR-01-PCR-11 at d78d04c.",
+      "auditPath": "decisions/LOT-058-DECISIONS.md"
+    },
+    {
+      "id": "SRC-132",
+      "kind": "lot-058-a-final-reproducible-ci-and-documentary-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner evidence for LOTE058-A: reproducible economic CI 20261228T135232Z-b298de19 PASSED 166/166, cached=0, ran=166, reused=0, leftovers=0, elapsed_s=2319.3, cpu_s=1689.07, max_job_mib=394.4, max_sup_mib=31.8, min_free_mib=6592. A prior attempt was blocked by SDK environment configuration before any completed step; the owner corrected the variables and reset only CI state. Records the required caveats and preserves human interface acceptance as pending for unauthorized LOTE058-B.",
+      "auditPath": "history/LOT-058-CONSOLIDATION.md"
+    },
+    {
+      "id": "SRC-133",
+      "kind": "lot-058-a-owner-approval-of-d58-01-through-d58-04",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner approved D58-01, D58-02 and D58-03. D58-04 was approved conditional on preserving the defeated condition and respecting revival rules. Documentation audit confirmed ToLongTravel retains Alive=false, rebases only the remaining Vitals.Revive time to tick 0, and LongTravelSaveTests verifies revival occurs only after that remaining time. No functional code, CI, LOTE058-B or parallel-discussion change is authorized.",
+      "auditPath": "decisions/LOT-058-DECISIONS.md"
     }
   ],
   "provenance": {

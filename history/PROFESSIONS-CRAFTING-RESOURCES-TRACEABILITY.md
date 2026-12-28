@@ -23,3 +23,7 @@ Esta rastreabilidade registra somente as onze direções explicitamente fornecid
 - As cinco referências visuais elogiadas são candidatas sem origem, licença, asset ou especificação de interface comprovados.
 - Nenhum contrato, schema, save, teste, fórmula, preço, probabilidade, recompensa, receita ou dado de balanceamento foi autorizado.
 - A publicação de `LOTE057` é registrada apenas como anexo factual: `4d1b3641bd40e3d523cd96154871ec33c46dcb48`, tag anotada `v0.1.85-lot057`, CI reproduzível `158/158` (`20261228T020059Z-1e789964`) e aceite humano já documentados em `SRC-129`; este bloco não altera o encerramento histórico nem inicia o LOTE058.
+
+## Publicação desta consolidação (`SRC-131`)
+
+A consolidação PCR-01–PCR-11 foi publicada em `d78d04c247c18acda26550a0ad717f6bd6c2c133` (`main` = `origin/main` na conferência de 28/12/2026), sem tag própria. A publicação é exclusivamente documental: onze arquivos de documentação, nenhum de código, contrato, cenário, teste ou CI. Os estados continuam `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`.

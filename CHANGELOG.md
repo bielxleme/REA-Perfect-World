@@ -1,5 +1,15 @@
 # Changelog
 
+## LOTE058-A — navegação autoritativa de longa distância (`SRC-131`/`SRC-132`, sobre `d78d04c`, 28/12/2026)
+
+- `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; CI economic reproduzível `20261228T135232Z-b298de19` `PASSED 166/166`, `leftovers=0`; tentativa anterior bloqueada pela configuração de SDK antes de qualquer etapa concluída, seguida da correção das variáveis e da reinicialização exclusiva do estado da CI pelo proprietário;
+- cenário, resultado e cliente `0.17.0`: destinos até `80 m` e busca até `8.000` células (`EXPERIMENTAL`); os contratos anteriores ficam como estavam;
+- busca que para no orçamento passa a ser `SEARCH_EXHAUSTED` (fim de viagem `exhausted`), distinta de `NO_ROUTE`; o host limita a um pedido de rota por personagem por tick e quatro por `advance` (`ROUTE_BUDGET`), sem reter cancelamentos;
+- save `0.16.0` e migração explícita de `0.14.0` e `0.15.0`, inclusive o histórico do `LOTE055-A`, com backup `pre-long-travel`, original intacto e viagem suspensa;
+- cliente Godot sem mudança (`0.16.0`); sem dependências externas; CI de `158` para `166` etapas;
+- ressalvas: meta de salvar/carregar abaixo de 2 s não atingida; orçamento de 8.000 células chegou a 7.840 (cerca de 2%) no Vale; defeito histórico de migrações de personagens caídos, teste sintético de exaustão e amostra de 2,4 milhões de combinações não são generalizados. Otimização de persistência e `LOTE058-B` seguem `PENDING / NOT_AUTHORIZED_TO_IMPLEMENT`; aceite humano de interface é pendente. [Encerramento](history/LOT-058-CONSOLIDATION.md) · [decisões](decisions/LOT-058-DECISIONS.md).
+- D58-01–D58-04 aprovadas posteriormente (`SRC-133`); para D58-04, código e teste confirmam estado caído preservado, prazo restante transportado e renascimento somente após esse prazo. Nenhum código foi alterado por esta aprovação.
+
 ## Direções de profissões, fabricação, recursos e armazenamento (`SRC-130`, 28/12/2026)
 
 - PCR-01–PCR-11 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: fabricação, profissões, qualidade/distribuição de recursos, receitas, reciclagem, personalização, reparação, armazém e contratos profissionais;

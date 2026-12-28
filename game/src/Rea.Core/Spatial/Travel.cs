@@ -5,11 +5,14 @@ namespace Rea.Core.Spatial;
 // LOTE055-A (EXPERIMENTAL, somente dados sintéticos): o personagem vai sozinho até um ponto do terreno. Usa a rota, as
 // colisões e a detecção de travamento das criaturas (Navigation.Next); tudo em inteiros, sem relógio e sem sorteio.
 
-/// <summary>O bloco <c>travel</c> do cenário 0.16.0.</summary>
-public sealed record TravelSpec(string Id, string Version, long Range, int Search);
+/// <summary>
+/// O bloco <c>travel</c> do cenário 0.16.0 e do 0.17.0. <see cref="Extended"/> (LOTE058) vem da versão do cenário, não do
+/// bloco: tetos maiores, e uma busca que esgota o orçamento é dita como tal, não como falta de rota.
+/// </summary>
+public sealed record TravelSpec(string Id, string Version, long Range, int Search, bool Extended = false);
 
 /// <summary>Limites experimentais: até que distância um destino é aceito e quantas células cada busca de rota pode abrir.</summary>
-public sealed record TravelRules(long Range, int Search);
+public sealed record TravelRules(long Range, int Search, bool Extended = false);
 
 /// <summary>
 /// A viagem de um personagem até (<see cref="X"/>, <see cref="Y"/>). <see cref="WayX"/>: próximo ponto da rota (−1 = nenhum).
@@ -30,7 +33,7 @@ public sealed record ResumeTravel(string EntityId) : RpgCommand(EntityId);
 /// <summary>Começou, ou recomeçou, a ida até o ponto.</summary>
 public sealed record TravelStarted(long Tick, string EntityId, long X, long Y) : RpgEvent(Tick, EntityId);
 
-/// <summary>A ida acabou: <c>arrived</c>, <c>cancelled</c> ou <c>unreachable</c>.</summary>
+/// <summary>A ida acabou: <c>arrived</c>, <c>cancelled</c>, <c>unreachable</c> ou, só no 0.17.0, <c>exhausted</c>.</summary>
 public sealed record TravelEnded(long Tick, string EntityId, long X, long Y, string Reason) : RpgEvent(Tick, EntityId);
 
 /// <summary>
@@ -50,14 +53,25 @@ public static class Travel
     /// <summary>Teto experimental de células por busca (4.000).</summary>
     public const int MaxSearch = Combat.SearchLimit;
 
+    /// <summary>LOTE058: teto experimental do destino no 0.17.0 (80 m). Só a viagem; ataque, coleta e criaturas têm os deles.</summary>
+    public const long MaxExtendedRange = 80 * Motion.Unit;
+
+    /// <summary>
+    /// LOTE058: teto experimental de células por busca no 0.17.0 (8.000). No Vale cabe a maior área que se percorre; numa região
+    /// maior, uma busca pode esgotá-lo sem provar que não há caminho.
+    /// </summary>
+    public const int MaxExtendedSearch = 8_000;
+
     internal static TravelRules Load(TravelSpec spec) =>
-        spec.Range is >= MinRange and <= MaxRange && spec.Search is >= MinSearch and <= MaxSearch
-            ? new TravelRules(spec.Range, spec.Search)
+        spec.Range >= MinRange && spec.Range <= (spec.Extended ? MaxExtendedRange : MaxRange)
+        && spec.Search >= MinSearch && spec.Search <= (spec.Extended ? MaxExtendedSearch : MaxSearch)
+            ? new TravelRules(spec.Range, spec.Search, spec.Extended)
             : throw new RpgViolation(RpgError.InvalidDefinition, "/travel");
 
     /// <summary>
     /// Por que (<paramref name="x"/>, <paramref name="y"/>) não serve de destino agora, nesta ordem: fora do mundo, longe
-    /// demais, ocupado (terreno, entidade viva ou NPC) ou sem rota dentro do limite. Nulo: serve.
+    /// demais, ocupado (terreno, entidade viva ou NPC) ou sem rota dentro do limite; no 0.17.0, se alguma busca parou no
+    /// limite, é <see cref="RpgError.SearchExhausted"/>, porque nada provou que não há caminho. Nulo: serve.
     /// </summary>
     public static RpgError? Problem(SpatialRules rules, SpatialState state, int at, long x, long y)
     {
@@ -80,7 +94,9 @@ public static class Travel
             return RpgError.DestinationBlocked;
         }
 
-        return Way(rules, state, at, x, y) is null ? RpgError.NoRoute : null;
+        var report = rules.Travel.Extended ? new SearchReport() : null;
+        return Way(rules, state, at, x, y, report) is not null ? null
+            : report is { Exhausted: true } ? RpgError.SearchExhausted : RpgError.NoRoute;
     }
 
     /// <summary>
@@ -197,7 +213,7 @@ public static class Travel
             journey = journey with { LastX = body.X, LastY = body.Y, Stalls = stuck ? journey.Stalls + 1 : 0 };
             if (journey.Stalls >= Behaviours.MaxStalls)
             {
-                return End(state, i, "unreachable", events);
+                return End(state, i, GiveUp(rules, state, i, journey), events);
             }
 
             if (journey.Stalls > 1)
@@ -226,14 +242,29 @@ public static class Travel
         return Math.Abs(body.X - x) <= near && Math.Abs(body.Y - y) <= near;
     }
 
+    /// <summary>
+    /// LOTE058: por que a ida foi abandonada depois das tentativas. Só o 0.17.0 pergunta de novo, e só quando ficou sem rota; o
+    /// resultado depende só do estado, sem campo novo.
+    /// </summary>
+    private static string GiveUp(SpatialRules rules, SpatialState state, int i, Journey journey)
+    {
+        if (!rules.Travel!.Extended || journey.WayX >= 0)
+        {
+            return "unreachable";
+        }
+
+        var report = new SearchReport();
+        return Way(rules, state, i, journey.X, journey.Y, report) is null && report.Exhausted ? "exhausted" : "unreachable";
+    }
+
     /// <summary>O próximo ponto até o destino; nulo se não há caminho, nem saindo de uma beira (<see cref="Navigation.Recover"/>).</summary>
-    private static (long X, long Y)? Way(SpatialRules rules, SpatialState state, int i, long x, long y)
+    private static (long X, long Y)? Way(SpatialRules rules, SpatialState state, int i, long x, long y, SearchReport? report = null)
     {
         var body = state.Bodies[i];
         var others = Behaviours.Others(state.Combatants, state.Bodies, i, -1);
         var limit = rules.Travel!.Search;
-        return Navigation.Route(rules, others, body.X, body.Y, x, y, null, limit)
-            ?? Navigation.Recover(rules, others, body.X, body.Y, x, y, null, limit);
+        return Navigation.Route(rules, others, body.X, body.Y, x, y, null, limit, report: report)
+            ?? Navigation.Recover(rules, others, body.X, body.Y, x, y, null, limit, report);
     }
 
     private static SpatialState End(SpatialState state, int i, string reason, List<RpgEvent> events)

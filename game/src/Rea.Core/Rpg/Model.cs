@@ -369,6 +369,12 @@ public enum RpgError
 
     /// <summary>Só no contrato 0.16.0: não há viagem suspensa esperando confirmação.</summary>
     NothingToResume,
+
+    /// <summary>
+    /// Só no contrato 0.17.0: a busca de rota esgotou o orçamento de células sem provar que não há caminho. No 0.17.0,
+    /// <see cref="NoRoute"/> passa a dizer só que o destino é inacessível de onde se está.
+    /// </summary>
+    SearchExhausted,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

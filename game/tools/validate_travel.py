@@ -4,7 +4,8 @@ Estende o replay dos mercadores. Um destino só é aceito dentro do mundo, ao al
 rota dentro do limite de busca do cenário; recusado, nada muda. Aceito, substitui o destino anterior, o ataque, a habilidade pendente e a
 coleta. O movimento manual, o cancelamento, o salto, o ataque, a habilidade e a coleta desistem da viagem; selecionar um alvo e ser
 atingido, não. Travada, ela tem um número limitado de tentativas. Uma viagem suspensa (carregada) só anda depois de resume-travel.
-Parâmetros EXPERIMENTAIS.
+No 0.17.0 (LOTE058-A), uma busca que para no limite de células não prova que não há caminho: a recusa é SEARCH_EXHAUSTED, e uma
+viagem abandonada por isso acaba como exhausted. Parâmetros EXPERIMENTAIS.
 """
 import validate_contracts as contracts
 from validate_behaviour import CELL, STALL_DISTANCE, STALLS, THINK, squared, toward
@@ -21,6 +22,7 @@ class Travelling(Trading):
     def __init__(self, scenario, bodies, alive, random, state=None):
         super().__init__(scenario, bodies, alive, random, state)
         self.far_limit, self.search_limit = scenario["travel"]["range"], scenario["travel"]["search"]
+        self.extended = scenario["version"] == "0.17.0"  # LOTE058-A
 
     def blank(self, life=0, order=None, old=None):
         fighter = super().blank(life, order, old)
@@ -42,10 +44,10 @@ class Travelling(Trading):
         drop = contracts.support(self.terrain, self.physics, x, y) - floor
         return floor if self.physics["stepDown"] < drop <= apex else None
 
-    def road(self, name, x, y):
-        """O próximo ponto da viagem até (x, y), ou None."""
-        found = self.leave(name, (x, y), None, self.search_limit, False)
-        return found or self.recover(name, (x, y), None, self.search_limit)
+    def road(self, name, x, y, report=None):
+        """O próximo ponto da viagem até (x, y), ou None; `report` junta as buscas que pararam no limite."""
+        found = self.leave(name, (x, y), None, self.search_limit, False, report=report)
+        return found or self.recover(name, (x, y), None, self.search_limit, report=report)
 
     def way(self, name, drop):
         """A coleta: a busca de sempre e, só se ela falha, a saída da beira."""
@@ -58,13 +60,13 @@ class Travelling(Trading):
             found = self.recover(name, (prey["x"], prey["y"]), accept, RETURN_LIMIT, target)
         return found
 
-    def recover(self, name, goal, accept, limit, target=None):
+    def recover(self, name, goal, accept, limit, target=None, report=None):
         """Sem caminho, quem está só encostado numa beira tenta de novo podendo descer dela (viagem, ataque e coleta)."""
         if self.without_recovery or self.brink(self.bodies[name]["x"], self.bodies[name]["y"]) is None:
             return None
-        return self.leave(name, goal, accept, limit, True, target)
+        return self.leave(name, goal, accept, limit, True, target, report)
 
-    def leave(self, name, goal, accept, limit, leaning, target=None):
+    def leave(self, name, goal, accept, limit, leaning, target=None, report=None):
         """A linha reta, a grade, ou primeiro o centro da própria célula."""
         body = self.bodies[name]
         others = [(b["x"], b["y"]) for other, b in self.bodies.items() if other not in (name, target) and other in self.alive]
@@ -72,7 +74,7 @@ class Travelling(Trading):
         def route(start):
             if self.straight(others, start, goal, leaning):
                 return goal
-            path = self.search(others, start, goal, accept, (0, 0), 0, limit, leaning)
+            path = self.search(others, start, goal, accept, (0, 0), 0, limit, leaning, report)
             if path is None:
                 return None
             if not path:
@@ -100,7 +102,10 @@ class Travelling(Trading):
         others = [(b["x"], b["y"]) for other, b in self.bodies.items() if other != name and other in self.alive]
         if contracts.blocked(self.terrain, self.physics, x, y, z) or self.taken(others, x, y):
             return "DESTINATION_BLOCKED"
-        return None if self.road(name, x, y) is not None else "NO_ROUTE"
+        report = []
+        if self.road(name, x, y, report) is not None:
+            return None
+        return "SEARCH_EXHAUSTED" if self.extended and report else "NO_ROUTE"
 
     # --- comandos ---
 
@@ -179,7 +184,9 @@ class Travelling(Trading):
             stuck = (body["moving"] or travel["wayX"] < 0) and abs(body["x"] - travel["lastX"]) + abs(body["y"] - travel["lastY"]) < STALL_DISTANCE
             travel.update(lastX=body["x"], lastY=body["y"], stalls=travel["stalls"] + 1 if stuck else 0)
             if travel["stalls"] >= STALLS:
-                self.end(tick, name, "unreachable")
+                report = []
+                spent = self.extended and travel["wayX"] < 0 and self.road(name, travel["x"], travel["y"], report) is None and bool(report)
+                self.end(tick, name, "exhausted" if spent else "unreachable")
                 return
             if travel["stalls"] > 1:
                 travel.update(wayX=-1, wayY=-1)

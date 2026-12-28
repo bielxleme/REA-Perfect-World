@@ -1,6 +1,12 @@
-"""Gera as fixtures sintéticas. Rode só para mudar o conjunto; os arquivos são versionados."""
+"""Gera as fixtures sintéticas. Rode só para mudar o conjunto; os arquivos são versionados.
+
+Sem argumentos, regrava os cenários e index.json. `--golden <dotnet> <nome>...` grava valid/<nome>.result.json com a saída do
+Rea.Headless já compilado (LOTE058-A).
+"""
 import copy
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "fixtures"
@@ -107,6 +113,7 @@ def main():
     v14(add)
     v15(add)
     v16(add)
+    v17(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -1192,6 +1199,50 @@ def v16(add):
     add("v16-move-too-far", travelling(block(range=2_000_000), [at(0, "move-to", x=1_500_000, y=6_000_000)], 50), "OUT_OF_RANGE", "semantic")
 
 
+def far_travelling(edit=lambda d: None, commands=(), ticks=50, version="0.17.0"):
+    """LOTE058-A: o pátio da viagem alargado para 48 m e plano, com uma parede a 10 m que deixa 2 m de passagem, no 0.17.0.
+    Os relevos do pátio de 8 m saem: eles fecham o caminho para leste."""
+
+    def change(document):
+        document["world"]["width"] = 48
+        document["terrain"]["surfaces"] = [
+            {"x0": 10_000_000, "y0": 0, "x1": 10_500_000, "y1": 6_000_000, "axis": "none", "h0": 3_000_000, "h1": 3_000_000}]
+        document["version"] = version
+        if version == "0.17.0":
+            document["travel"] = {"id": "yard-travel", "version": "0.1.0", "range": 80_000_000, "search": 8000}
+        edit(document)
+
+    return travelling(change, list(commands), ticks)
+
+
+def v17(add):
+    beyond = at(0, "move-to", x=45_000_000, y=1_500_000)  # 43,5 m do herói: além do teto do 0.16.0
+    add("long-travel", far_travelling(commands=[
+        beyond, at(420, "move-to", x=1_500_000, y=6_000_000), at(500, "cancel"), at(510, "move-to", x=45_000_000, y=1_500_000),
+        at(560, "move-to", x=46_000_000, y=7_000_000)], ticks=900))
+
+    def block(**values):
+        return lambda d: d["travel"].update(values)
+
+    for name, edit in {"v17-range-beyond-limit": block(range=80_000_001), "v17-search-beyond-limit": block(search=8001)}.items():
+        add(name, far_travelling(edit, [beyond]), "SCHEMA", "schema")
+    add("v17-move-onto-the-wall", far_travelling(commands=[at(0, "move-to", x=10_250_000, y=3_000_000)]), "NO_ROUTE", "semantic")
+    add("v17-move-exhausted", far_travelling(block(search=64), [beyond]), "SEARCH_EXHAUSTED", "semantic")
+    add("v16-move-beyond-thirty", far_travelling(commands=[beyond], version="0.16.0"), "OUT_OF_RANGE", "semantic")
+
+
+def golden(dotnet, names):
+    """Grava o resultado de cada cenário válido pedido, depois de dois processos darem os mesmos bytes."""
+    headless = ROOT.parent / "src" / "Rea.Headless" / "bin" / "Release" / "net10.0" / "Rea.Headless.dll"
+    for name in names:
+        command = [dotnet, str(headless), str(ROOT / "valid" / f"{name}.json")]
+        first, second = (subprocess.run(command, capture_output=True, timeout=300, check=True).stdout for _ in range(2))
+        if first != second:
+            raise SystemExit(f"two processes gave different results for {name}")
+        (ROOT / "valid" / f"{name}.result.json").write_bytes(first)
+        print(f"wrote valid/{name}.result.json ({len(first)} bytes)")
+
+
 def demo():
     """client/field-scenario.json é a conversão de demo-scenario.json: os saves antigos do cliente migram para ela."""
     client = ROOT.parent / "client"
@@ -1232,4 +1283,7 @@ def terrain(client, flat):
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--golden"]:
+        golden(sys.argv[2], sys.argv[3:])
+    else:
+        main()

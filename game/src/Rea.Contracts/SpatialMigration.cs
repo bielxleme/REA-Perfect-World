@@ -582,6 +582,47 @@ public static class SpatialMigration
         }
     }
 
+    /// <summary>
+    /// LOTE058-A: leva uma sessão com a viagem (cenário 0.16.0, save 0.15.0) ou, direto, com mercadores (cenário 0.15.0, save
+    /// 0.14.0) para o mesmo cenário com a viagem de longa distância (<paramref name="target"/>, 0.17.0). Só a versão e o bloco
+    /// <c>travel</c> podem mudar. Uma viagem em andamento ou suspensa sai suspensa, com o mesmo destino, e espera o
+    /// <see cref="ResumeTravel"/>; a volta marcada de quem caiu fica com o tempo que faltava.
+    /// </summary>
+    public static SpatialSession ToLongTravel(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Travel is { Extended: true })
+        {
+            throw new ContractViolation("SAVE_ALREADY_LONG_TRAVEL", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Travel is not { Extended: true } || start.Rules.Rewards is not { } rewards || old.Rules.Commerce is null
+            || !JsonNode.DeepEquals(Plain(start.Definition), Plain(old.Definition)))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        var moved = Settled(old, start, source, rewards).Origin;
+        var tick = old.State.Tick;
+        var waiting = moved with
+        {
+            // Rebased leva os demais prazos para o tick 0; a hora da volta também é um tick absoluto (0 = nenhuma).
+            Combatants = [.. moved.Combatants.Select(c => c.Vitals is { Revive: > 0 } vitals
+                ? c with { Vitals = vitals with { Revive = Math.Max(1, vitals.Revive - tick) } } : c)],
+        };
+        var origin = Travel.Hold(start.Rules, waiting).State;
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
+
+        static JsonObject Plain(ReadOnlyMemory<byte> definition)
+        {
+            var plain = JsonNode.Parse(definition.Span)!.AsObject();
+            plain.Remove("version");
+            plain.Remove("travel");
+            return plain;
+        }
+    }
+
     /// <summary>A mesma partida no cenário que ganhou NPCs: ninguém de pé fica dentro do corpo de um deles.</summary>
     private static SpatialSession Settled(SpatialSession old, SpatialSession start, MigrationSource source, Rewards rewards)
     {

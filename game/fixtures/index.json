@@ -1724,6 +1724,34 @@
       "file": "invalid/v16-move-too-far.json",
       "code": "OUT_OF_RANGE",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/long-travel.json"
+    },
+    {
+      "file": "invalid/v17-range-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v17-search-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v17-move-onto-the-wall.json",
+      "code": "NO_ROUTE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v17-move-exhausted.json",
+      "code": "SEARCH_EXHAUSTED",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v16-move-beyond-thirty.json",
+      "code": "OUT_OF_RANGE",
+      "layer": "semantic"
     }
   ]
 }

@@ -77,6 +77,12 @@ public static class ScenarioCodecV3
     /// </summary>
     public const string VersionTravel = "0.16.0";
 
+    /// <summary>
+    /// LOTE058-A (EXPERIMENTAL): o 0.16.0 com os tetos próprios da viagem de longa distância (80 m e 8.000 células) e a busca
+    /// esgotada distinta da falta de rota. O documento tem os mesmos campos.
+    /// </summary>
+    public const string VersionLongTravel = "0.17.0";
+
     /// <summary>Uma fala ou o texto de uma opção (LOTE-049-A).</summary>
     public const int MaxText = 240;
 
@@ -114,14 +120,14 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.16.0).</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.17.0).</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
         ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionCombat, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionAbilities, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionItems, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionLoot, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionFetch, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionWorld, MaxBytes) || DeclaresQuests(utf8) || DeclaresVitality(utf8) || DeclaresTrainer(utf8) || DeclaresMerchant(utf8)
-        || DeclaresTravel(utf8);
+        || DeclaresTravel(utf8) || DeclaresLongTravel(utf8);
 
     /// <summary>Profundidade máxima do JSON do 0.12.0: o bloco lore chega a 11 níveis (opção, condição, lista de estados).</summary>
     public const int LoreDepth = 12;
@@ -141,9 +147,13 @@ public static class ScenarioCodecV3
     /// <summary>LOTE055-A: o documento declara 0.16.0 (mesma profundidade).</summary>
     public static bool DeclaresTravel(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionTravel, MaxBytes, LoreDepth);
 
+    /// <summary>LOTE058-A: o documento declara 0.17.0 (mesma profundidade).</summary>
+    public static bool DeclaresLongTravel(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionLongTravel, MaxBytes, LoreDepth);
+
     /// <summary>As versões anteriores seguem lidas com profundidade 8, como antes.</summary>
     private static int Depth(ReadOnlyMemory<byte> utf8) =>
-        DeclaresQuests(utf8) || DeclaresVitality(utf8) || DeclaresTrainer(utf8) || DeclaresMerchant(utf8) || DeclaresTravel(utf8) ? LoreDepth : 8;
+        DeclaresQuests(utf8) || DeclaresVitality(utf8) || DeclaresTrainer(utf8) || DeclaresMerchant(utf8) || DeclaresTravel(utf8)
+        || DeclaresLongTravel(utf8) ? LoreDepth : 8;
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
     public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false, bool abilities = false, bool items = false, bool loot = false,
@@ -167,7 +177,8 @@ public static class ScenarioCodecV3
     private static SpatialScenario Read(JsonElement root)
     {
         var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
-        var walks = named == VersionTravel; // LOTE055-A
+        var far = named == VersionLongTravel; // LOTE058-A
+        var walks = far || named == VersionTravel; // LOTE055-A
         var traded = walks || named == VersionMerchant; // LOTE053
         var taught = traded || named == VersionTrainer; // LOTE052
         var vital = taught || named == VersionVitality; // LOTE-050-A
@@ -184,7 +195,7 @@ public static class ScenarioCodecV3
             .. physics ? new[] { "terrain", "physics" } : [], .. fighting ? new[] { "attacks" } : [], .. gifted ? new[] { "abilities" } : [],
             .. looted ? new[] { "loot" } : [], .. told ? new[] { "lore" } : [], .. vital ? new[] { "vitality" } : [], .. taught ? new[] { "trainer" } : [],
             .. traded ? new[] { "merchant" } : [], .. walks ? new[] { "travel" } : []]);
-        Const(root, "version", walks ? VersionTravel : traded ? VersionMerchant : taught ? VersionTrainer : vital ? VersionVitality : told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
+        Const(root, "version", far ? VersionLongTravel : walks ? VersionTravel :traded ? VersionMerchant : taught ? VersionTrainer : vital ? VersionVitality : told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -254,17 +265,17 @@ public static class ScenarioCodecV3
             vital ? ReadVitality(root.GetProperty("vitality")) : null,
             taught ? ReadTrainer(root.GetProperty("trainer")) : null,
             traded ? ReadMerchant(root.GetProperty("merchant")) : null,
-            walks ? ReadTravel(root.GetProperty("travel")) : null);
+            walks ? ReadTravel(root.GetProperty("travel"), far) : null);
     }
 
-    /// <summary>LOTE055-A: os limites da viagem, dentro dos tetos experimentais do Core.</summary>
-    private static TravelSpec ReadTravel(JsonElement item)
+    /// <summary>LOTE055-A: os limites da viagem, dentro dos tetos experimentais do Core; <paramref name="far"/>: os do 0.17.0.</summary>
+    private static TravelSpec ReadTravel(JsonElement item, bool far)
     {
         Require(item, "/travel", "id", "version", "range", "search");
         var version = OneOf(item.GetProperty("version"), "/travel/version", VersionCatalog);
         return new TravelSpec(Id(item.GetProperty("id"), "/travel/id"), version,
-            Integer(item.GetProperty("range"), "/travel/range", Travel.MinRange, Travel.MaxRange),
-            (int)Integer(item.GetProperty("search"), "/travel/search", Travel.MinSearch, Travel.MaxSearch));
+            Integer(item.GetProperty("range"), "/travel/range", Travel.MinRange, far ? Travel.MaxExtendedRange : Travel.MaxRange),
+            (int)Integer(item.GetProperty("search"), "/travel/search", Travel.MinSearch, far ? Travel.MaxExtendedSearch : Travel.MaxSearch), far);
     }
 
     /// <summary>
