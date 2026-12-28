@@ -1068,6 +1068,22 @@
       "reviewedOn": "2026-12-28",
       "result": "Owner-approved synthesis of 23 conceptual directions HOU-01-10, IDN-01-03 and GLD-01-10, APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT. Existing character customization is reaffirmed, not duplicated. Confirms LOTE058-B publication f6d1ceb1cd629e8a380617aa596d1cd31588a1c3 / v0.1.87-lot058b; preserves CI 167/167, run 20261228T174810Z-9572936d, leftovers=0, 1115 documentary checks, human acceptance, approved D58-05-07, matching source tree fingerprint and UNVERIFIED historical HEAD association. No original assets, licenses or technical validation supplied.",
       "auditPath": "decisions/HOUSING-PROPERTIES-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-139",
+      "kind": "advanced-combat-conceptual-directions-and-src-138-publication",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / SYNTHESIS_NOT_LITERAL",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner-approved advanced combat synthesis: two new conceptual directions, seven complements and one reaffirmation, APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT. Threat-priority interaction with GD45 remains pending. SRC-138 published in 4eee626f59d3e620032b4b548dc61f70cd171c8c; functional tag v0.1.87-lot058b remains on f6d1ceb.",
+      "auditPath": "decisions/ADVANCED-COMBAT-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-140",
+      "kind": "gd45-threat-priority-resolution-and-lot059-order",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner approves GD45/ACB-08 conceptual complement: instinctive creatures prioritize the first valid attacker, reactive creatures initially do so but can switch by threat or taunt, intelligent creatures use dynamic threat and tactics, adaptive creatures use dynamic threat and change strategy; invalid targets are replaced according to behavior. Owner approves LOTE059-B before LOTE059-A without renumbering; plans remain PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT.",
+      "auditPath": "decisions/ADVANCED-COMBAT-DIRECTIONS.md"
     }
   ],
   "provenance": {

@@ -1,5 +1,15 @@
 # Changelog
 
+## Resolução de ameaça e ordem LOTE059 (`SRC-140`)
+
+- GD45/ACB-08 complementadas por comportamento instintivo, reativo, inteligente e adaptativo, com troca de alvo inválido; aprovação conceitual sem implementação.
+- Ordem 059-B → 059-A aprovada, numeração preservada; planos `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. A pendência abaixo é histórica. [Decisão](decisions/ADVANCED-COMBAT-DIRECTIONS.md).
+
+## Combate avançado (`SRC-139`)
+
+- Duas direções novas, sete complementos e uma reafirmação, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; prioridade de ameaça versus GD45 `PENDING`.
+- SRC-138 publicado em `4eee626`; tag funcional `v0.1.87-lot058b` permanece em `f6d1ceb`. [Decisões](decisions/ADVANCED-COMBAT-DIRECTIONS.md) · [rastreabilidade](history/ADVANCED-COMBAT-TRACEABILITY.md).
+
 ## Moradia, identidade e guildas (`SRC-138`)
 
 - HOU-01–10, IDN-01–03 e GLD-01–10 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; personalização física anterior reafirmada sem duplicação. Custos, limites, fórmulas, multiplayer e viabilidade `PENDING`.

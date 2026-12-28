@@ -1,5 +1,9 @@
 # Índice de decisões
 
+`SRC-140` resolve conceitualmente a pendência GD45/ACB-08 por comportamento da criatura e aprova a ordem LOTE059-B → LOTE059-A. Os planos seguem `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`; a referência posterior a pendência registra o estado histórico. [Decisão](ADVANCED-COMBAT-DIRECTIONS.md).
+
+[Combate avançado (`SRC-139`)](ADVANCED-COMBAT-DIRECTIONS.md): ACB-01–09 conceituais e não autorizadas para implementação; reafirmação de dificuldade sem novo ID; precedência de ameaça com GD45 pendente.
+
 `SRC-138`: [HOU-01–10](HOUSING-PROPERTIES-DIRECTIONS.md), [IDN-01–03](CHARACTER-IDENTITY-DIRECTIONS.md) e [GLD-01–10](GUILDS-ORGANIZATIONS-DIRECTIONS.md) são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; regras e parâmetros técnicos permanecem pendentes.
 
 ## Fonte e cobertura

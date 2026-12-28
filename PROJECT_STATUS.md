@@ -1,5 +1,9 @@
 # Estado documental — REA Perfect World
 
+**Resolução posterior (`SRC-140`):** GD45/ACB-08 conciliadas conceitualmente por comportamento da criatura, sem autorizar implementação. Ordem LOTE059-B → LOTE059-A aprovada; planos `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. A pendência histórica abaixo foi resolvida. [Decisão](decisions/ADVANCED-COMBAT-DIRECTIONS.md).
+
+**Combate avançado (`SRC-139`):** ACB-01–09 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; GD31/GD51 reafirmadas sem duplicação. Precedência de ameaça com GD45 `PENDING`; publicação SRC-138 em `4eee626`. [Decisões](decisions/ADVANCED-COMBAT-DIRECTIONS.md).
+
 **Adendo `SRC-138`:** HOU-01–10, IDN-01–03 e GLD-01–10 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; personalização física anterior reafirmada. Publicação LOTE058-B `f6d1ceb` / `v0.1.87-lot058b`, CI `167/167`, aceite e ressalva de HEAD `UNVERIFIED` preservados. [Moradia](decisions/HOUSING-PROPERTIES-DIRECTIONS.md) · [identidade](decisions/CHARACTER-IDENTITY-DIRECTIONS.md) · [guildas](decisions/GUILDS-ORGANIZATIONS-DIRECTIONS.md).
 
 **Versão formal:** 0.1.76-ci-res01a (LOTE-050-B encerrado sobre `0c8a21f` e publicado; tag remota `v0.1.77-lot050b` → `91d574e`; HEAD publicado `148617d`, conforme `SRC-099`)
