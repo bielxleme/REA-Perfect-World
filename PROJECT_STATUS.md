@@ -1,5 +1,7 @@
 # Estado documental — REA Perfect World
 
+**Complementos (`SRC-141`):** CCX-01–07 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; parâmetros e detalhes multiplayer pendentes. SRC-139/140 publicados em `48308cd`. [Registro](decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md).
+
 **Resolução posterior (`SRC-140`):** GD45/ACB-08 conciliadas conceitualmente por comportamento da criatura, sem autorizar implementação. Ordem LOTE059-B → LOTE059-A aprovada; planos `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. A pendência histórica abaixo foi resolvida. [Decisão](decisions/ADVANCED-COMBAT-DIRECTIONS.md).
 
 **Combate avançado (`SRC-139`):** ACB-01–09 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; GD31/GD51 reafirmadas sem duplicação. Precedência de ameaça com GD45 `PENDING`; publicação SRC-138 em `4eee626`. [Decisões](decisions/ADVANCED-COMBAT-DIRECTIONS.md).

@@ -1,5 +1,9 @@
 # Changelog
 
+## Complementos de sistemas (`SRC-141`)
+
+- CCX-01–07 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, complementando armazéns, recursos, macros, guildas, combate ambiental, expedições e legado. SRC-139/140 publicados em `48308cd`. [Decisões](decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md) · [rastreabilidade](history/COMPLEMENTARY-SYSTEMS-TRACEABILITY.md).
+
 ## Resolução de ameaça e ordem LOTE059 (`SRC-140`)
 
 - GD45/ACB-08 complementadas por comportamento instintivo, reativo, inteligente e adaptativo, com troca de alvo inválido; aprovação conceitual sem implementação.

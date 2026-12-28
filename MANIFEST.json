@@ -1084,6 +1084,14 @@
       "reviewedOn": "2026-12-28",
       "result": "Owner approves GD45/ACB-08 conceptual complement: instinctive creatures prioritize the first valid attacker, reactive creatures initially do so but can switch by threat or taunt, intelligent creatures use dynamic threat and tactics, adaptive creatures use dynamic threat and change strategy; invalid targets are replaced according to behavior. Owner approves LOTE059-B before LOTE059-A without renumbering; plans remain PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT.",
       "auditPath": "decisions/ADVANCED-COMBAT-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-141",
+      "kind": "seven-complementary-systems-directions-and-src-139-140-publication",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / SYNTHESIS_NOT_LITERAL",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner-approved conceptual complements CCX-01 through CCX-07 cover storage, renewable resources, contextual macros, guild participation, aerial and aquatic combat, expeditions and economic legacy. APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT; parameters and multiplayer details remain pending. SRC-139 and SRC-140 published in 48308cd1ae8bc904fe6cfa8d8b00561b14e6f94d.",
+      "auditPath": "decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md"
     }
   ],
   "provenance": {
