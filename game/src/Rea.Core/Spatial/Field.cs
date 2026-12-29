@@ -226,7 +226,14 @@ public static class Field
         }
 
         var travel = scenario.Travel is null ? null : Spatial.Travel.Load(scenario.Travel); // LOTE055-A
-        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality, training, commerce, travel),
+        if (scenario.Crafting is not null && travel is not { Extended: true })
+        {
+            throw new ArgumentException("crafting needs the 0.17.0 long travel", nameof(scenario));
+        }
+
+        var workshop = scenario.Crafting is null ? null : Spatial.Crafting.Load(scenario, lore!, rules.Wares!, commerce!); // LOTE060-A
+        return (new SpatialRules(rules, scenario.Settings, scenario.Terrain, scenario.Physics, autonomy, armory, repertoire, rewards, lore, vitality, training, commerce, travel,
+                workshop),
             new SpatialState(0, start.Random, combatants, ordered, minds, armory is null ? null : [.. combatants.Select(_ => Fighter.Fresh)],
                 rewards is null ? null : []));
     }

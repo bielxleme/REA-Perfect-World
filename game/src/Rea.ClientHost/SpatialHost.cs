@@ -18,7 +18,7 @@ internal sealed class SpatialHost
     /// "0.9.0" com recompensas, drops e Ouro (LOTE-048-B); "0.10.0" com a ida até um drop (LOTE-048-B-R1); "0.11.0" com o
     /// chão persistente (LOTE-048-B-R2); "0.12.0" com NPCs, diálogos e missões (LOTE-049-A); "0.13.0" com regeneração e pontos seguros (LOTE-050-A);
     /// "0.14.0" com instrutores (LOTE052); "0.15.0" com mercadores (LOTE053); "0.16.0" com a viagem até um ponto (LOTE055-A);
-    /// "0.17.0" com a viagem de longa distância (LOTE058-A).
+    /// "0.17.0" com a viagem de longa distância (LOTE058-A); "0.18.0" com a fabricação (LOTE060-A).
     /// </summary>
     public string Version { get; }
 
@@ -58,7 +58,7 @@ internal sealed class SpatialHost
                 case "advance":
                     return (Advance(seq, ScenarioCodecV3.ParseAdvance(root, _session.Rules.Physics is not null, _session.Rules.Armory is not null, _session.Rules.Repertoire is not null, _session.Rules.Combat.Wares is not null,
                         _session.Rules.Rewards is not null, _session.Rules.Rewards is { Fetch: true }, _session.Rules.Lore is not null,
-                        _session.Rules.Training is not null, _session.Rules.Commerce is not null, _session.Rules.Travel is not null)), false);
+                        _session.Rules.Training is not null, _session.Rules.Commerce is not null, _session.Rules.Travel is not null, _session.Rules.Crafting is not null)), false);
                 case "save" or "load" or "recover" or "migrate":
                     return (Persist(seq, name, root), false);
             }
@@ -270,7 +270,8 @@ internal sealed class SpatialHost
             || (_session.Rules.Training is not null && loaded.Session.Rules.Training is null) // LOTE052
             || (_session.Rules.Commerce is not null && loaded.Session.Rules.Commerce is null) // LOTE053
             || (_session.Rules.Travel is not null && loaded.Session.Rules.Travel is null) // LOTE055-A
-            || (_session.Rules.Travel is { Extended: true } && loaded.Session.Rules.Travel is not { Extended: true })) // LOTE058-A
+            || (_session.Rules.Travel is { Extended: true } && loaded.Session.Rules.Travel is not { Extended: true }) // LOTE058-A
+            || (_session.Rules.Crafting is not null && loaded.Session.Rules.Crafting is null)) // LOTE060-A
         {
             return Failure(seq, "SAVE_NEEDS_MIGRATION", "/slot");
         }
@@ -293,7 +294,8 @@ internal sealed class SpatialHost
         var store = Existing(from);
         if (_session.Rules.Physics is not null)
         {
-            var terrain = _session.Rules.Travel is { Extended: true } ? store.MigrateToLongTravel(from, slot, _scenario) // LOTE058-A
+            var terrain = _session.Rules.Crafting is not null ? store.MigrateToCrafting(from, slot, _scenario) // LOTE060-A
+                : _session.Rules.Travel is { Extended: true } ? store.MigrateToLongTravel(from, slot, _scenario) // LOTE058-A
                 : _session.Rules.Travel is not null ? store.MigrateToTravel(from, slot, _scenario)
                 : _session.Rules.Commerce is not null ? store.MigrateToMerchant(from, slot, _scenario)
                 : _session.Rules.Training is not null ? store.MigrateToTrainer(from, slot, _scenario)
@@ -457,6 +459,11 @@ internal sealed class SpatialHost
         if (rules.Commerce is { } commerce)
         {
             Merchant(writer, rules, commerce, state);
+        }
+
+        if (rules.Crafting is { } workshop)
+        {
+            Workshop(writer, rules, workshop, state);
         }
 
         writer.WriteEndObject();
@@ -715,6 +722,47 @@ internal sealed class SpatialHost
             writer.WriteNull("counter");
         }
 
+        writer.WriteEndObject();
+    }
+
+    /// <summary>
+    /// LOTE060-A: as receitas, do ponto de vista do primeiro personagem. <c>next</c>: o número do próximo pedido. Em cada ingrediente,
+    /// <c>held</c> é o que está guardado e <c>reserved</c>, o que as missões em andamento vão recolher; <c>refusal</c> é o código com
+    /// que o Core recusaria fabricar agora (vazio se nada impede), pela mesma conferência do pedido; a conversa e a distância ficam
+    /// para ele. É dado do protocolo: a tela da oficina não faz parte deste lote.
+    /// </summary>
+    private static void Workshop(Utf8JsonWriter writer, SpatialRules rules, Workshop workshop, SpatialState state)
+    {
+        var (actor, wares, lore) = (state.Combatants[Viewer(state)], rules.Combat.Wares!, rules.Lore!);
+        writer.WriteStartObject("crafting");
+        writer.WriteNumber("next", (actor.Journal?.Crafts ?? 0) + 1);
+        writer.WriteStartArray("recipes");
+        foreach (var recipe in workshop.Recipes)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", recipe.Id);
+            writer.WriteString("npc", recipe.Npc);
+            writer.WriteStartArray("inputs");
+            foreach (var (item, quantity) in recipe.Inputs)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("item", item);
+                writer.WriteNumber("quantity", quantity);
+                writer.WriteNumber("held", Quests.Held(actor, item));
+                writer.WriteNumber("reserved", Merchants.Reserved(lore, actor, item));
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteStartObject("output");
+            writer.WriteString("item", recipe.Output.Item);
+            writer.WriteNumber("quantity", recipe.Output.Quantity);
+            writer.WriteEndObject();
+            writer.WriteString("refusal", Crafting.Refusal(wares, lore, actor, recipe) is { } error ? ResultCodecV2.Code(error) : "");
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
         writer.WriteEndObject();
     }
 

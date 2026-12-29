@@ -1752,6 +1752,184 @@
       "file": "invalid/v16-move-beyond-thirty.json",
       "code": "OUT_OF_RANGE",
       "layer": "semantic"
+    },
+    {
+      "file": "valid/crafting-fight.json"
+    },
+    {
+      "file": "invalid/v18-no-crafting.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-no-recipes.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-recipe-without-inputs.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-input-quantity-zero.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-output-beyond-limit.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-recipe-has-no-fee.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-craft-without-request.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-craft-has-no-quantity.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v17-crafting-is-not-a-field.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v17-crafter-is-not-a-role.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v17-craft-is-not-a-command.json",
+      "code": "SCHEMA",
+      "layer": "schema"
+    },
+    {
+      "file": "invalid/v18-recipe-by-a-merchant.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-recipe-by-an-unknown-npc.json",
+      "code": "UNKNOWN_NPC",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-recipe-of-an-unknown-input.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-recipe-of-an-unknown-output.json",
+      "code": "UNKNOWN_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-duplicate-recipe.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-same-input-twice.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-equipment-two-at-once.json",
+      "code": "INVALID_QUANTITY",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-recipe-consumes-a-bound-item.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-recipe-makes-a-quest-item.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-recipe-feeds-itself.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-recipes-in-a-circle.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-bought-to-sell-at-a-profit.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-bought-to-sell-even.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-chain-to-sell-at-a-profit.json",
+      "code": "INVALID_DEFINITION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-without-talk.json",
+      "code": "NO_CONVERSATION",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-with-another-npc.json",
+      "code": "UNKNOWN_RECIPE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-unknown-recipe.json",
+      "code": "UNKNOWN_RECIPE",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-repeated-request.json",
+      "code": "STALE_REQUEST",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-skipped-request.json",
+      "code": "STALE_REQUEST",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-without-materials.json",
+      "code": "NOT_ENOUGH_ITEMS",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-what-a-quest-needs.json",
+      "code": "QUEST_ITEM",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-below-level.json",
+      "code": "LEVEL_TOO_LOW",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-without-the-quest.json",
+      "code": "CONDITION_NOT_MET",
+      "layer": "semantic"
+    },
+    {
+      "file": "invalid/v18-craft-without-room.json",
+      "code": "INVENTORY_FULL",
+      "layer": "semantic"
     }
   ]
 }

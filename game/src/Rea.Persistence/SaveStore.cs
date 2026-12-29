@@ -221,6 +221,14 @@ public sealed class SaveStore
         Migrate(slot, newSlot, formulas, "pre-long-travel",
             (payload, source) => SpatialMigration.ToLongTravel(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
 
+    /// <summary>
+    /// LOTE060-A: converte um save com a viagem de longa distância (0.16.0) em outro slot, com a fabricação (cenário 0.18.0); tudo
+    /// segue igual, a contagem de fabricações começa em zero, a viagem em andamento sai suspensa, a origem fica e há backup.
+    /// </summary>
+    public Migrated MigrateToCrafting(string slot, string newSlot, ReadOnlyMemory<byte> target, IFormulaSet? formulas = null) =>
+        Migrate(slot, newSlot, formulas, "pre-crafting",
+            (payload, source) => SpatialMigration.ToCrafting(SaveCodecV2.Read(payload, formulas), target, source, formulas), null);
+
     /// <param name="sourceVersion">Nulo quando há mais de uma origem: vale a versão que o próprio save declara.</param>
     private Migrated Migrate(string slot, string target, IFormulaSet? formulas, string label,
         Func<byte[], MigrationSource, SpatialSession> convert, string? sourceVersion)

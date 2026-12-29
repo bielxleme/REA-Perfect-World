@@ -1,5 +1,11 @@
 # Índice de decisões
 
+`SRC-151` registra aceite técnico do núcleo e encerramento local do LOTE060-A com CI reproduzível 175/175 e ressalvas. O aceite humano da oficina permanece para o LOTE060-B. [Evidências](../history/LOT-060-A-VALIDATION.md).
+
+`SRC-149` aprova D60-01–D60-06 do [LOTE060-A](LOT-060-A-DECISIONS.md), com as ressalvas apresentadas; o estado `PROPOSED` abaixo é histórico.
+
+[LOTE060-A (`SRC-148`)](LOT-060-A-DECISIONS.md) registra os sete ajustes aprovados para o backend de fabricação, as escolhas `PROPOSED` D60-01–D60-06 e a implementação local, com [evidências](../history/LOT-060-A-VALIDATION.md). CI integral pendente; publicação do LOTE059-A confirmada.
+
 `SRC-147` registra encerramento local, aceite humano 8/8 e visual e CI reproduzível 167/167 do LOTE059-A, com ressalvas. Os estados pendentes de `SRC-144`–`SRC-146` são históricos. [Evidências](../history/LOT-059-A-VALIDATION.md).
 
 `SRC-146` registra confirmação humana dos testes de pausa e a indicação visual do LOTE059-A. [Evidências](../history/LOT-059-A-VALIDATION.md).

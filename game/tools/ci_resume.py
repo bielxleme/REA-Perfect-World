@@ -72,6 +72,7 @@ HEADLESS_SCENARIOS = (
     "merchant-fight",
     "travel-fight",
     "long-travel",
+    "crafting-fight",
 )
 INVALID_FIXTURES = (
     "leaves-world",
@@ -124,6 +125,11 @@ INVALID_FIXTURES = (
     "v17-move-onto-the-wall",
     "v17-move-exhausted",
     "v16-move-beyond-thirty",
+    "v18-craft-bought-to-sell-even",
+    "v18-recipes-in-a-circle",
+    "v18-craft-repeated-request",
+    "v18-craft-what-a-quest-needs",
+    "v18-craft-without-room",
 )
 IGNORED_TREE_DIRS = frozenset({"bin", "obj", ".venv", "artifacts", "__pycache__", ".godot", ".git"})
 
@@ -758,6 +764,11 @@ def build_step_plan(
     long_travel_outputs = (long_travel / "long-travel-result.json", long_travel / "long-travel-saves.db", long_travel / "long-travel-migration.db")
     add("long-travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_long_travel.py", dotnet, long_travel], declared_outputs=long_travel_outputs)
     validation_results += long_travel_outputs
+
+    crafting = artifacts_dir / "crafting"  # LOTE060-A: headless e ClientHost; a interface da oficina é do LOTE060-B
+    crafting_outputs = (crafting / "crafting-result.json", crafting / "crafting-saves.db", crafting / "crafting-migration.db")
+    add("crafting-end-to-end", lambda: [python, "-I", "-B", "tools/test_crafting.py", dotnet, crafting], declared_outputs=crafting_outputs)
+    validation_results += crafting_outputs
 
     godot_skip = None if engine else "REA_GODOT is not set"
 

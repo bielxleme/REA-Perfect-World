@@ -219,8 +219,8 @@ class CiResumeTests(unittest.TestCase):
         # 124 do LOTE051, 9 do LOTE052 (2 headless, 5 recusas, trainer-end-to-end, godot-trainer), 10 do LOTE053 (2, 6, merchant-end-to-end, godot-merchant)
         # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end) e 1 do LOTE055-B (godot-travel)
         # e 1 do LOTE056 (godot-minimap) e 1 do LOTE057 (godot-region-map) e 8 do LOTE058-A (2 headless, 5 recusas, long-travel-end-to-end)
-        # e 1 do LOTE058-B (godot-long-travel)
-        self.assertEqual(len(specs), 167)
+        # e 1 do LOTE058-B (godot-long-travel) e 8 do LOTE060-A (2 headless, 5 recusas, crafting-end-to-end)
+        self.assertEqual(len(specs), 175)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -253,6 +253,10 @@ class CiResumeTests(unittest.TestCase):
         self.assertEqual({p.name for p in long_travel.declared_outputs}, {"long-travel-result.json", "long-travel-saves.db", "long-travel-migration.db"})
         self.assertEqual((long_travel.seeded_inputs, long_travel.seed_sources), ((), ()))
         self.assertTrue(set(str(p) for p in long_travel.declared_outputs) <= {str(part) for part in by_id["independent-validation"].args_fn()})
+        crafting = by_id["crafting-end-to-end"]  # LOTE060-A: também sem banco semeado
+        self.assertEqual({p.name for p in crafting.declared_outputs}, {"crafting-result.json", "crafting-saves.db", "crafting-migration.db"})
+        self.assertEqual((crafting.seeded_inputs, crafting.seed_sources), ((), ()))
+        self.assertTrue(set(str(p) for p in crafting.declared_outputs) <= {str(part) for part in by_id["independent-validation"].args_fn()})
         merchant = self.tmp / "art" / "merchant"
         self.assertEqual({p.name for p in by_id["merchant-end-to-end"].declared_outputs}, {"merchant-result.json", "merchant-saves.db", "merchant-migration.db"})
         self.assertEqual(set(by_id["godot-merchant"].declared_outputs), {merchant / "godot-merchant.json", merchant / "merchant-gui.db"})

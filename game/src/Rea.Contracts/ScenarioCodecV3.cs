@@ -83,6 +83,12 @@ public static class ScenarioCodecV3
     /// </summary>
     public const string VersionLongTravel = "0.17.0";
 
+    /// <summary>
+    /// LOTE060-A (EXPERIMENTAL): o 0.17.0 com o bloco <c>crafting</c> (receitas, só dados), a função <c>crafter</c> de um NPC e o
+    /// comando <c>craft</c>.
+    /// </summary>
+    public const string VersionCrafting = "0.18.0";
+
     /// <summary>Uma fala ou o texto de uma opção (LOTE-049-A).</summary>
     public const int MaxText = 240;
 
@@ -120,14 +126,14 @@ public static class ScenarioCodecV3
         }
     }
 
-    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.17.0).</summary>
+    /// <summary>Verdadeiro se o documento é JSON válido e declara uma versão desta família (0.3.0 a 0.18.0).</summary>
     public static bool Declares(ReadOnlyMemory<byte> utf8) =>
         ScenarioCodecV2.Declares(utf8, Version, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionPhysics, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionBehaviour, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionCombat, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionAbilities, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionItems, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionLoot, MaxBytes) || ScenarioCodecV2.Declares(utf8, VersionFetch, MaxBytes)
         || ScenarioCodecV2.Declares(utf8, VersionWorld, MaxBytes) || DeclaresQuests(utf8) || DeclaresVitality(utf8) || DeclaresTrainer(utf8) || DeclaresMerchant(utf8)
-        || DeclaresTravel(utf8) || DeclaresLongTravel(utf8);
+        || DeclaresTravel(utf8) || DeclaresLongTravel(utf8) || DeclaresCrafting(utf8);
 
     /// <summary>Profundidade máxima do JSON do 0.12.0: o bloco lore chega a 11 níveis (opção, condição, lista de estados).</summary>
     public const int LoreDepth = 12;
@@ -150,19 +156,22 @@ public static class ScenarioCodecV3
     /// <summary>LOTE058-A: o documento declara 0.17.0 (mesma profundidade).</summary>
     public static bool DeclaresLongTravel(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionLongTravel, MaxBytes, LoreDepth);
 
+    /// <summary>LOTE060-A: o documento declara 0.18.0 (mesma profundidade).</summary>
+    public static bool DeclaresCrafting(ReadOnlyMemory<byte> utf8) => ScenarioCodecV2.Declares(utf8, VersionCrafting, MaxBytes, LoreDepth);
+
     /// <summary>As versões anteriores seguem lidas com profundidade 8, como antes.</summary>
     private static int Depth(ReadOnlyMemory<byte> utf8) =>
         DeclaresQuests(utf8) || DeclaresVitality(utf8) || DeclaresTrainer(utf8) || DeclaresMerchant(utf8) || DeclaresTravel(utf8)
-        || DeclaresLongTravel(utf8) ? LoreDepth : 8;
+        || DeclaresLongTravel(utf8) || DeclaresCrafting(utf8) ? LoreDepth : 8;
 
     /// <summary>Corpo de <c>{"op":"advance","from":T,"ticks":n,"commands":[{"at":k,...}]}</c>; <c>at</c> é relativo a <c>from</c>.</summary>
     public static AdvanceRequest ParseAdvance(JsonElement root, bool physics = false, bool combat = false, bool abilities = false, bool items = false, bool loot = false,
-        bool fetch = false, bool lore = false, bool trainer = false, bool merchant = false, bool travel = false)
+        bool fetch = false, bool lore = false, bool trainer = false, bool merchant = false, bool travel = false, bool crafting = false)
     {
         Require(root, "", "op", "from", "ticks", "commands");
         var from = Integer(root.GetProperty("from"), "/from", 0, long.MaxValue - MaxAdvanceTicks);
         var ticks = (int)Integer(root.GetProperty("ticks"), "/ticks", 1, MaxAdvanceTicks);
-        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics, combat, abilities, items, loot, fetch, lore, trainer, merchant, travel));
+        var commands = ListOf(root, "commands", "", 0, MaxAdvanceCommands, (item, path) => ReadCommand(item, path, "at", ticks - 1, physics, combat, abilities, items, loot, fetch, lore, trainer, merchant, travel, crafting));
         for (var i = 1; i < commands.Count; i++)
         {
             if (commands[i].Tick < commands[i - 1].Tick)
@@ -177,7 +186,8 @@ public static class ScenarioCodecV3
     private static SpatialScenario Read(JsonElement root)
     {
         var named = root.TryGetProperty("version", out var declared) && declared.ValueKind == JsonValueKind.String ? declared.GetString() : null;
-        var far = named == VersionLongTravel; // LOTE058-A
+        var crafted = named == VersionCrafting; // LOTE060-A
+        var far = crafted || named == VersionLongTravel; // LOTE058-A
         var walks = far || named == VersionTravel; // LOTE055-A
         var traded = walks || named == VersionMerchant; // LOTE053
         var taught = traded || named == VersionTrainer; // LOTE052
@@ -194,8 +204,8 @@ public static class ScenarioCodecV3
         Require(root, "", ["contract", "version", "synthetic", "seed", "world", "rules", "simulation", "skills", "items", "entities", "ticks", "commands",
             .. physics ? new[] { "terrain", "physics" } : [], .. fighting ? new[] { "attacks" } : [], .. gifted ? new[] { "abilities" } : [],
             .. looted ? new[] { "loot" } : [], .. told ? new[] { "lore" } : [], .. vital ? new[] { "vitality" } : [], .. taught ? new[] { "trainer" } : [],
-            .. traded ? new[] { "merchant" } : [], .. walks ? new[] { "travel" } : []]);
-        Const(root, "version", far ? VersionLongTravel : walks ? VersionTravel :traded ? VersionMerchant : taught ? VersionTrainer : vital ? VersionVitality : told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
+            .. traded ? new[] { "merchant" } : [], .. walks ? new[] { "travel" } : [], .. crafted ? new[] { "crafting" } : []]);
+        Const(root, "version", crafted ? VersionCrafting : far ? VersionLongTravel : walks ? VersionTravel :traded ? VersionMerchant : taught ? VersionTrainer : vital ? VersionVitality : told ? VersionQuests : persistent ? VersionWorld : roaming ? VersionFetch : looted ? VersionLoot : stocked ? VersionItems :gifted ? VersionAbilities : fighting ? VersionCombat : behaving ? VersionBehaviour : physics ? VersionPhysics : Version);
         var simulation = root.GetProperty("simulation");
         Require(simulation, "/simulation", "tickRate", "unit", "recovery", "reach");
         Integer(simulation.GetProperty("tickRate"), "/simulation/tickRate", Motion.TickRate, Motion.TickRate);
@@ -250,7 +260,7 @@ public static class ScenarioCodecV3
             settings,
             bodies,
             Integer(root.GetProperty("ticks"), "/ticks", 0, MaxTicks),
-            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics, fighting, gifted, stocked, looted, roaming, told, taught, traded, walks)),
+            ListOf(root, "commands", "", 0, MaxCommands, (item, path) => ReadCommand(item, path, "tick", MaxTicks - 1, physics, fighting, gifted, stocked, looted, roaming, told, taught, traded, walks, crafted)),
             physics ? ReadTerrain(root.GetProperty("terrain"), combat.World) : null,
             physics ? ReadPhysics(root.GetProperty("physics")) : null,
             behaving ? behaviours : null,
@@ -261,11 +271,38 @@ public static class ScenarioCodecV3
             items,
             stocked ? stored : null,
             looted ? ReadLoot(root.GetProperty("loot"), roaming, persistent) : null,
-            told ? ReadLore(root.GetProperty("lore"), taught, traded) : null,
+            told ? ReadLore(root.GetProperty("lore"), taught, traded, crafted) : null,
             vital ? ReadVitality(root.GetProperty("vitality")) : null,
             taught ? ReadTrainer(root.GetProperty("trainer")) : null,
             traded ? ReadMerchant(root.GetProperty("merchant")) : null,
-            walks ? ReadTravel(root.GetProperty("travel"), far) : null);
+            walks ? ReadTravel(root.GetProperty("travel"), far) : null,
+            crafted ? ReadCrafting(root.GetProperty("crafting")) : null);
+    }
+
+    /// <summary>
+    /// Receitas (LOTE060-A, EXPERIMENTAL): só a forma e os limites de cada campo; NPC, itens, requisitos, repetições e a economia são
+    /// conferidos pelo Core (<see cref="Crafting"/>).
+    /// </summary>
+    private static CraftingSpec ReadCrafting(JsonElement item)
+    {
+        Require(item, "/crafting", "id", "version", "recipes");
+        var version = OneOf(item.GetProperty("version"), "/crafting/version", VersionCatalog);
+        static (string Item, int Quantity) Pile(JsonElement pile, string at)
+        {
+            Require(pile, at, "item", "quantity");
+            return (Id(pile.GetProperty("item"), $"{at}/item"), (int)Integer(pile.GetProperty("quantity"), $"{at}/quantity", 1, Crafting.MaxQuantity));
+        }
+
+        return new CraftingSpec(Id(item.GetProperty("id"), "/crafting/id"), version, ListOf(item, "recipes", "/crafting", 1, Crafting.MaxRecipes, (recipe, path) =>
+        {
+            Require(recipe, path, "id", "npc", "when", "inputs", "output");
+            return new Recipe(
+                Id(recipe.GetProperty("id"), $"{path}/id"),
+                Id(recipe.GetProperty("npc"), $"{path}/npc"),
+                ListOf(recipe, "when", path, 0, Quests.MaxConditions, ReadCondition),
+                ListOf(recipe, "inputs", path, 1, Crafting.MaxInputs, Pile),
+                Pile(recipe.GetProperty("output"), $"{path}/output"));
+        }));
     }
 
     /// <summary>LOTE055-A: os limites da viagem, dentro dos tetos experimentais do Core; <paramref name="far"/>: os do 0.17.0.</summary>
@@ -381,21 +418,21 @@ public static class ScenarioCodecV3
     /// NPCs, diálogos e missões (LOTE-049-A, EXPERIMENTAL): só dados, com os limites de forma; nomes, ligações e o que depende de mais
     /// de um campo são do Core (<see cref="Quests"/>).
     /// </summary>
-    private static LoreSpec ReadLore(JsonElement item, bool taught, bool traded)
+    private static LoreSpec ReadLore(JsonElement item, bool taught, bool traded, bool crafted)
     {
         Require(item, "/lore", "id", "version", "range", "npcs", "dialogues", "quests");
         var version = OneOf(item.GetProperty("version"), "/lore/version", VersionCatalog);
         return new LoreSpec(Id(item.GetProperty("id"), "/lore/id"), version,
             Integer(item.GetProperty("range"), "/lore/range", 1, Quests.MaxRange),
-            ListOf(item, "npcs", "/lore", 1, Quests.MaxNpcs, (npc, path) => ReadNpc(npc, path, taught, traded)),
+            ListOf(item, "npcs", "/lore", 1, Quests.MaxNpcs, (npc, path) => ReadNpc(npc, path, taught, traded, crafted)),
             ListOf(item, "dialogues", "/lore", 1, Quests.MaxDialogues, (dialogue, path) => ReadDialogue(dialogue, path, taught)),
             ListOf(item, "quests", "/lore", 0, Quests.MaxQuests, ReadQuest));
     }
 
-    /// <summary><paramref name="taught"/>: a função <c>trainer</c> só existe a partir do 0.14.0 (LOTE052); <paramref name="traded"/>: a <c>merchant</c>, do 0.15.0 (LOTE053).</summary>
-    private static NpcSpec ReadNpc(JsonElement item, string path, bool taught, bool traded)
+    /// <summary><paramref name="taught"/>: a função <c>trainer</c> só existe a partir do 0.14.0 (LOTE052); <paramref name="traded"/>: a <c>merchant</c>, do 0.15.0 (LOTE053); <paramref name="crafted"/>: a <c>crafter</c>, do 0.18.0 (LOTE060-A).</summary>
+    private static NpcSpec ReadNpc(JsonElement item, string path, bool taught, bool traded, bool crafted)
     {
-        string[] roles = ["dialogue", "quests", .. taught ? new[] { "trainer" } : [], .. traded ? new[] { "merchant" } : []];
+        string[] roles = ["dialogue", "quests", .. taught ? new[] { "trainer" } : [], .. traded ? new[] { "merchant" } : [], .. crafted ? new[] { "crafter" } : []];
         Require(item, path, "id", "name", "roles", "x", "y", "heading", "dialogue", "visual");
         return new NpcSpec(
             Id(item.GetProperty("id"), $"{path}/id"),
@@ -770,7 +807,7 @@ public static class ScenarioCodecV3
 
     /// <summary>Um comando com seu tick em <paramref name="clock"/>. O passo de grade (<c>move</c>) não existe aqui.</summary>
     internal static TimedCommand ReadCommand(JsonElement item, string path, string clock, long last, bool physics = false, bool combat = false, bool abilities = false, bool items = false,
-        bool loot = false, bool fetch = false, bool lore = false, bool trainer = false, bool merchant = false, bool travel = false)
+        bool loot = false, bool fetch = false, bool lore = false, bool trainer = false, bool merchant = false, bool travel = false, bool crafting = false)
     {
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String)
         {
@@ -888,6 +925,11 @@ public static class ScenarioCodecV3
                 Require(item, path, clock, "type", "entity");
                 command = new ResumeTravel(Id(item.GetProperty("entity"), $"{path}/entity"));
                 break;
+            case "craft" when crafting: // LOTE060-A
+                Require(item, path, clock, "type", "entity", "recipe", "request");
+                command = new CraftItem(Id(item.GetProperty("entity"), $"{path}/entity"), Id(item.GetProperty("recipe"), $"{path}/recipe"),
+                    Integer(item.GetProperty("request"), $"{path}/request", 1, long.MaxValue));
+                break;
             case "move":
                 throw Invalid($"{path}/type");
             default:
@@ -990,6 +1032,10 @@ public static class ScenarioCodecV3
                 writer.WriteNumber("x", c.X);
                 writer.WriteNumber("y", c.Y);
                 break;
+            case CraftItem c:
+                writer.WriteString("recipe", c.RecipeId);
+                writer.WriteNumber("request", c.Request);
+                break;
         }
 
         writer.WriteEndObject();
@@ -1026,6 +1072,7 @@ public static class ScenarioCodecV3
         SellItem => "sell",
         MoveTo => "move-to",
         ResumeTravel => "resume-travel",
+        CraftItem => "craft",
         _ => throw new ArgumentOutOfRangeException(nameof(command)),
     };
 }

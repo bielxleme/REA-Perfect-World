@@ -1140,6 +1140,38 @@
       "reviewedOn": "2026-12-29",
       "result": "Owner confirms human acceptance 8/8 and visual pause indicator acceptance. CI 20261229T011659Z-249d375f PASSED 167/167, cached=122, ran=45, reused=0, leftovers=0. Base HEAD verified; current covered sources match source_tree_hash 535f322ea6d33f49f74f45977615b2fb8f5facddfc3ae684bd7e6557e1e38e59. Owner reports LOW_MEMORY_PRE_STEP and successful resume; pause detail not independently located. Historical 486.8 MiB peak does not establish effective overage or overlay regression. LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED.",
       "auditPath": "history/LOT-059-A-VALIDATION.md"
+    },
+    {
+      "id": "SRC-148",
+      "kind": "lot-060-a-crafting-backend-authorization-and-lot059a-publication",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized LOTE060-A only on 3e7dc46a326a78677815f6ec7f15dec9bb1a9f1f / v0.1.89-lot059a (publication of LOTE059-A, verified against origin): manual, instant, deterministic crafting without gold fee; selective reservation for active quests; experimental tonic recipe and a synthetic vest recipe restricted to test fixtures; no infinite NPC resale arbitrage; rea.scenario, rea.result and rea.client 0.18.0 and rea.save 0.17.0; explicit migration with backup; atomic sequential requests. No workshop UI, full CI, commit, tag, push or reset. The referenced plan text is not in the repository.",
+      "auditPath": "decisions/LOT-060-A-DECISIONS.md"
+    },
+    {
+      "id": "SRC-149",
+      "kind": "lot-060-a-implementation-choices-approval-and-additional-verification-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner approved D60-01 to D60-06 with the stated caveats (PROPOSED history preserved) and authorized two additional verifications: rea.save 0.16.0 to 0.17.0 migration with a fallen character, and bounded Python validator performance measurement with synthetic catalogs near limits including shared recipe chains. Defects or excessive cost are to be reported before widening scope or changing architecture. No full CI, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-060-A-DECISIONS.md"
+    },
+    {
+      "id": "SRC-150",
+      "kind": "lot-060-a-anti-arbitrage-performance-fix-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized a targeted performance fix of the anti-arbitrage check: exact fractions reduced in Core, per-item cost memoization in the Python validator, regression tests and repeated measurements. No change to economic rules, contracts, saves, supervisor limits or LOTE060-B scope. Applied and checked with targeted tests; no full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-060-A-VALIDATION.md"
+    },
+    {
+      "id": "SRC-151",
+      "kind": "lot-060-a-technical-acceptance-and-reproducible-ci-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / VERIFIED_LOCALLY_WITH_CAVEATS",
+      "reviewedOn": "2026-12-29",
+      "result": "Technical core acceptance recorded; CI 20261229T115312Z-49536916 PASSED 175/175, cached=0, ran=175, reused=0, leftovers=0, economic, reproducible=true, selective=false. Manifest HEAD VERIFIED and equals base 3e7dc46a326a78677815f6ec7f15dec9bb1a9f1f; current covered sources match source_tree_hash 73f050855128f4872d840721e7c4f174d23726a06d1c703b938aad209884dcbf. D60-01 to D60-06 approved within MVP. Performance measurements and independent read-only audit retain their limitations. Workshop human acceptance pending LOTE060-B. LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED.",
+      "auditPath": "history/LOT-060-A-VALIDATION.md"
     }
   ],
   "provenance": {

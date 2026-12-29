@@ -147,6 +147,7 @@ public static class ResultCodecV2
         RpgError.NoRoute => "NO_ROUTE",
         RpgError.NothingToResume => "NOTHING_TO_RESUME",
         RpgError.SearchExhausted => "SEARCH_EXHAUSTED", // só no contrato 0.17.0
+        RpgError.UnknownRecipe => "UNKNOWN_RECIPE", // só no contrato 0.18.0
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
 
@@ -403,6 +404,7 @@ public static class ResultCodecV2
         AbilityLearned => "ability-learned", // LOTE052 (0.14.0)
         ItemBought => "item-bought", // LOTE053 (0.15.0)
         ItemSold => "item-sold",
+        ItemCrafted => "item-crafted", // LOTE060-A (0.18.0)
         _ => "quest-abandoned",
     };
 
@@ -495,6 +497,13 @@ public static class ResultCodecV2
                 writer.WriteString("npc", e.NpcId);
                 writer.WriteString("uid", e.Uid);
                 Deal(e.ItemId, e.Quantity, e.Price, e.Total, e.Balance);
+                break;
+            case ItemCrafted e: // LOTE060-A (0.18.0): taken é o consumido; item e quantity, o produzido
+                writer.WriteString("npc", e.NpcId);
+                writer.WriteString("recipe", e.RecipeId);
+                Piles("taken", e.Taken);
+                writer.WriteString("item", e.ItemId);
+                writer.WriteNumber("quantity", e.Quantity);
                 break;
             default:
                 return false;
@@ -617,7 +626,7 @@ public static class ResultCodecV2
                 LootFields(writer, item);
                 break;
             case Talked or Chose or TalkEnded or QuestAccepted or QuestProgressed or QuestDelivered or QuestRewarded or RewardWithheld or QuestAbandoned or AbilityLearned
-                or ItemBought or ItemSold:
+                or ItemBought or ItemSold or ItemCrafted:
                 Head(writer, LoreType(item), item); // LOTE-049-A
                 LoreFields(writer, item);
                 break;

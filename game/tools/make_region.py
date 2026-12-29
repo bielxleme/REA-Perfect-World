@@ -17,7 +17,9 @@ Escreve em game/client:
   region-travel-scenario.json  o da mercadora em rea.scenario 0.16.0 (LOTE055-B): o bloco `travel`, com os tetos EXPERIMENTAIS.
   region-long-travel-scenario.json  o mesmo em rea.scenario 0.17.0 (LOTE058-B): só o alcance (80 m) e o orçamento da busca (8000)
                         mudam, os limites EXPERIMENTAIS avaliados no LOTE058-A; terreno, entidades e regras são os mesmos.
-  region-art.json     manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
+  region-crafting-scenario.json  o da navegação longa em rea.scenario 0.18.0 (LOTE060-A): o Artesão Caio, a receita EXPERIMENTAL do
+                        tônico e o bloco `crafting`; o cliente Godot ainda não o carrega (a oficina é do LOTE060-B).
+  region-art.json    manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.
 `--check` não escreve: regenera tudo na memória, confere byte a byte com os arquivos e roda as verificações geométricas.
@@ -887,6 +889,28 @@ def long_travelling(document):
     return json.dumps(copy, indent=2) + "\n"
 
 
+# LOTE060-A (EXPERIMENTAL): o artesão do acampamento. Só a receita do tônico, que o gel de slime já sustenta; o catálogo do Vale não tem
+# tecido nem couro, e a receita sintética do colete fica restrita às fixtures técnicas. Sem interface de oficina (LOTE060-B).
+CRAFTER = ("caio", "Artesão Caio", ["dialogue", "crafter"], (15.0, 46.5), 192, "dlg-caio", "villager-trainer")
+CRAFTER_DIALOGUE = {"id": "dlg-caio", "nodes": [
+    {"id": "start", "text": "Sou Caio. Traga o que os slimes deixam e eu mostro o que dá para fazer.", "options": [option("bye", "Até mais.")]},
+]}
+RECIPES = [("brew-tonic", [("slime-gel", 3)], ("tonic", 1))]  # receita, materiais, produto
+
+
+def crafting(document):
+    """O cenário 0.18.0 (LOTE060-A): o da navegação longa com o artesão e a receita; o save do 0.17.0 migra para ele."""
+    copy = json.loads(long_travelling(document))
+    copy["version"] = "0.18.0"
+    extra = lore([CRAFTER], [CRAFTER_DIALOGUE], [])
+    copy["lore"]["npcs"] += extra["npcs"]
+    copy["lore"]["dialogues"] += extra["dialogues"]
+    copy["crafting"] = {"id": "valley-crafting", "version": "0.1.0", "recipes": [
+        {"id": name, "npc": CRAFTER[0], "when": [], "inputs": [{"item": i, "quantity": n} for i, n in inputs],
+         "output": {"item": output[0], "quantity": output[1]}} for name, inputs, output in RECIPES]}
+    return json.dumps(copy, indent=2) + "\n"
+
+
 def render(document, manifest):
     return json.dumps(document, indent=2) + "\n", json.dumps(manifest, separators=(",", ":")) + "\n"
 
@@ -916,7 +940,8 @@ def main():
             and (CLIENT / "region-trainer-scenario.json").read_bytes() == training(document).encode() \
             and (CLIENT / "region-merchant-scenario.json").read_bytes() == trading(document).encode() \
             and (CLIENT / "region-travel-scenario.json").read_bytes() == travelling(document).encode() \
-            and (CLIENT / "region-long-travel-scenario.json").read_bytes() == long_travelling(document).encode()
+            and (CLIENT / "region-long-travel-scenario.json").read_bytes() == long_travelling(document).encode() \
+            and (CLIENT / "region-crafting-scenario.json").read_bytes() == crafting(document).encode()
         if not same:
             raise SystemExit("FAIL os arquivos gerados diferem dos versionados")
         print("região: arquivos idênticos aos regenerados; verificações geométricas ok")
@@ -936,6 +961,7 @@ def main():
     (CLIENT / "region-merchant-scenario.json").write_text(trading(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-travel-scenario.json").write_text(travelling(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-long-travel-scenario.json").write_text(long_travelling(document), encoding="utf-8", newline="\n")
+    (CLIENT / "region-crafting-scenario.json").write_text(crafting(document), encoding="utf-8", newline="\n")
     (CLIENT / "region-combat-scenario.json").write_text(fighting(document), encoding="utf-8", newline="\n")
 
 

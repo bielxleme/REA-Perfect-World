@@ -22,7 +22,7 @@ class Travelling(Trading):
     def __init__(self, scenario, bodies, alive, random, state=None):
         super().__init__(scenario, bodies, alive, random, state)
         self.far_limit, self.search_limit = scenario["travel"]["range"], scenario["travel"]["search"]
-        self.extended = scenario["version"] == "0.17.0"  # LOTE058-A
+        self.extended = scenario["version"] in ("0.17.0", "0.18.0")  # LOTE058-A; o 0.18.0 (LOTE060-A) é o 0.17.0 com a fabricação
 
     def blank(self, life=0, order=None, old=None):
         fighter = super().blank(life, order, old)

@@ -465,6 +465,114 @@ class LongTravelReplayTests(unittest.TestCase):
                 self.assertNotEqual(self.problems(edit), [])
 
 
+class CraftingReplayTests(unittest.TestCase):
+    """LOTE060-A: o replay independente da fabricação aceita o golden e acusa o que não bate; a regra anti-arbitragem é refeita à parte."""
+
+    def scenario(self, name="crafting-fight"):
+        folder = "invalid" if name.startswith("v18-") else "valid"
+        return v.load(v.ROOT / "fixtures" / folder / f"{name}.json")
+
+    def problems(self, edit=lambda scenario, document: None):
+        scenario, document = self.scenario(), v.load(v.ROOT / "fixtures" / "valid" / "crafting-fight.result.json")
+        edit(scenario, document)
+        return v.check_field(scenario, document)
+
+    def test_the_golden_is_reproduced(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_tampering_is_noticed(self):
+        def crafted(document):
+            return next(e for e in document["events"] if e["type"] == "item-crafted")
+
+        def hero(document):
+            return next(e for e in document["entities"] if e["id"] == "hero")
+
+        def command(scenario, request):
+            return next(c for c in scenario["commands"] if c.get("request") == request)
+
+        def recipe(scenario, index=0):
+            return scenario["crafting"]["recipes"][index]
+
+        for name, edit in {
+            "a craft that vanished": lambda s, d: d["events"].remove(crafted(d)),
+            "another product": lambda s, d: crafted(d).update(item="tonic"),
+            "a count left behind": lambda s, d: hero(d)["journal"].update(crafts=1),
+            "a repeated request": lambda s, d: command(s, 2).update(request=1),
+            "more materials than there are": lambda s, d: recipe(s).update(inputs=[{"item": "slime-gel", "quantity": 9}]),
+            "another NPC's recipe": lambda s, d: recipe(s).update(npc="warden"),
+            "a level not reached": lambda s, d: recipe(s).update(when=[{"kind": "level", "min": 2}]),
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(self.problems(edit), [])
+
+    def test_materials_a_quest_awaits_are_not_accepted(self):
+        import validate_crafting
+        self.assertEqual(validate_crafting.economy(self.scenario("v18-craft-what-a-quest-needs")), [])
+        scenario = self.scenario("v18-craft-what-a-quest-needs")
+        refused = scenario["commands"][-1]
+        bodies = v.start_bodies(scenario)
+        replay = v.autonomy_of(scenario, bodies, scenario["seed"])
+        found = [problem for c in scenario["commands"] if c["type"] in ("talk", "choose", "leave", "craft") for problem in
+                 replay.command(c["tick"], c)]
+        self.assertEqual(found, [f"hero accepted craft at {refused['tick']}"])
+
+    def test_no_recipe_makes_gold_out_of_gold(self):
+        import validate_crafting
+        self.assertEqual(validate_crafting.economy(self.scenario()), [])
+        for name in ("v18-craft-bought-to-sell-at-a-profit", "v18-craft-bought-to-sell-even", "v18-craft-chain-to-sell-at-a-profit",
+                     "v18-recipe-feeds-itself", "v18-recipes-in-a-circle"):
+            with self.subTest(name=name):
+                self.assertNotEqual(validate_crafting.economy(self.scenario(name)), [])
+
+
+class CraftingEconomyTests(unittest.TestCase):
+    """LOTE060-A: a conferência anti-arbitragem em cadeias compartilhadas do tamanho do teto. Antes de guardar os custos por item,
+    ela não terminava."""
+
+    def shared(self, made, each=249, top_sells=None, circle=False, base=3):
+        """m0 se compra a `base`; cada nível usa os até quatro produtos anteriores. `made`: rendimento de cada nível."""
+        offers = [{"item": "m0", "buy": base, "sell": None}]
+        if top_sells is not None:
+            offers.append({"item": "m64", "buy": None, "sell": top_sells})
+        recipes = []
+        for k in range(1, 65):
+            used = [f"m{j}" for j in range(max(0, k - 4), k)] + (["m64"] if circle and k == 1 else [])
+            recipes.append({"id": f"r{k}", "inputs": [{"item": i, "quantity": each} for i in used],
+                            "output": {"item": f"m{k}", "quantity": made(k)}})
+        return {"merchant": {"offers": offers}, "crafting": {"recipes": recipes}}
+
+    def economy(self, scenario):
+        import time
+
+        import validate_crafting
+        start = time.monotonic()
+        problems = validate_crafting.economy(scenario)
+        self.assertLess(time.monotonic() - start, 10)
+        return problems
+
+    def test_high_yields_are_accepted_in_time(self):
+        for made, each in ((999, 999), (997, 991), (997, 1)):
+            with self.subTest(made=made, each=each):
+                self.assertEqual(self.economy(self.shared(lambda k: made, each)), [])
+
+    def test_a_tie_at_the_end_is_refused_and_one_coin_less_is_not(self):
+        def even(k):  # rende o que consome: toda unidade custa exatamente o material comprado
+            return 249 * min(k, 4)
+
+        self.assertEqual(len(self.economy(self.shared(even, top_sells=3))), 1)
+        self.assertEqual(self.economy(self.shared(even, top_sells=2)), [])
+
+    def test_a_circle_is_still_found(self):
+        self.assertEqual(len(self.economy(self.shared(lambda k: 999, circle=True))), 64)
+
+    def test_the_remembered_costs_belong_to_one_catalog(self):
+        def even(k):
+            return 249 * min(k, 4)
+
+        self.assertEqual(self.economy(self.shared(even, top_sells=3, base=4)), [])  # aqui custa 4: vender a 3 perde
+        self.assertEqual(len(self.economy(self.shared(even, top_sells=3, base=3))), 1)  # o mesmo nome de item, outro preço
+
+
 class TravelEdgeTests(unittest.TestCase):
     """LOTE055-B-R1: de que altura a viagem parte quando o corpo só se encosta na beira de algo."""
 

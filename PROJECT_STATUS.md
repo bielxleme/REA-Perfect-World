@@ -1,5 +1,11 @@
 # Estado documental — REA Perfect World
 
+**Encerramento LOTE060-A (`SRC-151`):** `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; aceite técnico do núcleo e CI reproduzível 175/175 registrados. Aceite humano da oficina permanece para o LOTE060-B, não autorizado. A CI pendente abaixo é histórica. [Evidências](history/LOT-060-A-VALIDATION.md).
+
+**Aprovação posterior (`SRC-149`):** D60-01–D60-06 `APPROVED` com as ressalvas apresentadas; o `PROPOSED` abaixo é histórico. Verificações adicionais executadas: migração com personagem caído aprovada; conferência anti-arbitragem com custo exponencial em cadeias compartilhadas (Core e validador), `OPEN`, correção `PROPOSED`. **Posterior (`SRC-150`):** correção autorizada e aplicada; casos medidos até 64 receitas em menos de 0,4 s. [Decisão](decisions/LOT-060-A-DECISIONS.md) · [evidências](history/LOT-060-A-VALIDATION.md).
+
+**LOTE060-A (`SRC-148`):** `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / NOT_COMMITTED`. Backend de fabricação (`rea.scenario`/`result`/`client` `0.18.0`, `rea.save` `0.17.0`) sobre `3e7dc46` / `v0.1.89-lot059a`, publicação do LOTE059-A. Interface e demais funções do LOTE060-B não autorizadas. [Decisões](decisions/LOT-060-A-DECISIONS.md) · [evidências e ressalvas](history/LOT-060-A-VALIDATION.md).
+
 **Encerramento LOTE059-A (`SRC-147`):** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. Aceite humano 8/8 e visual confirmado; CI 167/167 e hash das fontes abrangidas coincidente. Referências abaixo a aceite e CI pendentes são históricas. [Evidências e ressalvas](history/LOT-059-A-VALIDATION.md).
 
 **LOTE059-A (`SRC-146`):** dois testes humanos de pausa com P confirmados, complementando o aceite parcial. Indicação visual implementada e testada em janela; avaliação visual humana da nova indicação e CI integral pendentes. Pico do job 486,8 MiB acima do limite nominal. [Evidências](history/LOT-059-A-VALIDATION.md).

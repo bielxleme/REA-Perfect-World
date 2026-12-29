@@ -375,6 +375,9 @@ public enum RpgError
     /// <see cref="NoRoute"/> passa a dizer só que o destino é inacessível de onde se está.
     /// </summary>
     SearchExhausted,
+
+    /// <summary>Só no contrato 0.18.0 (LOTE060-A): o artesão com quem se conversa não tem essa receita.</summary>
+    UnknownRecipe,
 }
 
 /// <summary>Entrada ou comando recusado pelo Core B2. <see cref="Path"/> é um JSON Pointer.</summary>

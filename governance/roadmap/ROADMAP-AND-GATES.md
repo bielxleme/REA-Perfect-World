@@ -245,6 +245,12 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 **Encerramento posterior (`SRC-147`):** aceite humano 8/8 e visual registrado, CI reproduzível 167/167 e fontes abrangidas verificadas. Pendências de aceite e CI acima são históricas; ressalvas e limites de cobertura permanecem. Nenhum novo lote ou gate é autorizado. [Evidências](../../history/LOT-059-A-VALIDATION.md).
 
+**LOTE060-A (`SRC-148`):** 059-A publicado em `3e7dc46` / `v0.1.89-lot059a`; proprietário autorizou somente o backend de fabricação, implementado localmente com testes dirigidos e CI integral pendente. LOTE060-B não é autorizado; gates inalterados. [Registro](../../decisions/LOT-060-A-DECISIONS.md).
+
+**Encerramento posterior (`SRC-151`):** aceite técnico do núcleo e CI reproduzível 175/175 registrados, com ressalvas; pendência de CI acima é histórica. Aceite humano da oficina permanece para LOTE060-B, ainda não autorizado. Gates inalterados. [Evidências](../../history/LOT-060-A-VALIDATION.md).
+
+**Aprovação posterior (`SRC-149`):** D60-01–D60-06 aprovadas com ressalvas e verificações adicionais autorizadas; gates inalterados. [Registro](../../decisions/LOT-060-A-DECISIONS.md).
+
 **Publicação e direções conceituais (`SRC-134`):** LOTE058-A foi publicado em `2ec6db15` (`v0.1.86-lot058a`); o encerramento, CI `166/166`, `leftovers=0`, 1086 checks e ressalvas são históricos. DCH-01–10, WLI-01–10 e CMP-01–10 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; WLI-P01 é `PROPOSED`. Não iniciam LOTE058-B, não reordenam gates e não autorizam implementação, assets, contratos, saves, multiplayer ou ferramentas. [Registros](../../decisions/DUNGEONS-CHIEFS-CHALLENGES-DIRECTIONS.md).
 
 **Profissões, fabricação, recursos e armazenamento (`SRC-130`):** PCR-01–PCR-11 são complementos conceituais `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Reutilizam a direção de GD65–GD68, GD59/GD61, EVO, economia, assistentes e UI/UX sem iniciar lote, reordenar gates ou autorizar contratos, schemas, saves, receitas, valores, probabilidades, armazenamento remoto, renovação offline ou multiplayer. O LOTE057 foi publicado em `4d1b364` (`v0.1.85-lot057`); seu encerramento permanece histórico em `SRC-129`. [Registro](../../decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md).

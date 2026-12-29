@@ -1,5 +1,22 @@
 # Changelog
 
+## Encerramento técnico LOTE060-A (`SRC-151`)
+
+- Aceite técnico do núcleo, CI reproduzível `20261229T115312Z-49536916` 175/175 e correspondência do hash das fontes abrangidas; aceite humano da oficina reservado ao LOTE060-B. Ressalvas e histórico preservados. [Evidências](history/LOT-060-A-VALIDATION.md).
+
+## Desempenho da anti-arbitragem (`SRC-150`)
+
+- Corrigido: frações exatas reduzidas no Core e custo guardado por item no validador; cadeias compartilhadas de 64 receitas passam a ser conferidas em menos de 0,4 s. Regras, contratos e saves inalterados. [Evidências](history/LOT-060-A-VALIDATION.md).
+
+## Aprovação D60-01–D60-06 (`SRC-149`)
+
+- Proprietário aprovou as seis escolhas com as ressalvas apresentadas e autorizou teste de migração com personagem caído e medição de desempenho. Estados `PROPOSED` anteriores preservados. [Decisão](decisions/LOT-060-A-DECISIONS.md).
+- Verificações: migração com personagem caído aprovada (persistência 188/188); custo exponencial encontrado na conferência anti-arbitragem, no Core e no validador, não corrigido. [Evidências](history/LOT-060-A-VALIDATION.md).
+
+## LOTE060-A (`SRC-148`)
+
+- Fabricação manual no Core, contratos `0.18.0` e save `0.17.0`, migração com backup, replay independente e ponta a ponta, sem interface. Testes dirigidos aprovados; CI integral pendente (175 etapas). LOTE059-A publicado em `3e7dc46` / `v0.1.89-lot059a`. [Decisão](decisions/LOT-060-A-DECISIONS.md) · [evidências](history/LOT-060-A-VALIDATION.md).
+
 ## Encerramento LOTE059-A (`SRC-147`)
 
 - Aceite humano geral 8/8 e visual, CI reproduzível `20261229T011659Z-249d375f` 167/167 após retomada e confirmação do hash das fontes abrangidas. Pico anterior de 486,8 MiB inconclusivo quanto a consumo efetivo e impacto da indicação. [Evidências](history/LOT-059-A-VALIDATION.md).

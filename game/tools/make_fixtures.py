@@ -114,6 +114,7 @@ def main():
     v15(add)
     v16(add)
     v17(add)
+    v18(add)
     demo()
 
     (ROOT / "index.json").write_text(json.dumps({"fixtures": index}, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -1229,6 +1230,104 @@ def v17(add):
     add("v17-move-onto-the-wall", far_travelling(commands=[at(0, "move-to", x=10_250_000, y=3_000_000)]), "NO_ROUTE", "semantic")
     add("v17-move-exhausted", far_travelling(block(search=64), [beyond]), "SEARCH_EXHAUSTED", "semantic")
     add("v16-move-beyond-thirty", far_travelling(commands=[beyond], version="0.16.0"), "OUT_OF_RANGE", "semantic")
+
+
+def crafting_block():
+    """LOTE060-A: as duas receitas do pátio. A do colete é sintética, restrita aos testes: o catálogo não tem tecido nem couro."""
+    def recipe(name, inputs, output):
+        return {"id": name, "npc": "artisan", "when": [], "inputs": [{"item": i, "quantity": n} for i, n in inputs],
+                "output": {"item": output[0], "quantity": output[1]}}
+
+    return {"id": "yard-crafting", "version": "0.1.0", "recipes": [
+        recipe("brew-tonic", [("slime-gel", 3)], ("tonic", 1)),
+        recipe("synthetic-vest", [("slime-gel", 2), ("field-ration", 2)], ("padded-vest", 1))]}
+
+
+def crafting(edit=lambda d: None, commands=None, ticks=50):
+    """LOTE060-A: o pátio da viagem longa no 0.18.0, com uma artesã ao lado do herói. Ele fabrica o colete sintético e o tônico."""
+    def change(document):
+        document["version"] = "0.18.0"
+        document["lore"]["npcs"].append({"id": "artisan", "name": "Artesã", "roles": ["dialogue", "crafter"], "x": 700_000, "y": 2_800_000, "heading": 0,
+                                         "dialogue": "dlg-artisan", "visual": "villager-artisan"})
+        document["lore"]["dialogues"].append({"id": "dlg-artisan", "nodes": [{"id": "start", "text": "Quer fabricar?", "options": [
+            {"id": "bye", "text": "Opção bye.", "when": [], "then": [], "next": None}]}]})
+        document["crafting"] = crafting_block()
+        edit(document)
+
+    script = [at(0, "talk", npc="artisan"), at(1, "craft", recipe="synthetic-vest", request=1), at(2, "craft", recipe="brew-tonic", request=2),
+              at(3, "choose", option="bye")]
+    return far_travelling(change, script if commands is None else commands, ticks)
+
+
+def v18(add):
+    add("crafting-fight", crafting())
+    bench, brew = at(0, "talk", npc="artisan"), at(1, "craft", recipe="brew-tonic", request=1)
+
+    def recipe(index=0, **values):
+        return lambda d: d["crafting"]["recipes"][index].update(values)
+
+    def pile(item, quantity=1):
+        return {"item": item, "quantity": quantity}
+
+    def chain(*recipes):
+        return lambda d: d["crafting"].update(recipes=[
+            {"id": f"step-{k}", "npc": "artisan", "when": [], "inputs": [pile(*taken)], "output": pile(*made)}
+            for k, (taken, made) in enumerate(recipes)])
+
+    def then(*more):
+        return lambda d: d.update(commands=sorted(d["commands"] + list(more), key=lambda c: c["tick"]))
+
+    for name, edit in {
+        "v18-no-crafting": lambda d: d.pop("crafting"),
+        "v18-no-recipes": lambda d: d["crafting"].update(recipes=[]),
+        "v18-recipe-without-inputs": recipe(inputs=[]),
+        "v18-input-quantity-zero": recipe(inputs=[pile("slime-gel", 0)]),
+        "v18-output-beyond-limit": recipe(output=pile("tonic", 1000)),
+        "v18-recipe-has-no-fee": recipe(gold=5),
+        "v18-craft-without-request": then(at(10, "craft", recipe="brew-tonic")),
+        "v18-craft-has-no-quantity": then(at(10, "craft", recipe="brew-tonic", request=3, quantity=2)),
+    }.items():
+        add(name, crafting(edit), "SCHEMA", "schema")
+    add("v17-crafting-is-not-a-field", far_travelling(lambda d: d.update(crafting=crafting_block())), "SCHEMA", "schema")
+    add("v17-crafter-is-not-a-role", far_travelling(lambda d: d["lore"]["npcs"][0].update(roles=["dialogue", "crafter"])), "SCHEMA", "schema")
+    add("v17-craft-is-not-a-command", far_travelling(commands=[at(0, "craft", recipe="brew-tonic", request=1)]), "SCHEMA", "schema")
+
+    for name, code, edit in (
+        ("v18-recipe-by-a-merchant", "INVALID_DEFINITION", recipe(npc="peddler")),
+        ("v18-recipe-by-an-unknown-npc", "UNKNOWN_NPC", recipe(npc="nobody")),
+        ("v18-recipe-of-an-unknown-input", "UNKNOWN_ITEM", recipe(inputs=[pile("diamond")])),
+        ("v18-recipe-of-an-unknown-output", "UNKNOWN_ITEM", recipe(output=pile("diamond"))),
+        ("v18-duplicate-recipe", "INVALID_DEFINITION", recipe(1, id="brew-tonic")),
+        ("v18-same-input-twice", "INVALID_DEFINITION", recipe(inputs=[pile("slime-gel"), pile("slime-gel")])),
+        ("v18-equipment-two-at-once", "INVALID_QUANTITY", recipe(1, output=pile("padded-vest", 2))),
+        ("v18-recipe-consumes-a-bound-item", "INVALID_DEFINITION", recipe(inputs=[pile("lucky-charm")])),
+        ("v18-recipe-makes-a-quest-item", "INVALID_DEFINITION", recipe(output=pile("training-staff"))),
+        ("v18-recipe-feeds-itself", "INVALID_DEFINITION", recipe(inputs=[pile("tonic")])),
+        ("v18-recipes-in-a-circle", "INVALID_DEFINITION", chain((("tonic",), ("field-ration",)), (("field-ration",), ("tonic",)))),
+        ("v18-craft-bought-to-sell-at-a-profit", "INVALID_DEFINITION", chain((("field-ration",), ("tonic", 2)))),
+        ("v18-craft-bought-to-sell-even", "INVALID_DEFINITION", chain((("field-ration", 2), ("padded-vest",)))),
+        ("v18-craft-chain-to-sell-at-a-profit", "INVALID_DEFINITION", chain((("field-ration",), ("slime-gel",)), (("slime-gel",), ("tonic", 2)))),
+    ):
+        add(name, crafting(edit), code, "semantic")
+
+    accept = [at(0, "talk", npc="warden"), at(1, "choose", option="take-cleanup"), at(2, "leave"), at(3, "talk", npc="artisan")]
+    for name, code, script in (
+        ("v18-craft-without-talk", "NO_CONVERSATION", [at(0, "craft", recipe="brew-tonic", request=1)]),
+        ("v18-craft-with-another-npc", "UNKNOWN_RECIPE", [at(0, "talk", npc="peddler"), brew]),
+        ("v18-craft-unknown-recipe", "UNKNOWN_RECIPE", [bench, at(1, "craft", recipe="nothing", request=1)]),
+        ("v18-craft-repeated-request", "STALE_REQUEST", [bench, brew, at(2, "craft", recipe="brew-tonic", request=1)]),
+        ("v18-craft-skipped-request", "STALE_REQUEST", [bench, at(1, "craft", recipe="brew-tonic", request=2)]),
+        ("v18-craft-without-materials", "NOT_ENOUGH_ITEMS", [bench, brew, at(2, "craft", recipe="brew-tonic", request=2)]),
+        ("v18-craft-what-a-quest-needs", "QUEST_ITEM", accept + [at(4, "craft", recipe="synthetic-vest", request=1), at(5, "craft", recipe="brew-tonic", request=2)]),
+    ):
+        add(name, crafting(commands=script), code, "semantic")
+    for name, code, edit in (
+        ("v18-craft-below-level", "LEVEL_TOO_LOW", recipe(when=[{"kind": "level", "min": 2}])),
+        ("v18-craft-without-the-quest", "CONDITION_NOT_MET", recipe(when=[{"kind": "quest", "quest": "patrol", "is": ["done"]}])),
+    ):
+        add(name, crafting(edit, [bench, brew]), code, "semantic")
+    add("v18-craft-without-room", crafting(lambda d: d["entities"][0]["inventory"].update(capacity=9),
+                                           [bench, at(1, "craft", recipe="synthetic-vest", request=1)]), "INVENTORY_FULL", "semantic")
 
 
 def golden(dotnet, names):

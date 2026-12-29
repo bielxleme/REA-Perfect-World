@@ -22,6 +22,9 @@ public enum NpcRole
 
     /// <summary>LOTE053 (só no 0.15.0): compra e vende os itens do catálogo dele (<c>Merchants.cs</c>).</summary>
     Merchant,
+
+    /// <summary>LOTE060-A (só no 0.18.0): fabrica as receitas dele (<c>Crafting.cs</c>).</summary>
+    Crafter,
 }
 
 /// <summary>Um NPC como o cenário o declara: identidade, posição, rumo (0..255, como o do Core), diálogo inicial e aparência (só id).</summary>
@@ -670,6 +673,15 @@ public static class Quests
                 var npc = lore.NpcById[open.Npc];
                 return Near(lore, state.Bodies[at], npc)
                     ? (With(state, at, Merchants.Deal(rules, actor, npc, trade, tick, events, path)), events)
+                    : throw Fail(RpgError.OutOfRange, path);
+            }
+
+            case CraftItem craft when rules.Crafting is not null: // LOTE060-A: só na conversa aberta com o artesão, e perto dele
+            {
+                var open = journal.Talk ?? throw Fail(RpgError.NoConversation, path);
+                var npc = lore.NpcById[open.Npc];
+                return Near(lore, state.Bodies[at], npc)
+                    ? (With(state, at, Crafting.Make(rules, actor, npc, craft, tick, events, path)), events)
                     : throw Fail(RpgError.OutOfRange, path);
             }
 

@@ -59,13 +59,16 @@ public static class SaveCodecV2
     /// <summary>LOTE058-A: o 0.15.0 com a viagem de longa distância (cenário 0.17.0); os campos do estado são os mesmos.</summary>
     public const string VersionLongTravel = "0.16.0";
 
+    /// <summary>LOTE060-A: o 0.16.0 com a fabricação (cenário 0.18.0) e <c>crafts</c> no diário.</summary>
+    public const string VersionCrafting = "0.17.0";
+
     public const int MaxBytes = SaveCodec.MaxBytes;
 
     /// <summary>A versão de save que uma sessão com estas regras grava.</summary>
     public static string VersionOf(SpatialRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules.Travel is { Extended: true } ? VersionLongTravel : rules.Travel is not null ? VersionTravel : rules.Commerce is not null ? VersionMerchant :rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
+        return rules.Crafting is not null ? VersionCrafting : rules.Travel is { Extended: true } ? VersionLongTravel : rules.Travel is not null ? VersionTravel : rules.Commerce is not null ? VersionMerchant :rules.Training is not null ? VersionTrainer : rules.Vitality is not null ? VersionVitality : rules.Lore is not null ? VersionQuests : rules.Rewards is { } loot ? (loot.Capacity > 0 ? VersionWorld : loot.Fetch ? VersionFetch : VersionLoot) : rules.Combat.Wares is not null ? VersionItems : rules.Repertoire is not null ? VersionAbilities : rules.Armory is not null ? VersionCombat : rules.Autonomy is not null ? VersionBehaviour : rules.Physics is null ? Version : VersionPhysics;
     }
 
     /// <summary>A versão declarada por um documento desta família, ou nulo.</summary>
@@ -77,7 +80,8 @@ public static class SaveCodecV2
         ?? (ScenarioCodecV2.Declares(utf8, VersionTrainer, MaxBytes, 16) ? VersionTrainer : null) // LOTE052
         ?? (ScenarioCodecV2.Declares(utf8, VersionMerchant, MaxBytes, 16) ? VersionMerchant : null) // LOTE053
         ?? (ScenarioCodecV2.Declares(utf8, VersionTravel, MaxBytes, 16) ? VersionTravel : null) // LOTE055-A
-        ?? (ScenarioCodecV2.Declares(utf8, VersionLongTravel, MaxBytes, 16) ? VersionLongTravel : null); // LOTE058-A
+        ?? (ScenarioCodecV2.Declares(utf8, VersionLongTravel, MaxBytes, 16) ? VersionLongTravel : null) // LOTE058-A
+        ?? (ScenarioCodecV2.Declares(utf8, VersionCrafting, MaxBytes, 16) ? VersionCrafting : null); // LOTE060-A
 
     private static readonly string[] Place = ["x", "y", "z", "restX", "restY", "heading", "moving", "speed", "readyAt"];
     private const long MaxZ = 1_000_000_000_000_000;
@@ -179,9 +183,9 @@ public static class SaveCodecV2
         var version = root.GetProperty("version").GetString();
         if (version != Version && version != VersionPhysics && version != VersionBehaviour && version != VersionCombat && version != VersionAbilities && version != VersionItems
             && version != VersionLoot && version != VersionFetch && version != VersionWorld && version != VersionQuests && version != VersionVitality && version != VersionTrainer && version != VersionMerchant
-            && version != VersionTravel && version != VersionLongTravel)
+            && version != VersionTravel && version != VersionLongTravel && version != VersionCrafting)
         {
-            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld}, {VersionQuests}, {VersionVitality}, {VersionTrainer}, {VersionMerchant}, {VersionTravel} or {VersionLongTravel})");
+            throw new SaveFormatException(true, $"save format {version} is not supported (expected {Version}, {VersionPhysics}, {VersionBehaviour}, {VersionCombat}, {VersionAbilities}, {VersionItems}, {VersionLoot}, {VersionFetch}, {VersionWorld}, {VersionQuests}, {VersionVitality}, {VersionTrainer}, {VersionMerchant}, {VersionTravel}, {VersionLongTravel} or {VersionCrafting})");
         }
 
         Require(root, "", "contract", "version", "synthetic", "formulas", "scenario", "migratedFrom", "segment", "origin", "commands", "state", "events");
@@ -195,7 +199,7 @@ public static class SaveCodecV2
 
         var start = SpatialSession.Start(Encoding.UTF8.GetBytes(root.GetProperty("scenario").GetRawText()), formulas);
         Check(version == VersionOf(start.Rules), "the save version does not match the scenario");
-        var source = ReadSource(root.GetProperty("migratedFrom"), version == VersionLongTravel);
+        var source = ReadSource(root.GetProperty("migratedFrom"), version!);
         var segment = (int)Integer(root.GetProperty("segment"), "/segment", 0, int.MaxValue);
         // O primeiro segmento de uma sessão não migrada começa no cenário: uma origem diferente é recusada na comparação.
         var origin = segment == 0 && source is null ? start.State : ReadOrigin(start, root.GetProperty("origin"));
@@ -207,7 +211,8 @@ public static class SaveCodecV2
         var tick = Integer(saved.GetProperty("tick"), "/state/tick", origin.Tick, checked(origin.Tick + ScenarioCodecV3.MaxTicks));
         var commands = ListOf(root, "commands", "", 0, ScenarioCodecV3.MaxCommands,
             (item, path) => ScenarioCodecV3.ReadCommand(item, path, "tick", long.MaxValue, start.Rules.Physics is not null, start.Rules.Armory is not null, start.Rules.Repertoire is not null,
-                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null, start.Rules.Training is not null, start.Rules.Commerce is not null, start.Rules.Travel is not null));
+                start.Rules.Combat.Wares is not null, start.Rules.Rewards is not null, start.Rules.Rewards is { Fetch: true }, start.Rules.Lore is not null, start.Rules.Training is not null, start.Rules.Commerce is not null, start.Rules.Travel is not null,
+                start.Rules.Crafting is not null));
         SpatialSession With(SpatialState state, List<RpgEvent> events) =>
             new(start.Definition.ToArray(), start.Scenario, start.Rules, origin, state, segment, source, commands, events);
 
@@ -266,8 +271,10 @@ public static class SaveCodecV2
         return session;
     }
 
-    /// <param name="fromTravel">Só um save 0.16.0 pode ter vindo de um 0.15.0; nos anteriores isso segue recusado.</param>
-    private static MigrationSource? ReadSource(JsonElement item, bool fromTravel)
+    /// <param name="version">
+    /// A versão do save lido. Só um 0.16.0 pode ter vindo de um 0.15.0, e um 0.17.0 só vem de um 0.16.0 (a única migração que o produz).
+    /// </param>
+    private static MigrationSource? ReadSource(JsonElement item, string version)
     {
         if (item.ValueKind == JsonValueKind.Null)
         {
@@ -277,7 +284,8 @@ public static class SaveCodecV2
         Require(item, "/migratedFrom", "version", "slot", "revision", "sha256");
         var hash = item.GetProperty("sha256").GetString()!;
         var from = item.GetProperty("version").GetString();
-        Check((from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld || from == VersionQuests || from == VersionVitality || from == VersionTrainer || from == VersionMerchant || (fromTravel && from == VersionTravel)) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
+        var older = from == SaveCodec.Version || from == Version || from == VersionPhysics || from == VersionBehaviour || from == VersionCombat || from == VersionAbilities || from == VersionItems || from == VersionLoot || from == VersionFetch || from == VersionWorld || from == VersionQuests || from == VersionVitality || from == VersionTrainer || from == VersionMerchant || (version == VersionLongTravel && from == VersionTravel);
+        Check((version == VersionCrafting ? from == VersionLongTravel : older) && hash.Length == 64 && hash.All(char.IsAsciiHexDigitLower), "migratedFrom");
         return new MigrationSource(
             from!,
             Id(item.GetProperty("slot"), "/migratedFrom/slot"),
@@ -314,7 +322,10 @@ public static class SaveCodecV2
             var known = repertoire is null ? initial.Combatants[i] : ReadGifts(repertoire, wares, initial.Combatants, i, entity, tick, path);
             known = wares is null ? known : known with { Belongings = ReadInventory(wares, known, entity.GetProperty("inventory"), tick, $"{path}/inventory") };
             known = rewards is null ? known : ReadPurse(known, entity);
-            known = start.Rules.Lore is not { } lore ? known : known with { Journal = ReadJournal(lore, start.Rules.Commerce is not null, known, entity.GetProperty("journal"), $"{path}/journal") };
+            known = start.Rules.Lore is not { } lore ? known : known with
+            {
+                Journal = ReadJournal(lore, start.Rules.Commerce is not null, start.Rules.Crafting is not null, known, entity.GetProperty("journal"), $"{path}/journal"),
+            };
             known = start.Rules.Vitality is not { } vitality ? known : known with { Vitals = ReadVitals(vitality, known, entity.GetProperty("vitals"), tick, $"{path}/vitals") };
             combatants.Add(SaveCodec.ReadEntity(start.Rules.Combat, known, ids, entity, path, fields));
             Check(wares is null || combatants[i].Belongings!.Holdings.All(h => h.Place.Slot is null || wares.Types[h.Instance.Item].Level <= combatants[i].Level), "equipment level");
@@ -426,7 +437,7 @@ public static class SaveCodecV2
     /// requisitos concluídos, nível bastante e contadores dentro do pedido (a coleta não guarda contador). A conversa cita um ponto do
     /// diálogo do NPC.
     /// </summary>
-    private static Journal? ReadJournal(Lore lore, bool trades, Combatant owner, JsonElement item, string path)
+    private static Journal? ReadJournal(Lore lore, bool trades, bool crafts, Combatant owner, JsonElement item, string path)
     {
         if (owner.Kind != Kind.Character)
         {
@@ -434,7 +445,7 @@ public static class SaveCodecV2
             return null;
         }
 
-        Require(item, path, ["quests", "talk", .. trades ? new[] { "trades" } : []]); // LOTE053: trades só no 0.14.0
+        Require(item, path, ["quests", "talk", .. trades ? new[] { "trades" } : [], .. crafts ? new[] { "crafts" } : []]); // LOTE053 e LOTE060-A
         var last = -1;
         var entries = ListOf(item, "quests", path, 0, Quests.MaxQuests, (entry, at) =>
         {
@@ -475,7 +486,8 @@ public static class SaveCodecV2
             open = new Conversation(npc, node);
         }
 
-        return new Journal([.. entries.Select(e => e.Entry)], open, trades ? Integer(item.GetProperty("trades"), $"{path}/trades", 0, long.MaxValue - 1) : 0);
+        long Count(string name) => Integer(item.GetProperty(name), $"{path}/{name}", 0, long.MaxValue - 1);
+        return new Journal([.. entries.Select(e => e.Entry)], open, trades ? Count("trades") : 0, crafts ? Count("crafts") : 0);
     }
 
     /// <summary>LOTE-048-B: o chão de um segmento novo. Cada drop confere com a tabela, o mundo e os prazos.</summary>

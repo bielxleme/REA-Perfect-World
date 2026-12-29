@@ -228,6 +228,8 @@ class SelectiveTests(unittest.TestCase):
             self.assertEqual(modes[step_id], ci_selective.REUSE)
         for step_id in ("long-travel-end-to-end", "headless-long-travel-1", "headless-rejects-v17-move-exhausted"):  # LOTE058-A
             self.assertEqual(modes[step_id], ci_selective.REUSE)
+        for step_id in ("crafting-end-to-end", "headless-crafting-fight-1", "headless-rejects-v18-craft-without-room"):  # LOTE060-A
+            self.assertEqual(modes[step_id], ci_selective.REUSE)
         self.assertEqual(ci_selective.IGNORED_TREE_DIRS, ci_resume.IGNORED_TREE_DIRS)
         report = ci_selective.input_map_report()
         self.assertEqual(len(report["policies"]), len(ci_selective.POLICY_TABLE))

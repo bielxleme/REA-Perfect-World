@@ -603,16 +603,7 @@ public static class SpatialMigration
             throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
         }
 
-        var moved = Settled(old, start, source, rewards).Origin;
-        var tick = old.State.Tick;
-        var waiting = moved with
-        {
-            // Rebased leva os demais prazos para o tick 0; a hora da volta também é um tick absoluto (0 = nenhuma).
-            Combatants = [.. moved.Combatants.Select(c => c.Vitals is { Revive: > 0 } vitals
-                ? c with { Vitals = vitals with { Revive = Math.Max(1, vitals.Revive - tick) } } : c)],
-        };
-        var origin = Travel.Hold(start.Rules, waiting).State;
-        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
+        return Waiting(start, Settled(old, start, source, rewards).Origin, old.State.Tick, source);
 
         static JsonObject Plain(ReadOnlyMemory<byte> definition)
         {
@@ -621,6 +612,45 @@ public static class SpatialMigration
             plain.Remove("travel");
             return plain;
         }
+    }
+
+    /// <summary>
+    /// LOTE060-A: leva uma sessão com a viagem de longa distância (cenário 0.17.0, save 0.16.0) para o mesmo cenário com a
+    /// fabricação (<paramref name="target"/>, 0.18.0). Tudo o que havia segue igual e a contagem de fabricações começa em zero. Podem
+    /// mudar a versão, o bloco <c>crafting</c> e o fim das listas de NPCs e de diálogos. Uma viagem em andamento ou suspensa sai
+    /// suspensa, e a volta marcada de quem caiu fica com o tempo que faltava. Um save mais antigo migra antes para a longa distância.
+    /// </summary>
+    public static SpatialSession ToCrafting(SpatialSession old, ReadOnlyMemory<byte> target, MigrationSource source, IFormulaSet? formulas = null)
+    {
+        ArgumentNullException.ThrowIfNull(old);
+        if (old.Rules.Crafting is not null)
+        {
+            throw new ContractViolation("SAVE_ALREADY_CRAFTING", "/scenario");
+        }
+
+        var start = SpatialSession.Start(target, formulas);
+        if (start.Rules.Crafting is null || start.Rules.Rewards is not { } rewards || old.Rules.Travel is not { Extended: true }
+            || !Grown(start.Definition, old.Definition, learned: false, "crafting"))
+        {
+            throw new ContractViolation("SAVE_OTHER_SCENARIO", "/scenario");
+        }
+
+        return Waiting(start, Settled(old, start, source, rewards).Origin, old.State.Tick, source);
+    }
+
+    /// <summary>
+    /// A origem migrada com a volta marcada contando do tick 0 (<see cref="Rebased"/> não a move: é um tick absoluto, 0 = nenhuma) e
+    /// com toda viagem suspensa, à espera do <see cref="ResumeTravel"/>.
+    /// </summary>
+    private static SpatialSession Waiting(SpatialSession start, SpatialState moved, long tick, MigrationSource source)
+    {
+        var rebased = moved with
+        {
+            Combatants = [.. moved.Combatants.Select(c => c.Vitals is { Revive: > 0 } vitals
+                ? c with { Vitals = vitals with { Revive = Math.Max(1, vitals.Revive - tick) } } : c)],
+        };
+        var origin = Travel.Hold(start.Rules, rebased).State;
+        return new SpatialSession(start.Definition.ToArray(), start.Scenario, start.Rules, origin, origin, 0, source, [], []);
     }
 
     /// <summary>A mesma partida no cenário que ganhou NPCs: ninguém de pé fica dentro do corpo de um deles.</summary>
