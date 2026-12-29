@@ -299,6 +299,8 @@
 - [Rastreabilidade das direções PCR-01–PCR-11](history/PROFESSIONS-CRAFTING-RESOURCES-TRACEABILITY.md)
 - [Rastreabilidade das direções artísticas/técnicas recentes](history/ART-TECH-RECENT-TRACEABILITY.md)
 - [Biblioteca de referências de arte, tecnologia e vídeos](governance/references/ART-TECH-VIDEO-REFERENCE-LIBRARY.md)
+- [Direções conceituais do REA Studio STU-01–STU-15 (`SRC-160`)](decisions/REA-STUDIO-DIRECTIONS.md)
+- [Rastreabilidade STU-01–STU-15 (`SRC-160`)](history/REA-STUDIO-TRACEABILITY.md)
 - [Saves históricos usados como regressão: procedência, receita e SHA-256](game/fixtures/saves/README.md)
 - [Planejamento de evolução até versão oficial](decisions/EVOLUTION-TO-OFFICIAL-DECISIONS.md)
 - [Rastreabilidade do planejamento de evolução](history/EVOLUTION-TO-OFFICIAL-TRACEABILITY.md)

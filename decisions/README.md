@@ -1,5 +1,8 @@
 # Índice de decisões
 
+[REA Studio (`SRC-160`)](REA-STUDIO-DIRECTIONS.md): STU-01–15, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (STU-06 também `EXPERIMENTAL`); sete reafirmações e oito complementos, sem item inteiramente inédito. `SRC-161` aprova as leituras PA-STU-01–04, registra os vídeos como REF-VID-23–28 e mantém pendentes o conteúdo comunitário e os mods (PA-STU-05). [Matriz](../history/REA-STUDIO-TRACEABILITY.md).
+
+
 `SRC-151` registra aceite técnico do núcleo e encerramento local do LOTE060-A com CI reproduzível 175/175 e ressalvas. O aceite humano da oficina permanece para o LOTE060-B. [Evidências](../history/LOT-060-A-VALIDATION.md).
 
 `SRC-149` aprova D60-01–D60-06 do [LOTE060-A](LOT-060-A-DECISIONS.md), com as ressalvas apresentadas; o estado `PROPOSED` abaixo é histórico.

@@ -1,5 +1,8 @@
 # Estado documental — REA Perfect World
 
+**REA Studio (`SRC-160`, 29/12/2026):** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` — direções STU-01–15 consolidadas em paralelo ao LOTE060-B, sem alterar o seu escopo, gates ou ordem de lotes; priorização adaptativa `EXPERIMENTAL`. Leituras PA-STU-01–04 aprovadas e vídeos registrados como REF-VID-23–28 (`SRC-161`); conteúdo comunitário, mods e lacunas seguem pendentes. [Direções](decisions/REA-STUDIO-DIRECTIONS.md) · [matriz](history/REA-STUDIO-TRACEABILITY.md).
+
+
 **Encerramento LOTE060-A (`SRC-151`):** `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; aceite técnico do núcleo e CI reproduzível 175/175 registrados. Aceite humano da oficina permanece para o LOTE060-B, não autorizado. A CI pendente abaixo é histórica. [Evidências](history/LOT-060-A-VALIDATION.md).
 
 **Aprovação posterior (`SRC-149`):** D60-01–D60-06 `APPROVED` com as ressalvas apresentadas; o `PROPOSED` abaixo é histórico. Verificações adicionais executadas: migração com personagem caído aprovada; conferência anti-arbitragem com custo exponencial em cadeias compartilhadas (Core e validador), `OPEN`, correção `PROPOSED`. **Posterior (`SRC-150`):** correção autorizada e aplicada; casos medidos até 64 receitas em menos de 0,4 s. [Decisão](decisions/LOT-060-A-DECISIONS.md) · [evidências](history/LOT-060-A-VALIDATION.md).

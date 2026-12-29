@@ -1172,6 +1172,22 @@
       "reviewedOn": "2026-12-29",
       "result": "Technical core acceptance recorded; CI 20261229T115312Z-49536916 PASSED 175/175, cached=0, ran=175, reused=0, leftovers=0, economic, reproducible=true, selective=false. Manifest HEAD VERIFIED and equals base 3e7dc46a326a78677815f6ec7f15dec9bb1a9f1f; current covered sources match source_tree_hash 73f050855128f4872d840721e7c4f174d23726a06d1c703b938aad209884dcbf. D60-01 to D60-06 approved within MVP. Performance measurements and independent read-only audit retain their limitations. Workshop human acceptance pending LOTE060-B. LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED.",
       "auditPath": "history/LOT-060-A-VALIDATION.md"
+    },
+    {
+      "id": "SRC-160",
+      "kind": "rea-studio-conceptual-directions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner-consolidated REA Studio directions STU-01 to STU-15, APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT, with STU-06 also EXPERIMENTAL: eight reaffirmations and seven complements of existing decisions, none entirely new. A synthesis, not a literal transcript; the parallel discussions are not in the repository. Attention points and documentary gaps are recorded; the correspondence of the six videos with REF-VID-17 to 22 is unverified. No implementation, gate or roadmap order change.",
+      "auditPath": "history/REA-STUDIO-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-161",
+      "kind": "rea-studio-readings-approval-and-video-reference-correction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner approved the readings of PA-STU-01 to PA-STU-04, preserving DEC-029, Core authority and the EXPERIMENTAL state of STU-06; SimLab integration into player training is out of this scope without a permanent prohibition; community content and mods stay pending. The six videos are files sent on 2026-12-29, recorded as REF-VID-23 to 28 and not associated with REF-VID-17 to 22; STU-15 is now a complement. Videos are not in the repository. A commit separation strategy was requested without staging, commit or implementation.",
+      "auditPath": "history/REA-STUDIO-TRACEABILITY.md"
     }
   ],
   "provenance": {

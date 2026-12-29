@@ -1,5 +1,11 @@
 # Changelog
 
+## Direções conceituais do REA Studio (`SRC-160`)
+
+- STU-01–15 consolidadas como `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (STU-06 também `EXPERIMENTAL`): oito reafirmações e sete complementos, com matriz de rastreabilidade, cinco pontos de atenção e treze lacunas. Somente documentação; LOTE060-B, gates e ordem de lotes inalterados. [Direções](decisions/REA-STUDIO-DIRECTIONS.md) · [matriz](history/REA-STUDIO-TRACEABILITY.md).
+- `SRC-161`: leituras PA-STU-01–04 aprovadas (DEC-029 e autoridade do Core preservadas); os seis vídeos de 29/12 entram como REF-VID-23–28, sem associação a REF-VID-17–22, e STU-15 passa a complemento (sete reafirmações, oito complementos). Conteúdo comunitário e mods pendentes.
+
+
 ## Encerramento técnico LOTE060-A (`SRC-151`)
 
 - Aceite técnico do núcleo, CI reproduzível `20261229T115312Z-49536916` 175/175 e correspondência do hash das fontes abrangidas; aceite humano da oficina reservado ao LOTE060-B. Ressalvas e histórico preservados. [Evidências](history/LOT-060-A-VALIDATION.md).

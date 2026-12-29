@@ -19,3 +19,22 @@
 | REF-VID-22 | UI, TOOLS | Vídeo fornecido pelo proprietário; autoria/origem `UNVERIFIED` | Avaliação visual relatada; técnica individual não fornecida | Candidato conceitual para ATD-16–19 | Licença `UNVERIFIED`; POC somente com fonte identificada/autorização. |
 
 Esta biblioteca é de descoberta e rastreabilidade, não catálogo de assets, nem aprovação técnica, visual ou de redistribuição.
+
+## Uso no REA Studio (`SRC-160`, 29/12/2026)
+
+O proprietário indicou "os seis vídeos recentes" como referências conceituais de técnicas audiovisuais, sem reprodução de assets ([STU-15](../../decisions/REA-STUDIO-DIRECTIONS.md)). Presume-se que sejam REF-VID-17–22 pelo número; a correspondência é `UNVERIFIED`. Nenhuma entrada nova foi criada.
+
+### Correção (`SRC-161`, 29/12/2026)
+
+A presunção acima está `SUPERSEDED`: o proprietário informou que são seis vídeos enviados em 29/12/2026. REF-VID-01–22 ficam como estavam, e **nenhuma associação** entre elas e as novas está confirmada (`UNVERIFIED`). Os arquivos não estão no repositório e não foram vistos para este registro; a coluna de descrição repete o rótulo dado pelo proprietário, sem acrescentar técnica.
+
+| ID | Arquivo informado | Descrição do proprietário | Categoria | Origem/autoria e licença | Aplicabilidade |
+|---|---|---|---|---|---|
+| REF-VID-23 | `11.48.47.mp4` | Combate vermelho e SFX | VFX, SND | `UNVERIFIED` | STU-15; referência conceitual |
+| REF-VID-24 | `11.48.47 (1).mp4` | Explosão turquesa e SFX | VFX, SND | `UNVERIFIED` | STU-15; referência conceitual |
+| REF-VID-25 | `11.48.48.mp4` | Sniper VFX Shot | VFX | `UNVERIFIED` | STU-15; referência conceitual |
+| REF-VID-26 | `11.48.57.mp4` | Four Seal Fusion | `PENDING` | `UNVERIFIED` | STU-15; referência conceitual |
+| REF-VID-27 | `11.48.57 (1).mp4` | Sakura Ultimate | `PENDING` | `UNVERIFIED` | STU-15; referência conceitual |
+| REF-VID-28 | `11.48.57 (2).mp4` | Combate azul e branco e SFX | VFX, SND | `UNVERIFIED` | STU-15; referência conceitual |
+
+Sem reprodução, extração, redistribuição ou uso de assets, nomes ou trilhas desses vídeos; POC somente com fonte identificada e autorização.

@@ -233,6 +233,8 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 **Complementos (`SRC-141`):** SRC-139/140 publicados em `48308cd`; CCX-01–07 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, sem alteração de gates ou ordem 059-B → 059-A. [Decisões](../../decisions/COMPLEMENTARY-SYSTEMS-DIRECTIONS.md).
 
+**REA Studio (`SRC-160`):** STU-01–15 são conceituais, `NOT_AUTHORIZED_TO_IMPLEMENT` (STU-06 também `EXPERIMENTAL`). Não criam lote nem antecipam a etapa `0.0.1-F`, que segue parcial e condicionada à GOV-005; gates, sequência, Frentes A/B e LOTE060-B inalterados. [Direções](../../decisions/REA-STUDIO-DIRECTIONS.md).
+
 **LOTE059-B (`SRC-142`):** autorizado e implementado localmente sobre `3291c79` (publicação SRC-141), com testes direcionados e CI integral pendente. Ordem 059-B → 059-A preservada; 059-A permanece `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. [Registro](../../decisions/LOT-059-B-DECISIONS.md).
 
 **Encerramento posterior (`SRC-143`):** LOTE059-B recebeu CI reproduzível `167/167` e aceite técnico, com correspondência de HEAD e fontes atuais. A menção anterior a CI pendente é histórica; LOTE059-A permanece `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. [Evidência](../../history/LOT-059-B-VALIDATION.md).
