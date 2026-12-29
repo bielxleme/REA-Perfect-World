@@ -713,6 +713,8 @@ func _release_input() -> void:
 	rotating = false
 
 func _unhandled_input(event: InputEvent) -> void:
+	if background or paused:
+		return
 	if event is InputEventKey and event.pressed and _interface_key(event):
 		return
 	if travelling and not broken and not paused and not views.is_empty() and _travel_input(event):

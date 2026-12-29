@@ -25,8 +25,102 @@ func _suite(suite: String) -> void:
 	match suite:
 		"long-travel":
 			await _long_suite()
+		"background-window":
+			await _background_window()
 		_:
 			await super(suite)
+
+func _background_measure(label: String, duration: int) -> void:
+	var start := Time.get_ticks_msec()
+	var tick := int(main.state["tick"])
+	var drawn := Engine.get_frames_drawn()
+	var latency_start: int = main.advance_ms.size()
+	var corrections_start: int = main.corrections.size()
+	await _wait_ms(duration)
+	var elapsed := Time.get_ticks_msec() - start
+	var delta := int(main.state["tick"]) - tick
+	long_extra[label] = {"seconds": elapsed / 1000.0, "ticks": delta,
+		"ticks_per_second": delta * 1000.0 / maxf(elapsed, 1), "drawn": Engine.get_frames_drawn() - drawn,
+		"host_ms": main.advance_ms.slice(latency_start), "corrections": main.corrections.slice(corrections_start),
+		"mode": main.get_window().mode, "focused": main.get_window().has_focus(), "background": main.background,
+		"rendering": RenderingServer.render_loop_enabled, "muted": AudioServer.is_bus_mute(0)}
+	_expect(delta >= duration * 0.025 and delta <= elapsed * 0.031 + 4, label + ": cadência de ticks")
+
+func _background_window() -> void:
+	_expect(DisplayServer.get_name() != "headless", "janela real obrigatória")
+	if DisplayServer.get_name() == "headless":
+		return
+	var root := main.get_window() as Window
+	root.grab_focus()
+	_expect(await _until(func(): return root.has_focus() and not main.background, 5000), "janela em foco")
+	main.manual = false
+	_expect(not main.pause_overlay.visible, "indicador oculto durante execução")
+	await _background_measure("foreground", 3000)
+	_expect(main.command("move-to", _order_of(FAR)), "viagem solicitada antes da minimização")
+	_expect(await _until(func(): return not main.predictor.route.is_empty(), 5000), "viagem confirmada")
+	# Outra janela nativa permite perda de foco real, independentemente de notificações sintéticas.
+	root.gui_embed_subwindows = false
+	var other := Window.new()
+	other.title = "REA background probe"
+	other.size = Vector2i(300, 120)
+	root.add_child(other)
+	other.show()
+	other.grab_focus()
+	_expect(await _until(func(): return not root.has_focus() and main.background, 5000), "perda de foco real")
+	_expect(not main.pause_overlay.visible, "indicador oculto sem foco durante execução")
+	_expect(not main.command("cancel"), "entrada bloqueada sem foco")
+	await _background_measure("unfocused", 3000)
+	_expect(not RenderingServer.render_loop_enabled and AudioServer.is_bus_mute(0), "renderização reduzida e áudio mudo")
+	other.hide()
+	other.queue_free()
+	root.grab_focus()
+	_expect(await _until(func(): return root.has_focus() and not main.background, 5000), "foco restaurado")
+	root.mode = Window.MODE_MINIMIZED
+	_expect(await _until(func(): return root.mode == Window.MODE_MINIMIZED and main.background, 5000), "minimização real")
+	await _background_measure("minimized", 4000)
+	root.mode = Window.MODE_WINDOWED
+	await _wait_ms(700)
+	root.grab_focus()
+	_expect(await _until(func(): return root.has_focus() and not main.background, 5000), "janela restaurada")
+	await _wait_ms(350)
+	root.grab_focus()
+	_expect(await _until(func(): return root.has_focus() and not main.background, 5000), "foco estabilizado")
+	await _background_measure("restored", 3000)
+	_expect(main.predictor.route.is_empty(), "viagem concluída durante a continuidade")
+	_expect(RenderingServer.render_loop_enabled and not AudioServer.is_bus_mute(0), "renderização e áudio restaurados")
+	_tap(KEY_PAUSE)
+	await _wait_ms(350)
+	var tick := int(main.state["tick"])
+	await _wait_ms(350)
+	_expect(main.paused and int(main.state["tick"]) == tick, "pausa voluntária")
+	_tap(KEY_PAUSE)
+	await _wait_ms(350)
+	_expect(not main.paused and int(main.state["tick"]) > tick, "retomada voluntária")
+	_tap(KEY_P)
+	await _wait_ms(350)
+	tick = int(main.state["tick"])
+	await _wait_ms(350)
+	_expect(main.paused and int(main.state["tick"]) == tick, "pausa voluntária com P")
+	_expect(main.pause_overlay.visible, "indicador visível em pausa")
+	for size in [Vector2i(800, 600), Vector2i(1152, 648), Vector2i(1920, 1080)]:
+		root.size = size
+		await _frames(3)
+		var panel: Control = main.pause_overlay
+		_expect(panel.visible and panel.size.x >= 1 and panel.size.y >= 1, "indicador em resolução %s" % size)
+	root.mode = Window.MODE_MINIMIZED
+	_expect(await _until(func(): return root.mode == Window.MODE_MINIMIZED and main.background, 5000), "pausa minimizada")
+	_expect(main.paused and main.pause_overlay.visible, "pausa preservada minimizada")
+	root.mode = Window.MODE_WINDOWED
+	await _wait_ms(700)
+	root.grab_focus()
+	_expect(await _until(func(): return root.has_focus() and not main.background, 5000), "pausa restaurada")
+	_expect(main.paused and main.pause_overlay.visible, "indicador preservado após restauração")
+	_tap(KEY_P)
+	await _wait_ms(350)
+	_expect(not main.paused and not main.pause_overlay.visible and int(main.state["tick"]) > tick, "retomada voluntária com P")
+	main.manual = true
+	_expect(main.predictor.divergences == 0, "nenhuma divergência de previsão")
+	print("background-window: ", JSON.stringify(long_extra))
 
 func _long_suite() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH, true)

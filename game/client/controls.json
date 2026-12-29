@@ -1,4 +1,7 @@
 {
+  "background": {
+    "audio": false
+  },
   "movement": {
     "step_ms": 180,
     "max_lead": 0.35,

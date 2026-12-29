@@ -1,5 +1,13 @@
 # Índice de decisões
 
+`SRC-147` registra encerramento local, aceite humano 8/8 e visual e CI reproduzível 167/167 do LOTE059-A, com ressalvas. Os estados pendentes de `SRC-144`–`SRC-146` são históricos. [Evidências](../history/LOT-059-A-VALIDATION.md).
+
+`SRC-146` registra confirmação humana dos testes de pausa e a indicação visual do LOTE059-A. [Evidências](../history/LOT-059-A-VALIDATION.md).
+
+`SRC-145` registra aceite parcial do LOTE059-A e atalho `P` alternativo a `Pause`; dois testes humanos de pausa e CI integral pendentes. [Decisão](LOT-059-A-DECISIONS.md).
+
+[LOTE059-A (`SRC-144`)](LOT-059-A-DECISIONS.md) registra autorização e implementação local de continuidade em segundo plano, com [prova real](../history/LOT-059-A-VALIDATION.md). Publicação 059-B confirmada.
+
 [LOTE059-B (`SRC-142`)](LOT-059-B-DECISIONS.md) registra autorização, resolução nativa do Git e compatibilidade histórica. [Validação direcionada](../history/LOT-059-B-VALIDATION.md).
 
 Encerramento posterior `SRC-143`: CI reproduzível `167/167` e aceite técnico registrados; identidade histórica do LOTE058-B segue `UNVERIFIED`. [Evidência](../history/LOT-059-B-VALIDATION.md).

@@ -296,7 +296,7 @@ func _last_key_wins() -> void:
 	await _sync()
 	_expect(int(_hero()["x"]) == x and not _hero()["moving"], "soltar para o personagem")
 
-# Perda de foco: a tela para na hora; o Core só termina o pedido que já estava em trânsito.
+# Perda de foco: para a entrada manual e conserva a cadência do Core.
 func _focus() -> void:
 	var residuals := []
 	for turn in 6:
@@ -305,25 +305,16 @@ func _focus() -> void:
 		await _frames(2)
 		main.manual = false
 		await _wait_ms(260 + turn * 17)
-		var node: Node3D = main.views[main.hero_id]["node"]
-		var shown: Vector3 = node.position
 		var confirmed: int = main.predictor.confirmed_tick
-		var sent: int = main.bridge.sent
 		main.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 		var residual: int = main.residual_ticks
 		residuals.append(residual)
 		_expect(main.held.is_empty() and main.predictor.unsent.is_empty(), "foco perdido: nada por enviar")
 		_expect(residual <= Prediction.MAX_BATCH, "foco perdido: %d ticks em trânsito" % residual)
-		var ahead := 0.0
-		for i in 30:
-			await get_tree().process_frame
-			ahead = maxf(ahead, node.position.x - shown.x + node.position.z - shown.z)
-		# O quadro em que o foco cai ainda pode completar o deslocamento do tick já desenhado pela metade.
-		_expect(ahead <= 0.19, "foco perdido: a tela ainda andou %.3f m" % ahead)
-		_expect(await _until(_idle), "foco perdido: o pedido em trânsito terminou")
-		await _wait_ms(150)
-		_expect(int(main.state["tick"]) == confirmed + residual and main.bridge.sent == sent, "foco perdido: o Core andou só os %d ticks já pedidos" % residual)
-		_expect(node.position.distance_to(main.cell_position(_hero())) < 0.01, "foco perdido: a tela assenta na posição confirmada")
+		_expect(main.background and not main.paused, "foco perdido: simulação continua")
+		await _wait_ms(450)
+		_expect(int(main.state["tick"]) > confirmed + residual, "foco perdido: ticks adicionais confirmados")
+		_expect(not _hero()["moving"], "foco perdido: movimento manual parou")
 		var at := Vector2i(int(_hero()["x"]), int(_hero()["y"]))
 		main.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
 		await _wait_ms(300)

@@ -96,6 +96,8 @@ func _others(snapshot: Dictionary) -> Array:
 	return list
 
 func _unhandled_input(event: InputEvent) -> void:
+	if background or paused:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == jump_key and not broken and not views.is_empty() and not paused:
 		command("jump")
 		return
@@ -348,4 +350,4 @@ func _make_autoplay() -> Node:
 	return TerrainAutoplay.new()
 
 func _help_text() -> String:
-	return "WASD/setas mover · %s saltar · botão direito+mouse gira · roda zoom\nTab/clique alvo · Espaço atacar (1 por segundo) · 1-3 habilidades · F equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F7 migrar save do espaço plano (slot field) · F2 reconectar   [dados sintéticos]" % OS.get_keycode_string(jump_key)
+	return "WASD/setas mover · %s saltar · botão direito+mouse gira · roda zoom\nTab/clique alvo · Espaço atacar (1 por segundo) · 1-3 habilidades · F equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F7 migrar save do espaço plano (slot field) · F2 reconectar · P/Pause pausar   [dados sintéticos]" % OS.get_keycode_string(jump_key)

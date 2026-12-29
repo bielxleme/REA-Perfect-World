@@ -1,5 +1,21 @@
 # Changelog
 
+## Encerramento LOTE059-A (`SRC-147`)
+
+- Aceite humano geral 8/8 e visual, CI reproduzível `20261229T011659Z-249d375f` 167/167 após retomada e confirmação do hash das fontes abrangidas. Pico anterior de 486,8 MiB inconclusivo quanto a consumo efetivo e impacto da indicação. [Evidências](history/LOT-059-A-VALIDATION.md).
+
+## Indicação visual de pausa (`SRC-146`)
+
+- Proprietário confirmou os dois testes de pausa com P; indicação visual de pausa acrescentada. Teste de janela passou 44 verificações, com pico job 486,8 MiB acima do limite nominal de 480 MiB. [Evidências](history/LOT-059-A-VALIDATION.md).
+
+## Ajuste LOTE059-A (`SRC-145`)
+
+- Aceite humano parcial de seis entre oito, sem resultados individuais inferidos. `P` acrescentado como alternativa a `Pause`; dois testes humanos de pausa e CI integral pendentes. [Registro](decisions/LOT-059-A-DECISIONS.md).
+
+## LOTE059-A (`SRC-144`)
+
+- Continuidade em segundo plano, redução de desenho, áudio configurável, bloqueio de entradas e pausa voluntária offline no cliente. Prova real sob supervisor. LOTE059-B publicado em `f432baa` / `v0.1.88-lot059b`. [Decisão](decisions/LOT-059-A-DECISIONS.md) · [evidências](history/LOT-059-A-VALIDATION.md).
+
 ## Encerramento LOTE059-B (`SRC-143`)
 
 - CI reproduzível `20261228T221952Z-0cdcc8f6` `PASSED 167/167`, `leftovers=0`, aceite técnico e HEAD do manifesto igual ao Git local. Hash das fontes abrangidas coincide; associação histórica de HEAD do LOTE058-B permanece `UNVERIFIED`. [Evidência](history/LOT-059-B-VALIDATION.md).

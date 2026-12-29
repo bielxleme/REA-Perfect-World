@@ -1,5 +1,13 @@
 # Estado documental — REA Perfect World
 
+**Encerramento LOTE059-A (`SRC-147`):** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. Aceite humano 8/8 e visual confirmado; CI 167/167 e hash das fontes abrangidas coincidente. Referências abaixo a aceite e CI pendentes são históricas. [Evidências e ressalvas](history/LOT-059-A-VALIDATION.md).
+
+**LOTE059-A (`SRC-146`):** dois testes humanos de pausa com P confirmados, complementando o aceite parcial. Indicação visual implementada e testada em janela; avaliação visual humana da nova indicação e CI integral pendentes. Pico do job 486,8 MiB acima do limite nominal. [Evidências](history/LOT-059-A-VALIDATION.md).
+
+**LOTE059-A (`SRC-145`):** seis de oito testes humanos aprovados; dois de pausa pendentes. `P` adicionado como alternativa a `Pause`. CI integral pendente. [Registro](decisions/LOT-059-A-DECISIONS.md).
+
+**LOTE059-A (`SRC-144`):** implementação local autorizada sobre `f432baa` / `v0.1.88-lot059b` (publicação de 059-B). Prova real de janela aprovada; CI integral e aceite humano pendentes. [Evidências](history/LOT-059-A-VALIDATION.md). A classificação anterior de 059-A como não autorizado é histórica.
+
 **Encerramento LOTE059-B (`SRC-143`):** `LOCAL_CONSOLIDATED / TECHNICAL_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`. CI `167/167`; HEAD do manifesto corresponde ao Git local e hash das fontes abrangidas coincide. A referência abaixo a CI pendente é histórica. [Evidência](history/LOT-059-B-VALIDATION.md).
 
 **LOTE059-B (`SRC-142`):** identificação Git corrigida localmente sobre `3291c79`, publicação de SRC-141. `IMPLEMENTED_LOCAL / TARGETED_TESTS_PASSED / FULL_CI_PENDING / NOT_COMMITTED`. LOTE059-A segue `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. [Registro](decisions/LOT-059-B-DECISIONS.md).

@@ -17,7 +17,14 @@ var predictor := Prediction.new()
 var actions: Array[Dictionary] = []
 var manual := false         # os testes chamam tick() eles mesmos, sem relógio
 var active := false         # há um estado confirmado a partir do qual avançar
-var paused := false         # janela sem foco: o mundo espera
+var paused := false         # pausa voluntária offline
+var pause_overlay: Control
+var background := false     # entrada e apresentação, independentes dos ticks
+var _focus_lost := false
+var _background_render := true
+var _background_audio_muted := false
+var _background_audio_changed := false
+var _background_ready := false
 var legacy_slot := "quick"
 var before := Vector3.ZERO  # posição prevista um tick atrás; o quadro desenha entre ela e a atual
 var error := Vector3.ZERO   # diferença visual de uma correção, dissolvida em ~0,2 s
@@ -32,6 +39,8 @@ var _wanted := {}
 var sent_commands: Array = []   # LOTE055-B: os comandos do pedido em trânsito, para saber qual deles o Core recusou
 # LOTE055-B: cada correção da previsão: quanto a posição mudou (m) e, quando o desenho a alcança, em quanto tempo (ms).
 var corrections: Array[float] = []
+var advance_ms: Array[float] = []
+var _advance_sent_usec := 0
 var correction_ms: Array[float] = []
 var _correcting := -1.0
 
@@ -45,8 +54,17 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = MAX_STEPS
 	Engine.physics_jitter_fix = 0.0
 	super()
+	_build_pause_overlay()
 	legacy_slot = options.get("legacy-slot", legacy_slot)
 	manual = options.has("report")
+	# Headless não possui janela nativa; seu foco só muda por notificações dos testes após iniciar.
+	if DisplayServer.get_name() == "headless":
+		_focus_lost = false
+	_background_ready = true
+
+func _exit_tree() -> void:
+	_set_background(false)
+	super()
 
 func reconnect(fault := "") -> bool:
 	stop_movement()
@@ -57,19 +75,84 @@ func _make_autoplay() -> Node:
 	return FieldAutoplay.new()
 
 func _notification(what: int) -> void:
-	# main.gd também recebe a notificação e chama stop_movement(), que descarta o que não foi enviado.
+	if not _background_ready:
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		if not paused:
-			residual_ticks = predictor.in_flight()
-		paused = true
+		_focus_lost = true
+		_set_background(true)
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
-		paused = false
+		_focus_lost = false
+		_set_background(DisplayServer.get_name() != "headless" and get_window().mode == Window.MODE_MINIMIZED)
+
+func _set_background(value: bool) -> void:
+	if not _background_ready or background == value:
+		return
+	background = value
+	if background:
+		residual_ticks = predictor.in_flight()
+		stop_movement()
+		_background_render = RenderingServer.render_loop_enabled
+		RenderingServer.render_loop_enabled = false
+		_background_audio_changed = not bool(_cfg("background", "audio", false))
+		if _background_audio_changed:
+			_background_audio_muted = AudioServer.is_bus_mute(0)
+			AudioServer.set_bus_mute(0, true)
+	else:
+		RenderingServer.render_loop_enabled = _background_render
+		if _background_audio_changed:
+			AudioServer.set_bus_mute(0, _background_audio_muted)
+		_background_audio_changed = false
+
+func _process(delta: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		_set_background(_focus_lost)
+	else:
+		_set_background(not get_window().has_focus() or get_window().mode == Window.MODE_MINIMIZED)
+	super(delta)
+
+func _input(event: InputEvent) -> void:
+	var owner_now := get_viewport().gui_get_focus_owner()
+	var typing := owner_now is LineEdit or owner_now is TextEdit
+	if not background and not typing and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_PAUSE, KEY_P]:
+		paused = not paused
+		pause_overlay.visible = paused
+		stop_movement()
+		get_viewport().set_input_as_handled()
+	elif background or paused:
+		get_viewport().set_input_as_handled()
+
+func _build_pause_overlay() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	pause_overlay = Control.new()
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pause_overlay.visible = false
+	layer.add_child(pause_overlay)
+	var shade := ColorRect.new()
+	shade.color = Color(0.01, 0.02, 0.04, 0.62)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.add_child(shade)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pause_overlay.add_child(box)
+	for line in ["PAUSADO", "Pressione P para continuar"]:
+		var label := Label.new()
+		label.text = line
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 36 if line == "PAUSADO" else 20)
+		box.add_child(label)
 
 func _physics_process(_delta: float) -> void:
 	if not manual:
 		tick()
 
-# Um tick do jogo. Sem host pronto, sem foco ou no limite da previsão nada acontece, e o tempo não é guardado.
+# Um tick do jogo. Sem host pronto, em pausa voluntária ou no limite da previsão, o tempo não é guardado.
 func tick() -> bool:
 	if not active or paused or not bridge.ready():
 		return false
@@ -104,6 +187,7 @@ func _pump() -> void:
 	var request := predictor.take()
 	if send(request, "advance"):
 		sent_commands = request["commands"]
+		_advance_sent_usec = Time.get_ticks_usec()
 
 func idle() -> bool:
 	return bridge.idle() and predictor.unsent.is_empty()
@@ -125,7 +209,7 @@ func _held_input() -> Vector2i:
 	return input
 
 func _unhandled_input(event: InputEvent) -> void:
-	if broken or views.is_empty() or paused:
+	if broken or views.is_empty() or paused or background:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F7:
 		migrate()
@@ -138,7 +222,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pressed_usec = 0
 
 func command(type: String, extra := {}) -> bool:
-	if broken or not active or not bridge.ready() or actions.size() >= MAX_ACTIONS:
+	if broken or paused or background or not active or not bridge.ready() or actions.size() >= MAX_ACTIONS:
 		_note("Core ocupado ou indisponível: pedido recusado")
 		return false
 	var body := {"type": type, "entity": hero_id}
@@ -168,6 +252,9 @@ func _on_outcome(outcome: Dictionary) -> void:
 			active = false
 
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
+	if tag == "advance" and _advance_sent_usec > 0:
+		_sample(advance_ms, Time.get_ticks_usec() - _advance_sent_usec)
+		_advance_sent_usec = 0
 	var asked_now := sent_commands
 	if tag != "move":
 		sent_commands = []
@@ -296,11 +383,11 @@ func _update_hud() -> void:
 
 func status_text() -> String:
 	if paused:
-		return "Pausado (janela sem foco)"
+		return "Pausado (P ou Pause para continuar)"
 	var text := "Core: pronto · slot %s" % slot if bridge.ready() else super()  # um pedido em trânsito é o normal aqui
 	if not visual_ms.is_empty() and not core_ms.is_empty():
 		text += " · resposta visual %d ms · Core %d ms" % [roundi(visual_ms[-1]), roundi(core_ms[-1])]
 	return text
 
 func _help_text() -> String:
-	return "WASD/setas mover em qualquer direção da câmera · botão direito+mouse gira · roda zoom\nTab/clique alvo · Espaço atacar (1 por segundo) · 1-3 habilidades · F equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F7 migrar save da grade · F2 reconectar   [dados sintéticos]"
+	return "WASD/setas mover em qualquer direção da câmera · botão direito+mouse gira · roda zoom\nTab/clique alvo · Espaço atacar (1 por segundo) · 1-3 habilidades · F equipar · G tirar arma · C consumir · R reiniciar · Esc sair\nF5 salvar (Shift+F5 substitui) · F9 carregar · F8 recuperar · F7 migrar save da grade · F2 reconectar · Pause pausar/continuar   [dados sintéticos]"

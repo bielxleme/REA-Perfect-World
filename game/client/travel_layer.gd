@@ -58,7 +58,7 @@ func reset() -> void:
 		window.visible = false
 
 func _allowed() -> bool:
-	return scene.travelling and scene.active and not scene.broken and not scene.paused and not scene.restart_pending \
+	return scene.travelling and scene.active and not scene.broken and not scene.paused and not scene.background and not scene.restart_pending \
 		and not scene.views.is_empty() and scene.entity(scene.hero_id).get("alive", false)
 
 # --- Do clique ao pedido ---

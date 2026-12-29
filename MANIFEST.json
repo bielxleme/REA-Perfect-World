@@ -1108,6 +1108,38 @@
       "reviewedOn": "2026-12-28",
       "result": "Reproducible economic CI 20261228T221952Z-0cdcc8f6 PASSED 167/167, leftovers=0. Manifest HEAD 3291c79b4a389dd51d30ba48889b3bfba53127da VERIFIED matches local Git; source_tree_hash f48efc301cf8208e2b6a50736ea9adc2e51c322d931c4d538c0e7e3e77d6d70d matches current covered source tree and is distinct from commit identity. Compact display derives head=3291c79b4a38; historical terminal capture not independently located. Technical acceptance recorded; prior LOTE058-B HEAD association remains UNVERIFIED.",
       "auditPath": "history/LOT-059-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-144",
+      "kind": "lot-059-a-background-execution-authorization-and-lot059b-publication",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner authorized LOTE059-A on f432baafe90e8f583e59e582f0d24b5833f785c0 / v0.1.88-lot059b (publication of LOTE059-B): continue simulation while unfocused/minimized, reduce rendering, configurable background audio muted by default, release and block inputs, voluntary offline pause and no closed-game simulation. Preserve 30 Hz and Core authority. Real Windows window proof completed; full CI and human acceptance pending.",
+      "auditPath": "decisions/LOT-059-A-DECISIONS.md"
+    },
+    {
+      "id": "SRC-145",
+      "kind": "lot-059-a-partial-human-acceptance-and-alternate-pause-key",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner reports six of eight acceptance tests approved; two pause tests pending because the keyboard lacks Pause. Authorized P as an additional pause/resume shortcut while preserving Pause. Individual test results not inferred; full CI and human pause retest pending.",
+      "auditPath": "decisions/LOT-059-A-DECISIONS.md"
+    },
+    {
+      "id": "SRC-146",
+      "kind": "lot-059-a-pause-human-confirmation-and-visual-indicator",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-28",
+      "result": "Owner confirmed the two pending pause tests with P and authorized a visual pause indicator. Window test passed 44 checks; peak job 486.8 MiB exceeds nominal 480 MiB. Visual human review of the new indicator and full CI remain pending.",
+      "auditPath": "history/LOT-059-A-VALIDATION.md"
+    },
+    {
+      "id": "SRC-147",
+      "kind": "lot-059-a-human-acceptance-and-reproducible-ci-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION / PARTIALLY_VERIFIED",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner confirms human acceptance 8/8 and visual pause indicator acceptance. CI 20261229T011659Z-249d375f PASSED 167/167, cached=122, ran=45, reused=0, leftovers=0. Base HEAD verified; current covered sources match source_tree_hash 535f322ea6d33f49f74f45977615b2fb8f5facddfc3ae684bd7e6557e1e38e59. Owner reports LOW_MEMORY_PRE_STEP and successful resume; pause detail not independently located. Historical 486.8 MiB peak does not establish effective overage or overlay regression. LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED.",
+      "auditPath": "history/LOT-059-A-VALIDATION.md"
     }
   ],
   "provenance": {
