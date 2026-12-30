@@ -271,7 +271,7 @@ func show_lore(incoming: Dictionary, hero_at: Vector3) -> void:
 	_show_dialogue(incoming.get("talk"))
 	prompt.visible = nearest != "" and incoming.get("talk") == null
 	if prompt.visible:
-		prompt.text = "%s — falar com %s" % [OS.get_keycode_string(talk_key), npcs[nearest]["spec"]["name"]]
+		prompt.text = "%s ou clique — falar com %s" % [OS.get_keycode_string(talk_key), npcs[nearest]["spec"]["name"]]
 	if journal.visible:
 		_fill_journal()
 	_place()
@@ -284,13 +284,35 @@ func _make_npc(spec: Dictionary) -> void:
 	node.rotation.y = atan2(cos(angle), sin(angle))
 	_world.add_child(node)
 	var look: Dictionary = _looks.get(spec["visual"], _looks.get("default", {}))
+	for role in spec.get("roles", []):   # LOTE061: um papel pode ter aparência própria, sem mudar o cenário
+		look = _looks.get("roles", {}).get(role, look)
 	var model: Variant = _model_script.new()
 	model.build(node, look)
+	if look.has("apron"):
+		_apron(model, look["apron"])
 	var name_tag := _tag(spec["name"], NAME_HEIGHT, 40, Color(0.95, 0.92, 0.8))
 	node.add_child(name_tag)
 	var mark := _tag("", MARK_HEIGHT, 96, Color.WHITE)
 	node.add_child(mark)
 	npcs[spec["id"]] = {"spec": spec, "node": node, "model": model, "name": name_tag, "mark": mark}
+
+# LOTE061: o avental do artesão, uma forma além da cor. Vai no ponto "chest_front" do modelo; um modelo sem esse ponto fica sem ele.
+func _apron(model: Variant, color: Array) -> void:
+	var attachments: Variant = model.get("attachments")
+	if not (attachments is Dictionary and attachments.has("chest_front")):
+		return
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color(color[0], color[1], color[2])
+	paint.roughness = 0.9
+	for piece in [["bib", Vector3(0.24, 0.26, 0.02), Vector3(0.0, -0.05, 0.005)], ["skirt", Vector3(0.36, 0.46, 0.02), Vector3(0.0, -0.41, 0.005)]]:
+		var box := BoxMesh.new()
+		box.size = piece[1]
+		var part := MeshInstance3D.new()
+		part.name = "Apron_" + piece[0]
+		part.mesh = box
+		part.material_override = paint
+		part.position = piece[2]
+		attachments["chest_front"].add_child(part)
 
 func _tag(text: String, height: float, size: int, color: Color) -> Label3D:
 	var tag := Label3D.new()
@@ -436,8 +458,16 @@ func _clicked(option: String) -> void:
 func talk_to_nearest() -> bool:
 	if nearest == "":
 		return false
-	ordered.emit("talk", {"npc": nearest})
+	talk_to(nearest)
 	return true
+
+# LOTE061: o clique pede a conversa com o personagem escolhido; quem confere o alcance e a abre é o Core.
+func talk_to(id: String) -> void:
+	ordered.emit("talk", {"npc": id})
+
+# Ao alcance, segundo o Core (state.lore.markers).
+func is_near(id: String) -> bool:
+	return bool(lore.get("markers", {}).get(id, {}).get("near", false))
 
 func toggle_journal() -> void:
 	journal.visible = not journal.visible

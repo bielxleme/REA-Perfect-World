@@ -307,7 +307,7 @@ func _long_destinations() -> void:
 
 # Um pixel em que o clique é do chão (e não de uma janela, do HUD, de um personagem ou de uma criatura).
 func _open_ground(at: Vector2) -> bool:
-	if main.travel._over_hud(at) or not main.travel._npc_at(at).is_empty() or not main._creature_at(at).is_empty():
+	if main.travel._over_hud(at) or not main.aim_at(at).is_empty():   # LOTE061: nem item, criatura ou personagem sob o ponto
 		return false
 	for id: String in main.windows.windows:
 		var window: Control = main.windows.windows[id]

@@ -220,8 +220,8 @@ class CiResumeTests(unittest.TestCase):
         # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end) e 1 do LOTE055-B (godot-travel)
         # e 1 do LOTE056 (godot-minimap) e 1 do LOTE057 (godot-region-map) e 8 do LOTE058-A (2 headless, 5 recusas, long-travel-end-to-end)
         # e 1 do LOTE058-B (godot-long-travel) e 8 do LOTE060-A (2 headless, 5 recusas, crafting-end-to-end)
-        # e 1 do LOTE060-B (godot-crafting)
-        self.assertEqual(len(specs), 176)
+        # e 1 do LOTE060-B (godot-crafting) e 1 do LOTE061 (godot-npc)
+        self.assertEqual(len(specs), 177)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -296,6 +296,13 @@ class CiResumeTests(unittest.TestCase):
         self.assertGreater(godot_craft.index, godot_long.index)
         self.assertIn(str(craft_db), [str(part) for part in by_id["independent-validation"].args_fn()])
         self.assertIn(str(ci_resume.GAME_ROOT / "client" / "region-crafting-scenario.json"), [str(part) for part in godot_craft.args_fn()])
+        # LOTE061: a suíte dos personagens tem banco próprio, sem semente, sobre o cenário 0.18.0, também conferido pelo validador.
+        npc_db = self.tmp / "art" / "npc" / "npc-gui.db"
+        godot_npc = by_id["godot-npc"]
+        self.assertEqual(set(godot_npc.declared_outputs), {npc_db.parent / "godot-npc.json", npc_db})
+        self.assertEqual((godot_npc.seeded_inputs, godot_npc.seed_sources), ((), ()))
+        self.assertIn(str(npc_db), [str(part) for part in by_id["independent-validation"].args_fn()])
+        self.assertIn(str(ci_resume.GAME_ROOT / "client" / "region-crafting-scenario.json"), [str(part) for part in godot_npc.args_fn()])
         # LOTE056: o minimapa tem banco próprio, sem semente, também conferido pelo validador.
         minimap_db = self.tmp / "art" / "minimap" / "minimap-gui.db"
         self.assertEqual(set(by_id["godot-minimap"].declared_outputs), {minimap_db.parent / "godot-minimap.json", minimap_db})

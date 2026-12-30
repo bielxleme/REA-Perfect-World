@@ -1316,6 +1316,70 @@
       "reviewedOn": "2026-12-29",
       "result": "Owner-run reproducible CI 20261229T224241Z-e4e9e37c PASSED 176/176, leftovers=0, HEAD 0e4f10e verified. Manifest, source tree hash, dependency, environment and tool fingerprints and all 176 checkpoints match the local tree. 58 supervisor records from the run classified as 55 expected rejections and 3 simulated failures, no unexpected containment, none deleted. Non-blocking publication notes: three ignored pyc files are part of the tree hash and line endings differ under autocrlf. Human acceptance, experimental interactive profile and memory, coverage and stability caveats preserved. No code change, repeated CI, staging, commit, tag, push or reset.",
       "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-170",
+      "kind": "lot-061-authorization-and-lot-060-b-publication",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner approved alternative A of LOTE061 and decisions D61-01 to D61-04 and authorized client-only implementation on 1a1dcc1 / v0.1.91-lot060b: consistent hover highlight and click selection, deterministic target disputes, ground items keep priority, no clicks through the interface, Core authoritative, T preserved, artisan distinguished also by map symbol. Responsive HUD, automatic walking to NPCs, scenario changes, gathering and graphics out of scope. Expected CI plan 177 steps. LOTE060-B publication verified read-only: commit 1a1dcc1edbb7380c827548ea2264007728dbe111, annotated tag v0.1.91-lot060b, remote main and tag on the same commit, clean tree. No full CI, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-061-DECISIONS.md"
+    },
+    {
+      "id": "SRC-171",
+      "kind": "lot-061-general-acceptance-and-d61-02-revision",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner reported the general human acceptance of LOTE061 as satisfactory; private records do not contradict it (two launches with exit code 0, real save unchanged, no supervisor record), part 1 lasted about 3 minutes against an estimated 15 and no per-step results were recorded. Owner then authorized revising D61-02 inside LOTE061: a distant NPC click in the scene travels to interaction range and opens the conversation on arrival; D61-05, D61-07 and D61-08 approved, D61-06 keeps the intent of a Core-confirmed journey while unfocused and defers talk until focus returns. At most three approach points, retried only after blocked-destination or no-route refusals; no resend of uncertain requests. Contracts, Core, host, saves and map markers unchanged. No full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-061-ACCEPTANCE.md"
+    },
+    {
+      "id": "SRC-172",
+      "kind": "lot-061-approach-acceptance-and-pre-ci-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner approved the general human acceptance of the automatic NPC approach, the D61-02 revision and D61-05 to D61-08, including intent preserved through focus loss and pause as implemented. Private records read only: the acceptance session was still open at verification time (no exit code, final duration, memory peak or summary file), no supervisor failure record so far, isolated and real save copies pass integrity_check, real save last written before both acceptance sessions. P61-01 to P61-08 remain PROPOSED. Expected reproducible CI plan 177 steps (planner test). No new features, full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-061-ACCEPTANCE.md"
+    },
+    {
+      "id": "SRC-173",
+      "kind": "lot-061-p61-approval-and-complementary-tests",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner approved P61-01 to P61-08 for LOTE061, confirmed the human acceptance as satisfactory and authorized only complementary directed tests for P61-02, P61-04 and P61-07. Session record completed: exit code 0, 960 s window time, job peak 460.2 MiB of 1024 MiB, real save unchanged and integrity ok, zero supervisor records. npc suite 771 checks, 0 divergences; no functional defect found; no functional code changed. Partial coverage and untested damage-during-approach kept as caveats. No full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-061-VALIDATION.md"
+    },
+    {
+      "id": "SRC-174",
+      "kind": "lot-061-contained-tests-failure-diagnosis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner reported the reproducible CI run 20261230T031408Z-6087553e failing in contained-tests after 17 of 177 steps and asked for preservation and diagnosis without changing versioned code. Run records copied outside the repository with SHA-256 before new tests. Cause reproduced: race in the test simulation, a child created between the job member list and the process snapshot is refused as descendant instead of job member; the supervisor blocked correctly in both paths; supervisor files identical to 1a1dcc1; no relation found with the inherited REA_SUPERVISOR_LOGS. No full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-061-VALIDATION.md"
+    },
+    {
+      "id": "SRC-175",
+      "kind": "lot-061-contained-tests-race-fix",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner authorized only the proposed change to access_refused in game/tools/test_contained.py. Assertions, descendant cases, contained.py and containment policy unchanged. Forced worst case and natural order pass with and without the supervisor, test_contained.py 61/61 in three supervised runs, a broken supervisor copy still fails the test, reproducible plan confirmed at 177 steps. Real access-denied (error 5) blocks seen earlier are not attributed to this cause. Full CI, commit, tag, push and reset not executed.",
+      "auditPath": "history/LOT-061-VALIDATION.md"
+    },
+    {
+      "id": "SRC-176",
+      "kind": "lot-061-ci-state-reset-with-baseline",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner authorized resetting the FAILED CI state with keep_baseline; after being told the option deletes every run but the baseline, authorized copying the five approved runs first. Copies verified by SHA-256, then ci.ps1 reset -KeepBaseline executed: baseline 20261229T224241Z-e4e9e37c kept unchanged, state IDLE, repository unchanged. No full CI, commit, tag, push or git reset.",
+      "auditPath": "history/LOT-061-VALIDATION.md"
+    },
+    {
+      "id": "SRC-177",
+      "kind": "lot-061-post-ci-audit-and-consolidation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner asked for the post-CI audit and documentation consolidation of reproducible run 20261230T115309Z-9ef9a587: PASSED 177/177, cached 0, reused 0, HEAD 1a1dcc1. Source tree hash and fingerprints match the current tree, 177 sealed checkpoints verified, no leftover processes, supervisor records classified with no unexpected failure. Coverage limits and unexplained real access-denied errors preserved. Tag v0.1.92-lot061 absent locally and on the remote. Documentation only; publication awaits owner review.",
+      "auditPath": "history/LOT-061-VALIDATION.md"
     }
   ],
   "provenance": {

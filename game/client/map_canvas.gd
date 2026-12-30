@@ -21,9 +21,10 @@ const SELF := Color(1.0, 1.0, 1.0)
 const GOING := Color(0.35, 0.85, 1.0)  # as mesmas cores do marcador 3D (travel_layer.gd)
 const HELD := Color(1.0, 0.75, 0.2)
 const REFUSED := Color(1.0, 0.35, 0.3)
-const COLORS := {"talk": UiTheme.INFO, "trainer": UiTheme.SPECIAL, "merchant": UiTheme.TITLE, "haven": UiTheme.SUCCESS}
-const ROLES := {"talk": "conversa e missões", "trainer": "instrutora", "merchant": "mercadora", "haven": "ponto seguro"}
-const LEGEND := [["self", "Você"], ["talk", "Conversa"], ["trainer", "Instrutora"], ["merchant", "Mercadora"],
+const COLORS := {"talk": UiTheme.INFO, "trainer": UiTheme.SPECIAL, "merchant": UiTheme.TITLE, "crafter": Color("fb923c"),
+	"haven": UiTheme.SUCCESS}
+const ROLES := {"talk": "conversa e missões", "trainer": "instrutora", "merchant": "mercadora", "crafter": "artesão", "haven": "ponto seguro"}
+const LEGEND := [["self", "Você"], ["talk", "Conversa"], ["trainer", "Instrutora"], ["merchant", "Mercadora"], ["crafter", "Artesão"],
 	["haven", "Ponto seguro"], ["wall", "Parede"], ["trail", "Trilha"], ["going", "Destino"], ["held", "Suspenso"], ["refused", "Recusado"]]
 const STEEP_ENTRY := ["steep", "Íngreme"]   # só quando o terreno tem rampa que o Core trata como parede
 
@@ -66,7 +67,7 @@ func places() -> Array:
 		for id in layer.npcs:
 			var spec: Dictionary = layer.npcs[id]["spec"]
 			var roles: Array = spec.get("roles", [])
-			var kind := "merchant" if "merchant" in roles else "trainer" if "trainer" in roles else "talk"
+			var kind := "merchant" if "merchant" in roles else "trainer" if "trainer" in roles else "crafter" if "crafter" in roles else "talk"
 			var mark: String = marks.get(id, {}).get("marker", "")
 			list.append({"kind": kind, "id": id, "spot": Vector2(float(spec["x"]), float(spec["y"])) / UNIT, "name": spec["name"],
 				"label": String(spec["name"]).get_slice(" ", String(spec["name"]).get_slice_count(" ") - 1), "mark": layer.MARKS.get(mark, "")})
@@ -198,17 +199,20 @@ static func text(on: CanvasItem, at: Vector2, content: String, color: Color, fon
 	on.draw_string_outline(font, at, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, INK)
 	on.draw_string(font, at, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
-# Cada tipo tem uma forma própria, além da cor: círculo (conversa), losango (instrutora), quadrado (mercadora), casa (ponto
-# seguro), anel com ponto (destino), anel com pausa (suspenso) e X (recusa).
+# Cada tipo tem uma forma própria, além da cor: círculo (conversa), losango (instrutora), quadrado (mercadora), martelo (artesão),
+# casa (ponto seguro), anel com ponto (destino), anel com pausa (suspenso) e X (recusa).
 static func glyph(on: CanvasItem, kind: String, at: Vector2, inside := true) -> void:
 	match kind:
 		"talk":
 			on.draw_circle(at, 5.5, INK)
 			on.draw_circle(at, 4.0, COLORS[kind])
-		"trainer", "merchant", "haven":
+		"trainer", "merchant", "crafter", "haven":
 			var shape: PackedVector2Array
 			if kind == "trainer":
 				shape = PackedVector2Array([Vector2(0, -6), Vector2(6, 0), Vector2(0, 6), Vector2(-6, 0)])
+			elif kind == "crafter":
+				shape = PackedVector2Array([Vector2(-6, -6), Vector2(6, -6), Vector2(6, -1), Vector2(2, -1), Vector2(2, 7), Vector2(-2, 7),
+					Vector2(-2, -1), Vector2(-6, -1)])
 			elif kind == "merchant":
 				shape = PackedVector2Array([Vector2(-4.5, -4.5), Vector2(4.5, -4.5), Vector2(4.5, 4.5), Vector2(-4.5, 4.5)])
 			else:

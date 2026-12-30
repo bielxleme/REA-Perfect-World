@@ -281,9 +281,17 @@ func _characters_and_drops() -> void:
 	await _settle_camera()
 	var sent := _count("move-to")
 	var ilda: Node3D = main.quest_layer.npcs["ilda"]["node"]
+	var home := Vector2(ilda.position.x, ilda.position.z)
 	_click_screen(main.camera.unproject_position(ilda.position + Vector3(0, 0.9, 0)))
+	await _answered()
+	# LOTE061: longe, vai até o alcance da guardiã (e não até o chão atrás dela) e abre a conversa na chegada.
+	_expect(_count("move-to") == sent + 1 and main.travel.stats["npc"] == 0 and absf(_goal().distance_to(home) - 1.8) < 0.01,
+		"clique num NPC distante anda até o alcance dele: %s" % _goal())
+	await _arrive("até a guardiã")
 	await _settled_tick()
-	_expect(_count("move-to") == sent and main.travel.stats["npc"] == 1 and _said("chegue perto"), "clique num NPC não manda andar até o chão atrás dele")
+	await _settled_tick()
+	_expect(main.state["lore"]["talk"] != null and main.state["lore"]["talk"]["npc"] == "ilda", "a conversa com a guardiã se abre na chegada")
+	await _key_once(KEY_ESCAPE)
 
 	await _journey_to(Vector2(23.0, 33.5), "perto do slime")
 	await _settle_camera()

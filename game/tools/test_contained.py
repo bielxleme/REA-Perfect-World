@@ -366,6 +366,18 @@ class EvidenceTests(unittest.TestCase):
         patches = [mock.patch.object(contained.Tree, "_open", refuse)]
         if only_descendants:  # fora da lista do job, o filho só aparece no instantâneo
             patches.append(mock.patch.object(contained.Tree, "_job_ids", lambda tree: {tree.root}))
+        else:  # o filho só é visto pela lista do job: o instantâneo mostra o que ela já devolveu
+            # sem isto, um filho nascido entre as duas leituras sai como "descendant" (LOTE061)
+            listed, job_ids, snapshot = set(), contained.Tree._job_ids, contained.Tree._snapshot
+
+            def job_members(tree):
+                found = job_ids(tree)
+                listed.update(found)
+                return found
+
+            patches.append(mock.patch.object(contained.Tree, "_job_ids", job_members))
+            patches.append(mock.patch.object(contained.Tree, "_snapshot",
+                                             lambda tree: {pid: v for pid, v in snapshot(tree).items() if pid in listed}))
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)

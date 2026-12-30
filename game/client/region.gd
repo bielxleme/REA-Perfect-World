@@ -13,7 +13,9 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://crafting_autoplay.gd")   # LOTE060-B; estende o long_travel_autoplay.gd (LOTE058-B)
+const RegionAutoplay := preload("res://npc_autoplay.gd")   # LOTE061; estende o crafting_autoplay.gd (LOTE060-B)
+const NpcPicker := preload("res://npc_picker.gd")   # LOTE061: o alvo sob o cursor, o mesmo para o destaque e o clique
+const NpcApproach := preload("res://npc_approach.gd")   # LOTE061: ir até um personagem distante e abrir a conversa
 const CraftOrder := preload("res://craft_order.gd")   # LOTE060-B: o pedido de fabricação em andamento
 const TravelLayer := preload("res://travel_layer.gd")   # LOTE055-B: clique no chão, marcadores e confirmação da retomada
 const Minimap := preload("res://minimap.gd")   # LOTE056: o minimapa dos cenários com viagem
@@ -160,6 +162,7 @@ var trading := false               # LOTE053 (EXPERIMENTAL): no 0.15.0 há tamb�
 var travelling := false            # LOTE055-B (EXPERIMENTAL): no 0.16.0 e no 0.17.0 (LOTE058-B) o personagem vai sozinho até o ponto clicado
 var craft := CraftOrder.new()      # LOTE060-B (EXPERIMENTAL): no 0.18.0 há artesãos (state.crafting); um pedido por vez
 var travel: TravelLayer
+var approach := NpcApproach.new()   # LOTE061: a intenção de conversar ao chegar; do cliente, fora do save
 var resume_key: Key = KEY_Y
 var minimap: Minimap
 var map_key: Key = KEY_N
@@ -179,6 +182,14 @@ var _was_at_haven := false
 var _autosave_pending := false
 var autosave_stats := {"saved": 0, "continued": 0, "confirm_shown": 0, "confirm_cancelled": 0}
 var asked := {}                    # tipo de comando -> quantos a cena pediu nesta execução (só contagem)
+
+# LOTE061 (EXPERIMENTAL): o destaque do que o clique vai pegar: um anel no chão (forma, além da cor) e o cursor de mão.
+const AIM_SIZES := {"drop": 0.55, "npc": 1.0, "creature": 1.2}
+const AIM_CROWDED_FRAMES := 6      # com o chão cheio o destaque é recalculado a cada tantos quadros; o clique calcula na hora
+var aimed := {}                    # {"kind", "id"} destacado agora, ou {}
+var aim_ring: MeshInstance3D
+var _pointer_at := Vector2(-1, -1) # a última posição do cursor na janela; (-1, -1) fora dela
+var _aim_wait := 0
 
 var art: RefCounted                # o tema em uso; trocá-lo não afeta o Core
 var art_manifest := {}
@@ -314,6 +325,7 @@ func _others(snapshot: Dictionary) -> Array:
 	return list
 
 func _ready() -> void:
+	approach.scene = self
 	super()
 	ranged_key = OS.find_keycode_from_string(str(_cfg("keys", "ranged", "Q")))
 	cancel_key = OS.find_keycode_from_string(str(_cfg("keys", "cancel", "X")))
@@ -343,6 +355,98 @@ func _ready() -> void:
 	add_child(region_map)
 	region_map.setup(self)
 	craft.changed.connect(_craft_changed)
+	_build_aim_ring()
+
+# --- Alvo sob o cursor (LOTE061): destaque e clique usam a mesma conta; quem decide conversa e alcance é o Core ---
+
+# O que um clique em `screen` pega, na ordem que já valia: interface, item no chão e então personagem ou criatura, o mais próximo
+# do cursor (npc_picker.gd). {"kind": "hud"|"drop"|"creature"|"npc", "id"}; {} se é o chão.
+func aim_at(screen: Vector2) -> Dictionary:
+	if (travel != null and travel._over_hud(screen)) or _over_window(screen):
+		return {"kind": "hud", "id": ""}
+	if looted and inventory_panel != null:
+		var drop := _drop_at(screen)
+		if not drop.is_empty():
+			return {"kind": "drop", "id": drop}
+	var candidates: Array = []
+	for e in state.get("entities", []):
+		if e["kind"] == "creature" and e["alive"] and views.has(e["id"]):
+			candidates.append(NpcPicker.creature(e["id"], views[e["id"]]["node"].position))
+	if quest_layer != null:
+		for id in quest_layer.npcs:
+			candidates.append(NpcPicker.npc(id, quest_layer.npcs[id]["node"].position))
+	return NpcPicker.pick(camera, screen, candidates)
+
+# Janelas e diário, que o mouse não atravessa, pelo retângulo: o registro de cursor do Godot não muda quando uma janela abre
+# sob o cursor parado, e não existe nas execuções sem janela do sistema.
+func _over_window(screen: Vector2) -> bool:
+	var parts: Array = windows.windows.values() if windows != null else []
+	if quest_layer != null:
+		parts = parts + [quest_layer.journal]
+	return parts.any(func(part: Control) -> bool: return part != null and part.is_visible_in_tree() and part.get_global_rect().has_point(screen))
+
+func _build_aim_ring() -> void:
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.46
+	torus.outer_radius = 0.56
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color(1.0, 0.95, 0.65)
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	aim_ring = MeshInstance3D.new()
+	aim_ring.name = "Aim"
+	aim_ring.mesh = torus
+	aim_ring.material_override = paint
+	aim_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aim_ring.visible = false
+	add_child(aim_ring)
+
+# Só há destaque onde o clique esquerdo ou direito escolheria alguma coisa, e nunca sobre a interface.
+func _can_aim() -> bool:
+	if _pointer_at.x < 0.0 or broken or paused or background or not active or rotating or restart_pending or views.is_empty():
+		return false
+	if not travelling and _cfg("camera", "rotate_button", "right") == "left":
+		return false
+	return entity(hero_id).get("alive", false) and get_viewport().gui_get_hovered_control() == null
+
+func _update_aim() -> void:
+	if aim_ring == null:
+		return
+	if ground.size() > CROWDED:
+		_aim_wait = (_aim_wait + 1) % AIM_CROWDED_FRAMES
+		if _aim_wait != 0:
+			return
+	var found: Dictionary = aim_at(_pointer_at) if _can_aim() else {}
+	var node: Node3D = null
+	match found.get("kind", ""):
+		"drop":
+			node = ground[found["id"]]["node"]
+		"creature":
+			node = views[found["id"]]["node"]
+		"npc":
+			node = quest_layer.npcs[found["id"]]["node"]
+	var next: Dictionary = {} if node == null else found
+	if next.is_empty() != aimed.is_empty():
+		Input.set_default_cursor_shape(Input.CURSOR_ARROW if next.is_empty() else Input.CURSOR_POINTING_HAND)
+	aimed = next
+	aim_ring.visible = node != null
+	if node == null:
+		return
+	var lift := 0.06 - (DROP_LIFT if found["kind"] == "drop" else 0.0)
+	aim_ring.position = node.position + Vector3(0, lift, 0)
+	aim_ring.scale = Vector3.ONE * float(AIM_SIZES[found["kind"]])
+
+func _process(delta: float) -> void:
+	super(delta)
+	_update_aim()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_pointer_at = event.position
+	super(event)
+
+func _notification(what: int) -> void:   # o Godot chama também o de field.gd e o de main.gd
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		_pointer_at = Vector2(-1, -1)
 
 # --- Fabricação (LOTE060-B): a oficina pede; o Core decide ---
 
@@ -360,10 +464,6 @@ func _pump() -> void:
 	super()
 	craft.track(actions, predictor.unsent, sent_commands)
 
-func _on_outcome(outcome: Dictionary) -> void:
-	super(outcome)
-	craft.lost(outcome["kind"], str(outcome.get("tag", "")))
-
 # A recusa e o sucesso têm a própria mensagem (a da resposta); aqui, só o que não teve resposta.
 func _craft_changed() -> void:
 	if craft.status == "unsent":
@@ -376,6 +476,7 @@ func _craft_changed() -> void:
 func tick() -> bool:
 	if travelling and travel != null:
 		travel.flush()
+		approach.step()   # LOTE061: antes de enviar o tick, para a conversa ir nele
 	return super()
 
 # Perda de foco ou host incerto: o que se clicou e ainda não saiu não vale mais. Não se pede `stop`: a viagem é do Core.
@@ -384,21 +485,54 @@ func stop_movement() -> void:
 	craft.track(actions, predictor.unsent, sent_commands)   # LOTE060-B: o que estava na fila foi descartado com ela
 	if travel != null:
 		travel.supersede()
+	approach.interrupted()   # LOTE061: só a viagem já confirmada guarda a intenção
 
-# A prioridade do clique: janelas e modais já ficaram com ele; drops antes (_loot_input), depois criaturas, NPCs e o chão.
+# Resposta perdida ou host fora: nada é reenviado, e a intenção de conversar não sobrevive (LOTE061).
+func _on_outcome(outcome: Dictionary) -> void:
+	super(outcome)
+	craft.lost(outcome["kind"], str(outcome.get("tag", "")))
+	if outcome["kind"] in ["dropped", "unavailable"]:
+		approach.drop()
+
+# A prioridade do clique: janelas e modais já ficaram com ele; drops antes (_loot_input); depois o alvo de aim_at (LOTE061:
+# personagem ou criatura, o mais próximo do cursor) e, sem alvo, o chão.
 func _pick(screen: Vector2) -> void:
-	if not travelling:
-		super(screen)
+	var found := aim_at(screen)
+	match found.get("kind", ""):
+		"creature":
+			command("target", {"target": found["id"]})   # escolher não ataca nem interrompe a viagem (NAV-03)
+		"npc":
+			_click_npc(found["id"])
+		_:
+			if travelling:
+				travel.click(screen)   # o chão; sobre a interface, travel_layer.gd conta e não pede nada
+
+# LOTE061: ao alcance, o clique abre a conversa com aquele personagem; longe, vai até o alcance e então a abre
+# (npc_approach.gd). Sem viagem (até o 0.15.0), longe só avisa.
+func _click_npc(id: String) -> void:
+	if broken or paused or background or restart_pending or not entity(hero_id).get("alive", false):
 		return
-	var prey := _creature_at(screen)
-	if not prey.is_empty():
-		command("target", {"target": prey})   # escolher não ataca nem interrompe a viagem (NAV-03)
-	else:
-		travel.click(screen)
+	var talk: Variant = quest_layer.lore.get("talk")
+	if talk is Dictionary and talk["npc"] == id:
+		return   # já é a conversa aberta: clicar de novo não a recomeça
+	if not quest_layer.is_near(id):
+		if travelling and bool(_cfg("movement", "click_to_move", true)):
+			approach.start(id)
+		else:
+			travel.near_hint(quest_layer.npcs[id]["spec"]["name"])
+		return
+	approach.drop()
+	if travelling:   # D61-01: a viagem em curso é interrompida antes de falar; a suspensa por um save continua esperando
+		if travel.held():
+			travel.supersede()
+		elif travel._road() != null or travel.pending():
+			command("cancel")
+	quest_layer.talk_to(id)
 
 func _refusal(sent: Dictionary, code: String) -> void:
 	if travelling and sent.get("type") in travel.ORDERS:
-		travel.refused(sent, code)
+		if not approach.refused(sent, code):   # LOTE061: com outro ponto a tentar, não há X nem mensagem
+			travel.refused(sent, code)
 	elif sent.get("type") == "craft":
 		_note("Fabricação recusada: %s (%s)" % [CraftOrder.reason(code), code])
 	else:
@@ -671,7 +805,7 @@ func _loot_input(event: InputEvent) -> bool:
 			command("auto-pickup", {"enabled": not bool(entity(hero_id).get("autoCollect", false))})
 			return true
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _cfg("camera", "rotate_button", "right") != "left":
-		var id := _drop_at(event.position)
+		var id := "" if travel._over_hud(event.position) else _drop_at(event.position)   # LOTE061: nada através da interface
 		if not id.is_empty():
 			command("fetch" if roaming else "collect", {"drop": id})   # no 0.10.0 o Core leva o personagem até lá
 			return true
@@ -811,7 +945,7 @@ func _travel_input(event: InputEvent) -> bool:
 			return true
 	# Com a câmera no botão esquerdo, o direito é o de escolher e andar (ainda não há clique curto x arraste: NAV-12).
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and _cfg("camera", "rotate_button", "right") == "left":
-		var id := _drop_at(event.position)
+		var id := "" if travel._over_hud(event.position) else _drop_at(event.position)
 		if id.is_empty():
 			_pick(event.position)
 		else:
@@ -826,6 +960,7 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		craft.replaced(tag)
 	if tag != "advance" and travel != null and reply["ok"] and reply.has("state"):
 		travel.reset()   # carregar, reiniciar ou reconectar: o marcador e os pedidos eram da sessão anterior
+		approach.drop()
 	if tag != "advance" and loot_fx != null and reply["ok"] and reply.has("state"):
 		loot_fx.clear()   # carregar, reiniciar ou reconectar: nada do que voava pertence à sessão nova
 	if combat and reply["ok"] and reply.has("state"):
@@ -1605,8 +1740,11 @@ func _event(event: Dictionary) -> void:
 			_loot_event(event)
 		"talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "rewardwithheld", "questabandoned", "abilitylearned", "itembought", "itemsold", "itemcrafted":
 			_quest_event(event)
+			if event["type"] == "talked":
+				approach.event(event)
 		"travelstarted", "travelended", "travelheld":
 			travel.event(event)
+			approach.event(event)
 		"damaged":
 			var attacker: Variant = views.get(event["entity"])
 			var target: Variant = views.get(event["target"])

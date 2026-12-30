@@ -18,7 +18,8 @@ const MAX_SIDE := 512.0
 const COLUMN := 208.0                  # px da coluna de filtros e lista
 const DRAG := 6.0                      # px: além disso é arraste, não clique
 const SCREEN_GAP := 16.0               # as duas margens do gerenciador de janelas
-const FILTERS := [["talk", "Conversa"], ["trainer", "Instrutora"], ["merchant", "Mercadora"], ["haven", "Ponto seguro"], ["trail", "Trilhas"]]
+const FILTERS := [["talk", "Conversa"], ["trainer", "Instrutora"], ["merchant", "Mercadora"], ["crafter", "Artesão"],
+	["haven", "Ponto seguro"], ["trail", "Trilhas"]]
 const MISSIONS := {"!": "missão disponível", "?": "missão para entregar", "…": "missão em andamento"}
 const STRAIGHT := "Distâncias em linha reta, não o caminho andado."
 

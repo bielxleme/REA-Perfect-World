@@ -1,6 +1,8 @@
 # LOTE060-B — oficina no cliente
 
-**Estado:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (29/12/2026, `SRC-169`; antes, `IMPLEMENTED_LOCAL / FULL_CI_PENDING`, e antes `HUMAN_ACCEPTANCE_PARTIAL / STABILITY_NOT_APPROVED`). [Evidências e roteiro de aceite](../history/LOT-060-B-VALIDATION.md).
+**Publicação (`SRC-170`, 29/12/2026):** **`PUBLISHED / VERIFIED_WITH_CAVEATS`**. Commit `1a1dcc1edbb7380c827548ea2264007728dbe111`, tag anotada `v0.1.91-lot060b` (objeto `0c8084db4f1d643664aeb176b75ef1c4ea4eb226`), `main` local e remota e a tag remota no mesmo commit, árvore limpa e `source_tree_hash` igual ao da CI (`8d487f0a20455e8813068a04b6700559953d5a513e8e9a01b25d9e5db90474c9`), conferidos por leitura. A publicação foi feita pelo proprietário. Os "não publicado" e `NOT_COMMITTED` abaixo são históricos; as ressalvas permanecem.
+
+**Estado anterior:** `LOCAL_CONSOLIDATED / HUMAN_ACCEPTANCE_RECORDED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` (29/12/2026, `SRC-169`; antes, `IMPLEMENTED_LOCAL / FULL_CI_PENDING`, e antes `HUMAN_ACCEPTANCE_PARTIAL / STABILITY_NOT_APPROVED`). [Evidências e roteiro de aceite](../history/LOT-060-B-VALIDATION.md).
 
 **Fonte `SRC-169`:** CI reproduzível `20261229T224241Z-e4e9e37c` `PASSED 176/176`, `leftovers=0`, `HEAD` `0e4f10e` verificado, conferida contra a árvore local; 58 registros do supervisor classificados (55 recusas esperadas, 3 falhas simuladas, nenhuma contenção inesperada). Os "CI pendente" abaixo são históricos; as ressalvas permanecem. [Conferência](../history/LOT-060-B-VALIDATION.md#encerramento-técnico-e-ci-reproduzível-src-169-29122026).
 

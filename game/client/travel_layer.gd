@@ -9,7 +9,6 @@ extends Node3D
 const UiWindow := preload("res://ui_window.gd")
 const UNIT := 1_000_000
 const ORDERS := ["move-to", "resume-travel"]
-const NPC_PIXELS := 34.0
 const REFUSAL_SECONDS := 1.5
 const LIFT := 0.08                 # m acima do chão
 const GOING := Color(0.35, 0.85, 1.0)
@@ -69,11 +68,7 @@ func click(screen: Vector2) -> void:
 	if _over_hud(screen):
 		stats["hud"] += 1
 		return
-	var npc := _npc_at(screen)
-	if not npc.is_empty():   # o clique é do personagem, não do chão atrás dele; a aproximação ainda não existe
-		near_hint(npc)
-		return
-	var hit: Variant = ground_at(screen)
+	var hit: Variant = ground_at(screen)   # LOTE061: personagens e criaturas já foram descartados por region.gd (aim_at)
 	if hit == null:
 		return
 	stats["clicks"] += 1
@@ -81,7 +76,7 @@ func click(screen: Vector2) -> void:
 
 func near_hint(npc: String) -> void:
 	stats["npc"] += 1
-	scene._note("%s: chegue perto e aperte %s" % [npc, OS.get_keycode_string(scene.quest_layer.talk_key)])
+	scene._note("%s: chegue perto e clique no personagem ou aperte %s" % [npc, OS.get_keycode_string(scene.quest_layer.talk_key)])
 
 # LOTE056: um destino escolhido fora da cena 3D (metros do Core), com as mesmas condições do clique no chão.
 func order_at(spot: Vector2) -> bool:
@@ -93,14 +88,18 @@ func order_at(spot: Vector2) -> bool:
 
 func go(point: Vector3) -> void:
 	var world: Dictionary = scene.state["world"]
-	_ask({"type": "move-to", "x": clampi(roundi(point.x * UNIT), 0, int(world["width"]) * UNIT),
-		"y": clampi(roundi(point.z * UNIT), 0, int(world["height"]) * UNIT)})
+	go_units(clampi(roundi(point.x * UNIT), 0, int(world["width"]) * UNIT), clampi(roundi(point.z * UNIT), 0, int(world["height"]) * UNIT))
+
+# Em unidades do Core, sem passar por Vector3: a aproximação a um personagem confere o destino pelo valor exato (LOTE061).
+func go_units(x: int, y: int) -> void:
+	_ask({"type": "move-to", "x": x, "y": y})
 
 func resume() -> void:
 	if held() and _allowed():
 		_ask({"type": "resume-travel"})
 
 func _ask(order: Dictionary) -> void:
+	scene.approach.ordered(order)
 	queued = order
 	scene.latched = scene._held_input()   # as teclas já seguradas esperam: não cancelam o que se acabou de pedir
 	flush()
@@ -186,16 +185,6 @@ func _over_hud(screen: Vector2) -> bool:
 	if scene.quest_layer != null:
 		parts.append_array([scene.quest_layer.tracker, scene.quest_layer.prompt])
 	return parts.any(func(part: Control) -> bool: return part != null and part.is_visible_in_tree() and part.get_global_rect().has_point(screen))
-
-func _npc_at(screen: Vector2) -> String:
-	if scene.quest_layer == null:
-		return ""
-	for id in scene.quest_layer.npcs:
-		var view: Dictionary = scene.quest_layer.npcs[id]
-		var at: Vector3 = view["node"].position + Vector3(0, 0.9, 0)
-		if not scene.camera.is_position_behind(at) and screen.distance_to(scene.camera.unproject_position(at)) < NPC_PIXELS:
-			return view["spec"]["name"]
-	return ""
 
 # --- O que o Core respondeu ---
 
