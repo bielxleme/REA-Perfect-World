@@ -1,5 +1,13 @@
 # Índice de decisões
 
+`SRC-181` aprova conceitualmente PA-EVD-01, PA-EVD-02, PA-EXL-01, PA-EXL-02, PA-CIV-01 e PA-CIV-02; os `PENDING` desses pontos abaixo são históricos, e a reedição de recompensas passadas segue `PENDING`.
+
+[Identidade regional, culturas e civilizações (`SRC-180`)](REGIONAL-IDENTITY-AND-CIVILIZATIONS-DIRECTIONS.md): CIV-01–10, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, com quatro capacidades autônomas `EXPERIMENTAL`; um tema novo, duas reafirmações e sete complementos; PA-CIV-01 e PA-CIV-02 `PENDING`. [Matriz](../history/REGIONAL-IDENTITY-AND-CIVILIZATIONS-TRACEABILITY.md).
+
+[Expansões, longevidade e eventos dinâmicos (`SRC-179`)](EXPANSIONS-AND-DYNAMIC-EVENTS-DIRECTIONS.md): EXL-01–10 e EVD-01–10, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (avaliação automática de rumores `EXPERIMENTAL`); quatro reafirmações e dezesseis complementos; PA-EVD-01 e PA-EVD-02 `PENDING`. [Matriz](../history/EXPANSIONS-AND-DYNAMIC-EVENTS-TRACEABILITY.md).
+
+`SRC-179` registra também a publicação do LOTE061 (`fcd0103`, `v0.1.92-lot061`); "publicação pendente" abaixo é histórico.
+
 [REA Studio (`SRC-160`)](REA-STUDIO-DIRECTIONS.md): STU-01–15, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (STU-06 também `EXPERIMENTAL`); sete reafirmações e oito complementos, sem item inteiramente inédito. `SRC-161` aprova as leituras PA-STU-01–04, registra os vídeos como REF-VID-23–28 e mantém pendentes o conteúdo comunitário e os mods (PA-STU-05). [Matriz](../history/REA-STUDIO-TRACEABILITY.md).
 
 [LOTE061 (`SRC-170`)](LOT-061-DECISIONS.md): clique, seleção e identidade dos personagens, D61-01–D61-04 `APPROVED`, implementado localmente, com testes dirigidos aprovados. `SRC-171`: aceite geral `APPROVED` e D61-02 revisada (clique distante leva até o personagem), com D61-05–D61-08 `APPROVED`. `SRC-172`: aceite dessa parte `APPROVED`; `SRC-173`: P61-01–P61-08 `APPROVED`; `SRC-177`: CI reproduzível 177/177 aprovada e auditada, publicação pendente. O mesmo registro de fonte confirma a publicação do LOTE060-B (`1a1dcc1`, `v0.1.91-lot060b`), o que torna históricos os estados de não publicado abaixo.

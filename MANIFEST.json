@@ -1380,6 +1380,38 @@
       "reviewedOn": "2026-12-30",
       "result": "Owner asked for the post-CI audit and documentation consolidation of reproducible run 20261230T115309Z-9ef9a587: PASSED 177/177, cached 0, reused 0, HEAD 1a1dcc1. Source tree hash and fingerprints match the current tree, 177 sealed checkpoints verified, no leftover processes, supervisor records classified with no unexpected failure. Coverage limits and unexplained real access-denied errors preserved. Tag v0.1.92-lot061 absent locally and on the remote. Documentation only; publication awaits owner review.",
       "auditPath": "history/LOT-061-VALIDATION.md"
+    },
+    {
+      "id": "SRC-178",
+      "kind": "lot-061-approved-ci-run-private-preservation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner asked to preserve the approved CI run 20261230T115309Z-9ef9a587 and its associated records in private storage outside the repository with a SHA-256 manifest, then to record it in the LOTE061 history without publishing personal paths or private records. 3501 files copied and verified against the manifest; originals, CI reference and repository unchanged by the copy. No CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-061-VALIDATION.md"
+    },
+    {
+      "id": "SRC-179",
+      "kind": "expansion-and-dynamic-events-directions-and-lot-061-publication-record",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner supplied twenty conceptual decisions approved in a parallel discussion with ChatGPT (ten on expansions and longevity, ten on dynamic events). Recorded as EXL-01..10 and EVD-01..10, APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT, automatic rumor reliability EXPERIMENTAL: four reaffirmations and sixteen complements, no prior decision changed, no DEC-033+. Possible conflict with the bot discovery disclosure restriction and tension with in-game time for regional events left PENDING. Also records LOT-061 publication: commit fcd0103f27a93af3048f48835a145c13f5c0739d, tag v0.1.92-lot061, local and remote main confirmed by read, CI 177/177, human acceptance and caveats preserved. Documentation only; later changes await new publication authorization.",
+      "auditPath": "history/EXPANSIONS-AND-DYNAMIC-EVENTS-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-180",
+      "kind": "regional-identity-cultures-and-civilizations-directions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner supplied ten approved conceptual decisions on regional identity, cultures and civilizations. Recorded as CIV-01..10, APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT: one new theme, two reaffirmations and seven complements, without repeating EXL or EVD directions and without changing prior decisions or adding DEC-033+. Autonomous technology diffusion, diplomacy, art trend generation and knowledge learning, transmission and forgetting are EXPERIMENTAL. PA-CIV-01 and PA-CIV-02 opened as PENDING; the four SRC-179 clarifications stay PENDING. Documentation only; not published.",
+      "auditPath": "history/REGIONAL-IDENTITY-AND-CIVILIZATIONS-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-181",
+      "kind": "exl-evd-civ-clarification-resolutions-and-final-documentation-review",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner approved conceptual resolutions for PA-EVD-01, PA-EVD-02, PA-EXL-01, PA-EXL-02, PA-CIV-01 and PA-CIV-02. EXL, EVD and CIV stay APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT with EXPERIMENTAL states and viability gaps preserved; reissue of specific past rewards stays PENDING. The source_tree_hash reproducibility caveat is kept as a future technical pending item without changing the algorithm or normalizing files. Documentation only; commit awaits owner review.",
+      "auditPath": "history/EXPANSIONS-AND-DYNAMIC-EVENTS-TRACEABILITY.md"
     }
   ],
   "provenance": {

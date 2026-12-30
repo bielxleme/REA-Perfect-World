@@ -2,6 +2,8 @@
 
 Fonte `SRC-170`, 29/12/2026. Base `1a1dcc1edbb7380c827548ea2264007728dbe111` (`v0.1.91-lot060b`). Estado: **`AUTHORIZED / IMPLEMENTED_LOCAL / DIRECTED_TESTS_PASSED / HUMAN_ACCEPTANCE_APPROVED`**. Aceite humano geral da implementação de `SRC-170` (`SRC-171`) e da aproximação por clique (`SRC-172`) `APPROVED`, com os limites registrados. CI integral reproduzível `REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS` (`20261230T115309Z-9ef9a587`, 177/177, `SRC-177`); commit e tag `PENDING`. [Evidências](../history/LOT-061-VALIDATION.md) · [roteiro de aceite](../history/LOT-061-ACCEPTANCE.md).
 
+**Atualização `SRC-179` (30/12/2026):** **`PUBLISHED / VERIFIED_WITH_CAVEATS`** — commit `fcd0103f27a93af3048f48835a145c13f5c0739d`, tag `v0.1.92-lot061`, na `main` local e remota. "Commit e tag `PENDING`" acima é histórico. [Publicação](../history/LOT-061-VALIDATION.md#publicação-do-lote061-conferida-por-leitura-30122026-src-179).
+
 ## Autorização (`SRC-170`)
 
 O proprietário aprovou a alternativa A (só o cliente: personagens) e autorizou implementar o escopo proposto sobre a base acima, com estas exigências:

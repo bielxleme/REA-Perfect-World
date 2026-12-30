@@ -1,6 +1,18 @@
 # LOTE061 — evidências
 
-Fontes `SRC-170` a `SRC-177`. Base `1a1dcc1edbb7380c827548ea2264007728dbe111` (`v0.1.91-lot060b`). Estado: **`LOCAL_CONSOLIDATED / DIRECTED_TESTS_PASSED / HUMAN_ACCEPTANCE_APPROVED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`**. Aceites gerais em `SRC-171` e `SRC-172`; CI integral 177/177 auditada em `SRC-177`; commit e tag `PENDING`. [Decisões](../decisions/LOT-061-DECISIONS.md) · [roteiro de aceite](LOT-061-ACCEPTANCE.md).
+Fontes `SRC-170` a `SRC-179`. Base `1a1dcc1edbb7380c827548ea2264007728dbe111` (`v0.1.91-lot060b`). Estado: **`LOCAL_CONSOLIDATED / DIRECTED_TESTS_PASSED / HUMAN_ACCEPTANCE_APPROVED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`**. Aceites gerais em `SRC-171` e `SRC-172`; CI integral 177/177 auditada em `SRC-177`; commit e tag `PENDING`. [Decisões](../decisions/LOT-061-DECISIONS.md) · [roteiro de aceite](LOT-061-ACCEPTANCE.md).
+
+**Atualização `SRC-179` (30/12/2026):** o lote está **`PUBLISHED / VERIFIED_WITH_CAVEATS`**. `NOT_COMMITTED`, "commit e tag `PENDING`" e "publicação `PENDING`" neste arquivo são históricos.
+
+## Publicação do LOTE061 (conferida por leitura, 30/12/2026, `SRC-179`)
+
+- Commit `fcd0103f27a93af3048f48835a145c13f5c0739d`; `HEAD`, `main` local e `main` remota nesse commit.
+- Tag anotada `v0.1.92-lot061` (objeto `1c863e97912f5c3ff69b30c238dac076ef546c62`), local e remota, no mesmo commit.
+- CI reproduzível `20261230T115309Z-9ef9a587`, 177/177, executada antes do commit, sobre `HEAD` `1a1dcc1` com as alterações locais.
+- O `source_tree_hash` de uma extração do commit publicado (sem conversão de fim de linha) é `0cced62c8bcee9f5861fd945eab36a84899f4e28be7f7b66b2a8d19bde757d1c`, diferente do `cefe0ed2…` da CI. Comparação arquivo a arquivo de `game/` e `toolkit/`: 27 arquivos diferem só no fim de linha (CRLF na árvore de trabalho) e a árvore local tem a mais três `.pyc` antigos, ignorados pelo Git; nenhum outro conteúdo difere. Diferente do LOTE060-B, o hash da CI não se reproduz a partir de uma extração nova.
+- Aceite humano (`SRC-171`, `SRC-172`), limites de teste e erros 5 sem causa comprovada continuam como registrados abaixo.
+- As alterações documentais posteriores ao commit (`SRC-178` a `SRC-181`) não estão publicadas e aguardam autorização.
+- **Pendência técnica futura (`SRC-181`), `PENDING`:** a reprodutibilidade do `source_tree_hash` entre a árvore de trabalho e uma extração do commit. Por ora o algoritmo não muda e os arquivos não são normalizados; qualquer correção exige autorização própria.
 
 ## Publicação do LOTE060-B (conferida por leitura, 29/12/2026)
 
@@ -42,6 +54,12 @@ Os 58 primeiros são os registros externos da execução; os 23 internos vão pa
 - A `FAILED` `20261230T031408Z-6087553e` foi copiada antes dos diagnósticos (abaixo).
 - Antes do reset, as cinco execuções aprovadas que ele apagaria (`…b298de19`, `…9572936d`, `…0cdcc8f6`, `…249d375f` e `…49536916`, 15 466 arquivos no total com os ponteiros) foram copiadas para `%USERPROFILE%\REA-private\ci-runs-aprovadas-20261230\`, idênticas às origens (`MANIFEST.sha256`: `82ca1f4fa9990c135f5ae7ec33c1a91e325db01bf7ded0a7d2247d5105ae6546`).
 - `ci.ps1 reset -KeepBaseline` foi autorizado e executado. Manteve só a referência `20261229T224241Z-e4e9e37c`, inalterada, e deixou o estado `IDLE`. A opção apaga todas as execuções menos a referência, não só a atual.
+
+### Preservação da execução aprovada (`SRC-178`)
+
+Depois da auditoria, a execução `20261230T115309Z-9ef9a587` foi copiada para o armazenamento privado do proprietário, fora do repositório: a execução completa, os ponteiros de estado da CI, os 58 registros externos do supervisor e os 23 internos da etapa 18. São 3501 arquivos (cerca de 228 MB), listados num manifesto SHA-256 (`MANIFEST.sha256`: `892425121c58e188d81617039fe412abe6e3fb1eb7d9ec8dc399eb6b75a478b5`).
+
+Integridade confirmada: origem e cópia sem divergência, e os 3501 arquivos conferiram com o manifesto na cópia e numa releitura posterior. A referência da CI, que passou a ser esta execução, os registros originais e o repositório não foram alterados pela cópia. A cópia e os registros não são publicados.
 
 ### Aceite, testes dirigidos e CI
 
@@ -169,6 +187,8 @@ Os testes automáticos não rodam em janela: o desenho do anel, o cursor de mão
 
 ## Registro de alterações por ferramenta
 
+- **Publicação e direções conceituais (`SRC-179`), por ferramentas de edição:** só documentação fora de `game/`. A extração do commit publicado, usada na comparação, foi gravada fora do repositório, pelo shell. Nenhum gerador rodou.
+- **Preservação da execução aprovada (`SRC-178`):** a cópia e o manifesto foram gravados fora do repositório, por script; o registro no repositório, por ferramentas de edição.
 - **Auditoria e consolidação (`SRC-177`), por ferramentas de edição:** só documentação fora de `game/`. Sondas de leitura e cópias foram gravadas fora do repositório, pelo shell. Nenhum gerador rodou.
 
 - **Correção do teste (`SRC-175`), por ferramentas de edição:** `game/tools/test_contained.py` e a documentação. Sondas, cópia alterada do supervisor, registros e a cópia da execução foram gravados fora do repositório, em parte pelo shell. Nenhum gerador rodou.

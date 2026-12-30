@@ -1,5 +1,17 @@
 # Changelog
 
+## Resoluções de EXL, EVD e CIV (`SRC-181`)
+
+- PA-EVD-01, PA-EVD-02, PA-EXL-01, PA-EXL-02, PA-CIV-01 e PA-CIV-02 aprovadas conceitualmente; os `PENDING` desses pontos abaixo são históricos. Reedição de recompensas passadas segue `PENDING`. A reprodutibilidade do `source_tree_hash` fica como pendência técnica futura, sem mudança de algoritmo ou de arquivos. Somente documentação. [Expansões e eventos](decisions/EXPANSIONS-AND-DYNAMIC-EVENTS-DIRECTIONS.md) · [civilizações](decisions/REGIONAL-IDENTITY-AND-CIVILIZATIONS-DIRECTIONS.md).
+
+## Identidade regional, culturas e civilizações (`SRC-180`)
+
+- CIV-01–10 consolidadas como `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`: um tema novo, duas reafirmações e sete complementos, sem repetir EXL ou EVD nem alterar decisão anterior. Quatro capacidades autônomas são `EXPERIMENTAL`. PA-CIV-01 e PA-CIV-02 ficam `PENDING`, e as quatro pendências de `SRC-179` seguem abertas. Somente documentação. [Direções](decisions/REGIONAL-IDENTITY-AND-CIVILIZATIONS-DIRECTIONS.md) · [matriz](history/REGIONAL-IDENTITY-AND-CIVILIZATIONS-TRACEABILITY.md).
+
+## Expansões, longevidade e eventos dinâmicos (`SRC-179`)
+
+- EXL-01–10 e EVD-01–10 consolidadas como `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (avaliação automática de rumores também `EXPERIMENTAL`): quatro reafirmações e dezesseis complementos, sem alterar decisão anterior. Um possível conflito com a restrição de divulgação dos bots (PA-EVD-01) e uma tensão sobre tempo real (PA-EVD-02) ficam `PENDING`. Somente documentação. [Direções](decisions/EXPANSIONS-AND-DYNAMIC-EVENTS-DIRECTIONS.md) · [matriz](history/EXPANSIONS-AND-DYNAMIC-EVENTS-TRACEABILITY.md).
+
 ## Direções conceituais do REA Studio (`SRC-160`)
 
 - STU-01–15 consolidadas como `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (STU-06 também `EXPERIMENTAL`): oito reafirmações e sete complementos, com matriz de rastreabilidade, cinco pontos de atenção e treze lacunas. Somente documentação; LOTE060-B, gates e ordem de lotes inalterados. [Direções](decisions/REA-STUDIO-DIRECTIONS.md) · [matriz](history/REA-STUDIO-TRACEABILITY.md).
@@ -7,6 +19,8 @@
 
 ## LOTE061 — clique, seleção e identidade dos personagens (`SRC-170`)
 
+- **Publicação (`SRC-179`):** `fcd0103`, tag `v0.1.92-lot061`, conferida na `main` local e remota. Os "publicação `PENDING`" abaixo são históricos. [Publicação](history/LOT-061-VALIDATION.md#publicação-do-lote061-conferida-por-leitura-30122026-src-179).
+- **Preservação da CI aprovada (`SRC-178`):** execução e registros copiados para armazenamento privado, com integridade confirmada por manifesto SHA-256. [Registro](history/LOT-061-VALIDATION.md).
 - **CI reproduzível e consolidação (`SRC-176`, `SRC-177`):** `20261230T115309Z-9ef9a587` `PASSED`, 177/177, sem reutilização; árvore e fingerprints conferidos e nenhuma falha inesperada do supervisor. Execuções anteriores preservadas antes do `reset -KeepBaseline`. Publicação `PENDING`. Substitui o "CI integral `PENDING`" abaixo. [Evidências](history/LOT-061-VALIDATION.md).
 - **Teste intermitente do supervisor (`SRC-174`, `SRC-175`):** a CI do lote falhou em `contained-tests` (17/177) por corrida na simulação do teste de erro 5 em membro do job; corrigido só `access_refused` em `test_contained.py`, sem mudar asserções nem o supervisor. Erros 5 reais seguem sem causa. CI integral `PENDING`. [Evidências](history/LOT-061-VALIDATION.md).
 - **P61 e testes complementares (`SRC-173`):** P61-01 a P61-08 `APPROVED`; testes dirigidos de P61-02, P61-04 e P61-07 (suíte `npc` com 771 verificações), sem defeito funcional e sem mudar código funcional. Registro da sessão de aceite completado. Substitui o "seguem `PROPOSED`" abaixo.
