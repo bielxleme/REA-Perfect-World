@@ -765,7 +765,7 @@ def build_step_plan(
     add("long-travel-end-to-end", lambda: [python, "-I", "-B", "tools/test_long_travel.py", dotnet, long_travel], declared_outputs=long_travel_outputs)
     validation_results += long_travel_outputs
 
-    crafting = artifacts_dir / "crafting"  # LOTE060-A: headless e ClientHost; a interface da oficina é do LOTE060-B
+    crafting = artifacts_dir / "crafting"  # LOTE060-A: headless e ClientHost; o cliente Godot (LOTE060-B) vem adiante
     crafting_outputs = (crafting / "crafting-result.json", crafting / "crafting-saves.db", crafting / "crafting-migration.db")
     add("crafting-end-to-end", lambda: [python, "-I", "-B", "tools/test_crafting.py", dotnet, crafting], declared_outputs=crafting_outputs)
     validation_results += crafting_outputs
@@ -897,6 +897,15 @@ def build_step_plan(
         (long_travel_gui,),
         ((long_travel_gui, travel_gui),),
     )
+    # LOTE060-B: cópia do banco que a suíte do 0.17.0 deixou (save "long-travel"), para o F7 convertê-lo; o original não é tocado.
+    crafting_gui = crafting / "crafting-gui.db"
+    add_godot(
+        "godot-crafting",
+        lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", crafting / "godot-crafting.json", "--suite", "crafting", "--scenario", game_root / "client" / "region-crafting-scenario.json", "--saves", crafting_gui, "--legacy-save", "1"],
+        (crafting / "godot-crafting.json", crafting_gui),
+        (crafting_gui,),
+        ((crafting_gui, long_travel_gui),),
+    )
     minimap =artifacts_dir / "minimap"  # LOTE056: o minimapa sobre o mesmo cenário 0.16.0, com o próprio banco
     add_godot("godot-minimap", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", minimap / "godot-minimap.json", "--suite", "minimap", "--scenario", game_root / "client" / "region-travel-scenario.json", "--saves", minimap / "minimap-gui.db"], (minimap / "godot-minimap.json", minimap / "minimap-gui.db"))
     region_map = artifacts_dir / "region-map"  # LOTE057: o mapa regional sobre o mesmo cenário, com o próprio banco
@@ -920,6 +929,7 @@ def build_step_plan(
             ui / "ui-gui.db",
             travel_gui,
             long_travel_gui,
+            crafting_gui,
             minimap / "minimap-gui.db",
             region_map / "region-map-gui.db",
         ])

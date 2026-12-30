@@ -27,16 +27,29 @@ o PATH filtrado reduz o alcance dos aliases, mas não é garantia.
 Revisão do LOTE-038: nenhuma falha é silenciosa. O encerramento do job é sempre comprovado, uma
 falha ao ler stdout/stderr bloqueia a etapa, a saída capturada tem teto (a memória do supervisor
 conta para o perfil) e a saída é devolvida em bytes, sem substituição de caracteres.
+
+LOTE060-B (registro de falhas): quando há BLOCKED, erro, saída diferente de zero, processo da árvore
+encerrado por exceção ou pico acima do limite do job (houve alocação negada: o pico inclui o pedido
+recusado), o que a limpeza descartaria é gravado fora do repositório, em `REA_SUPERVISOR_LOGS` ou em
+`~/REA-private/supervisor-logs`: saídas capturadas, motivo, processos e códigos de saída (antes e
+depois da limpeza) e os processos que não puderam ser abertos. A pasta e o nome do usuário, o nome do
+computador e os e-mails configurados no Git (lidos dos arquivos de configuração locais, sem processo nem
+rede) são trocados por marcadores; o ambiente não é gravado. Registrar só observa: não muda
+limites, encerramentos, BLOCKED nem o retorno, e uma falha ao gravar vira aviso em stderr.
 """
 import ctypes
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import threading
 import time
+import uuid
 from ctypes import wintypes
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # nada de __pycache__ novo no toolkit
@@ -64,6 +77,10 @@ WAIT_OBJECT_0, WAIT_TIMEOUT = 0, 0x102
 END_ROUNDS = 20
 READER_JOIN_SECONDS = 10.0
 CHUNK = 64 * 1024
+LOG_DIR_VARIABLE = "REA_SUPERVISOR_LOGS"
+REPOSITORY = Path(__file__).resolve().parents[2]
+CRASH_CODE = 0x80000000  # NTSTATUS e exceções (0xC0000005, 0xE0434352); saídas pequenas não contam
+EVIDENCE_JOIN_SECONDS = 2.0
 
 
 @dataclass(frozen=True)
@@ -245,7 +262,20 @@ def _api():
     k.ResumeThread.argtypes = (ctypes.c_void_p,)
     k.ResumeThread.restype = wintypes.DWORD
     k.CloseHandle.argtypes = (ctypes.c_void_p,)
+    k.GetExitCodeProcess.argtypes = (ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD))
+    k.QueryFullProcessImageNameW.argtypes = (ctypes.c_void_p, wintypes.DWORD, ctypes.c_wchar_p, ctypes.POINTER(wintypes.DWORD))
     return k
+
+
+def exit_state(k, handle):
+    """"running", o código de saída em hexadecimal ou "unknown"; só para o registro, nunca decide nada."""
+    try:
+        if k.WaitForSingleObject(handle, 0) != WAIT_OBJECT_0:
+            return "running"
+        code = wintypes.DWORD()
+        return f"{code.value:#010x}" if k.GetExitCodeProcess(handle, ctypes.byref(code)) else "unknown"
+    except Exception:  # noqa: BLE001 — uma leitura que falha não pode mudar o resultado
+        return "unknown"
 
 
 def processes():
@@ -278,6 +308,7 @@ class Member:
     exe: str
     inside: bool
     packaged: bool
+    name: str = ""  # nome do executável lido do processo (o da lista do job vem como "?"); só para o registro
 
 
 class Tree:
@@ -366,6 +397,7 @@ class Tree:
                 if error == ERROR_INVALID_PARAMETER:
                     ended_members.add(pid)  # membro do job que já terminou: estava dentro
                     continue
+                self._refused(pid, None, error)
                 raise Blocked(f"BLOCKED: job member {pid} could not be opened ({error})")
             handle, created = opened
             try:
@@ -387,6 +419,7 @@ class Tree:
                 opened, error = self._open(pid)
                 if opened is None:
                     reason = "ended before it could be verified" if error == ERROR_INVALID_PARAMETER else f"could not be opened ({error})"
+                    self._refused(pid, (parent, exe), error)
                     raise Blocked(f"BLOCKED: descendant {exe} ({pid}) {reason}")
                 handle, created = opened
                 try:
@@ -401,8 +434,32 @@ class Tree:
                 self._add(pid, handle, created, exe, inside)
                 grew = True
 
+    failures = ()  # processos que não puderam ser abertos, para o registro
+
+    def _name(self, handle):
+        try:
+            size = wintypes.DWORD(520)
+            buffer = ctypes.create_unicode_buffer(520)
+            return os.path.basename(buffer.value) if self.k.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)) else ""
+        except Exception:  # noqa: BLE001 — só o registro usa o nome
+            return ""
+
+    def _refused(self, pid, seen, error):
+        """Anota o que se sabe de um processo que não pôde ser aberto; o BLOCKED segue igual."""
+        if any(entry["pid"] == pid for entry in self.failures):
+            return
+        entry = {"pid": pid, "error": error}
+        try:
+            parent, exe = seen if seen else self._snapshot().get(pid, (None, ""))
+            member = self.known.get(parent)
+            entry.update(exe=exe, parent=parent, parent_exe=(member.name or member.exe) if member else "",
+                         parent_state=exit_state(self.k, member.handle) if member else "unknown")
+        except Exception as failure:  # noqa: BLE001
+            entry["detail"] = repr(failure)
+        self.failures = (*self.failures, entry)
+
     def _add(self, pid, handle, created, exe, inside):
-        member = Member(handle, created, exe, inside, False)
+        member = Member(handle, created, exe, inside, False, self._name(handle))
         self.known[pid] = member  # a partir daqui o handle é fechado por close()
         member.packaged = self._packaged(handle)
         if not inside:
@@ -555,11 +612,208 @@ def cleanup(original, actions):
     raise Blocked("BLOCKED: cleanup failed: " + "; ".join(map(str, failures))) from failures[0]
 
 
+def git_config_files(cwd):
+    """Configurações de Git que podem valer aqui: sistema, usuário e as do repositório de `cwd` e do REA."""
+    home = Path.home()
+    system = os.environ.get("GIT_CONFIG_SYSTEM")
+    files = [Path(system)] if system else [Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "Git" / "config"]
+    git = None if system else shutil.which("git")
+    if git:
+        files += [folder / "etc" / "gitconfig" for folder in list(Path(git).resolve().parents)[1:3]]
+    chosen = os.environ.get("GIT_CONFIG_GLOBAL")
+    files += [Path(chosen)] if chosen else [home / ".gitconfig",
+                                            Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "git" / "config"]
+    for start in (Path(cwd).resolve(), REPOSITORY):
+        marker = next((folder / ".git" for folder in (start, *start.parents) if (folder / ".git").exists()), None)
+        if marker is None:
+            continue
+        try:
+            if marker.is_file():  # worktree ou submódulo: "gitdir: <pasta>"
+                marker = (marker.parent / marker.read_text(encoding="utf-8").partition(":")[2].strip()).resolve()
+            common = marker / "commondir"
+            shared = (marker / common.read_text(encoding="utf-8").strip()).resolve() if common.is_file() else marker
+        except OSError:
+            shared = marker
+        files += [shared / "config", marker / "config.worktree"]
+    return files
+
+
+def git_emails(cwd):
+    """(e-mails configurados no Git, quantos arquivos não puderam ser lidos). Não chama o Git nem usa rede."""
+    found = {os.environ.get(key, "") for key in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL", "EMAIL")}
+    pending, seen, unreadable = git_config_files(cwd), set(), 0
+    while pending and len(seen) < 64:
+        path = pending.pop(0)
+        if str(path).startswith(("\\\\", "//")) or path in seen:  # caminho de rede não é consultado
+            continue
+        seen.add(path)
+        try:
+            lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except OSError:
+            unreadable += 1
+            continue
+        section = ""
+        for line in lines:
+            header = re.match(r"\s*\[([^\]]*)\](.*)", line)
+            if header:
+                section, line = header.group(1).lower(), header.group(2)
+            setting = re.match(r"\s*(email|path)\s*=\s*(.*)", line, re.IGNORECASE)
+            if not setting:
+                continue
+            key, value = setting.group(1).lower(), setting.group(2).strip()
+            value = value[1:].split('"')[0] if value.startswith('"') else re.split(r"[#;]", value)[0].strip()
+            if key == "email":
+                found.add(value)
+            elif section.startswith("include"):  # condicionais também: trocar a mais não expõe nada
+                pending.append(path.parent / os.path.expanduser(value.replace("\\\\", "\\")))
+    return tuple(sorted((v for v in found if "@" in v), key=len, reverse=True)), unreadable
+
+
+def private(data, emails=()):
+    """Troca e-mails do Git, pasta do usuário, nome dele e o do computador por marcadores (str ou bytes)."""
+    home = str(Path.home())
+    swaps = [(email, "%GIT_EMAIL%") for email in emails]  # antes dos nomes, que podem fazer parte do e-mail
+    swaps += [(form, "%USERPROFILE%") for form in (home.replace("\\", "\\\\"), home, home.replace("\\", "/"))]
+    swaps += [(os.environ.get(key, ""), f"%{key}%") for key in ("USERNAME", "COMPUTERNAME")]
+    for found, marker in swaps:
+        if len(found) < 3:
+            continue
+        if isinstance(data, bytes):
+            for encoded in {found.encode("utf-8"), found.encode("mbcs", "replace")}:
+                data = re.sub(rb"(?<![0-9A-Za-z_])" + re.escape(encoded) + rb"(?![0-9A-Za-z_])",
+                              lambda _, mark=marker: mark.encode(), data, flags=re.IGNORECASE)
+        else:
+            data = re.sub(r"(?<![0-9A-Za-z_])" + re.escape(found) + r"(?![0-9A-Za-z_])",
+                          lambda _, mark=marker: mark, data, flags=re.IGNORECASE)
+    return data
+
+
+def log_directory():
+    configured = os.environ.get(LOG_DIR_VARIABLE)
+    return Path(configured) if configured else Path.home() / "REA-private" / "supervisor-logs"
+
+
+class Evidence:
+    """Guarda o que a limpeza descartaria. Só observa: nenhuma falha daqui muda o resultado da execução."""
+
+    def __init__(self, args, cwd, profile):
+        self.args, self.cwd, self.profile = [str(a) for a in args], cwd, profile
+        self.job = self.tree = self.process = None
+        self.captures = []
+        self.free = None
+        self.started = time.monotonic()
+        self.data = {"processes": {}, "open_failures": []}
+
+    def _members(self, column):
+        for pid, member in list(self.tree.known.items()):
+            entry = self.data["processes"].setdefault(pid, {"pid": pid, "exe": member.name or member.exe,
+                                                            "inside_job": member.inside, "packaged": member.packaged})
+            entry[column] = exit_state(self.tree.k, member.handle)
+
+    def moment(self):
+        """No instante da falha, antes da limpeza: distingue quem já tinha saído de quem o supervisor encerrou."""
+        try:
+            if self.tree is not None:
+                self._members("at_failure")
+        except Exception as failure:  # noqa: BLE001
+            self.data["moment_error"] = repr(failure)
+
+    def collect(self):
+        """Depois da limpeza do job e antes de fechar handles e job."""
+        try:
+            for capture in self.captures:
+                capture.thread.join(EVIDENCE_JOIN_SECONDS)
+            if self.tree is not None:
+                self._members("final")
+                self.data["open_failures"] = list(self.tree.failures)
+            if self.job is not None:
+                peak = peak_job_mb(self.job)
+                cpu, count = job_accounting(self.job)
+                self.data.update(peak_job_mib=round(peak, 1), memory_denied=peak > self.profile.job_memory_mb,
+                                 cpu_seconds=round(cpu, 2), job_processes=count)
+            if self.process is not None:
+                code = self.process.poll()
+                self.data["root_exit"] = None if code is None else f"{code & 0xFFFFFFFF:#010x}"
+            self.data["supervisor_peak_mib"] = round(supervisor_peak_mb(), 1)
+        except Exception as failure:  # noqa: BLE001 — o registro nunca interrompe a limpeza
+            self.data["collect_error"] = repr(failure)
+
+    def triggers(self, outcome):
+        found = [] if outcome == "COMPLETED" else [outcome]
+        if outcome == "COMPLETED" and self.data.get("root_exit") not in (None, "0x00000000"):
+            found.append("EXIT")
+        for entry in self.data["processes"].values():
+            final = entry.get("final", "")
+            if final.startswith("0x") and int(final, 16) >= CRASH_CODE:
+                found.append("PROCESS_CRASH")
+                break
+        if self.data.get("memory_denied"):
+            found.append("MEMORY_DENIED")
+        return found
+
+    def save(self, outcome, reason=""):
+        """Grava o registro, se houver o que registrar. Devolve a pasta ou None."""
+        emails = ()
+        try:
+            triggers = self.triggers(outcome)
+            if not triggers:
+                return None
+            emails, unreadable = git_emails(self.cwd)  # se a leitura falhar de todo, nada é gravado
+            folder =log_directory().resolve() / f"{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{os.getpid()}-{uuid.uuid4().hex[:6]}"
+            if folder == REPOSITORY or REPOSITORY in folder.parents:
+                raise OSError("the log directory must stay outside the repository")
+            folder.mkdir(parents=True)
+            output = {}
+            for name, capture in zip(("stdout", "stderr"), self.captures):
+                data = capture.data()
+                (folder / f"{name}.log").write_bytes(private(data, emails))
+                output[name] = {"bytes": len(data), "truncated": capture.overflow}
+            free = self.free or (None, None)
+            record = {
+                "schema": "rea.supervisor-evidence/1", "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "outcome": outcome, "triggers": triggers, "reason": private(reason, emails),
+                "command": [private(a, emails) for a in self.args], "profile": asdict(self.profile),
+                "git_config_unreadable": unreadable,
+                "elapsed_seconds": round(time.monotonic() - self.started, 1),
+                "free_mib_start": free[0], "free_mib_lowest": free[1], "output": output,
+                **{key: value for key, value in self.data.items() if key != "processes"},
+                "processes": list(self.data["processes"].values()),
+                "peak_note": "peak_job_mib inclui pedidos de memória negados; acima do limite, não é consumo",
+            }
+            (folder / "record.json").write_text(private(json.dumps(record, indent=2, ensure_ascii=False, default=repr), emails),
+                                                encoding="utf-8")
+            if unreadable:
+                print(f"supervisor: {unreadable} arquivo(s) de configuração do Git ilegível(is); um e-mail pode não ter sido trocado",
+                      file=sys.stderr)
+            print(f"supervisor: registro da falha em {private(str(folder), emails)}", file=sys.stderr, flush=True)
+            return folder
+        except Exception as failure:  # noqa: BLE001 — registrar nunca troca o erro nem o retorno
+            try:
+                print(f"supervisor: o registro da falha não foi gravado ({type(failure).__name__}: {private(str(failure), emails)})", file=sys.stderr)
+            except Exception:  # noqa: BLE001
+                pass
+            return None
+
+
 def run(args, cwd, profile=ECONOMIC):
     """Devolve (código, stdout, stderr, medidas), saídas em bytes. Bloqueia abaixo dos pisos e limites."""
+    evidence = Evidence(args, cwd, profile)
+    try:
+        result = _run(args, cwd, profile, evidence)
+    except Exception as error:
+        evidence.save("BLOCKED" if isinstance(error, Blocked) else "ERROR", describe(error))
+        raise
+    evidence.save("COMPLETED")
+    return result
+
+
+def _run(args, cwd, profile, evidence):
     free = free_mb()
     if free < profile.start_free_mb:
-        raise Blocked(f"BLOCKED: {free:.0f} MiB free, the Economic profile needs {profile.start_free_mb} MiB to start")
+        name = "Economic" if profile == ECONOMIC else "selected"
+        raise Blocked(f"BLOCKED: {free:.0f} MiB free, the {name} profile needs {profile.start_free_mb} MiB to start")
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.GetCurrentProcess.restype = ctypes.c_void_p
     kernel32.SetPriorityClass.argtypes = (ctypes.c_void_p, ctypes.c_ulong)
@@ -579,6 +833,7 @@ def run(args, cwd, profile=ECONOMIC):
     tree = Tree(job)
     finished = False
     original = None
+    evidence.job, evidence.tree = job, tree
     try:
         command, extra = resolve_venv([str(a) for a in args])
         environment = tree_environment(extra)
@@ -586,6 +841,7 @@ def run(args, cwd, profile=ECONOMIC):
         process = TreeProcess(command, cwd=cwd, job_handles=(job.handle,), environment=environment)
         process.stdin.close()
         captures = [Capture(process.stdout, profile.output_limit_bytes), Capture(process.stderr, profile.output_limit_bytes)]
+        evidence.process, evidence.captures = process, captures
         for capture in captures:
             capture.thread.start()
         if not job.holds(process):
@@ -633,15 +889,17 @@ def run(args, cwd, profile=ECONOMIC):
         return process.returncode, captures[0].data(), captures[1].data(), measures
     except BaseException as error:
         original = error
+        evidence.moment()
         raise
     finally:
+        evidence.free = (round(free), round(lowest))
         actions = []
         if process is not None:
             actions.append(process.release_thread)
             if not finished:
                 actions.append(lambda: confirm_end(job, "aborted"))  # comprova o fim do job
         # descendentes fora do job: encerrados e comprovados também nos abortos; depois os handles
-        actions += [tree.finish, tree.close, job.close]
+        actions += [tree.finish, evidence.collect, tree.close, job.close]
         cleanup(original, actions)
 
 

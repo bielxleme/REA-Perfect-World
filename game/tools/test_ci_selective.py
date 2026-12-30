@@ -198,6 +198,15 @@ class SelectiveTests(unittest.TestCase):
     def records(self, summary) -> dict[str, dict]:
         return {r["step_id"]: r for r in ci_resume._checkpoint_records(self.run_dir(summary))}
 
+    def assert_reused(self, record, base_record):
+        """Falha mostrando por que o reaproveitamento foi recusado, antes de o tearDown apagar os registros."""
+        if record.get("reused"):
+            return
+        selective, base = record.get("selective") or {}, base_record.get("selective") or {}
+        shown = {key: selective.get(key) for key in ("reuse_rejection", "reason", "changed_components")}
+        shown["baseline"] = {key: base.get(key) for key in ("reusable", "reason")}
+        self.fail(f"{record.get('step_id')} was not reused: {json.dumps(shown, default=str)}")
+
     def baseline(self):
         code, summary = self.run_ci(selective=False)
         self.assertEqual(code, ci_resume.EXIT_PASS, summary)
@@ -224,6 +233,7 @@ class SelectiveTests(unittest.TestCase):
         self.assertEqual(modes["godot-ui-foundation"], ci_selective.REUSE)  # LOTE054
         self.assertEqual(modes["godot-travel"], ci_selective.REUSE)  # LOTE055-B
         self.assertEqual(modes["godot-long-travel"], ci_selective.REUSE)  # LOTE058-B
+        self.assertEqual(modes["godot-crafting"], ci_selective.REUSE)  # LOTE060-B
         for step_id in ("travel-end-to-end", "headless-travel-fight-1", "headless-rejects-v16-move-too-far"):  # LOTE055-A
             self.assertEqual(modes[step_id], ci_selective.REUSE)
         for step_id in ("long-travel-end-to-end", "headless-long-travel-1", "headless-rejects-v17-move-exhausted"):  # LOTE058-A
@@ -346,8 +356,18 @@ class SelectiveTests(unittest.TestCase):
         new = self.records(summary)
         self.assertFalse(new["headless-walk-1"].get("reused"))
         self.assertFalse(new["world-end-to-end"].get("reused"))
-        self.assertTrue(new["headless-battle-1"]["reused"])
+        self.assert_reused(new["headless-battle-1"], recs["headless-battle-1"])
         self.assertEqual(self.artifacts(summary), self.artifacts(base))
+
+    def test_a_refused_reuse_shows_its_reason_in_the_failure(self) -> None:
+        base = self.baseline()
+        base_record = self.records(base)["headless-battle-1"]
+        sha = base_record["selective"]["observed_outputs"]["headless/battle-1.json"]
+        ci_selective.object_path(self.run_dir(base), sha).write_bytes(b"tampered")
+        code, summary = self.run_ci()
+        self.assertEqual(code, ci_resume.EXIT_PASS)
+        with self.assertRaisesRegex(AssertionError, r"headless-battle-1 was not reused: .*baseline artifact invalid"):
+            self.assert_reused(self.records(summary)["headless-battle-1"], base_record)
 
     def test_tampered_baseline_record_seal_is_not_reused(self) -> None:
         base = self.baseline()

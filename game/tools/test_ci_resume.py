@@ -220,7 +220,8 @@ class CiResumeTests(unittest.TestCase):
         # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end) e 1 do LOTE055-B (godot-travel)
         # e 1 do LOTE056 (godot-minimap) e 1 do LOTE057 (godot-region-map) e 8 do LOTE058-A (2 headless, 5 recusas, long-travel-end-to-end)
         # e 1 do LOTE058-B (godot-long-travel) e 8 do LOTE060-A (2 headless, 5 recusas, crafting-end-to-end)
-        self.assertEqual(len(specs), 175)
+        # e 1 do LOTE060-B (godot-crafting)
+        self.assertEqual(len(specs), 176)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -285,6 +286,16 @@ class CiResumeTests(unittest.TestCase):
         self.assertGreater(godot_long.index, godot_travel.index)
         self.assertIn(str(long_db), [str(part) for part in by_id["independent-validation"].args_fn()])
         self.assertIn(str(ci_resume.GAME_ROOT / "client" / "region-long-travel-scenario.json"), [str(part) for part in godot_long.args_fn()])
+        # LOTE060-B: a oficina parte de uma cópia do banco da suíte longa, sem tocar nele, e devolve a própria saída ao validador.
+        craft_db = self.tmp / "art" / "crafting" / "crafting-gui.db"
+        godot_craft = by_id["godot-crafting"]
+        self.assertEqual(godot_craft.seeded_inputs, (craft_db,))
+        self.assertEqual(godot_craft.seed_sources, ((craft_db, long_db),))
+        self.assertEqual(set(godot_craft.declared_outputs), {craft_db.parent / "godot-crafting.json", craft_db})
+        self.assertNotIn(long_db, godot_craft.declared_outputs)
+        self.assertGreater(godot_craft.index, godot_long.index)
+        self.assertIn(str(craft_db), [str(part) for part in by_id["independent-validation"].args_fn()])
+        self.assertIn(str(ci_resume.GAME_ROOT / "client" / "region-crafting-scenario.json"), [str(part) for part in godot_craft.args_fn()])
         # LOTE056: o minimapa tem banco próprio, sem semente, também conferido pelo validador.
         minimap_db = self.tmp / "art" / "minimap" / "minimap-gui.db"
         self.assertEqual(set(by_id["godot-minimap"].declared_outputs), {minimap_db.parent / "godot-minimap.json", minimap_db})

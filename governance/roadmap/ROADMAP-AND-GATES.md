@@ -253,6 +253,8 @@ Prioridade preservada do LOTE-009: Claude → ChatGPT/Codex → Gemini/Antigravi
 
 **Aprovação posterior (`SRC-149`):** D60-01–D60-06 aprovadas com ressalvas e verificações adicionais autorizadas; gates inalterados. [Registro](../../decisions/LOT-060-A-DECISIONS.md).
 
+**LOTE060-B (`SRC-152`–`SRC-169`):** oficina no cliente implementada localmente, D60-07–D60-12 aprovadas, aceite humano geral registrado e CI reproduzível 176/176 conferida, em `VERIFIED_WITH_CAVEATS`; o "não autorizado" acima é histórico. Commit e tag pendentes; nenhum novo lote ou gate é autorizado. [Registro](../../decisions/LOT-060-B-DECISIONS.md).
+
 **Publicação e direções conceituais (`SRC-134`):** LOTE058-A foi publicado em `2ec6db15` (`v0.1.86-lot058a`); o encerramento, CI `166/166`, `leftovers=0`, 1086 checks e ressalvas são históricos. DCH-01–10, WLI-01–10 e CMP-01–10 são `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; WLI-P01 é `PROPOSED`. Não iniciam LOTE058-B, não reordenam gates e não autorizam implementação, assets, contratos, saves, multiplayer ou ferramentas. [Registros](../../decisions/DUNGEONS-CHIEFS-CHALLENGES-DIRECTIONS.md).
 
 **Profissões, fabricação, recursos e armazenamento (`SRC-130`):** PCR-01–PCR-11 são complementos conceituais `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`. Reutilizam a direção de GD65–GD68, GD59/GD61, EVO, economia, assistentes e UI/UX sem iniciar lote, reordenar gates ou autorizar contratos, schemas, saves, receitas, valores, probabilidades, armazenamento remoto, renovação offline ou multiplayer. O LOTE057 foi publicado em `4d1b364` (`v0.1.85-lot057`); seu encerramento permanece histórico em `SRC-129`. [Registro](../../decisions/PROFESSIONS-CRAFTING-RESOURCES-DIRECTIONS.md).

@@ -10,7 +10,10 @@ recursos independente); fugas, falhas e encerramentos são exercitados com um si
 
 LOTE-041-R2: rode com um interpretador convencional (python.org); o da Store é recusado como raiz.
 `PidTests`, `FailClosedTests` e `EndingTests` exercitam o observador com um sistema simulado.
+LOTE060-B (`EvidenceTests`): o registro de falhas. Os testes gravam numa pasta temporária, nunca na pasta
+privada do usuário; o erro de acesso é simulado em `_open`, sem mexer em processo alheio.
 """
+import json
 import os
 import sys
 import tempfile
@@ -24,7 +27,10 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contained  # noqa: E402
 
-PYTHON = os.environ.get("REA_PYTHON") or getattr(sys, "_base_executable", None) or sys.executable
+# Muitos casos provocam BLOCKED de propósito: os registros deles não vão para a pasta privada.
+os.environ[contained.LOG_DIR_VARIABLE] = tempfile.mkdtemp(prefix="rea-supervisor-test-")
+
+PYTHON =os.environ.get("REA_PYTHON") or getattr(sys, "_base_executable", None) or sys.executable
 SMALL = contained.Profile(job_memory_mb=64, total_memory_mb=512, processes=2, seconds=20,
                           start_free_mb=0, run_free_mb=0, output_limit_bytes=64 * 1024)
 
@@ -286,6 +292,179 @@ class TreeLimitTests(unittest.TestCase):
         with mock.patch.object(contained, "WindowsJob", lambda *a: real(*a, silent_breakaway=True)):
             with self.assertRaisesRegex(contained.Blocked, "allows breakaway"):
                 run("print(1)")
+
+
+SLEEPER = ("import subprocess, sys, time; subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(30)'],"
+           " stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(30)")
+
+
+class EvidenceTests(unittest.TestCase):
+    """LOTE060-B: o que a limpeza descartaria fica gravado, sem mudar o que o supervisor faz."""
+
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp(prefix="rea-evidence-"))
+        patch = mock.patch.dict(os.environ, {contained.LOG_DIR_VARIABLE: str(self.folder)})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def records(self):
+        return [(path.parent, json.loads(path.read_text(encoding="utf-8"))) for path in sorted(self.folder.glob("*/record.json"))]
+
+    def record(self):
+        found = self.records()
+        self.assertEqual(len(found), 1, found)
+        return found[0]
+
+    def test_a_normal_end_leaves_no_record(self):
+        self.assertEqual(run("print(1)")[0], 0)
+        self.assertEqual(list(self.folder.iterdir()), [])
+
+    def test_a_block_keeps_the_output_the_reason_and_who_was_still_running(self):
+        with self.assertRaisesRegex(contained.Blocked, "exceeded 1 s"):
+            run("import sys, time; print('antes do bloqueio', flush=True); print('erro', file=sys.stderr, flush=True); time.sleep(30)",
+                changed(seconds=1))
+        folder, record = self.record()
+        self.assertEqual((record["outcome"], record["triggers"]), ("BLOCKED", ["BLOCKED"]))
+        self.assertIn("exceeded 1 s", record["reason"])
+        self.assertIn(b"antes do bloqueio", (folder / "stdout.log").read_bytes())
+        self.assertIn(b"erro", (folder / "stderr.log").read_bytes())
+        self.assertEqual(record["profile"]["job_memory_mb"], 64)
+        self.assertEqual([(p["at_failure"], p["final"]) for p in record["processes"]], [("running", "0x00000001")])
+        self.assertFalse(alive(record["processes"][0]["pid"]))
+
+    def test_a_failed_process_is_recorded_with_its_exit_code(self):
+        code, _, err, _ = run("import sys; sys.stderr.write('falhou'); raise SystemExit(3)")
+        self.assertEqual((code, err), (3, b"falhou"))
+        folder, record = self.record()
+        self.assertEqual((record["outcome"], record["triggers"], record["root_exit"]), ("COMPLETED", ["EXIT"], "0x00000003"))
+        self.assertEqual((folder / "stderr.log").read_bytes(), b"falhou")
+
+    def test_a_crashed_child_is_recorded_even_when_the_root_succeeds(self):
+        crash = "import ctypes, time; time.sleep(1); ctypes.windll.kernel32.ExitProcess(0xC0000005)"
+        code, _, _, _ = run(f"import subprocess, sys\nsubprocess.run([sys.executable, '-I', '-c', {crash!r}])")
+        self.assertEqual(code, 0)
+        _, record = self.record()
+        self.assertEqual(record["triggers"], ["PROCESS_CRASH"])
+        self.assertIn("0xc0000005", [p["final"] for p in record["processes"]])
+
+    def test_a_denied_allocation_is_recorded_even_with_exit_zero(self):
+        code, _, _, measures = run("try: bytearray(100 * 1024 * 1024)\nexcept MemoryError: pass")
+        self.assertEqual(code, 0)
+        _, record = self.record()
+        self.assertEqual(record["triggers"], ["MEMORY_DENIED"])
+        self.assertTrue(record["memory_denied"])
+        self.assertGreater(record["peak_job_mib"], 64)
+        self.assertEqual(record["peak_job_mib"], measures["peak_job_mib"])
+
+    def access_refused(self, only_descendants):
+        """Roda uma raiz com um filho que o supervisor "não consegue abrir" (erro 5, simulado)."""
+        opened = contained.Tree._open
+
+        def refuse(tree, pid):
+            return opened(tree, pid) if pid == tree.root else (None, 5)
+
+        patches = [mock.patch.object(contained.Tree, "_open", refuse)]
+        if only_descendants:  # fora da lista do job, o filho só aparece no instantâneo
+            patches.append(mock.patch.object(contained.Tree, "_job_ids", lambda tree: {tree.root}))
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        expected = r"descendant \S+ \(\d+\)" if only_descendants else r"job member \d+"
+        with self.assertRaisesRegex(contained.Blocked, expected + r" could not be opened \(5\)"):
+            run(SLEEPER)
+        _, record = self.record()
+        failure = record["open_failures"][0]
+        root = next(p for p in record["processes"] if p["pid"] == failure["parent"])
+        self.assertEqual((failure["error"], failure["parent_state"]), (5, "running"))
+        self.assertTrue(failure["exe"].lower().startswith("python"), failure)
+        self.assertEqual(root["at_failure"], "running")
+        self.assertFalse(alive(failure["pid"]))  # o filho fica no job e é encerrado com ele, como antes
+
+    def test_an_access_error_on_a_job_member_is_recorded_with_the_process_data(self):
+        self.access_refused(only_descendants=False)
+
+    def test_an_access_error_on_a_descendant_is_recorded_with_the_process_data(self):
+        self.access_refused(only_descendants=True)
+
+    def test_the_record_hides_the_user_and_the_machine(self):
+        secret = [str(Path.home()), str(Path.home()).replace("\\", "/"), os.environ["USERNAME"], os.environ["COMPUTERNAME"]]
+        with mock.patch.dict(os.environ, {"REA_TEST_SECRET": "nao-gravar-ambiente"}):
+            run(f"print({' '.join(secret)!r}); raise SystemExit(2)")
+        folder, _ = self.record()
+        written = b"".join(path.read_bytes() for path in folder.iterdir()).lower()
+        for value in secret:
+            self.assertNotIn(value.lower().encode(), written)
+        self.assertNotIn(b"nao-gravar-ambiente", written)
+        self.assertIn(b"%userprofile%", (folder / "stdout.log").read_bytes().lower())
+
+    def git_setup(self, global_config):
+        """Repositório e configurações de Git falsos numa pasta temporária; o Git real não é consultado."""
+        root = Path(tempfile.mkdtemp(prefix="rea-git-"))
+        (root / "repo" / ".git").mkdir(parents=True)
+        (root / "global").write_text(global_config, encoding="utf-8")
+        patch = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(root / "global"),
+                                             "GIT_CONFIG_SYSTEM": str(root / "sem-sistema")})
+        patch.start()
+        self.addCleanup(patch.stop)
+        return root
+
+    def test_the_record_hides_the_configured_git_emails(self):
+        # o primeiro contém o nome do usuário: a troca do e-mail tem de vir antes da troca do nome
+        emails = [f"{os.environ['USERNAME']}.falso@exemplo.invalid", "local@exemplo.invalid",
+                  "incluido@exemplo.invalid", "ambiente@exemplo.invalid"]
+        root = self.git_setup(f'[user]\n\temail = "{emails[0]}" # comentário\n[include]\n\tpath = extra\n')
+        (root / "repo" / ".git" / "config").write_text(f"[user] email = {emails[1]}\n", encoding="utf-8")
+        (root / "extra").write_text(f"[user]\n email = {emails[2]} ; outro\n", encoding="utf-8")
+        printed = " <" + "> <".join([*emails, emails[0].upper()]) + ">"
+        code = "import sys; print(sys.argv[1]); print(sys.argv[1], file=sys.stderr); raise SystemExit(2)"
+        with mock.patch.dict(os.environ, {"GIT_COMMITTER_EMAIL": emails[3]}):
+            _, out, _, _ = contained.run([*child(code), printed], str(root / "repo"), SMALL)
+        self.assertIn(emails[0].encode(), out)  # quem chamou recebe a saída sem alteração
+        folder, record = self.record()
+        written = b"".join(path.read_bytes() for path in folder.iterdir()).lower()
+        for email in emails:
+            self.assertNotIn(email.split("@")[0].lower().encode() + b"@", written)
+        self.assertEqual((folder / "stdout.log").read_bytes().count(b"%GIT_EMAIL%"), 5)
+        self.assertEqual(record["command"][-1].count("%GIT_EMAIL%"), 5)
+        self.assertEqual(record["git_config_unreadable"], 0)
+
+    def test_reading_git_emails_starts_no_process_and_reaches_no_network_path(self):
+        root = self.git_setup('[include]\n\tpath = //servidor.invalid/pasta/config\n[user]\n\temail = a@exemplo.invalid\n')
+        read, real = [], Path.read_text
+
+        def spy(path, *args, **kwargs):
+            read.append(str(path))
+            return real(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", spy), \
+                mock.patch.object(contained.subprocess, "Popen", side_effect=AssertionError("process started")):
+            emails, unreadable = contained.git_emails(root / "repo")
+        self.assertIn("a@exemplo.invalid", emails)
+        self.assertEqual(unreadable, 0)
+        self.assertEqual([path for path in read if path.startswith(("\\\\", "//"))], [])
+
+    def test_an_unreadable_git_config_is_declared_in_the_record(self):
+        root = self.git_setup("")
+        (root / "repo" / ".git" / "config").mkdir()  # uma pasta no lugar do arquivo: a leitura é negada
+        self.assertEqual(contained.run(child("raise SystemExit(2)"), str(root / "repo"), SMALL)[0], 2)
+        self.assertEqual(self.record()[1]["git_config_unreadable"], 1)
+
+    def test_a_record_is_never_written_inside_the_repository(self):
+        inside = contained.REPOSITORY / "game" / "tools" / "nunca-criar"
+        with mock.patch.dict(os.environ, {contained.LOG_DIR_VARIABLE: str(inside)}):
+            self.assertEqual(run("raise SystemExit(4)")[0], 4)
+        self.assertFalse(inside.exists())
+
+    def test_a_record_that_cannot_be_written_does_not_change_the_result(self):
+        blocker = self.folder / "arquivo"
+        blocker.write_text("x", encoding="utf-8")
+        with mock.patch.dict(os.environ, {contained.LOG_DIR_VARIABLE: str(blocker)}):
+            self.assertEqual(run("raise SystemExit(4)")[0], 4)
+            with self.assertRaisesRegex(contained.Blocked, "exceeded 1 s"):
+                run("import time; time.sleep(30)", changed(seconds=1))
+        with mock.patch.object(contained.Evidence, "_members", side_effect=RuntimeError("leitura")):
+            with self.assertRaisesRegex(contained.Blocked, "exceeded 1 s"):
+                run("import time; time.sleep(30)", changed(seconds=1))
 
 
 class World(contained.Tree):

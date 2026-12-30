@@ -1174,6 +1174,70 @@
       "auditPath": "history/LOT-060-A-VALIDATION.md"
     },
     {
+      "id": "SRC-152",
+      "kind": "lot-060-b-workshop-client-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized implementing only LOTE060-B (Godot workshop client for the crafter NPC) on base ece22f0a6e3de87a126e95778288ff1730c6a20f (v0.1.90-lot060a, publication of LOTE060-A verified). Core, host, contracts, published saves and supervisor unchanged; no full CI, commit, tag, push or reset. Implemented locally and checked with targeted tests; full CI and human acceptance pending.",
+      "auditPath": "decisions/LOT-060-B-DECISIONS.md"
+    },
+    {
+      "id": "SRC-153",
+      "kind": "lot-060-b-real-window-retest",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner reported Godot had been minimized during the windowed tests and asked for a focused retest under unchanged supervisor limits, comparing with ece22f0 if failures persisted, without code, scenario, contract or limit changes. crafting: 515 checks, 4 divergences caused by the suite's synthetic focus loss in windowed mode. long-travel: current 1 out-of-memory crash and 1 clean run, base 2 clean runs; windowed job peak 474-488 MiB against the 480 MiB limit on both.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-154",
+      "kind": "lot-060-b-focus-loss-test-correction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized a targeted fix of the focus-loss test in crafting_autoplay.gd only. Headless keeps the synthetic coverage (515 checks, 0 divergences); windowed mode skips and records it as not executed and tests real focus loss with a second native window, pending order queued and sent (525 checks, 0 divergences, twice). No production code, Core, host, contract, scenario or supervisor change; memory caveat preserved.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-155",
+      "kind": "lot-060-b-partial-human-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner confirmed the workshop's visual behaviour and crafting, reported intermittent freezes and terminations during combat, resizing, walking behind a tree, quest acceptance, minimap and minimization, and recorded general stability as not approved. Root-cause diagnosis requested before any fix, without raising limits, bypassing the supervisor, ending unrelated processes or changing production code; no full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-156",
+      "kind": "lot-060-b-stability-root-cause-diagnosis",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized six comparative windowed runs under unchanged limits and supplied the acceptance console history. A job memory limit notification occurred in all six runs, on base ece22f0 and on the current tree; three Godot crashes or blocks, one Core host death and two survivals. PeakJobMemoryUsed includes denied requests, so a peak above 480 MiB proves a denial, not consumption. Access error 5 was not reproduced. Log preservation on block is proposed only. No functional fix, limit change, full CI or publication.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-157",
+      "kind": "lot-060-b-supervisor-failure-evidence",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized preserving failure logs and evidence in contained.py. Records are written outside the repository with user and machine names replaced; containment limits, termination and BLOCKED conditions are unchanged. test_contained 58/58; test_ci_resume 15/15 under the supervisor; test_ci_selective 27/27 outside it, with one unexplained failure in its only run under it. Raw diagnostic records copied to a private local folder with SHA-256 manifest. Interactive profile proposed only. No full CI or publication.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-158",
+      "kind": "lot-060-b-selective-retest-and-evidence-check",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized repeating test_ci_selective under the supervisor. The KeyError 'reused' failure did not reproduce in 10 full suite runs and 378 repetitions of the failing test, so no cause is attributed and no base comparison was needed. Private evidence verified intact and readable only by the user, administrators and system. The 768 MiB interactive profile is approved conceptually only; implementation not authorized. No limit change, full CI or publication.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-159",
+      "kind": "lot-060-b-refusal-reason-and-git-email-redaction",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized showing the reuse refusal reason when the selective test fails and replacing the configured Git e-mail in new supervisor records, read from local configuration files without processes or network. Under the unchanged supervisor: test_contained 61/61, test_ci_selective 28/28, test_ci_resume 15/15. Reuse logic, limits and CI criteria unchanged; historical evidence unchanged. The original failure cause remains unknown. No interactive profile, full CI or publication.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
       "id": "SRC-160",
       "kind": "rea-studio-conceptual-directions",
       "accessibility": "AVAILABLE_IN_CONVERSATION",
@@ -1188,6 +1252,70 @@
       "reviewedOn": "2026-12-29",
       "result": "Owner approved the readings of PA-STU-01 to PA-STU-04, preserving DEC-029, Core authority and the EXPERIMENTAL state of STU-06; SimLab integration into player training is out of this scope without a permanent prohibition; community content and mods stay pending. The six videos are files sent on 2026-12-29, recorded as REF-VID-23 to 28 and not associated with REF-VID-17 to 22; STU-15 is now a complement. Videos are not in the repository. A commit separation strategy was requested without staging, commit or implementation.",
       "auditPath": "history/REA-STUDIO-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-162",
+      "kind": "lot-060-b-interactive-profile-implementation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized the experimental interactive profile (768 MiB, 3600 s, 2304 MiB free to start) with explicit activation and validated ranges; implemented in game/tools/play.py over contained.py, Economic profile unchanged. Targeted tests and headless real-client checks passed; the six windowed comparative runs wait for the owner's availability; 80% of the budget is an experimental target with no automatic increase. No Core, contract, renderer or client change; no full CI or publication.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-163",
+      "kind": "lot-060-b-interactive-profile-window-runs",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner approved the interactive profile's operational choices and authorized six windowed comparative runs at 768 MiB with isolated saves. All six exited 0 with no crash and intact saves, but all six had a denied allocation while resizing and maximizing the window, so the 80 percent target and acceptance criterion 3 are not met; the budget was not increased. External hung-window indicator inconclusive. Manual long session, windowed deadline and human acceptance not executed; no full CI or publication.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-164",
+      "kind": "lot-060-b-resize-memory-measurement-1024",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized two windowed runs at 1024 MiB for measurement only, keeping 768 MiB as the default. No denied allocation; resize peaks of 815.4 and 828.3 MiB (the second above the experimental 80 percent margin), partial return after restore and minimize, saves intact. Engine counters do not account for the growth; a renderer and resize investigation is proposed, not authorized. No code, default, CI or evidence change; no full CI or publication.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-165",
+      "kind": "lot-060-b-resize-memory-cycles-and-empty-scene",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner authorized the first three proposed investigation steps with temporary copies, isolated saves and a 1024 MiB budget. Four windowed runs (client and empty scene, twice each), five resize cycles each, no denied allocation. Memory returns without minimizing about 3 s after the last resize to a plateau with a partial residual; no continuous growth over five cycles; client peaks up to 865.4 MiB, and the spike also occurs in an empty scene without Core. Not attributed to the driver. Corrects the SRC-164 reading of the return behaviour. No client, default, supervisor or CI change; no commit, tag, push or reset.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-166",
+      "kind": "lot-060-b-human-acceptance-script-1024",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner closed the targeted memory investigation, keeping its limitations and the unmet 80 percent target, and requested the workshop human acceptance script and PowerShell commands for a session of at least 30 minutes with an explicit 1024 MiB budget and isolated saves. Commands rehearsed headless; acceptance pending. Default stays 768 MiB; graphics optimisation candidates recorded as proposed. No functional code change, full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-060-B-ACCEPTANCE.md"
+    },
+    {
+      "id": "SRC-167",
+      "kind": "lot-060-b-human-acceptance-approved-default-1024",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner approved the general human acceptance of LOTE060-B run with the 1024 MiB interactive profile. Private records do not contradict it: 22 minutes 27 seconds of gap-free memory samples (about 32 minutes compatible but not proven), no supervisor record of denial, crash or non-zero exit, saves intact; job peak and individual script steps were not recorded. Four earlier attempts under the 480 MiB Economic profile are separated and used the real save, which passes integrity checks. Experimental interactive default raised to 1024 MiB with 3600 seconds and a 2560 MiB start floor; CI limits unchanged; unmet 80 percent target preserved. Directed tests passed. D60-07 to D60-12 remain proposed. No full CI, commit, tag, push or reset.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-168",
+      "kind": "lot-060-b-pre-ci-final-approval",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner approved D60-07 to D60-12 for the LOTE060-B scope and confirmed the general human acceptance and satisfactory stability of the 1024 MiB interactive profile under the evaluated conditions, keeping VERIFIED_WITH_CAVEATS. The proven-duration gap and the unmet 80 percent target are accepted without approving unproven individual checks. Interface, CI coverage, graphics and historical-error pending items preserved. Use of the real saves by the off-script attempts recorded; they are not to be modified, restored or deleted. Reproducible CI plan checked at 176 steps without running any. No further improvements, full CI, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-060-B-DECISIONS.md"
+    },
+    {
+      "id": "SRC-169",
+      "kind": "lot-060-b-reproducible-ci-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-29",
+      "result": "Owner-run reproducible CI 20261229T224241Z-e4e9e37c PASSED 176/176, leftovers=0, HEAD 0e4f10e verified. Manifest, source tree hash, dependency, environment and tool fingerprints and all 176 checkpoints match the local tree. 58 supervisor records from the run classified as 55 expected rejections and 3 simulated failures, no unexpected containment, none deleted. Non-blocking publication notes: three ignored pyc files are part of the tree hash and line endings differ under autocrlf. Human acceptance, experimental interactive profile and memory, coverage and stability caveats preserved. No code change, repeated CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-060-B-VALIDATION.md"
     }
   ],
   "provenance": {

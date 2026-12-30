@@ -18,7 +18,7 @@ Escreve em game/client:
   region-long-travel-scenario.json  o mesmo em rea.scenario 0.17.0 (LOTE058-B): só o alcance (80 m) e o orçamento da busca (8000)
                         mudam, os limites EXPERIMENTAIS avaliados no LOTE058-A; terreno, entidades e regras são os mesmos.
   region-crafting-scenario.json  o da navegação longa em rea.scenario 0.18.0 (LOTE060-A): o Artesão Caio, a receita EXPERIMENTAL do
-                        tônico e o bloco `crafting`; o cliente Godot ainda não o carrega (a oficina é do LOTE060-B).
+                        tônico e o bloco `crafting`; é o cenário padrão do cliente Godot desde o LOTE060-B (a oficina).
   region-art.json    manifesto de APRESENTAÇÃO (rea.region-art 0.1.0, fora de qualquer contrato do Core): caminhos,
                         árvores, pedras, acampamento e decoração. O Core nunca o lê; um tema gráfico futuro pode ignorá-lo
                         e desenhar as mesmas superfícies de outro jeito.

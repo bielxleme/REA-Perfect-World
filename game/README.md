@@ -74,7 +74,40 @@ $env:REA_DOTNET = '<sdk>\dotnet.exe'
 python -B game/tools/contained.py <godot.exe> --path game/client
 ```
 
-`contained.py` aplica o perfil Econômico e encerra o jogo após 900 s. Teclas: WASD/setas mover, Tab ou clique escolher alvo, Espaço atacar, 1–3 habilidades, F equipar, G tirar arma, C consumir, R reiniciar, Esc sair; roda do mouse aproxima. A aparência muda em `client/appearance.json` sem afetar regras (ou `-- --appearance <arquivo>`).
+**Para jogar ou aceitar com janela, use o [perfil interativo](#perfil-interativo-experimental-só-para-jogar-e-aceitar):** os 480 MiB do Econômico não bastam ao cliente com janela. `contained.py` aplica o perfil Econômico e encerra o jogo após 900 s. Em bloqueio, erro, saída diferente de zero, queda de processo da árvore ou alocação negada, ele grava saídas, motivo, códigos de saída e processos em `%USERPROFILE%\REA-private\supervisor-logs` (ou `REA_SUPERVISOR_LOGS`; nunca dentro do repositório), sem expiração, com nome do usuário, do computador, pasta pessoal e e-mails configurados no Git trocados por marcadores. Teclas: WASD/setas mover, Tab ou clique escolher alvo, Espaço atacar, 1–3 habilidades, F equipar, G tirar arma, C consumir, R reiniciar, Esc sair; roda do mouse aproxima. A aparência muda em `client/appearance.json` sem afetar regras (ou `-- --appearance <arquivo>`).
+
+### Perfil interativo (`EXPERIMENTAL`, só para jogar e aceitar)
+
+Separado do Econômico, que continua sendo o da CI e do `contained.py`. Só vale quando `tools/play.py` é executado, e só inicia o Godot de `REA_GODOT`. Da raiz, no PowerShell, com um Python convencional (não o da Microsoft Store):
+
+```powershell
+$env:REA_DOTNET = '<sdk>\dotnet.exe'
+$env:REA_GODOT  = '<pasta>\godot.exe'
+
+# Padrões: 1024 MiB, 3600 s, início com 2560 MiB livres
+python -B game/tools/play.py $env:REA_GODOT --path game/client
+
+# Outro orçamento (640–1024) e outra duração (300–7200); as opções vêm antes do caminho do Godot
+python -B game/tools/play.py --memory-mb 896 --seconds 1800 $env:REA_GODOT --path game/client
+
+# Para testar sem tocar nos seus saves: um banco em pasta própria
+$teste = New-Item -ItemType Directory -Force "$env:TEMP\rea-teste"
+python -B game/tools/play.py $env:REA_GODOT --path game/client res://region.tscn -- --saves "$teste\saves.db"
+
+python -B game/tools/play.py --help
+python -I -B game/tools/test_play.py    # testes dirigidos; fora da CI
+```
+
+| | Econômico (CI) | Interativo (padrão) |
+| --- | --- | --- |
+| Memória do job | 480 MiB | 1024 MiB (também o máximo) |
+| Total com o supervisor | 512 MiB | orçamento + 64 |
+| Duração | 900 s | 3600 s |
+| Livre para iniciar | 2048 MiB | orçamento + 1536 |
+
+CPU (25%), processos (8), piso em execução (1024 MiB) e teto de saída (8 MiB) são iguais, assim como o Job Object, o observador da árvore, o encerramento comprovado e o registro de falhas. Faltando 5 minutos, um aviso aparece **no terminal** (o jogo não o mostra); no prazo o supervisor fecha o jogo, e o que veio depois do último save gravado se perde. Saídas do jogo só aparecem no terminal quando ele termina. Ao final, o pico é comparado com a meta experimental de 80% do orçamento; o orçamento nunca sobe sozinho. Valor fora da faixa ou memória livre insuficiente são recusados antes de criar processo (código 2 para argumento, 75 para bloqueio).
+
+**Medido (`SRC-163`):** ao redimensionar e maximizar a janela, o job chega ao limite de 768 MiB e há alocação negada (6 de 6 execuções automáticas), sem queda nessas execuções. Fora disso, ficou abaixo de 500 MiB. A meta de 80% não foi atingida; ver [evidências](../history/LOT-060-B-VALIDATION.md#execuções-em-janela-no-perfil-interativo-src-163-29122026). Com `--memory-mb 1024` (`SRC-164`, só medição), o pico foi de 815 a 828 MiB, sem negativa. Em `SRC-165` chegou a 865 MiB (84,5%), também sem negativa. **Desde `SRC-167` o padrão é 1024 MiB**, aprovado no aceite humano; a meta de 80% segue não atingida e o arraste manual da borda não tem medição.
 
 Criaturas (LOTE-046-B): as criaturas do Vale usam `client/creature_base.gd` (repouso, locomoção, ataque, dano, derrota, transições) e as categorias `creature_amorph.gd`, `creature_quadruped.gd` e `creature_humanoid.gd`; a aparência por id (categoria, escala, cores, proporções) vem de `client/creature-looks.json`, que não é contrato do Core. As animações só reagem ao estado e aos eventos `damaged`/`defeated`; a suíte `creatures` (`--suite creatures`, com `--fight` para a luta real e `--saves`) está na CI. Aceite humano pendente; ver `history/LOT-046-B-CONSOLIDATION.md`.
 
@@ -131,7 +164,20 @@ Viagem de longa distância (LOTE058-A, só Core, host e persistência, limites `
 
 Testes: `tests/Rea.Core.Tests/LongTravelTests.cs`, `tests/Rea.Persistence.Tests/LongTravelSaveTests.cs` e `tools/test_long_travel.py`. Registro: [LOTE058](../decisions/LOT-058-DECISIONS.md).
 
-Fabricação (LOTE060-A, só Core, host e persistência, receitas `EXPERIMENTAL`): o contrato `rea.scenario 0.18.0` é o `0.17.0` com o bloco `crafting`, a função de NPC `crafter` e o comando `craft` (`recipe`, `request`). Fabrica-se conversando com o artesão, uma execução por pedido, na hora e sem taxa; `request` é a contagem `journal.crafts` mais um. Os materiais saem do que está guardado, menos o que as missões ativas vão recolher, e o produto precisa caber depois que eles saem; recusa não muda nada. O cenário é recusado se as receitas formam uma volta ou se alguma transforma só Ouro em mais Ouro. O save `0.17.0` guarda a sessão e o `0.16.0` migra por pedido explícito (`SaveStore.MigrateToCrafting`), em slot vazio, com backup `pre-crafting`. O Vale é `client/region-crafting-scenario.json` (Artesão Caio e o tônico); o cliente Godot não o carrega, e a oficina é do LOTE060-B. Testes: `tests/Rea.Core.Tests/CraftingTests.cs`, `tests/Rea.Persistence.Tests/CraftingSaveTests.cs`, `tools/validate_crafting.py` e `tools/test_crafting.py`. Registro: [LOTE060-A](../decisions/LOT-060-A-DECISIONS.md).
+Fabricação (LOTE060-A, só Core, host e persistência, receitas `EXPERIMENTAL`): o contrato `rea.scenario 0.18.0` é o `0.17.0` com o bloco `crafting`, a função de NPC `crafter` e o comando `craft` (`recipe`, `request`). Fabrica-se conversando com o artesão, uma execução por pedido, na hora e sem taxa; `request` é a contagem `journal.crafts` mais um. Os materiais saem do que está guardado, menos o que as missões ativas vão recolher, e o produto precisa caber depois que eles saem; recusa não muda nada. O cenário é recusado se as receitas formam uma volta ou se alguma transforma só Ouro em mais Ouro. O save `0.17.0` guarda a sessão e o `0.16.0` migra por pedido explícito (`SaveStore.MigrateToCrafting`), em slot vazio, com backup `pre-crafting`. O Vale é `client/region-crafting-scenario.json` (Artesão Caio e o tônico); a oficina no cliente é do LOTE060-B (abaixo). Testes: `tests/Rea.Core.Tests/CraftingTests.cs`, `tests/Rea.Persistence.Tests/CraftingSaveTests.cs`, `tools/validate_crafting.py` e `tools/test_crafting.py`. Registro: [LOTE060-A](../decisions/LOT-060-A-DECISIONS.md).
+
+No cliente (LOTE060-B, `EXPERIMENTAL`), o cenário padrão de `res://region.tscn` passou a ser `client/region-crafting-scenario.json` (`0.18.0`). O `0.17.0` continua aceito com `--scenario <abs>/client/region-long-travel-scenario.json`, com os slots dele; o resto do que vale no `0.17.0` (abaixo) continua valendo.
+
+- a oficina abre na conversa com o Artesão Caio (`T`, ao lado dele, no sul do Vale): receita, produto e, por material, o que a receita pede, o guardado, o reservado para missões e o disponível; o motivo de não dar é o que o Core mandou;
+- "Fabricar" (ou `Enter`) fabrica uma vez, sem outra confirmação; os números escolhem a receita. Há um pedido sem resposta por vez: na fila, enviado, sem resposta no prazo (nada é reenviado; a resposta tardia vale), respondido, não enviado (pausa ou perda de foco antes do envio) ou sem confirmação (host perdido ou reconectado). Só o evento `itemcrafted` do Core confirma;
+- o save vai para o slot `crafting` e o automático para `crafting-autosave`; F9 carrega e nunca converte;
+- F7 converte uma cópia do save `long-travel` (sem ele, `long-travel-autosave`), com backup `pre-crafting` e o original intacto. Só saves `0.17.0`: um mais antigo passa antes pelo cenário `0.17.0`; `--legacy-slot <nome>` escolhe a origem.
+
+```powershell
+python -B game/tools/contained.py $env:REA_GODOT --path game/client res://region.tscn -- --scenario "$PWD\game\client\region-crafting-scenario.json" --saves <pasta>\saves.db
+```
+
+Suíte: `res://region.tscn -- --suite crafting --scenario <abs>/client/region-crafting-scenario.json --saves <db>` (com `--legacy-save 1`, o banco é uma cópia do que a suíte `long-travel` deixou; com janela, `--shots <pasta>` grava imagens). Registro: [LOTE060-B](../decisions/LOT-060-B-DECISIONS.md).
 
 No cliente (LOTE058-B), o cenário padrão de `res://region.tscn` passou a ser `client/region-long-travel-scenario.json` (`0.17.0`, 80 m e 8.000 células, gerado por `tools/make_region.py`; terreno, entidades e regras iguais aos do `0.16.0`). O `0.16.0` continua aceito com `--scenario <abs>/client/region-travel-scenario.json`, com os slots dele. No `0.17.0`:
 

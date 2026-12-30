@@ -7,12 +7,14 @@ extends "res://terrain.gd"
 # regeneração, derrota e volta ao ponto seguro); LOTE052: o padrão passou a region-trainer-scenario.json (0.14.0, instrutora);
 # LOTE053: o padrão passou a region-merchant-scenario.json (0.15.0, mercadora); LOTE055-B: region-travel-scenario.json (0.16.0,
 # clique no chão anda até lá); LOTE058-B: region-long-travel-scenario.json (0.17.0, destinos de longa distância; o 0.16.0 segue
-# aceito). Os cenários 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
+# aceito); LOTE060-B: region-crafting-scenario.json (0.18.0, a oficina do Artesão Caio; o 0.17.0 segue aceito). Os cenários
+# 0.4.0 a 0.7.0 continuam aceitos, com a apresentação que tinham (--scenario). Só muda a
 # apresentação: o tema gráfico (region_art.gd) desenha o terreno que o Core entregou, mais os props do manifesto
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://long_travel_autoplay.gd")   # LOTE058-B; estende o region_map_autoplay.gd (LOTE057)
+const RegionAutoplay := preload("res://crafting_autoplay.gd")   # LOTE060-B; estende o long_travel_autoplay.gd (LOTE058-B)
+const CraftOrder := preload("res://craft_order.gd")   # LOTE060-B: o pedido de fabricação em andamento
 const TravelLayer := preload("res://travel_layer.gd")   # LOTE055-B: clique no chão, marcadores e confirmação da retomada
 const Minimap := preload("res://minimap.gd")   # LOTE056: o minimapa dos cenários com viagem
 const RegionMap := preload("res://region_map.gd")   # LOTE057: o mapa regional, sobre a mesma imagem do minimapa
@@ -156,6 +158,7 @@ var vital := false
 var taught := false                # LOTE052 (EXPERIMENTAL): no 0.14.0 há instrutores (state.trainer); a barra só muda pelo estado
 var trading := false               # LOTE053 (EXPERIMENTAL): no 0.15.0 há também mercadores (state.merchant); Ouro e itens só mudam pelo estado
 var travelling := false            # LOTE055-B (EXPERIMENTAL): no 0.16.0 e no 0.17.0 (LOTE058-B) o personagem vai sozinho até o ponto clicado
+var craft := CraftOrder.new()      # LOTE060-B (EXPERIMENTAL): no 0.18.0 há artesãos (state.crafting); um pedido por vez
 var travel: TravelLayer
 var resume_key: Key = KEY_Y
 var minimap: Minimap
@@ -183,26 +186,28 @@ var art_report := {}
 var framed := false
 
 func _init() -> void:
-	default_scenario = "res://region-long-travel-scenario.json"
+	default_scenario = "res://region-crafting-scenario.json"
 	slot = "region"
 	legacy_slot = "field"
 	bridge.version = "0.4.0"
 
 # O cenário decide o contrato. Com comportamento (0.5.0) o save vai para "valley" e F7 migra o de "region" (LOTE-046-C).
 func reconnect(fault := "") -> bool:
+	craft.session_lost()   # LOTE060-B: o host novo não responde pelo pedido do anterior; nada é reenviado
 	bridge.version = String(_read_json(scenario).get("version", "0.4.0"))
 	if bridge.version == "0.5.0":
 		if not options.has("slot"):
 			slot = "valley"
 		if not options.has("legacy-slot"):
 			legacy_slot = "region"
-	var far := bridge.version == "0.17.0"   # LOTE058-B: navegação de longa distância
+	var crafting := bridge.version == "0.18.0"   # LOTE060-B: a oficina; o resto é o do 0.17.0
+	var far := crafting or bridge.version == "0.17.0"   # LOTE058-B: navegação de longa distância
 	travelling = far or bridge.version == "0.16.0"
 	trading = travelling or bridge.version == "0.15.0"
 	taught = trading or bridge.version == "0.14.0"
 	vital = taught or bridge.version == "0.13.0"
 	# Um autosave por contrato: o "autosave" guarda sessões do 0.13.0 e o "trainer-autosave" as do 0.14.0; nenhum é sobrescrito por outro.
-	autosave_slot = "long-travel-autosave" if far else "travel-autosave" if travelling else "merchant-autosave" if trading else "trainer-autosave" if taught else "autosave"
+	autosave_slot = "crafting-autosave" if crafting else "long-travel-autosave" if far else "travel-autosave" if travelling else "merchant-autosave" if trading else "trainer-autosave" if taught else "autosave"
 	if travel != null:
 		travel.reset()
 	if minimap != null:
@@ -224,7 +229,12 @@ func reconnect(fault := "") -> bool:
 	stocked = looted or bridge.version == "0.8.0"
 	gifted = stocked or bridge.version == "0.7.0"
 	combat = gifted or bridge.version == "0.6.0"
-	if far:   # LOTE058-B: save próprio; F7 migra o "travel" e, sem ele, o "travel-autosave", o "merchant" e o "merchant-autosave"
+	if crafting:   # LOTE060-B: save próprio; F7 migra o "long-travel" e, sem ele, o "long-travel-autosave" (só saves 0.17.0)
+		if not options.has("slot"):
+			slot = "crafting"
+		if not options.has("legacy-slot"):
+			legacy_slot = "long-travel"
+	elif far:   # LOTE058-B: save próprio; F7 migra o "travel" e, sem ele, o "travel-autosave", o "merchant" e o "merchant-autosave"
 		if not options.has("slot"):
 			slot = "long-travel"
 		if not options.has("legacy-slot"):
@@ -332,6 +342,34 @@ func _ready() -> void:
 	region_map = RegionMap.new()
 	add_child(region_map)
 	region_map.setup(self)
+	craft.changed.connect(_craft_changed)
+
+# --- Fabricação (LOTE060-B): a oficina pede; o Core decide ---
+
+# O que a camada da conversa pede. A fabricação passa antes pelo acompanhamento: um pedido sem resposta por vez.
+func _ordered(type: String, extra: Dictionary) -> void:
+	if type != "craft":
+		command(type, extra)
+	elif craft.pending():
+		craft.stats["blocked"] += 1
+	elif command(type, extra):
+		craft.begin(extra["recipe"], int(extra["request"]))
+
+# Depois de cada envio, onde o comando está.
+func _pump() -> void:
+	super()
+	craft.track(actions, predictor.unsent, sent_commands)
+
+func _on_outcome(outcome: Dictionary) -> void:
+	super(outcome)
+	craft.lost(outcome["kind"], str(outcome.get("tag", "")))
+
+# A recusa e o sucesso têm a própria mensagem (a da resposta); aqui, só o que não teve resposta.
+func _craft_changed() -> void:
+	if craft.status == "unsent":
+		_note("Fabricação: pedido não enviado; nada mudou")
+	elif craft.status == "unknown":
+		_note("Fabricação sem confirmação do Core: nada será reenviado")
 
 # --- Viagem até um ponto (LOTE055-B): a camada pede; o Core decide ---
 
@@ -343,6 +381,7 @@ func tick() -> bool:
 # Perda de foco ou host incerto: o que se clicou e ainda não saiu não vale mais. Não se pede `stop`: a viagem é do Core.
 func stop_movement() -> void:
 	super()
+	craft.track(actions, predictor.unsent, sent_commands)   # LOTE060-B: o que estava na fila foi descartado com ela
 	if travel != null:
 		travel.supersede()
 
@@ -360,6 +399,8 @@ func _pick(screen: Vector2) -> void:
 func _refusal(sent: Dictionary, code: String) -> void:
 	if travelling and sent.get("type") in travel.ORDERS:
 		travel.refused(sent, code)
+	elif sent.get("type") == "craft":
+		_note("Fabricação recusada: %s (%s)" % [CraftOrder.reason(code), code])
 	else:
 		super(sent, code)
 
@@ -780,6 +821,9 @@ func _travel_input(event: InputEvent) -> bool:
 
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 	_asking = tag
+	craft.answered(tag, reply, late, hero_id)   # LOTE060-B: antes de o estado novo redesenhar a oficina
+	if tag != "advance" and reply["ok"] and reply.has("state"):
+		craft.replaced(tag)
 	if tag != "advance" and travel != null and reply["ok"] and reply.has("state"):
 		travel.reset()   # carregar, reiniciar ou reconectar: o marcador e os pedidos eram da sessão anterior
 	if tag != "advance" and loot_fx != null and reply["ok"] and reply.has("state"):
@@ -828,9 +872,9 @@ func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 		_autosave_dirty = false
 		_note("Autosave carregado de \"%s\"" % autosave_slot)
 	# LOTE058-B: o F7 diz de qual save saiu a cópia (o que o Core informa ter convertido).
-	if bridge.version == "0.17.0" and tag == "migrate" and reply["ok"] and reply.has("save"):
+	if bridge.version in ["0.17.0", "0.18.0"] and tag == "migrate" and reply["ok"] and reply.has("save"):
 		_note("F7 converteu uma cópia do save \"%s\" para \"%s\"; o original continua lá" % [reply["save"].get("migratedFrom", legacy_slot), reply["save"]["slot"]])
-	var older: String = {"travel": "travel-autosave", "travel-autosave": "merchant", "merchant": "merchant-autosave","trainer": "trainer-autosave","trainer-autosave": "vitality", "vitality": "autosave", "quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
+	var older: String = {"long-travel": "long-travel-autosave", "travel": "travel-autosave","travel-autosave": "merchant", "merchant": "merchant-autosave","trainer": "trainer-autosave","trainer-autosave": "vitality", "vitality": "autosave", "quests": "world", "world": "drops", "drops": "loot", "loot": "items"}.get(legacy_slot, "")
 	if roaming and tag == "migrate" and not reply["ok"] and last_error == "SAVE_NOT_FOUND" and older != "" and not options.has("legacy-slot"):
 		legacy_slot = older
 		_note("F7 tenta o save \"%s\"" % older)
@@ -941,7 +985,7 @@ func _check_autosave(tag: String, reply: Dictionary) -> void:
 	if hero.is_empty() or not hero.get("alive", false):
 		return
 	for event in reply.get("events", []):
-		if event.get("entity") == hero_id and event["type"] in ["collected", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned", "abilitylearned", "itembought", "itemsold"]:
+		if event.get("entity") == hero_id and event["type"] in ["collected", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned", "abilitylearned", "itembought", "itemsold", "itemcrafted"]:
 			_autosave_dirty = true
 	var revived := false
 	for event in reply.get("events", []):
@@ -980,9 +1024,11 @@ func _show_lore(lore: Dictionary) -> void:
 		quest_layer.windows = windows
 		add_child(quest_layer)
 		var looks := _read_json(str(options.get("npc-looks", ProjectSettings.globalize_path("res://npc-looks.json"))))
+		quest_layer.craft = craft
 		quest_layer.setup(model_script, looks)
-		quest_layer.ordered.connect(func(type: String, extra: Dictionary) -> void: command(type, extra))
+		quest_layer.ordered.connect(_ordered)
 	quest_layer.training = state.get("trainer", {})   # LOTE052: as ofertas e as recusas são do Core
+	quest_layer.crafting = state.get("crafting", {})   # LOTE060-B: receitas, materiais, reservas e o número do próximo pedido
 	quest_layer.commerce = state.get("merchant", {})   # LOTE053: preços, máximo, recusas e o número do próximo pedido também
 	quest_layer.gold = int(entity(hero_id).get("gold", 0))
 	quest_layer.ability_names = gifts
@@ -994,7 +1040,7 @@ func _show_lore(lore: Dictionary) -> void:
 func _quest_event(event: Dictionary) -> void:
 	if quest_layer == null:
 		return
-	if event.get("entity") == hero_id and event["type"] in ["questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned", "abilitylearned", "itembought", "itemsold"]:
+	if event.get("entity") == hero_id and event["type"] in ["questaccepted", "questprogressed", "questdelivered", "questrewarded", "questabandoned", "abilitylearned", "itembought", "itemsold", "itemcrafted"]:
 		_autosave_dirty = true
 	var text: String = quest_layer.on_event(event)
 	if text != "" and event["entity"] == hero_id:
@@ -1294,6 +1340,10 @@ func _save_refusal(code: String) -> String:
 			why = "o slot \"%s\" já tem um save e o F7 nunca sobrescreve: nada mudou. F9 carrega esse save; o \"%s\" continua intacto" % [slot, legacy_slot]
 		["migrate", "SAVE_NOT_FOUND"]:
 			why = "não há save em \"%s\" para o F7 converter" % legacy_slot
+			if bridge.version == "0.18.0":
+				why += ". O F7 daqui converte saves do 0.17.0; um mais antigo passa antes por ele (--scenario)"
+		["migrate", "SAVE_OTHER_SCENARIO"] when bridge.version == "0.18.0":
+			why = "o save de \"%s\" não é do 0.17.0 deste cenário: nada mudou. Um mais antigo passa antes por ele (--scenario)" % legacy_slot
 		["save", "SAVE_CONFLICT"]:
 			why = "o slot \"%s\" tem um save que esta sessão não carregou: F9 carrega · Shift+F5 substitui" % slot
 		["continue", "SAVE_NOT_FOUND"]:
@@ -1304,7 +1354,7 @@ func _save_refusal(code: String) -> String:
 				"SAVE_ALREADY_WORLD": "esse save já está no formato novo", "SAVE_ALREADY_QUESTS": "esse save já está no formato novo",
 				"SAVE_ALREADY_VITALITY": "esse save já está no formato novo", "SAVE_ALREADY_TRAINER": "esse save já está no formato novo",
 				"SAVE_ALREADY_MERCHANT": "esse save já está no formato novo", "SAVE_ALREADY_TRAVEL": "esse save já está no formato novo",
-				"SAVE_ALREADY_LONG_TRAVEL": "esse save já está no formato novo",
+				"SAVE_ALREADY_LONG_TRAVEL": "esse save já está no formato novo", "SAVE_ALREADY_CRAFTING": "esse save já está no formato novo",
 				"SAVE_PLACE_TAKEN": "não há lugar livre perto de onde o personagem estava: nada mudou",
 				"SAVE_GROUND_FULL": "o chão desse save não cabe na capacidade do cenário: nada mudou e nada foi descartado",
 				"SAVE_OTHER_SCENARIO": "o save é de outro cenário: nada mudou", "SAVE_NOT_FOUND": "não há save em \"%s\"" % slot}.get(code, "")
@@ -1314,21 +1364,21 @@ func _save_refusal(code: String) -> String:
 func _help_text() -> String:
 	var text := super().replace("save do espaço plano (slot field)", "o save anterior")
 	var version := String(_read_json(options.get("scenario", ProjectSettings.globalize_path(default_scenario))).get("version", ""))
-	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
+	if version in ["0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0", "0.18.0"]:
 		if version != "0.6.0":
 			text = text.replace("1-3 habilidades", "1-7 habilidades")
-		if version in ["0.16.0", "0.17.0"]:   # na terceira linha, a única com folga em 1152 px
+		if version in ["0.16.0", "0.17.0", "0.18.0"]:   # na terceira linha, a única com folga em 1152 px
 			text = text.replace("F2 reconectar", "F2 reconectar · clique anda")
-		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
+		if version in ["0.8.0", "0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0", "0.18.0"]:
 			text = text.replace("roda zoom", "roda zoom · %s inventário" % str(_cfg("keys", "inventory", "I")))
 		if version == "0.9.0":
 			# Na primeira linha: a terceira já ocupa a largura da janela.
 			text = text.replace(" inventário", " inventário · clique no item ou Z coleta · V coleta automática")
-		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
+		if version in ["0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0", "0.18.0"]:
 			text = text.replace(" inventário", " inventário · clique busca o item · Z coleta perto · V automática")
-		if version in ["0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
+		if version in ["0.12.0", "0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0", "0.18.0"]:
 			text = text.replace(" inventário ·", " inventário · T falar · J missões ·")
-		if version in ["0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0"]:
+		if version in ["0.13.0", "0.14.0", "0.15.0", "0.16.0", "0.17.0", "0.18.0"]:
 			text = text.replace("F9 carrega", "F6 continuar · F9 carrega")
 		text = text.replace("Espaço atacar (1 por segundo)", "Espaço golpe · %s tiro (aproxima sozinho) · %s cancela"
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
@@ -1553,7 +1603,7 @@ func _event(event: Dictionary) -> void:
 			_item_event(event)
 		"dropped", "collected", "expired", "released", "withheld":
 			_loot_event(event)
-		"talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "rewardwithheld", "questabandoned", "abilitylearned", "itembought", "itemsold":
+		"talked", "chose", "talkended", "questaccepted", "questprogressed", "questdelivered", "questrewarded", "rewardwithheld", "questabandoned", "abilitylearned", "itembought", "itemsold", "itemcrafted":
 			_quest_event(event)
 		"travelstarted", "travelended", "travelheld":
 			travel.event(event)
