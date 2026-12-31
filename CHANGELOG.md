@@ -1,5 +1,13 @@
 # Changelog
 
+## Encerramento do LOTE062, referências audiovisuais e ecossistemas (`SRC-202` a `SRC-204`)
+
+- **Aprovação (`SRC-204`):** PA-ECO-01–04 e PA-RV-01–03 `APPROVED_CONCEPTUALLY`; 18 vídeos identificados como REF-VID-29–46 (amostragem visual feita pelo ChatGPT, sem validação técnica). Os `PROPOSED` e o `GAP-041` `PENDING` abaixo são históricos.
+- **Publicação:** LOTE062 em `6b30152`, `v0.1.93-lot062`; referência padrão da CI promovida para `20261231T151942Z-3c32099f` (178/178), com o LOTE061 preservado. CI seletiva com a nova referência não executada. Os "publicação `PENDING`" abaixo são históricos. [Registro](history/LOT-062-VALIDATION.md#publicação-e-referência-da-ci-conferidas-por-leitura-31122026-src-202).
+- **RV-01–12:** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; PA-RV-01–03 `PROPOSED`. [Direções](decisions/AUDIOVISUAL-REFERENCE-DIRECTIONS.md) · [matriz](history/AUDIOVISUAL-REFERENCE-TRACEABILITY.md).
+- **ECO-01–10 (`SRC-203`):** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, com `EXPERIMENTAL` preservados e PA-ECO-01–04 `PROPOSED`; LOTE063 não autorizado. [Direções](decisions/ECOSYSTEMS-DIRECTIONS.md) · [matriz](history/ECOSYSTEMS-TRACEABILITY.md).
+- **Lacunas:** `GAP-040` (ecossistemas) resolvida por `SRC-203`; vídeos não identificados (`GAP-041`) seguem `PENDING`. Somente documentação.
+
 ## LOTE062 — HUD responsivo (`SRC-182` a `SRC-201`)
 
 - **Pré-publicação (`SRC-201`):** auditoria sem divergências no código validado e nas evidências; entrada do lote em `decisions/README.md`; tag proposta `v0.1.93-lot062`. Publicação `PENDING`.

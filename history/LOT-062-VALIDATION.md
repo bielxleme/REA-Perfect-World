@@ -2,6 +2,25 @@
 
 Fontes `SRC-182` a `SRC-201`, 30 e 31/12/2026. Base `7b0de6a74d19fe062e1e7cec4bb358e3673fc58f`, árvore local sem commit. Estado: **`DIRECTED_TESTS_PASSED`**; aceite combinado `VALIDATED` com ressalvas ([`SRC-199`](#aceite-combinado-src-199-31122026)). [CI integral 178/178](#ci-integral-reproduzível-src-200-31122026) aprovada (`SRC-200`). Commit e tag `PENDING`. [Decisões](../decisions/LOT-062-DECISIONS.md) · [roteiro de aceite](LOT-062-ACCEPTANCE.md).
 
+**Atualização `SRC-202` (31/12/2026):** o lote está **`PUBLISHED / VERIFIED_WITH_CAVEATS`**. "árvore local sem commit", "Commit e tag `PENDING`" e "publicação `PENDING`" neste arquivo são históricos.
+
+## Publicação e referência da CI (conferidas por leitura, 31/12/2026, `SRC-202`)
+
+- Commit `6b301528006326fc70b1ff792e43e73fb991241f`; `HEAD`, `main` local e `main` remota nesse commit.
+- Tag anotada `v0.1.93-lot062` (objeto `444948dba7c3fcdf071f0f860937a197b6f927ec`), no mesmo commit.
+- O proprietário promoveu a referência padrão da CI para a execução `20261231T151942Z-3c32099f`, `PASSED` 178/178, executada antes do commit sobre `7b0de6a` com as alterações locais. Os ponteiros da execução atual e da última aprovada apontam para ela, e a cópia promovida e a original conferem com o manifesto SHA-256 da evidência (`c4d8d1ee…`).
+- A execução do LOTE061 (`20261230T115309Z-9ef9a587`) continua no estado padrão e confere com o seu manifesto (`89242512…`).
+- Reversão disponível: os ponteiros anteriores e a execução do LOTE061 foram copiados para fora do repositório na promoção. A simulação da reversão passou nas quatro condições; a reversão não foi executada.
+- Antes da promoção, o procedimento foi testado em cópias isoladas dos estados: três ciclos de promoção e reversão, falha no meio da gravação, interrupção com um só ponteiro trocado e bloqueios por adulteração ou por CI mais nova. Uma falha achada no primeiro teste (arquivo temporário que sobrava) foi corrigida antes de repetir a bateria. A ferramenta é privada e não faz parte do repositório.
+
+Ressalvas:
+
+- A CI seletiva com a nova referência **não foi executada**: não há evidência de reaproveitamento a partir dela.
+- Os registros da execução promovida apontam para o diretório de estado em que ela rodou, que precisa ser mantido.
+- `ci.py` sem ação explícita, depois de uma aprovação, e o `reset` de `ci.ps1` apagam execuções do estado padrão, inclusive a do LOTE061; a cópia privada de `SRC-178` não é afetada.
+- O `source_tree_hash` não foi recalculado sobre uma extração do commit publicado; a pendência técnica de `SRC-181` continua.
+- Continuam as ressalvas do aceite: 959,2 MiB de 1024 na `hud` em janela; textos de `SRC-197`/`SRC-198` sem validação visual; A3, A4 e parte de A2 e A5 sem teste manual.
+
 ## Ambiente
 
 Godot `4.7.2.stable` sem janela, sob `game/tools/contained.py` no perfil econômico (480 MiB), com saves, `APPDATA` e registros do supervisor em pasta temporária fora do repositório. Nenhuma janela do Godot foi aberta.

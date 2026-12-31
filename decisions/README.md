@@ -1,5 +1,11 @@
 # Índice de decisões
 
+`SRC-204` aprova conceitualmente PA-ECO-01–04 e PA-RV-01–03 e identifica os vídeos como [REF-VID-29–46](../governance/references/ART-TECH-VIDEO-REFERENCE-LIBRARY.md); os `PROPOSED` desses pontos abaixo são históricos.
+
+[Ecossistemas (`SRC-203`)](ECOSYSTEMS-DIRECTIONS.md): ECO-01–10, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, com capacidades `EXPERIMENTAL` preservadas; nove complementos e uma reafirmação; PA-ECO-01–04 `PROPOSED`. [Matriz](../history/ECOSYSTEMS-TRACEABILITY.md).
+
+[Referências audiovisuais (`SRC-202`)](AUDIOVISUAL-REFERENCE-DIRECTIONS.md): RV-01–12, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; quatro reafirmações e oito complementos; PA-RV-01–03 `PROPOSED`. [Matriz](../history/AUDIOVISUAL-REFERENCE-TRACEABILITY.md). `SRC-202` registra também a publicação do LOTE062 (`6b30152`, `v0.1.93-lot062`); "publicação pendente" abaixo é histórico.
+
 `SRC-181` aprova conceitualmente PA-EVD-01, PA-EVD-02, PA-EXL-01, PA-EXL-02, PA-CIV-01 e PA-CIV-02; os `PENDING` desses pontos abaixo são históricos, e a reedição de recompensas passadas segue `PENDING`.
 
 [Identidade regional, culturas e civilizações (`SRC-180`)](REGIONAL-IDENTITY-AND-CIVILIZATIONS-DIRECTIONS.md): CIV-01–10, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, com quatro capacidades autônomas `EXPERIMENTAL`; um tema novo, duas reafirmações e sete complementos; PA-CIV-01 e PA-CIV-02 `PENDING`. [Matriz](../history/REGIONAL-IDENTITY-AND-CIVILIZATIONS-TRACEABILITY.md).

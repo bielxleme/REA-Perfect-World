@@ -2,6 +2,8 @@
 
 Fontes `SRC-182` (auditoria e plano) e `SRC-183` (autorização), 30/12/2026. Base `7b0de6a74d19fe062e1e7cec4bb358e3673fc58f` (código funcional `v0.1.92-lot061`). Estado: **`AUTHORIZED / IMPLEMENTED_LOCAL / DIRECTED_TESTS_PASSED`** (sem janela e em janela real; [evidências](../history/LOT-062-VALIDATION.md)). Aceite combinado `VALIDATED` com ressalvas (`SRC-199`); CI integral 178/178 aprovada ([`SRC-200`](../history/LOT-062-VALIDATION.md#ci-integral-reproduzível-src-200-31122026)); commit, tag e push `PENDING`. [Roteiro de aceite](../history/LOT-062-ACCEPTANCE.md).
 
+**Atualização `SRC-202` (31/12/2026):** **`PUBLISHED / VERIFIED_WITH_CAVEATS`** — commit `6b301528006326fc70b1ff792e43e73fb991241f`, tag `v0.1.93-lot062`, na `main` local e remota; referência padrão da CI promovida pelo proprietário. "commit, tag e push `PENDING`" acima é histórico. TEC62-01 segue `PENDING` e UX-17 a UX-20 `PROPOSED`. [Publicação e ressalvas](../history/LOT-062-VALIDATION.md#publicação-e-referência-da-ci-conferidas-por-leitura-31122026-src-202).
+
 ## Aceite combinado (`SRC-199`, 31/12/2026)
 
 | ID | Estado | Decisão |

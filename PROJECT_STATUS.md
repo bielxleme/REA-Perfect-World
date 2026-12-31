@@ -1,5 +1,13 @@
 # Estado documental — REA Perfect World
 
+**Esclarecimentos e vídeos (`SRC-204`, 31/12/2026):** PA-ECO-01–04 e PA-RV-01–03 `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; viabilidade técnica e capacidades `EXPERIMENTAL` sem mudança. Os 18 vídeos de 30/12 são REF-VID-29–46, com evidência limitada a amostragem visual feita pelo ChatGPT. Os `PROPOSED` desses pontos e o `GAP-041` `PENDING` abaixo são históricos. Publicação documental `PENDING`. [Biblioteca](governance/references/ART-TECH-VIDEO-REFERENCE-LIBRARY.md).
+
+**LOTE062 — publicado (`SRC-202`, 31/12/2026):** `PUBLISHED / VERIFIED_WITH_CAVEATS` — `6b30152`, `v0.1.93-lot062`, na `main` local e remota. Referência padrão da CI: `20261231T151942Z-3c32099f`, `PASSED` 178/178, promovida pelo proprietário; execução do LOTE061 preservada e reversão disponível; a CI seletiva com a nova referência não foi executada. Nos parágrafos seguintes, `NOT_COMMITTED` e "publicação `PENDING`" são históricos. [Publicação e ressalvas](history/LOT-062-VALIDATION.md#publicação-e-referência-da-ci-conferidas-por-leitura-31122026-src-202).
+
+**Referências audiovisuais (`SRC-202`, 31/12/2026):** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` — RV-01–12: quatro reafirmações e oito complementos; três pontos de atenção `PROPOSED`; vídeos não identificados (`GAP-041`). Não altera gates, roadmap ou ordem de lotes. [Direções](decisions/AUDIOVISUAL-REFERENCE-DIRECTIONS.md) · [matriz](history/AUDIOVISUAL-REFERENCE-TRACEABILITY.md).
+
+**Ecossistemas (`SRC-203`, 31/12/2026):** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` — ECO-01–10, com as capacidades `EXPERIMENTAL` preservadas: nove complementos e uma reafirmação; PA-ECO-01–04 `PROPOSED`. Não autoriza o LOTE063 nem altera gates, roadmap ou ordem. `GAP-040` resolvida. [Direções](decisions/ECOSYSTEMS-DIRECTIONS.md) · [matriz](history/ECOSYSTEMS-TRACEABILITY.md).
+
 **LOTE062 — CI integral (`SRC-200`, 31/12/2026):** run `20261231T151942Z-3c32099f` 178/178 `PASSED`, sem reaproveitamento; `LOCAL_CONSOLIDATED / REPRODUCIBLE_CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`; publicação aguarda autorização. O "CI `PENDING`" abaixo é histórico. [Evidências](history/LOT-062-VALIDATION.md).
 
 **LOTE062 — aceite combinado (`SRC-199`, 31/12/2026):** opção D do proprietário; aceite `VALIDATED` com ressalvas (A3, A4 e parte de A2 e A5 só com evidência automatizada; 959,2 MiB de 1024 na `hud` em janela; últimos textos sem validação visual); UX-17–20 `PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT`. CI integral (178 etapas), commit e tag `PENDING`. Os "aceite `PENDING`" do parágrafo seguinte são históricos. [Aceite](history/LOT-062-ACCEPTANCE.md).

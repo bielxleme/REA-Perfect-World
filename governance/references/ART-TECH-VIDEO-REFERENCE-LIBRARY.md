@@ -38,3 +38,34 @@ A presunção acima está `SUPERSEDED`: o proprietário informou que são seis v
 | REF-VID-28 | `11.48.57 (2).mp4` | Combate azul e branco e SFX | VFX, SND | `UNVERIFIED` | STU-15; referência conceitual |
 
 Sem reprodução, extração, redistribuição ou uso de assets, nomes ou trilhas desses vídeos; POC somente com fonte identificada e autorização.
+
+## Análise de 18 vídeos de 30/12/2026 (`SRC-202`, 31/12/2026)
+
+O proprietário informou que aprovou conceitualmente [RV-01 a RV-12](../../decisions/AUDIOVISUAL-REFERENCE-DIRECTIONS.md) a partir da análise de 18 vídeos de 30/12/2026. Em `SRC-202` eles não estavam identificados e nenhum número foi atribuído; a identificação veio em `SRC-204`, abaixo.
+
+### Identificação (`SRC-204`, 31/12/2026)
+
+**Proveniência:** o proprietário informou que enviou os 18 vídeos ao ChatGPT em 30/12/2026. O conteúdo observado vem de **análise por amostragem visual feita pelo ChatGPT**; o Claude não viu nem analisou os vídeos. Não há validação acústica, técnica ou de desempenho, inclusive nas linhas que citam som. Autoria, origem e licença: `UNVERIFIED`. Nenhum arquivo ou conteúdo de terceiros foi importado ou reproduzido. As alegações dos vídeos não são validação técnica.
+
+| ID | Arquivo informado | Conteúdo observado | RV relacionados |
+| --- | --- | --- | --- |
+| REF-VID-29 | `WhatsApp Video 2026-12-30 at 20.13.16.mp4` | Projétil energético | RV-04, RV-10 |
+| REF-VID-30 | `WhatsApp Video 2026-12-30 at 20.13.16 (1).mp4` | Escudos dinâmicos | RV-06, RV-11 |
+| REF-VID-31 | `WhatsApp Video 2026-12-30 at 20.13.16 (2).mp4` | Produção sonora, objetos reais | RV-08 |
+| REF-VID-32 | `WhatsApp Video 2026-12-30 at 20.13.17.mp4` | Eletricidade e produção sonora | RV-04, RV-08 |
+| REF-VID-33 | `WhatsApp Video 2026-12-30 at 20.13.17 (1).mp4` | Explosão elétrica expansiva | RV-04, RV-12 |
+| REF-VID-34 | `WhatsApp Video 2026-12-30 at 20.13.17 (2).mp4` | Efeito circular e som | RV-04, RV-08 |
+| REF-VID-35 | `WhatsApp Video 2026-12-30 at 20.13.18.mp4` | Lançamento e impacto energético | RV-04, RV-10 |
+| REF-VID-36 | `WhatsApp Video 2026-12-30 at 20.13.18 (1).mp4` | Vórtice energético | RV-04, RV-12 |
+| REF-VID-37 | `WhatsApp Video 2026-12-30 at 20.13.32.mp4` | Sequência de efeitos de combate | RV-04, RV-12 |
+| REF-VID-38 | `WhatsApp Video 2026-12-30 at 20.13.32 (1).mp4` | Produção de SFX com Claude | RV-08, RV-09, RV-10 |
+| REF-VID-39 | `WhatsApp Video 2026-12-30 at 20.13.33.mp4` | Carregamento antecipado | RV-01, RV-02, RV-03 |
+| REF-VID-40 | `WhatsApp Video 2026-12-30 at 20.13.33 (1).mp4` | Produção e validação de SFX | RV-08, RV-09, RV-10 |
+| REF-VID-41 | `WhatsApp Video 2026-12-30 at 20.13.33 (2).mp4` | Ataques de grande escala | RV-04, RV-05, RV-12 |
+| REF-VID-42 | `WhatsApp Video 2026-12-30 at 20.13.33 (3).mp4` | Prototipagem de VFX com IA | RV-10 |
+| REF-VID-43 | `WhatsApp Video 2026-12-30 at 20.13.34.mp4` | Habilidades de gelo e cristais | RV-05, RV-07, RV-12 |
+| REF-VID-44 | `WhatsApp Video 2026-12-30 at 20.13.34 (1).mp4` | Geração assistida de VFX | RV-10 |
+| REF-VID-45 | `WhatsApp Video 2026-12-30 at 20.13.34 (2).mp4` | Produção sonora em camadas | RV-08, RV-09, RV-10 |
+| REF-VID-46 | `WhatsApp Video 2026-12-30 at 20.13.34 (3).mp4` | Composição de VFX complexos | RV-10, RV-11, RV-12 |
+
+Os nomes e a data diferem dos de REF-VID-23–28 (29/12); a relação de conteúdo com REF-VID-01–28 é `UNVERIFIED`. Sem POC nem uso sem fonte identificada e autorização.

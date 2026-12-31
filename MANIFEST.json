@@ -1572,6 +1572,30 @@
       "reviewedOn": "2026-12-31",
       "result": "Owner approved SRC-200 and the 178/178 CI and asked for the final pre-publication audit. Git state, evidence manifests, validated code, candidate files, records and privacy checked. Proposed tag v0.1.93-lot062. No code change, CI rerun, staging, commit, tag, push, reset or CI reference switch.",
       "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-202",
+      "kind": "lot-062-publication-closure-and-audiovisual-reference-directions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner asked for a documentation-only consolidation on v0.1.93-lot062. Recorded publication (commit 6b301528006326fc70b1ff792e43e73fb991241f) and the owner's promotion of the default CI reference to run 20261231T151942Z-3c32099f, PASSED 178/178, verified by read, with the LOTE061 run preserved and reversal available; selective CI from the new reference not run. RV-01..12 recorded as APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT (four reaffirmations, eight complements); the 18 videos of 30/12/2026 are not identified and were not incorporated. The ten ecosystem decisions were requested but their list was not found then and nothing was invented; resolved by SRC-203. No change to game/ or toolkit/, no CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/AUDIOVISUAL-REFERENCE-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-203",
+      "kind": "ecosystem-directions-from-recovered-original-prompt",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner supplied the original prompt with ten approved conceptual decisions on ecosystems, recovered from the architecture discussion history, plus a consolidation complement. Recorded verbatim as ECO-01..10, APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT, with every EXPERIMENTAL mark preserved (none on ECO-08): nine complements and one reaffirmation. SRC-181 resolutions preserved; PA-ECO-01..04 PROPOSED; no parameters specified; LOT-063 not authorized. Resolves GAP-040. GAP-041 and PA-RV-01..03 stay pending. Documentation only.",
+      "auditPath": "history/ECOSYSTEMS-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-204",
+      "kind": "ecosystem-and-audiovisual-clarification-approvals-and-video-identification",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner approved option D: resolutions for PA-ECO-01..04 and PA-RV-01..03, APPROVED_CONCEPTUALLY with technical viability PENDING, and the identification of the 18 videos of 30/12/2026, recorded as REF-VID-29..46 with their observed content and related RV. Evidence is a visual sampling analysis by ChatGPT, not a direct analysis by Claude; no acoustic, technical or performance validation, no third-party content imported; authorship, origin and license UNVERIFIED. Resolves the identification part of GAP-041. All implementation stays NOT_AUTHORIZED; publication PENDING. Documentation only.",
+      "auditPath": "history/AUDIOVISUAL-REFERENCE-TRACEABILITY.md"
     }
   ],
   "provenance": {
