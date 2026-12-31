@@ -68,6 +68,7 @@ func say(text: String, color: Color, over: Node3D) -> void:
 	label.pixel_size = 0.0011
 	label.font_size = 28
 	label.outline_size = 9
+	label.add_to_group("world_text")
 	label.position = over.position + Vector3(0, 2.3 + 0.18 * (_queued % 5), 0)
 	add_child(label)
 	var rise := label.create_tween()

@@ -131,7 +131,9 @@ func setup(catalog: Dictionary, style: Dictionary) -> void:
 	auto.toggled.connect(func(on: bool) -> void: ordered.emit("auto-pickup", {"enabled": on}))
 	right.add_child(auto)
 	notice = _label("TextLabel", body)
-	notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # um aviso longo não alarga a janela
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # um aviso longo quebra em linhas: não alarga a janela nem é cortado
+	notice.custom_minimum_size.x = 200.0
+	pin(notice)                                             # fora da área que rola: a recusa fica sempre à vista
 	notice.text = "Clique seleciona; clique duplo equipa, tira ou usa."
 
 func _label(look: String, parent: Node) -> Label:

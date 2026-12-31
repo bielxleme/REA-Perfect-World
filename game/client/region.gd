@@ -13,7 +13,9 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://npc_autoplay.gd")   # LOTE061; estende o crafting_autoplay.gd (LOTE060-B)
+const RegionAutoplay := preload("res://hud_autoplay.gd")   # LOTE062; estende o npc_autoplay.gd (LOTE061)
+const HudLayout := preload("res://hud_layout.gd")   # LOTE062: zonas do HUD, modo compacto, ajuda, painel técnico e avisos
+const WorldText := preload("res://world_text.gd")   # LOTE062: nomes, itens e números do mundo em altura controlada
 const NpcPicker := preload("res://npc_picker.gd")   # LOTE061: o alvo sob o cursor, o mesmo para o destaque e o clique
 const NpcApproach := preload("res://npc_approach.gd")   # LOTE061: ir até um personagem distante e abrir a conversa
 const CraftOrder := preload("res://craft_order.gd")   # LOTE060-B: o pedido de fabricação em andamento
@@ -87,7 +89,6 @@ const CODE_NAMES := {"ON_COOLDOWN": "em recarga", "NOT_ENOUGH_ENERGY": "sem ener
 const FAIL_NAMES := {"range": "fora do alcance", "sight": "sem visão", "defeated": "alvo caído", "respawned": "alvo ressurgido",
 	"energy": "sem energia", "cooldown": "em recarga", "level": "nível insuficiente", "learning": "não aprendida"}
 const BAR_KEYS := 7
-const BAR_LIFT := 92               # px: a barra fica acima do texto de ajuda
 
 var bar_script: Script = preload("res://ability_bar.gd")
 var fx_script: Script = preload("res://ability_fx.gd")
@@ -177,6 +178,7 @@ var continue_key: Key = KEY_F6
 var restart_pending := false
 var _confirm_restart: UiWindows.UiWindow
 var windows: UiWindows                 # LOTE054: as janelas; o lugar de cada uma dura a sessão do jogo e não vai para saves
+var hud: HudLayout                     # LOTE062: só arruma a tela; nada dele vai para o Core nem para saves
 var _autosave_dirty := false
 var _was_at_haven := false
 var _autosave_pending := false
@@ -354,8 +356,25 @@ func _ready() -> void:
 	region_map = RegionMap.new()
 	add_child(region_map)
 	region_map.setup(self)
+	hud = HudLayout.new()
+	add_child(hud)
+	hud.setup(self)
+	add_child(WorldText.new())
 	craft.changed.connect(_craft_changed)
 	_build_aim_ring()
+
+# A ajuda em três linhas sai da tela fixa: ela fica em F1 (hud_layout.gd), com o mesmo texto de _help_text().
+func _build_hud() -> void:
+	super()
+	for child in title.get_parent().get_parent().get_children():
+		if child is Label:
+			child.visible = false
+
+# LOTE062: sobre cada entidade, o nome que o jogador lê; o identificador continua no painel técnico (F3).
+func tag_name(e: Dictionary) -> String:
+	if hud == null:
+		return super(e)
+	return "Herói" if e["id"] == hero_id else target_panel._title(e["id"], look_for(e["id"], e["kind"]))
 
 # --- Alvo sob o cursor (LOTE061): destaque e clique usam a mesma conta; quem decide conversa e alcance é o Core ---
 
@@ -637,7 +656,8 @@ func _install_items(catalog: Dictionary) -> void:
 	inventory_panel.closed.connect(func() -> void: inventory_panel.visible = false)
 	inventory_panel.visible = false
 	if inventory_panel is UiWindows.UiWindow:
-		inventory_panel.placement = func(size: Vector2) -> Vector2: return Vector2(get_viewport().get_visible_rect().size.x - size.x, 0.0)
+		inventory_panel.placement = hud.inventory_spot
+		inventory_panel.room = hud.inventory_room
 		windows.add("inventory", inventory_panel)
 		return
 	var layer := CanvasLayer.new()   # um painel substituto que não é janela: fixo no canto, como antes do LOTE054
@@ -733,6 +753,7 @@ func _make_drop(drop: Dictionary) -> Dictionary:
 	label.font_size = 26
 	label.outline_size = 8
 	label.position = Vector3(0, 0.42, 0)
+	label.add_to_group(WorldText.GROUP)
 	node.add_child(label)
 	node.position = _spot(drop)
 	add_child(node)
@@ -817,22 +838,22 @@ func _loot_event(event: Dictionary) -> void:
 	if kind == "released":   # LOTE-048-B-R1: a ida até um item acabou sem coleta
 		if event["entity"] == hero_id:
 			var why := "Coleta interrompida: %s" % RELEASE_NAMES.get(event["reason"], event["reason"])
-			_note(why)
+			_note(why, "loot")
 			inventory_panel.say(why, false)
 		return
 	var what := _drop_text({"item": event.get("item"), "quantity": event["quantity"]})
 	if kind == "dropped":
 		_born[event["drop"]] = event
-		_note("%s deixou %s" % [event["entity"], what])
+		_note("%s deixou %s" % [event["entity"], what], "loot")
 	elif kind == "expired":
-		_note("%s sumiu do chão" % what)
+		_note("%s sumiu do chão" % what, "loot")
 	elif kind == "withheld":
-		_note("chão cheio e inventário sem espaço: %s de %s não pôde cair" % [what, event["entity"]])
+		_note("chão cheio e inventário sem espaço: %s de %s não pôde cair" % [what, event["entity"]], "loot")
 		inventory_panel.say("Chão cheio: %s não pôde cair" % what, false)
 	else:
 		_animate_pickup(event)
 		if event["entity"] == hero_id:
-			_note("%s coletou %s" % [event["entity"], what])
+			_note("%s coletou %s" % [event["entity"], what], "loot")
 			inventory_panel.say("Coletou " + what, true)
 
 # Só desenho: o item voa de onde estava até quem coletou. Se nasceu e foi coletado no mesmo estado, aparece um instante antes.
@@ -892,6 +913,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and _interface_key(event):
 		return
+	if hud != null and event is InputEventKey and event.pressed and not event.echo and hud.handle_key(event):
+		return   # F1 e F3 (LOTE062): só interface; valem também com o Core indisponível
 	if travelling and not broken and not paused and not views.is_empty() and _travel_input(event):
 		return
 	if vital and event is InputEventKey and event.pressed and not event.echo and not broken:
@@ -955,6 +978,8 @@ func _travel_input(event: InputEvent) -> bool:
 
 func _on_reply(tag: String, reply: Dictionary, late: bool) -> void:
 	_asking = tag
+	if hud != null and reply["ok"]:
+		hud.resolved(tag)
 	craft.answered(tag, reply, late, hero_id)   # LOTE060-B: antes de o estado novo redesenhar a oficina
 	if tag != "advance" and reply["ok"] and reply.has("state"):
 		craft.replaced(tag)
@@ -1025,10 +1050,10 @@ func _watch_vitality(reply: Dictionary) -> void:
 			continue
 		if event["type"] == "defeated":
 			vitality_stats["defeats"] += 1
-			_note("Você caiu. Volta em %d s no %s" % [ceili(float(state["vitality"]["delay"]) / 30.0), _haven_name(entity(hero_id))])
+			_note("Você caiu. Volta em %d s no %s" % [ceili(float(state["vitality"]["delay"]) / 30.0), _haven_name(entity(hero_id))], "combat")
 		elif event["type"] == "revived":
 			vitality_stats["returns"] += 1
-			_note("Você voltou ao %s com %d de vida" % [havens.get(event["haven"], {}).get("name", event["haven"]), int(event["health"])])
+			_note("Você voltou ao %s com %d de vida" % [havens.get(event["haven"], {}).get("name", event["haven"]), int(event["health"])], "combat")
 			actions.clear()
 			predictor.reset(entity(hero_id), int(state["tick"]), state["world"])
 			before = predictor.position()
@@ -1089,8 +1114,13 @@ func _do_restart() -> void:
 	restart_pending = false
 	if _confirm_restart != null:
 		_confirm_restart.visible = false
-	messages.clear()
+	_forget_notes()
 	send({"op": "restart"}, "restart")
+
+func _forget_notes() -> void:
+	super()
+	if hud != null:
+		hud.clear_history()
 
 func continue_autosave() -> bool:
 	return send({"op": "load", "slot": autosave_slot}, "continue", bridge.timeout_ms * 4)
@@ -1157,6 +1187,7 @@ func _show_lore(lore: Dictionary) -> void:
 			return
 		quest_layer = QuestLayer.new()
 		quest_layer.windows = windows
+		quest_layer.hud = hud
 		add_child(quest_layer)
 		var looks := _read_json(str(options.get("npc-looks", ProjectSettings.globalize_path("res://npc-looks.json"))))
 		quest_layer.craft = craft
@@ -1228,8 +1259,10 @@ func _install_abilities(list: Array) -> void:
 	ability_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
 	ability_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	ability_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	ability_bar.offset_top -= BAR_LIFT
-	ability_bar.offset_bottom -= BAR_LIFT
+	ability_bar.offset_left = 0.0   # sem largura fixa: a barra acompanha os botões, que mudam com a tela (LOTE062)
+	ability_bar.offset_right = 0.0
+	ability_bar.offset_top = -HudLayout.EDGE
+	ability_bar.offset_bottom = -HudLayout.EDGE
 
 # Onde a aproximação do Core deve parar: só para a previsão não passar do ponto.
 func _order_goal(snapshot: Dictionary) -> Dictionary:
@@ -1306,17 +1339,17 @@ func _ability_event(event: Dictionary) -> void:
 				fx.play(entry["visual"], view["node"].position, views[event["target"]]["node"].position,
 					float(entry["radius"]) / Prediction.UNIT, event["stage"] == "impact")
 			if event["stage"] == "impact":
-				_note("%s usa %s" % [event["entity"], entry["name"]])
+				_note("%s usa %s" % [event["entity"], entry["name"]], "combat")
 			elif event["stage"] == "miss":
-				_note("%s falhou (%s): sem custo" % [entry["name"], FAIL_NAMES.get(event["reason"], event["reason"])])
+				_note("%s falhou (%s): sem custo" % [entry["name"], FAIL_NAMES.get(event["reason"], event["reason"])], "combat")
 			elif event["stage"] == "cancelled":
-				_note("%s interrompida: sem custo" % entry["name"])
+				_note("%s interrompida: sem custo" % entry["name"], "combat")
 		"affected":
 			ability_stats["affected"] += 1
 			_float(event["target"], entry["name"] + (" ×%d" % int(event["stacks"]) if int(event["stacks"]) > 1 else ""), Color(0.85, 0.8, 1.0))
 		"faded":
 			ability_stats["faded"] += 1
-			_note("%s: acaba %s" % [event["entity"], entry["name"]])
+			_note("%s: acaba %s" % [event["entity"], entry["name"]], "combat")
 
 # O que acompanha o estado a cada quadro: barra, brilho da conjuração e efeitos ativos.
 func _draw_abilities() -> void:
@@ -1325,6 +1358,10 @@ func _draw_abilities() -> void:
 	var hero := entity(hero_id)
 	if hero.is_empty():
 		return
+	if hud != null and "names" in ability_bar:   # LOTE062: nomes, não identificadores, nos efeitos
+		ability_bar.names = {hero_id: "Você"}
+		if hero["target"] != null:
+			ability_bar.names[hero["target"]] = hud.display_name(hero["target"])
 	ability_bar.refresh(hero, entity(hero["target"]) if hero["target"] != null else {}, _now())
 	for e in state["entities"]:
 		var view: Dictionary = views[e["id"]]
@@ -1343,7 +1380,7 @@ func _combat_event(event: Dictionary) -> void:
 	var view: Dictionary = views[event["entity"]]
 	if event["type"] == "disengaged":
 		if event["entity"] == hero_id and END_NAMES.has(event["reason"]):
-			_note(END_NAMES[event["reason"]])
+			_note(END_NAMES[event["reason"]], "combat")
 		return
 	combat_stats[event["stage"]] += 1
 	if event["stage"] == "windup" and view.has("creature"):
@@ -1355,7 +1392,7 @@ func _combat_event(event: Dictionary) -> void:
 			_tracer(view, views[event["target"]], event["stage"] == "impact")
 	if event["stage"] == "miss":
 		_float(event["target"], "errou", Color.LIGHT_GRAY)
-		_note("%s erra %s" % [event["entity"], event["target"]])
+		_note("%s erra %s" % [event["entity"], event["target"]], "combat")
 
 # O tiro é um traço que some: desenha um resultado já decidido, não é um projétil.
 func _tracer(from: Dictionary, to: Dictionary, landed: bool) -> void:
@@ -1432,6 +1469,11 @@ func _lunge(from: String, to: String) -> void:
 
 func _update_hud() -> void:
 	super()
+	var me := entity(hero_id)
+	if not me.is_empty():   # LOTE062: o jogador lê nomes; os identificadores ficam no painel técnico
+		title.text = title.text.replace("%s — " % hero_id, "Herói — ")
+		if me.get("target") != null and hud != null:
+			info.text = info.text.replace("Alvo: %s" % me["target"], "Alvo: %s" % hud.display_name(me["target"]))
 	if inventory_panel != null and inventory_panel.visible and not entity(hero_id).is_empty():
 		inventory_panel.refresh(entity(hero_id), _now())
 	if looted and not entity(hero_id).is_empty():
@@ -1519,15 +1561,17 @@ func _help_text() -> String:
 			% [str(_cfg("keys", "ranged", "Q")), str(_cfg("keys", "cancel", "X"))])
 	return text
 
-func _note(text: String) -> void:
+func _note(text: String, kind := "system") -> void:
 	if looted and text.begins_with("recusado: SAVE_"):
 		text = "recusado: " + _save_refusal(text.trim_prefix("recusado: "))
 	elif gifted and text.begins_with("recusado: "):
 		var code := text.trim_prefix("recusado: ")
 		text = "recusado: " + CODE_NAMES.get(code, QuestLayer.CODE_NAMES.get(code, code))
 	if inventory_panel != null and (text.begins_with("recusado: ") or text.begins_with("Core ") or text.begins_with("nada para ")):
-		inventory_panel.say(text.left(1).to_upper() + text.substr(1), false)
-	super(text.replace("save da grade", "save anterior"))
+		inventory_panel.say(hud.human(text) if hud != null else text.left(1).to_upper() + text.substr(1), false)
+	super(text.replace("save da grade", "save anterior"), kind)
+	if hud != null:   # LOTE062: messages guarda o texto inteiro; o que aparece é montado aqui
+		hud.note(messages[-1], kind)
 
 # O céu, a luz e o piso vêm do tema, depois que o terreno chega (ver _build_terrain).
 func _build_scenery(_width: int, _height: int) -> void:
@@ -1720,6 +1764,7 @@ func _show_mood(view: Dictionary, mind: Dictionary) -> void:
 	var mood: Label3D = view.get("mood")
 	if mood == null:
 		mood = tag.duplicate() as Label3D
+		mood.set_meta("world_ratio", 0.8)   # sempre menor que o nome, também quando a altura em px é limitada
 		mood.position = Vector3(0.0, -MOOD_DROP, 0.0)
 		tag.add_child(mood)
 		view["mood"] = mood
@@ -1784,7 +1829,7 @@ func _event(event: Dictionary) -> void:
 				view["node"].position = view["goal"]
 				view["model_last"] = null
 				creature_stats["respawned"] += 1
-				_note("%s ressurgiu" % event["entity"])
+				_note("%s ressurgiu" % event["entity"], "combat")
 
 # A derrota: o nó da criatura some (o Core a deu como morta), mas o modelo continua numa peça à parte até terminar de cair.
 func _spawn_corpse(view: Dictionary) -> void:

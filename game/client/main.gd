@@ -258,7 +258,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key == KEY_G:
 		command("unequip", {"slot": "weapon"})
 	elif key == KEY_R:
-		messages.clear()
+		_forget_notes()
 		send({"op": "restart"}, "restart")
 	elif key == KEY_ESCAPE:
 		get_tree().quit()
@@ -349,6 +349,7 @@ func _make_view(e: Dictionary) -> Dictionary:
 	tag.position.y = 1.55
 	tag.font_size = 40
 	tag.pixel_size = 0.006
+	tag.add_to_group("world_text")
 	node.add_child(tag)
 	# Orientação (M01): só o personagem tem pivô com um "nariz" que aponta para onde ele anda.
 	var pivot: Node3D = null
@@ -369,6 +370,10 @@ func _make_view(e: Dictionary) -> Dictionary:
 	_dress(view, e)
 	return view
 
+# Gancho de apresentação (LOTE062): o nome sobre a entidade. Aqui, o identificador.
+func tag_name(e: Dictionary) -> String:
+	return e["id"]
+
 # Gancho de apresentação (LOTE-046-A): uma cena pode trocar as formas sintéticas por outro modelo. Aqui, nada muda.
 func _dress(_view: Dictionary, _e: Dictionary) -> void:
 	pass
@@ -385,24 +390,24 @@ func _apply(events: Array) -> void:
 			view["heading"] = atan2(moved.x, moved.z)
 		view["goal"] = cell_position(e)
 		view["node"].visible = e["alive"]
-		view["tag"].text = "%s  %s/%s" % [e["id"], e["health"], e["maxHealth"]]
+		view["tag"].text = "%s  %s/%s" % [tag_name(e), e["health"], e["maxHealth"]]
 	for event in events:
 		_event(event)
 		match event["type"]:
 			"damaged":
 				_flash(event["target"], "-" + event["amount"], Color.ORANGE_RED)
 				_lunge(event["entity"], event["target"])
-				_note("%s atinge %s: %s" % [event["entity"], event["target"], event["amount"]])
+				_note("%s atinge %s: %s" % [event["entity"], event["target"], event["amount"]], "combat")
 			"healed":
 				_flash(event["entity"], "+" + event["amount"], Color.LIME_GREEN)
-				_note("%s cura %s" % [event["entity"], event["amount"]])
+				_note("%s cura %s" % [event["entity"], event["amount"]], "combat")
 			"defeated":
-				_note("%s foi derrotado" % event["entity"])
+				_note("%s foi derrotado" % event["entity"], "combat")
 			"gained":
-				_note("%s ganha %s XP" % [event["entity"], event["amount"]])
+				_note("%s ganha %s XP" % [event["entity"], event["amount"]], "combat")
 			"leveledup":
 				_flash(event["entity"], "NÍVEL " + event["level"], Color.GOLD)
-				_note("%s chega ao nível %s" % [event["entity"], event["level"]])
+				_note("%s chega ao nível %s" % [event["entity"], event["level"]], "combat")
 	_update_hud()
 
 # Gancho de apresentação (LOTE-046-B): cada evento do Core, antes do resto do tratamento. Aqui, nada muda.
@@ -418,6 +423,7 @@ func _float(id: String, text: String, color: Color) -> void:
 	number.modulate = color
 	number.font_size = 64
 	number.pixel_size = 0.006
+	number.add_to_group("world_text")
 	number.position = view["goal"] + Vector3(0, 1.9, 0)
 	add_child(number)
 	var tween := number.create_tween()
@@ -448,10 +454,15 @@ func _lunge(from: String, to: String) -> void:
 	tween.tween_property(body, "position", rest + direction, 0.08)
 	tween.tween_property(body, "position", rest, 0.12)
 
-func _note(text: String) -> void:
+# `kind` é a categoria de quem anota ("system", "combat" ou "loot"), para o histórico do HUD (LOTE062).
+func _note(text: String, _kind := "system") -> void:
 	messages.append(text)
 	messages = messages.slice(-6)
 	log_label.text = "\n".join(messages)
+
+# Sessão nova: os avisos corridos da anterior saem.
+func _forget_notes() -> void:
+	messages.clear()
 
 func _snap() -> void:
 	for view in views.values():

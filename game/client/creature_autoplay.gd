@@ -377,11 +377,16 @@ func _fight() -> void:
 	var view: Dictionary = main.views[slime]
 	main.yaw = 0.0
 	_camera_frames(90)
-	# Seleção: clicar onde a criatura é desenhada escolhe a criatura.
+	# Seleção: clicar onde a criatura é desenhada escolhe a criatura. Sem janela a tela tem 64×64, abaixo do mínimo suportado
+	# (LOTE062): o painel das barras a cobriria inteira, então o clique é feito no tamanho de referência.
+	var unsized: Vector2i = main.get_tree().root.size
+	main.get_tree().root.size = Vector2i(1152, 648)
+	await _frames(4)
 	await _click(slime)
 	await _until(_idle)
 	await _sync()
 	_expect(_hero()["target"] == slime, "seleção por clique na criatura desenhada: alvo %s, erro %s" % [str(_hero()["target"]), main.last_error])
+	main.get_tree().root.size = unsized
 	var xp0 := int(str(_hero()["experience"]))
 	var hurts: int = main.creature_stats["hurt"]
 	var tries := 0

@@ -28,7 +28,10 @@
     "inventory": "I",
     "resume": "Y",
     "map": "N",
-    "region_map": "M"
+    "region_map": "M",
+    "help": "F1",
+    "technical": "F3",
+    "alerts": "F4"
   },
   "minimap": {
     "show": true,

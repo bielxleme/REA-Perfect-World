@@ -908,6 +908,8 @@ def build_step_plan(
     )
     npc = artifacts_dir / "npc"  # LOTE061: clique, seleção e identidade dos personagens sobre o cenário 0.18.0, com o próprio banco
     add_godot("godot-npc", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", npc / "godot-npc.json", "--suite", "npc", "--scenario", game_root / "client" / "region-crafting-scenario.json", "--saves", npc / "npc-gui.db"], (npc / "godot-npc.json", npc / "npc-gui.db"))
+    hud = artifacts_dir / "hud"  # LOTE062: o HUD responsivo sobre o cenário 0.18.0, com o próprio banco
+    add_godot("godot-hud", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", hud / "godot-hud.json", "--suite", "hud", "--scenario", game_root / "client" / "region-crafting-scenario.json", "--saves", hud / "hud-gui.db"], (hud / "godot-hud.json", hud / "hud-gui.db"))
     minimap =artifacts_dir / "minimap"  # LOTE056: o minimapa sobre o mesmo cenário 0.16.0, com o próprio banco
     add_godot("godot-minimap", lambda: [engine, "--headless", "--path", game_root / "client", "res://region.tscn", "--", "--dotnet", dotnet, "--report", minimap / "godot-minimap.json", "--suite", "minimap", "--scenario", game_root / "client" / "region-travel-scenario.json", "--saves", minimap / "minimap-gui.db"], (minimap / "godot-minimap.json", minimap / "minimap-gui.db"))
     region_map = artifacts_dir / "region-map"  # LOTE057: o mapa regional sobre o mesmo cenário, com o próprio banco
@@ -933,6 +935,7 @@ def build_step_plan(
             long_travel_gui,
             crafting_gui,
             npc / "npc-gui.db",
+            hud / "hud-gui.db",
             minimap / "minimap-gui.db",
             region_map / "region-map-gui.db",
         ])

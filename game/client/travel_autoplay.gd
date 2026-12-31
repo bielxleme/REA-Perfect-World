@@ -282,8 +282,13 @@ func _characters_and_drops() -> void:
 	var sent := _count("move-to")
 	var ilda: Node3D = main.quest_layer.npcs["ilda"]["node"]
 	var home := Vector2(ilda.position.x, ilda.position.z)
+	if main.hud != null:   # LOTE062: aberto, o histórico cobre este ponto do canto; recolhido, o mundo volta a receber o clique
+		main.hud.history.fold(true)
+		await _frames(2)
 	_click_screen(main.camera.unproject_position(ilda.position + Vector3(0, 0.9, 0)))
 	await _answered()
+	if main.hud != null:
+		main.hud.history.fold(false)
 	# LOTE061: longe, vai até o alcance da guardiã (e não até o chão atrás dela) e abre a conversa na chegada.
 	_expect(_count("move-to") == sent + 1 and main.travel.stats["npc"] == 0 and absf(_goal().distance_to(home) - 1.8) < 0.01,
 		"clique num NPC distante anda até o alcance dele: %s" % _goal())
@@ -359,11 +364,13 @@ func _interface() -> void:
 	_expect(_count("move-to") == sent and _road() == null, "atrás da confirmação o clique não anda")
 	_tap(KEY_ESCAPE)
 	await _frames(2)
-	var hud: int = main.travel.stats["hud"]
-	_click_screen(main.ability_bar.get_global_rect().get_center())
-	_click_screen(main.bars["health"]["bar"].get_global_rect().get_center())
+	# LOTE062: o botão e o painel das barras consomem o clique na própria interface; ele nem chega à camada da viagem.
+	var blocked := [main.ability_bar.get_global_rect().get_center(), main.bars["health"]["bar"].get_global_rect().get_center()]
+	for at: Vector2 in blocked:
+		_expect(main.aim_at(at).get("kind") == "hud", "é interface: %s" % at)
+		_click_screen(at)
 	await _settled_tick()
-	_expect(_count("move-to") == sent and main.travel.stats["hud"] > hud, "a barra de habilidades e a de vida não deixam o clique passar: %d" % (main.travel.stats["hud"] - hud))
+	_expect(_count("move-to") == sent and _road() == null and not main.travel.pending(), "a barra de habilidades e a de vida não deixam o clique passar")
 
 	# Perder o foco solta as teclas; a viagem é do Core e continua.
 	await _send(Vector2(19.0, 39.0))

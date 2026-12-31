@@ -54,6 +54,10 @@ func _init() -> void:
 	_area.add_child(body)
 	visibility_changed.connect(cancel_drag)
 
+# Tira um controle do corpo e o fixa abaixo dele, onde nunca rola (LOTE062: o aviso do inventário, lido inteiro).
+func pin(control: Control) -> void:
+	control.reparent(_frame, false)
+
 # Um botão a mais na barra de título, antes de restaurar e fechar (LOTE057: abrir o mapa regional pelo minimapa).
 func add_tool(hint: String, icon: Callable) -> Button:
 	var row := reset_button.get_parent()
@@ -103,7 +107,12 @@ func cancel_drag() -> void:
 
 # O que a janela ocupa além do corpo.
 func _chrome() -> Vector2:
-	return get_theme_stylebox("panel").get_minimum_size() + Vector2(0, _header.get_combined_minimum_size().y + _frame.get_theme_constant("separation"))
+	var sep := float(_frame.get_theme_constant("separation"))
+	var tall := _header.get_combined_minimum_size().y + sep
+	for part: Control in _frame.get_children():
+		if part != _header and part != _area and part.visible:
+			tall += part.get_combined_minimum_size().y + sep
+	return get_theme_stylebox("panel").get_minimum_size() + Vector2(0, tall)
 
 func natural_size() -> Vector2:
 	var need := body.get_combined_minimum_size()

@@ -1412,6 +1412,166 @@
       "reviewedOn": "2026-12-30",
       "result": "Owner approved conceptual resolutions for PA-EVD-01, PA-EVD-02, PA-EXL-01, PA-EXL-02, PA-CIV-01 and PA-CIV-02. EXL, EVD and CIV stay APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT with EXPERIMENTAL states and viability gaps preserved; reissue of specific past rewards stays PENDING. The source_tree_hash reproducibility caveat is kept as a future technical pending item without changing the algorithm or normalizing files. Documentation only; commit awaits owner review.",
       "auditPath": "history/EXPANSIONS-AND-DYNAMIC-EVENTS-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-182",
+      "kind": "lot-062-responsive-hud-audit-and-plan",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner asked for a read-only audit and plan of LOTE062 (responsive HUD) over base 7b0de6a74d19fe062e1e7cec4bb358e3673fc58f. Diagnosis, alternatives A to D, recommendation, decisions, candidate files, tests, risks and human acceptance script delivered as PROPOSED / NOT_AUTHORIZED_TO_IMPLEMENT; superseded by the SRC-183 authorization. The full plan text is not versioned.",
+      "auditPath": "decisions/LOT-062-DECISIONS.md"
+    },
+    {
+      "id": "SRC-183",
+      "kind": "lot-062-responsive-hud-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner authorized alternative B and D62-01 to D62-09, with extra requirements on critical notices, window minimum versus Windows work area, F1 indication, F1/F3 conflicts, automatic window placement, compact/normal switching, click blocking, memory claims and explicit test exceptions. Core, contracts, saves, scenarios, game functions, supervisor, renderer and profile limits preserved; new godot-hud CI step; no full CI, staging, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-062-DECISIONS.md"
+    },
+    {
+      "id": "SRC-184",
+      "kind": "lot-062-real-window-test-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner authorized real-window runs of the hud, region-map and ui-foundation suites under the 1024 MiB interactive profile with isolated saves and temporary records, without code or Windows changes, plus individual review of P62-01 to P62-07. Suites passed; five visual defects recorded as open; job memory peak of the hud suite between 844 and 962 MiB with cause not established.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-185",
+      "kind": "lot-062-proposal-review-and-fix-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner approved P62-01 to P62-06 (P62-03 provisional), rejected P62-07 and authorized its revision plus fixes for the five visual defects, with preservation of the previous round in REA-private under a SHA-256 manifest, proportional memory investigation and headless directed tests; no Core, contract, save, renderer or supervisor change and no full CI, staging, commit, tag, push or reset. Fixes implemented and headless tests passed; P62-08 to P62-10 proposed; real-window rerun pending owner availability.",
+      "auditPath": "decisions/LOT-062-DECISIONS.md"
+    },
+    {
+      "id": "SRC-186",
+      "kind": "lot-062-conceptual-approval-and-real-window-rerun",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner approved P62-08 to P62-10 conceptually with visual evaluation pending and authorized a real-window rerun of hud, region-map, ui-foundation and the maximize/restore probe with no code change. All runs passed with no denied allocation, interruption or crash and the real save unchanged; hud job memory peak 936.5 and 897.4 MiB of 1024, above the experimental 80 percent target, cause not established; owner review and human acceptance pending.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-187",
+      "kind": "lot-062-visual-approval-and-pre-acceptance-fixes",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner approved the visual evaluation of P62-08 to P62-10 and authorized two client-only fixes before human acceptance: alert resolution tied to the pertinent operation or a confirmed new session, and an opaque ability bar. Both implemented with directed tests and mutation checks; the 26 region suites passed headless. Real-window confirmation of this code and human acceptance pending; no Core, contract, save, renderer or supervisor change and no full CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-188",
+      "kind": "lot-062-real-window-confirmation-and-counterproof",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner authorized the hud suite with current code and a visual counterproof with the old ability bar in a temporary copy, and approved clearing the dropped-tick notice on the next confirmed tick. Current code passed (983 checks); counterproof detected the see-through defect (49 expected failures). Job memory peaks 907.8 and 916.1 MiB of 1024; versioned code and real save unchanged; human acceptance pending.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-189",
+      "kind": "lot-062-partial-human-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Partial human acceptance: features favorably evaluated, visual organization not approved (oversized mixed left panel, disproportionate world text at larger resolutions, overly technical look). Lot acceptance remains pending. Owner requested a revised LOTE062 plan and a separate observability audit and plan, with no implementation, full CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-190",
+      "kind": "lot-062-visual-revision-and-observability-conceptual-approval",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner conceptually approved V62-01 to V62-06 (V62-05 conditional on visual and technical evaluation) and authorized only a HUD mockup in a temporary client copy at 800x576 and 1920x1080, asking for availability before opening Godot windows. Observability OBS-01 to OBS-05 approved conceptually with conditions, kept separately, not authorized to implement. No definitive HUD, observability, full CI, staging, commit, tag, push or reset.",
+      "auditPath": "decisions/OBSERVABILITY-DIRECTIONS.md"
+    },
+    {
+      "id": "SRC-191",
+      "kind": "lot-062-hud-mockup-window-capture",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner authorized the two mockup windows. Current interface and mockup captured at 800x576 and 1920x1080 with global and theme scale variants; recommendation (PROPOSED) is global scale 1.0 below 900 px height and 1.25 at 1080. Versioned code and real save unchanged; visual approval pending.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-192",
+      "kind": "lot-062-hud-mockup-final-run",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Final mockup run at 800x576 (scale 1.0) and 1920x1080 (scale 1.25) with correct health, energy and XP, collapsible history, player-language alert and technical text kept in F3. Versioned code and real save unchanged; visual approval pending.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-193",
+      "kind": "lot-062-hud-visual-revision-implementation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Owner approved the mockup visually and authorized V62-01 to V62-06. Implemented locally in the client: compact status, separate alerts, categorized in-memory history, scale 1.0/1.25, bounded world text, ability contrast, F4 matching the HUD. Headless: hud 1699 checks, 25 other region suites with unchanged counts, main/field/terrain stages, four counter-proofs detected. Real window and human acceptance pending; no commit.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-194",
+      "kind": "lot-062-window-run-and-ui-ux-review-rule",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Window runs of the visual revision: hud 1706, region-map 568, ui-foundation 220 checks with no divergence, plus temporary-copy captures; hud peak 953.3 MiB of 1024. Findings registered as proposed UX-01 to UX-11. Owner directive recorded as GOV-006. Functional code unchanged; owner visual review pending.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-195",
+      "kind": "lot-062-final-ui-ux-fixes-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "After image review, owner authorized five UI/UX fixes (history reading position, interaction hint off the history, alerts without technical identifiers with options and save risks in F4, smaller empty history that stays folded, shortcut numbers apart from ability names), approved P62-11, P62-12, P62-15 and revised P62-13, kept P62-14 provisional and registered four conceptual future improvements. Implemented locally; headless hud suite 1933 checks and 25 other region suites with no divergence; real window and human acceptance pending; no full CI, staging, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-062-DECISIONS.md"
+    },
+    {
+      "id": "SRC-196",
+      "kind": "lot-062-final-ui-ux-window-validation",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-30",
+      "result": "Real-window validation of the SRC-195 code: hud 1940, region-map 568 and ui-foundation 220 checks with no divergence (hud peak 959.2 MiB of 1024), temporary-copy captures including a real SAVE_CORRUPTED refusal and F8 recovery, independent validator 713/713, CI Python unit tests and test_region --godot passed. Twelve captures selected; findings registered as proposed UX-12 to UX-16. No functional change; human acceptance and P62-16 to P62-18 pending.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-197",
+      "kind": "lot-062-visual-review-decision",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner reported the independent visual review approved the layout for the current stage, approved P62-16 and P62-17 and P62-18 on condition of a non-guaranteeing damaged-save message, now implemented (headless hud 1935 checks, no divergence). UX-12 to UX-16 and two future items approved conceptually only. Memory caveat 959.2 of 1024 MiB kept. Human acceptance A1-A7 pending; no full CI, staging, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-062-DECISIONS.md"
+    },
+    {
+      "id": "SRC-198",
+      "kind": "lot-062-damaged-save-f4-clarification",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner approved SRC-197 and asked the F4 text to say F8 tries to recover the manual save, not the autosave, with no change to recovery, persistence or Core contracts. Implemented; headless hud suite 1943 checks with no divergence. Autosave-specific recovery registered as a future technical pending item without authorization.",
+      "auditPath": "decisions/LOT-062-DECISIONS.md"
+    },
+    {
+      "id": "SRC-199",
+      "kind": "lot-062-combined-acceptance",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner chose combined acceptance (option D). Human session: 2090 s with idle time, peak 488.2 MiB, exit 0, real save unchanged, no supervisor records or leftover processes. A3 and A4 and parts of A2 and A5 rest on automated evidence only. Caveats kept: 959.2 of 1024 MiB in the windowed hud suite and latest texts not visually validated. UX-17 to UX-20 registered as proposals without authorization. No code change, full CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-062-ACCEPTANCE.md"
+    },
+    {
+      "id": "SRC-200",
+      "kind": "lot-062-full-reproducible-ci-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner approved SRC-199 and A62-01 and authorized the full CI. Run 20261231T151942Z-3c32099f passed 178/178 with no cached or reused steps, no failures or interruptions, peak job 395.9 of 480 MiB; tree, real save and earlier CI state unchanged. No code change, staging, commit, tag, push or reset. Publication pending.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
+    },
+    {
+      "id": "SRC-201",
+      "kind": "lot-062-pre-publication-audit",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner approved SRC-200 and the 178/178 CI and asked for the final pre-publication audit. Git state, evidence manifests, validated code, candidate files, records and privacy checked. Proposed tag v0.1.93-lot062. No code change, CI rerun, staging, commit, tag, push, reset or CI reference switch.",
+      "auditPath": "history/LOT-062-VALIDATION.md"
     }
   ],
   "provenance": {

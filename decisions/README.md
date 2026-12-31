@@ -8,6 +8,10 @@
 
 `SRC-179` registra também a publicação do LOTE061 (`fcd0103`, `v0.1.92-lot061`); "publicação pendente" abaixo é histórico.
 
+[LOTE062 (`SRC-182` a `SRC-201`)](LOT-062-DECISIONS.md): HUD responsivo; aceite combinado `VALIDATED` com ressalvas, CI reproduzível 178/178 aprovada, publicação pendente. [Evidências](../history/LOT-062-VALIDATION.md).
+
+[Observabilidade do jogo (`SRC-189`, `SRC-190`)](OBSERVABILITY-DIRECTIONS.md): OBS-01–05, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, com condições do proprietário.
+
 [REA Studio (`SRC-160`)](REA-STUDIO-DIRECTIONS.md): STU-01–15, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (STU-06 também `EXPERIMENTAL`); sete reafirmações e oito complementos, sem item inteiramente inédito. `SRC-161` aprova as leituras PA-STU-01–04, registra os vídeos como REF-VID-23–28 e mantém pendentes o conteúdo comunitário e os mods (PA-STU-05). [Matriz](../history/REA-STUDIO-TRACEABILITY.md).
 
 [LOTE061 (`SRC-170`)](LOT-061-DECISIONS.md): clique, seleção e identidade dos personagens, D61-01–D61-04 `APPROVED`, implementado localmente, com testes dirigidos aprovados. `SRC-171`: aceite geral `APPROVED` e D61-02 revisada (clique distante leva até o personagem), com D61-05–D61-08 `APPROVED`. `SRC-172`: aceite dessa parte `APPROVED`; `SRC-173`: P61-01–P61-08 `APPROVED`; `SRC-177`: CI reproduzível 177/177 aprovada e auditada, publicação pendente. O mesmo registro de fonte confirma a publicação do LOTE060-B (`1a1dcc1`, `v0.1.91-lot060b`), o que torna históricos os estados de não publicado abaixo.

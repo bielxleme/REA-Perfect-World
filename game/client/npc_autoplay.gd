@@ -43,6 +43,8 @@ func _npc_suite() -> void:
 	await _sync()
 	await _frames(3)
 	main.yaw = 0.0
+	if main.hud != null:   # LOTE062: aberto, o histórico cobre pontos do canto que esta suíte clica no mundo (a "hud" o confere)
+		main.hud.history.fold(true)
 	_expect(main.bridge.version == "0.18.0" and _layer() != null and _layer().npcs.size() == 5, "0.18.0 com os cinco personagens")
 	_npc_looks()
 	await _npc_maps()
@@ -202,6 +204,15 @@ func _npc_between() -> void:
 
 func _going_to() -> String:
 	return str(main.approach.intent.get("npc", ""))
+
+# LOTE062: o painel das barras consome o clique, e um personagem pode cair atrás dele. A câmera gira até ele ficar à vista
+# (os pontos de aproximação saem da posição do herói, não da câmera). Quem chama devolve a câmera a zero.
+func _in_sight(id: String) -> void:
+	for yaw in [0.0, -0.6, 0.6, -1.2, 1.2]:
+		main.yaw = yaw
+		await _settle_camera()
+		if _free(_npc_at_screen(id)):
+			return
 
 func _npc_place(id: String) -> Vector2:
 	var spec: Dictionary = _layer().npcs[id]["spec"]
@@ -404,11 +415,13 @@ func _npc_approach() -> void:
 
 	# Ponto ocupado de verdade: vindo de além do Caio, o primeiro ponto junto à Tessa cai dentro dele.
 	await _stand(BEYOND, "além do artesão")
+	await _in_sight("tessa")
 	talks = _count("talk")
 	var retried: int = main.approach.stats["retried"]
 	await _click_far("tessa")
 	_expect(main.approach.stats["retried"] > retried and _going_to() == "tessa", "recusado o primeiro ponto, outro é pedido")
 	await _opens("tessa", talks, "ponto alternativo")
+	main.yaw = 0.0
 
 	# No máximo três pontos, e só depois de recusa de destino ocupado ou sem rota (recusas sintéticas, sem nada enviado).
 	await _stand(HALFWAY, "recusas")
@@ -553,7 +566,7 @@ func _npc_through_interface() -> void:
 	_expect(_talking() == "", "nenhuma conversa aberta através do HUD")
 
 	await _talk_by_click("tessa", 0.9, "antes da janela")
-	main.windows.moved["dialogue"] = at - Vector2(120, 40)
+	main.windows.moved["dialogue"] = at - Vector2(4, 40)   # LOTE062: na margem da moldura, onde não há opção para escolher sem querer
 	await _frames(3)
 	_expect(main.quest_layer.dialogue.get_global_rect().has_point(at), "a conversa cobre o artesão")
 	await _hover(at)
@@ -647,7 +660,7 @@ func _npc_travel() -> void:
 
 	await _stand(SPOTS["caio"], "partida para o clique ao longe")
 	await _send(ROAD_END)
-	await _settle_camera()
+	await _in_sight("ilda")
 	var goal := _goal()
 	var far := _npc_at_screen("ilda")
 	if not _layer().is_near("ilda") and _free(far):
@@ -660,6 +673,8 @@ func _npc_travel() -> void:
 	else:
 		_skip("clique em personagem longe durante a viagem: fora da vista neste ponto")
 		await _arrive("fim da viagem")
+	main.yaw = 0.0
+	await _settle_camera()
 
 	# Suspensa por um save carregado: falar não a descarta nem a retoma.
 	await _stand(SPOTS["ilda"], "partida para salvar andando")

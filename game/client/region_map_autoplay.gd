@@ -140,7 +140,11 @@ func _big_opening() -> void:
 	_expect(map.stats["builds"] == builds and big.view.source["texture"] == map.view.source["texture"], "a mesma textura do minimapa, sem gerar outra")
 	var screen: Rect2 = main.get_viewport().get_visible_rect()
 	var rect: Rect2 = big.window.get_global_rect()
-	_expect(screen.encloses(rect) and (rect.get_center() - screen.get_center()).length() < 2.0, "no centro da tela: %s" % rect)
+	# LOTE062 (D62-05): no centro quando isso não cobre as barras; aqui o centro cobriria a coluna delas, e a janela fica ao lado.
+	var free: Rect2 = main.hud.free_area()
+	var meant: Vector2 = ((screen.size - rect.size) / 2.0).clamp(free.position, (free.end - rect.size).max(free.position))
+	_expect(screen.encloses(rect) and rect.position.distance_to(meant) < 2.0 and not rect.intersects(main.hud.vitals.get_global_rect())
+		and not rect.intersects(main.ability_bar._row.get_global_rect()), "o mais perto do centro sem cobrir as barras: %s" % rect)
 	_expect(big.level == 0 and big.follow and big.window.title_label.text == "Mapa regional · 1×" and _bottom(0).disabled and not _bottom(1).disabled,
 		"começa na região inteira: %s %s" % [big.level, big.window.title_label.text])
 	_title_fits(big.window, "mapa regional")
@@ -358,8 +362,9 @@ func _big_clicks() -> void:
 	await _ticks(20)
 	await _sync_walk()
 	await _frames(3)
-	var local: Vector2 = big.view.extent / 2.0 + Vector2(0, -50)
 	big._update_projection()
+	# Em metros, não em pixels: o lado do mapa muda com o espaço livre (LOTE062), e o ponto clicado não pode mudar junto.
+	var local: Vector2 = big.view.extent / 2.0 + Vector2(0, -2.8 * big.projection.scale)
 	var meant: Vector2 = big.projection.to_world(local)
 	var before: Vector2 = big.projection.center
 	_pointer(_at_px(local))
@@ -561,7 +566,8 @@ func _big_nothing_passes() -> void:
 	_expect(_world_mark() == mark and big.level == 0, "nada chega ao mundo nem à câmera: %s" % _world_mark())
 
 	# Um giro começado no mundo passa pelo mapa e termina em cima dele.
-	var outside := Vector2(big.window.global_position.x - 40, 300)
+	var outside := Vector2(big.window.global_position.x - 40, main.hud.history.global_position.y - 20)   # acima do histórico e abaixo do estado (LOTE062): no mundo
+	_expect(main.aim_at(outside).get("kind", "") != "hud", "o giro começa no mundo")
 	var centre := _at_px(big.view.extent / 2.0)
 	_pointer(outside, MOUSE_BUTTON_RIGHT)
 	_slide(outside, outside + Vector2(10, 0), MOUSE_BUTTON_MASK_RIGHT)

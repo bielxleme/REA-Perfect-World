@@ -235,6 +235,7 @@ class SelectiveTests(unittest.TestCase):
         self.assertEqual(modes["godot-long-travel"], ci_selective.REUSE)  # LOTE058-B
         self.assertEqual(modes["godot-crafting"], ci_selective.REUSE)  # LOTE060-B
         self.assertEqual(modes["godot-npc"], ci_selective.REUSE)  # LOTE061
+        self.assertEqual(modes["godot-hud"], ci_selective.REUSE)  # LOTE062
         for step_id in ("travel-end-to-end", "headless-travel-fight-1", "headless-rejects-v16-move-too-far"):  # LOTE055-A
             self.assertEqual(modes[step_id], ci_selective.REUSE)
         for step_id in ("long-travel-end-to-end", "headless-long-travel-1", "headless-rejects-v17-move-exhausted"):  # LOTE058-A

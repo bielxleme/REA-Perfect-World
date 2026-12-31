@@ -220,8 +220,8 @@ class CiResumeTests(unittest.TestCase):
         # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end) e 1 do LOTE055-B (godot-travel)
         # e 1 do LOTE056 (godot-minimap) e 1 do LOTE057 (godot-region-map) e 8 do LOTE058-A (2 headless, 5 recusas, long-travel-end-to-end)
         # e 1 do LOTE058-B (godot-long-travel) e 8 do LOTE060-A (2 headless, 5 recusas, crafting-end-to-end)
-        # e 1 do LOTE060-B (godot-crafting) e 1 do LOTE061 (godot-npc)
-        self.assertEqual(len(specs), 177)
+        # e 1 do LOTE060-B (godot-crafting) e 1 do LOTE061 (godot-npc) e 1 do LOTE062 (godot-hud)
+        self.assertEqual(len(specs), 178)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -303,6 +303,13 @@ class CiResumeTests(unittest.TestCase):
         self.assertEqual((godot_npc.seeded_inputs, godot_npc.seed_sources), ((), ()))
         self.assertIn(str(npc_db), [str(part) for part in by_id["independent-validation"].args_fn()])
         self.assertIn(str(ci_resume.GAME_ROOT / "client" / "region-crafting-scenario.json"), [str(part) for part in godot_npc.args_fn()])
+        # LOTE062: a suíte do HUD segue o mesmo desenho: banco próprio, sem semente, cenário 0.18.0 e conferido pelo validador.
+        hud_db = self.tmp / "art" / "hud" / "hud-gui.db"
+        godot_hud = by_id["godot-hud"]
+        self.assertEqual(set(godot_hud.declared_outputs), {hud_db.parent / "godot-hud.json", hud_db})
+        self.assertEqual((godot_hud.seeded_inputs, godot_hud.seed_sources), ((), ()))
+        self.assertIn(str(hud_db), [str(part) for part in by_id["independent-validation"].args_fn()])
+        self.assertIn(str(ci_resume.GAME_ROOT / "client" / "region-crafting-scenario.json"), [str(part) for part in godot_hud.args_fn()])
         # LOTE056: o minimapa tem banco próprio, sem semente, também conferido pelo validador.
         minimap_db = self.tmp / "art" / "minimap" / "minimap-gui.db"
         self.assertEqual(set(by_id["godot-minimap"].declared_outputs), {minimap_db.parent / "godot-minimap.json", minimap_db})

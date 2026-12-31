@@ -179,7 +179,11 @@ func _spot(x: int, y: int) -> Vector3:
 
 # Janelas e modais param o clique sozinhos; isto cobre o que é desenhado sem parar o mouse.
 func _over_hud(screen: Vector2) -> bool:
-	var parts: Array = [scene.ability_bar, scene.target_panel]
+	var parts: Array = [scene.target_panel]
+	if scene.ability_bar != null:   # só o que está desenhado: a sobra transparente da barra deixa o clique passar (LOTE062)
+		parts.append_array(scene.ability_bar.solid_parts() if scene.ability_bar.has_method("solid_parts") else [scene.ability_bar])
+	if scene.hud != null:
+		parts.append_array(scene.hud.solid_parts())   # estado, alertas e histórico
 	for key in scene.bars:
 		parts.append(scene.bars[key]["bar"])
 	if scene.quest_layer != null:
@@ -302,6 +306,7 @@ func _label(text: String, color: Color, height: float) -> Label3D:
 	label.pixel_size = 0.0011
 	label.font_size = 24
 	label.outline_size = 8
+	label.add_to_group("world_text")
 	label.position.y = height
 	return label
 
@@ -338,9 +343,7 @@ func _show_window(wanted: bool) -> void:
 		window = UiWindow.new()
 		window.name = "Travel"
 		window.title_label.text = "Viagem suspensa"
-		window.placement = func(size: Vector2) -> Vector2:
-			var view := get_viewport().get_visible_rect().size
-			return Vector2((view.x - size.x) / 2.0, view.y - size.y - 210.0)
+		window.placement = scene.hud.above_bar   # acima da barra e à direita das barras do herói (LOTE062)
 		window.close_requested.connect(func() -> void:
 			_dismissed = true
 			window.visible = false)

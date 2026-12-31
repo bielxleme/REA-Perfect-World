@@ -110,7 +110,9 @@ func _buff() -> void:
 	await _frames(1)
 	await _ticks(2)
 	await _sync()
-	_expect(main.rejections[-1] == "ON_COOLDOWN" and _energy() == energy and "em recarga" in main.log_label.text, "em recarga, sem cobrança")
+	var hud: Variant = main.get("hud")   # LOTE062: com o HUD da região, a recusa é um alerta, fora dos avisos comuns
+	var seen: String = main.log_label.text if hud == null else "\n".join(hud.active)
+	_expect(main.rejections[-1] == "ON_COOLDOWN" and _energy() == energy and "em recarga" in seen, "em recarga, sem cobrança")
 	await _wait_for(func() -> bool: return _hero()["effects"].is_empty(), 600)
 	await _frames(2)
 	_expect(main.views[main.hero_id]["auras"].is_empty() and not "Fortificação" in main.ability_bar.effects.text, "e some no prazo")

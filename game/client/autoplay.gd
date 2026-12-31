@@ -103,7 +103,7 @@ func _verify() -> void:
 		var view: Dictionary = main.views[e["id"]]
 		_expect(view["node"].position.is_equal_approx(main.cell_position(e)), "posição de " + e["id"])
 		_expect(view["node"].visible == e["alive"], "visibilidade de " + e["id"])
-		_expect(view["tag"].text == "%s  %s/%s" % [e["id"], e["health"], e["maxHealth"]], "rótulo de " + e["id"])
+		_expect(view["tag"].text == "%s  %s/%s" % [main.tag_name(e), e["health"], e["maxHealth"]], "rótulo de " + e["id"])
 	var hero: Dictionary = main.entity(main.hero_id)
 	var texts: Dictionary = main.hud_texts(hero)
 	for key in main.bars:

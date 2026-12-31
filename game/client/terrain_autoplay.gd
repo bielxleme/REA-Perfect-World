@@ -29,7 +29,7 @@ func _verify() -> void:
 		if e["id"] != main.hero_id:
 			_expect(view["node"].position.is_equal_approx(main.cell_position(e)), "posição de " + e["id"])
 		_expect(view["node"].visible == e["alive"], "visibilidade de " + e["id"])
-		_expect(view["tag"].text == "%s  %s/%s" % [e["id"], e["health"], e["maxHealth"]], "rótulo de " + e["id"])
+		_expect(view["tag"].text == "%s  %s/%s" % [main.tag_name(e), e["health"], e["maxHealth"]], "rótulo de " + e["id"])
 
 func _terrain() -> void:
 	_pure_terrain()

@@ -1,5 +1,36 @@
 # Changelog
 
+## LOTE062 — HUD responsivo (`SRC-182` a `SRC-201`)
+
+- **Pré-publicação (`SRC-201`):** auditoria sem divergências no código validado e nas evidências; entrada do lote em `decisions/README.md`; tag proposta `v0.1.93-lot062`. Publicação `PENDING`.
+
+- **CI integral (`SRC-200`):** `20261231T151942Z-3c32099f`, 178/178, sem reaproveitamento, falhas ou interrupções; pico do job 395,9 de 480 MiB; árvore, save real e CIs anteriores sem alteração. Publicação `PENDING`.
+
+- **Aceite combinado (`SRC-199`):** evidências humanas e automatizadas consolidadas; `VALIDATED` com ressalvas, sem declarar testes manuais não comprovados; UX-17–20 só propostas. Somente documentação; CI integral `PENDING`.
+
+- **F4 do save danificado (`SRC-198`):** diz que o `F8` tenta a gravação manual, não o autosave; recuperação e contratos sem mudança. `hud` sem janela 1943/0. TEC62-01 (recuperação de autosaves) `PENDING`, sem autorização.
+
+- **Save danificado (`SRC-197`):** a frase passa a oferecer o `F8` como tentativa, e o F4 diz o que a recuperação exige e o que se pode perder; regras sem mudança. `hud` sem janela 1935/0. P62-16–18 `APPROVED`; UX-12–16 só conceituais; aceite A1–A7 `PENDING`.
+
+- **Janela real das últimas correções (`SRC-196`):** `hud` 1940, `region-map` 568 e `ui-foundation` 220 verificações sem divergência; validador independente 713/713 e testes Python da CI aprovados. Os cinco ajustes aparecem como descritos; UX-12 a UX-16 `PROPOSED`. Nenhum código alterado; aceite humano e P62-16–18 `PENDING`.
+
+- **Últimas correções de UI/UX (`SRC-195`):** leitura do histórico preservada, dica de interação fora dele, alertas sem slot nem código com opções e riscos no F4, histórico vazio só com o cabeçalho e número do atalho separado do nome. P62-11, 12, 13 (revisada) e 15 `APPROVED`; FUT62-01–04 só conceituais. `hud` com 1933 verificações e as 25 outras suítes da região sem divergência, sem janela; janela real e aceite `PENDING`.
+
+- **Janela real da revisão visual (`SRC-194`):** `hud`, `region-map` e `ui-foundation` sem divergência, capturas preservadas e sem mudança de código; defeitos e sugestões registrados como UX-01–11 (`PROPOSED`). Nova regra GOV-006: imagens e vídeos passam por avaliação crítica de Game UI/UX.
+
+- **Revisão visual implementada (`SRC-193`):** estado compacto, alertas à parte, histórico por categoria e recolhível, escala 1,0 / 1,25, textos do mundo limitados, habilidades com mais contraste e F4 igual ao HUD. Testada sem janela; janela real e aceite `PENDING`.
+
+- **Maquete final (`SRC-192`):** valores corretos, histórico recolhível e alerta em linguagem de jogador; aprovação visual `PENDING`.
+- **Maquete do HUD (`SRC-191`):** interface atual e maquete capturadas, com variações de escala; aprovação visual `PENDING`, nada implementado.
+- **Aprovações conceituais (`SRC-190`):** revisão visual V62-01–06 (só a maquete autorizada) e observabilidade OBS-01–05, guardada em `decisions/OBSERVABILITY-DIRECTIONS.md`; nada implementado.
+- **Aceite humano parcial (`SRC-189`):** funcionalidades com avaliação favorável; organização visual não aprovada. Revisão do planejamento pedida; nada implementado.
+- **Confirmação em janela real (`SRC-188`):** suíte `hud` atual aprovada (983 verificações); contraprova com a barra antiga detectou o nome do mundo atravessando botões, conjuração e efeitos. Aceite humano `PENDING`.
+- **Correções antes do aceite (`SRC-187`):** cada alerta crítico sai só pela própria operação ou por uma sessão nova confirmada (um salvar não apaga resultado incerto de outra ação, a resposta tardia só o do seu pedido, o `F2` só depois de confirmado); barra de habilidades opaca. Avaliação visual de P62-08 a P62-10 `APPROVED`. 26 suítes sem janela aprovadas; janela real e aceite humano `PENDING`.
+- **Segunda rodada em janela real (`SRC-186`):** P62-08 a P62-10 `APPROVED` conceitualmente; `hud`, `region-map`, `ui-foundation` e a sonda de janela passaram sem interrupção, sem mudança de código; pico da `hud` de 936,5 e 897,4 MiB de 1024. Avaliação visual e aceite humano `PENDING`.
+- **Correção das falhas da janela real (`SRC-185`):** diário abaixo do painel do alvo; alertas fora da rolagem, inteiros ou contados, com lista completa por botão e F4 (P62-08); botões compactos de 108 px sem partir palavras (P62-09); recusa do inventário inteira e fixa (P62-10, `ui_window.gd` ganha `pin()`); nomes no lugar de "hero" e "tonic". P62-01 a P62-06 `APPROVED`, P62-03 como provisória; P62-07 `REJECTED`; P62-08 a P62-10 `PROPOSED`. Testes sem janela aprovados; janela real `PENDING`.
+- **Testes em janela real (`SRC-184`):** suítes `hud`, `region-map` e `ui-foundation` passaram; cinco falhas visuais registradas; pico da `hud` de 844 a 962 MiB de 1024, causa não estabelecida.
+- **Implementação local (`SRC-183`):** regra de layout no cliente (`hud_layout.gd`): painel das barras e avisos, modo compacto abaixo de 1280×720, janela mínima de 800×576 internos, F1 (controles) e F3 (painel técnico), recusas e resultados incertos sempre visíveis, janelas sem cobrir barras nem habilidades e painéis com fundo consumindo o clique. Suíte `hud` e etapa `godot-hud` (177 → 178). Sem mudança de Core, contratos, saves, cenários ou supervisor. Aceite humano, CI integral e publicação `PENDING`. [Decisões](decisions/LOT-062-DECISIONS.md) · [evidências](history/LOT-062-VALIDATION.md) · [roteiro](history/LOT-062-ACCEPTANCE.md).
+
 ## Resoluções de EXL, EVD e CIV (`SRC-181`)
 
 - PA-EVD-01, PA-EVD-02, PA-EXL-01, PA-EXL-02, PA-CIV-01 e PA-CIV-02 aprovadas conceitualmente; os `PENDING` desses pontos abaixo são históricos. Reedição de recompensas passadas segue `PENDING`. A reprodutibilidade do `source_tree_hash` fica como pendência técnica futura, sem mudança de algoritmo ou de arquivos. Somente documentação. [Expansões e eventos](decisions/EXPANSIONS-AND-DYNAMIC-EVENTS-DIRECTIONS.md) · [civilizações](decisions/REGIONAL-IDENTITY-AND-CIVILIZATIONS-DIRECTIONS.md).

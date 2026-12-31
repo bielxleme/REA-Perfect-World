@@ -5,7 +5,8 @@ extends Node
 #
 # Contrato com a cena (region.gd): setup(model_script, looks), com os NPCs sob a própria camada (liberá-la os leva junto); show_lore(lore, hero_at) a cada estado;
 # handle_key(event) -> bool; on_event(event) -> String (texto para a nota, ou ""); animate(delta). `avoid` (opcional) é o
-# controle que o aviso e a conversa não podem cobrir (a barra de habilidades); eles ficam logo acima dele.
+# controle que o aviso e a conversa não podem cobrir (a barra de habilidades); eles ficam logo acima dele. `hud` (LOTE062,
+# hud_layout.gd, dado antes do setup) diz onde a conversa e o diário nascem e quando a tela é compacta.
 #
 # LOTE-049-A-R1: os painéis param o clique (nada atrás deles recebe o mouse) e só são refeitos quando o que mostram muda;
 # antes, cada estado do Core recriava os botões e o clique se perdia entre o pressionar e o soltar.
@@ -38,7 +39,6 @@ const WorkshopPanel := preload("res://workshop_panel.gd")
 const CraftOrder := preload("res://craft_order.gd")
 const UiWindows := preload("res://ui_windows.gd")
 const UiWindow := preload("res://ui_window.gd")
-const HUD_RIGHT := 300.0           # px: onde acaba a coluna das barras de vida e energia
 const NAME_HEIGHT := 2.05
 const MARK_HEIGHT := 2.45
 const GAP := 8.0                   # px entre o aviso (ou a conversa) e o controle evitado
@@ -71,6 +71,10 @@ var workshop: WorkshopPanel
 var _keys_hint: Label
 var avoid: Control                 # region.gd: a barra de habilidades
 var windows: UiWindows             # region.gd: o gerenciador de janelas
+var hud: Node                      # region.gd: hud_layout.gd (LOTE062)
+var _fold: Button                  # recolher o rastreador, no modo compacto
+var _folded := false
+var _fold_choice := -1             # -1: automático (só quando não cabe); 0: aberto; 1: recolhido
 var dialogue: UiWindow
 var journal_stamp := 0             # quando o diário foi aberto, na ordem das janelas
 var journal: PanelContainer
@@ -102,7 +106,7 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	dialogue = UiWindow.new()
 	dialogue.name = "Dialogue"
 	dialogue.placement = _dialogue_spot
-	dialogue.room = func() -> Vector2: return Vector2(INF, _floor_y() - EDGE)
+	dialogue.room = func() -> Vector2: return Vector2(INF, _floor_y() - _ceiling())
 	dialogue.close_requested.connect(func() -> void: ordered.emit("leave", {}))   # quem encerra a conversa é o Core
 	var box := dialogue.body
 	_line = Label.new()
@@ -159,16 +163,29 @@ func setup(model_script: Script, looks: Dictionary) -> void:
 	prompt.visible = false
 	tracker = _panel(layer, 10)
 	tracker.name = "Tracker"
-	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tbox := VBoxContainer.new()
 	tbox.custom_minimum_size = Vector2(300, 0)
 	tbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tracker.add_child(tbox)
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tbox.add_child(head)
 	_tracker_title = Label.new()
 	_tracker_title.add_theme_font_size_override("font_size", 15)
 	_tracker_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
 	_tracker_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tbox.add_child(_tracker_title)
+	_tracker_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tracker_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_tracker_title)
+	_fold = Button.new()
+	_fold.name = "Fold"
+	_fold.custom_minimum_size = Vector2(24, 20)
+	_fold.focus_mode = Control.FOCUS_NONE
+	_fold.visible = false
+	_fold.pressed.connect(func() -> void:
+		_fold_choice = 0 if _folded else 1
+		_place())
+	head.add_child(_fold)
 	_tracker_body = Label.new()
 	_tracker_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tracker_body.custom_minimum_size = Vector2(290, 0)
@@ -192,6 +209,7 @@ func _panel(layer: CanvasLayer, margin: int) -> PanelContainer:
 	style.set_content_margin_all(10)
 	panel.add_theme_stylebox_override("panel", style)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP   # um clique no painel não escolhe alvo, não ataca nem coleta atrás dele
+	panel.mouse_force_pass_scroll_events = false     # nem a roda muda o zoom através dele (LOTE062)
 	layer.add_child(panel)
 	panel.position = Vector2(margin, margin)
 	return panel
@@ -206,14 +224,13 @@ func _floor_y() -> float:
 		return avoid.get_global_rect().position.y - GAP
 	return get_viewport().get_visible_rect().size.y - FLOOR_LIFT
 
-# O lugar padrão da conversa: centrada acima da barra; se cobriria o rastreador e há espaço até as barras do herói, um pouco à esquerda.
+# O lugar padrão da conversa: centrada acima da barra, à direita das barras do herói (hud_layout.gd).
 func _dialogue_spot(size: Vector2) -> Vector2:
-	var at := Vector2((get_viewport().get_visible_rect().size.x - size.x) / 2.0, maxf(EDGE, _floor_y() - size.y))
-	if tracker != null and tracker.visible and tracker.get_global_rect().intersects(Rect2(at, size)):
-		var left := tracker.position.x - GAP - size.x
-		if left >= HUD_RIGHT:
-			at.x = left
-	return at
+	return hud.dialogue_spot(size)
+
+# Até onde a conversa pode subir. Arrastada, o lugar é do jogador e o limite é a tela.
+func _ceiling() -> float:
+	return EDGE if windows.moved.has("dialogue") else hud.ceiling_for(dialogue.natural_size().x)
 
 # O aviso fica centrado logo acima do controle evitado; o diário rola antes de chegar lá. Chamado a cada quadro (a barra muda de
 # altura com a barra de conjuração) e depois de cada estado.
@@ -222,15 +239,19 @@ func _place() -> void:
 		return
 	var view := get_viewport().get_visible_rect().size
 	var floor_y := _floor_y()
+	var top := _ceiling()
 	if shop.visible:   # a lista da loja rola antes de a conversa sair da janela ou chegar à barra
-		shop.fit(floor_y - EDGE - (dialogue.natural_size().y - shop.list_height()))
+		shop.fit(floor_y - top - (dialogue.natural_size().y - shop.list_height()))
 	if workshop.visible:
-		workshop.fit(floor_y - EDGE - (dialogue.natural_size().y - workshop.list_height()))
+		workshop.fit(floor_y - top - (dialogue.natural_size().y - workshop.list_height()))
 	windows.arrange()
 	if prompt.visible:
 		prompt.reset_size()
-		prompt.position = Vector2(roundf((view.x - prompt.size.x) / 2.0), maxf(EDGE, floor_y - prompt.size.y))
+		prompt.position = hud.prompt_spot(prompt.size, floor_y)   # LOTE062: nunca sobre o histórico
 	if journal.visible:   # termina acima da barra e do aviso ou da conversa que dividam a mesma faixa horizontal
+		var area: Rect2 = hud.journal_area()
+		journal.position = area.position
+		_journal_width(area.size.x - journal.get_theme_stylebox("panel").get_minimum_size().x)
 		var bottom := floor_y
 		var span := journal.get_global_rect()
 		for item: Control in [prompt, dialogue]:
@@ -243,13 +264,44 @@ func _place() -> void:
 		var room := maxf(bottom - journal.position.y - chrome, MIN_SCROLL)
 		_scroll.custom_minimum_size.y = clampf(_entries.get_combined_minimum_size().y, 0.0, room)
 		journal.reset_size()
-	if tracker != null and tracker.visible:
-		tracker.reset_size()
-		tracker.position = Vector2(maxf(EDGE, view.x - tracker.size.x - EDGE), EDGE)
+	if tracker != null and _shown_tracker != "":
+		tracker.visible = true
+		var at := Vector2(maxf(EDGE, view.x - tracker.size.x - EDGE), EDGE)
 		# LOTE056: o minimapa fica no canto; o rastreador desce para baixo dele enquanto dividirem o lugar.
 		var corner: Control = windows.windows.get("minimap")
-		if corner != null and corner.visible and corner.get_global_rect().intersects(Rect2(tracker.position, tracker.size)):
-			tracker.position.y = corner.get_global_rect().end.y + GAP
+		if corner != null and corner.visible and corner.get_global_rect().intersects(Rect2(at, tracker.size)):
+			at.y = corner.get_global_rect().end.y + GAP
+		_fold_tracker(floor_y - at.y)
+		tracker.reset_size()
+		tracker.position = Vector2(maxf(EDGE, view.x - tracker.size.x - EDGE), at.y)
+		# LOTE062: o diário aberto já mostra as missões; numa tela estreita o rastreador cede o lugar a ele.
+		if journal.visible and journal.get_global_rect().intersects(tracker.get_global_rect()):
+			tracker.visible = false
+
+# No compacto, o que não cabe acima da barra se recolhe: primeiro a dica, depois os objetivos. O botão manda no automático.
+func _fold_tracker(room: float) -> void:
+	var head: Control = _tracker_title.get_parent()
+	var short := tracker.get_theme_stylebox("panel").get_minimum_size().y + head.get_combined_minimum_size().y \
+		+ _tracker_body.get_combined_minimum_size().y + GAP
+	var full := short + _hint_label.get_combined_minimum_size().y + GAP
+	var compact: bool = hud.compact
+	_folded = compact and (_fold_choice == 1 or (_fold_choice == -1 and short > room))
+	_fold.visible = compact
+	_fold.text = "+" if _folded else "−"
+	_fold.tooltip_text = "Mostrar a missão" if _folded else "Recolher a missão"
+	_fold.accessibility_name = _fold.tooltip_text
+	_tracker_body.visible = not _folded
+	_hint_label.visible = not _folded and not (compact and _fold_choice == -1 and full > room)
+
+func _journal_width(free: float) -> void:
+	var page: Control = journal.get_child(0)
+	var wide := clampf(free, 220.0, 360.0)
+	if page.custom_minimum_size.x == wide:
+		return
+	page.custom_minimum_size.x = wide
+	for child in _entries.get_children():
+		if child is Label:
+			child.custom_minimum_size.x = wide - 20.0
 
 # Um estado do Core: NPCs (só nos completos), sinais, conversa aberta e diário.
 func show_lore(incoming: Dictionary, hero_at: Vector3) -> void:
@@ -323,6 +375,7 @@ func _tag(text: String, height: float, size: int, color: Color) -> Label3D:
 	tag.pixel_size = 0.005
 	tag.outline_size = 10
 	tag.modulate = color
+	tag.add_to_group("world_text")
 	tag.position.y = height
 	return tag
 
@@ -478,7 +531,7 @@ func toggle_journal() -> void:
 	_place()
 
 func _fill_journal() -> void:
-	var signature := JSON.stringify(lore.get("quests", []))
+	var signature := JSON.stringify([lore.get("quests", []), item_names.size()])
 	if signature == _shown_journal and _entries.get_child_count() > 0:
 		return   # nada mudou: os botões ficam, e o clique em "Abandonar" ou "Resgatar" não se perde
 	_shown_journal = signature
@@ -492,6 +545,8 @@ func _fill_journal() -> void:
 			var line := Label.new()
 			line.text = "%s — %s" % [quest["name"], STATUS_NAMES["done"]]
 			line.modulate = Color(1, 1, 1, 0.7)
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			line.custom_minimum_size = Vector2(journal.get_child(0).custom_minimum_size.x - 20.0, 0)
 			_entries.add_child(line)
 			continue
 		var text := "%s — %s\n%s\nDe %s · entregar a %s" % [quest["name"], STATUS_NAMES[quest["status"]], quest["summary"], quest["giver"], quest["receiver"]]
@@ -501,12 +556,12 @@ func _fill_journal() -> void:
 		var reward: Dictionary = quest["reward"]
 		var parts: Array[String] = ["%s XP" % reward["experience"], "%d Ouro" % int(reward["gold"])]
 		for item in reward["items"]:
-			parts.append("%s ×%d" % [item["item"], int(item["quantity"])])
+			parts.append("%s ×%d" % [item_names.get(item["item"], {}).get("name", item["item"]), int(item["quantity"])])
 		text += "\n  Recompensa: " + ", ".join(parts)
 		var entry := Label.new()
 		entry.text = text
 		entry.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		entry.custom_minimum_size = Vector2(340, 0)
+		entry.custom_minimum_size = Vector2(journal.get_child(0).custom_minimum_size.x - 20.0, 0)
 		_entries.add_child(entry)
 		var id: String = quest["id"]
 		if quest["status"] in ["active", "ready"]:
@@ -677,7 +732,6 @@ func update_guidance(hero: Dictionary, ground_count: int, revival_ticks: int) ->
 		hint = "WASD move · Tab/clique alvo · Espaço/Q/1-7 ataca · I inventário."
 
 	var signature := JSON.stringify([title, body, hint])
-	tracker.visible = true
 	if signature != _shown_tracker:
 		_shown_tracker = signature
 		_tracker_title.text = title
