@@ -13,7 +13,7 @@ extends "res://terrain.gd"
 # (region-art.json). Nenhuma regra mora aqui. O cenário do 045-B continua em terrain.tscn, para testes e regressões.
 
 const RegionArt := preload("res://region_art.gd")
-const RegionAutoplay := preload("res://hud_autoplay.gd")   # LOTE062; estende o npc_autoplay.gd (LOTE061)
+const RegionAutoplay := preload("res://obs_autoplay.gd")   # LOTE062-B; estende o hud_autoplay.gd (LOTE062)
 const HudLayout := preload("res://hud_layout.gd")   # LOTE062: zonas do HUD, modo compacto, ajuda, painel técnico e avisos
 const WorldText := preload("res://world_text.gd")   # LOTE062: nomes, itens e números do mundo em altura controlada
 const NpcPicker := preload("res://npc_picker.gd")   # LOTE061: o alvo sob o cursor, o mesmo para o destaque e o clique

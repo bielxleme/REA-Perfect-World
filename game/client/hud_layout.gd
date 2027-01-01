@@ -365,6 +365,8 @@ func toggle_help() -> void:
 		var text: String = scene._help_text().replace("   [dados sintéticos]", "")
 		_help_label.text = "%s\n%s abre e fecha esta ajuda · %s painel técnico · %s alertas ativos" % [text, OS.get_keycode_string(help_key),
 			OS.get_keycode_string(tech_key), OS.get_keycode_string(alerts_key)]
+		if scene.obs != null:   # LOTE062-B: só quando o registro foi montado (jogando em janela ou com --obs)
+			_help_label.text += "\n" + scene.obs.help_text()
 		_fit_labels()
 	help_window.visible = not help_window.visible
 

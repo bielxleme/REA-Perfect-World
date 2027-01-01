@@ -220,8 +220,8 @@ class CiResumeTests(unittest.TestCase):
         # e 1 do LOTE054 (godot-ui-foundation) e 11 do LOTE055-A (2 headless, 8 recusas, travel-end-to-end) e 1 do LOTE055-B (godot-travel)
         # e 1 do LOTE056 (godot-minimap) e 1 do LOTE057 (godot-region-map) e 8 do LOTE058-A (2 headless, 5 recusas, long-travel-end-to-end)
         # e 1 do LOTE058-B (godot-long-travel) e 8 do LOTE060-A (2 headless, 5 recusas, crafting-end-to-end)
-        # e 1 do LOTE060-B (godot-crafting) e 1 do LOTE061 (godot-npc) e 1 do LOTE062 (godot-hud)
-        self.assertEqual(len(specs), 178)
+        # e 1 do LOTE060-B (godot-crafting) e 1 do LOTE061 (godot-npc) e 1 do LOTE062 (godot-hud) e 2 do LOTE062-B (godot-obs, obs-godot-check)
+        self.assertEqual(len(specs), 180)
         by_id = {s.step_id: s for s in specs}
         self.assertEqual(len(by_id), len(specs), "step ids must stay unique (selective reuse matches by id)")
         self.assertIn("ci-resume-tests", by_id)
@@ -310,6 +310,16 @@ class CiResumeTests(unittest.TestCase):
         self.assertEqual((godot_hud.seeded_inputs, godot_hud.seed_sources), ((), ()))
         self.assertIn(str(hud_db), [str(part) for part in by_id["independent-validation"].args_fn()])
         self.assertIn(str(ci_resume.GAME_ROOT / "client" / "region-crafting-scenario.json"), [str(part) for part in godot_hud.args_fn()])
+        # LOTE062-B: a observabilidade tem banco e pasta de registro próprios; a conferência em Python vem logo depois da suíte.
+        obs_dir = self.tmp / "art" / "obs"
+        godot_obs = by_id["godot-obs"]
+        self.assertEqual(set(godot_obs.declared_outputs),
+                         {obs_dir / "godot-observability.json", obs_dir / "godot-observability.json.obs.jsonl",
+                          obs_dir / "godot-observability.json.logs.json", obs_dir / "obs-gui.db"})
+        self.assertEqual((godot_obs.seeded_inputs, godot_obs.seed_sources), ((), ()))
+        self.assertIn(str(obs_dir / "obs-gui.db"), [str(part) for part in by_id["independent-validation"].args_fn()])
+        self.assertIn(str(obs_dir / "logs"), [str(part) for part in godot_obs.args_fn()])
+        self.assertEqual(by_id["obs-godot-check"].index, godot_obs.index + 1)
         # LOTE056: o minimapa tem banco próprio, sem semente, também conferido pelo validador.
         minimap_db = self.tmp / "art" / "minimap" / "minimap-gui.db"
         self.assertEqual(set(by_id["godot-minimap"].declared_outputs), {minimap_db.parent / "godot-minimap.json", minimap_db})
@@ -322,6 +332,37 @@ class CiResumeTests(unittest.TestCase):
         self.assertIn(str(region_map_db), [str(part) for part in by_id["independent-validation"].args_fn()])
         drops_crowd_outs = [p.name for p in by_id["godot-drops-crowd"].declared_outputs]
         self.assertEqual(drops_crowd_outs, ["godot-drops-crowd.json"])
+
+    def test_observability_records_are_sealed_by_the_checkpoint(self) -> None:
+        # LOTE062-B: tudo o que obs-godot-check lê de godot-obs é saída declarada; mexido, o checkpoint bloqueia a retomada.
+        import ci_selective
+        import test_obs_report
+
+        tools = {"dotnet": "dotnet", "python": "python", "godot": "godot"}
+        specs = ci_resume.build_step_plan(tools, self.tmp / "art", self.tmp / "repro", reproducible=False)
+        step = {s.step_id: s for s in specs}["godot-obs"]
+        consumed = ["godot-observability.json", "godot-observability.json.obs.jsonl", test_obs_report.BUNDLE]
+        paths = {p.name: p for p in step.declared_outputs}
+        self.assertLessEqual(set(consumed), set(paths))
+        for path in step.declared_outputs:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'{"evidencia":"' + path.name.encode() + b'"}')
+        checkpoint = self.tmp / ci_resume.checkpoint_filename(step)
+        record = {"step_index": step.index, "step_id": step.step_id,
+                  "output_digests": {str(p): ci_resume.file_hash(p) for p in step.declared_outputs}}
+        checkpoint.write_text(json.dumps(ci_selective.seal(record)), encoding="utf-8")
+        self.assertEqual(ci_resume.verify_checkpoint(checkpoint, step)["step_id"], "godot-obs")
+        damages = {"alterado": lambda p: p.write_bytes(p.read_bytes() + b" "), "apagado": Path.unlink,
+                   "cortado": lambda p: p.write_bytes(p.read_bytes()[:5])}
+        for name in consumed:
+            for label, damage in damages.items():
+                with self.subTest(file=name, damage=label):
+                    original = paths[name].read_bytes()
+                    damage(paths[name])
+                    with self.assertRaisesRegex(contained.Blocked, "missing or altered artifact"):
+                        ci_resume.verify_checkpoint(checkpoint, step)
+                    paths[name].write_bytes(original)
+        self.assertEqual(ci_resume.verify_checkpoint(checkpoint, step)["step_id"], "godot-obs")
 
     def test_missing_seed_before_step_persists_blocked_status(self) -> None:
         def builder(tools, art, rep, repro):

@@ -319,6 +319,7 @@
 - [Rastreabilidade CIV-01–10 (`SRC-180`)](history/REGIONAL-IDENTITY-AND-CIVILIZATIONS-TRACEABILITY.md)
 - [Resoluções de EXL, EVD e CIV (`SRC-181`)](decisions/EXPANSIONS-AND-DYNAMIC-EVENTS-DIRECTIONS.md#pontos-de-atenção-e-possíveis-conflitos) · [pontos CIV](decisions/REGIONAL-IDENTITY-AND-CIVILIZATIONS-DIRECTIONS.md#pontos-de-atenção-e-possíveis-conflitos)
 - [LOTE062 (`SRC-182` a `SRC-201`): HUD responsivo](decisions/LOT-062-DECISIONS.md) · [evidências](history/LOT-062-VALIDATION.md) · [roteiro de aceite](history/LOT-062-ACCEPTANCE.md) · [avaliação de UI/UX](history/LOT-062-UX-REVIEW.md)
+- [LOTE062-B (`SRC-205` a `SRC-216`): observabilidade essencial](decisions/LOT-062-B-DECISIONS.md) · [evidências](history/LOT-062-B-VALIDATION.md)
 - [Publicação do LOTE062 (`SRC-202`): `6b30152`, `v0.1.93-lot062` e referência da CI](history/LOT-062-VALIDATION.md#publicação-e-referência-da-ci-conferidas-por-leitura-31122026-src-202)
 - [Direções de referências audiovisuais RV-01–12 (`SRC-202`)](decisions/AUDIOVISUAL-REFERENCE-DIRECTIONS.md)
 - [Rastreabilidade RV-01–12 (`SRC-202`)](history/AUDIOVISUAL-REFERENCE-TRACEABILITY.md)

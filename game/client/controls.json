@@ -31,7 +31,8 @@
     "region_map": "M",
     "help": "F1",
     "technical": "F3",
-    "alerts": "F4"
+    "alerts": "F4",
+    "mark": "F10"
   },
   "minimap": {
     "show": true,

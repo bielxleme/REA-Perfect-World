@@ -8,6 +8,7 @@ extends Node3D
 const Bridge := preload("res://bridge.gd")
 const Autoplay := preload("res://autoplay.gd")
 const Movement := preload("res://movement.gd")
+const ObsSession := preload("res://obs_session.gd")   # LOTE062-B: registro local de observabilidade
 # Teclas de movimento -> entrada (x direita, y trás), relativa à câmera (LOTE-044). Ajustes em controls.json.
 const MOVES := {
 	KEY_W: Vector2i(0, -1), KEY_UP: Vector2i(0, -1), KEY_S: Vector2i(0, 1), KEY_DOWN: Vector2i(0, 1),
@@ -53,6 +54,7 @@ var default_scenario := "res://demo-scenario.json"
 var last_save := {}
 var result_line := ""
 var uncertain: Array[String] = []
+var obs: ObsSession   # nulo nas suítes e sem janela, salvo com --obs
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -72,6 +74,11 @@ func _ready() -> void:
 	slot = options.get("slot", slot)
 	bridge.timeout_ms = int(options.get("timeout-ms", "5000"))
 	bridge.grace_ms = int(options.get("grace-ms", "10000"))
+	if ObsSession.wanted(options):   # antes do primeiro pedido; na raiz, recebe a entrada antes da cena
+		obs = ObsSession.new()
+		obs.setup(self)
+		bridge.observer = obs.on_bridge
+		get_tree().root.add_child.call_deferred(obs)
 	if dotnet.is_empty() or not FileAccess.file_exists(host) or not reconnect():
 		_fail("Core indisponível: defina REA_DOTNET e compile a solução (game/README.md).")
 		return
@@ -83,6 +90,9 @@ func _make_autoplay() -> Node:
 
 func _exit_tree() -> void:
 	bridge.stop()
+	if obs != null and is_instance_valid(obs):
+		obs.close()
+		obs.queue_free()
 
 # Inicia um host novo (sessão no estado inicial) e pede o estado. Usado no início e pela tecla F2.
 func reconnect(fault := "") -> bool:
@@ -183,6 +193,8 @@ func _read_json(path: String) -> Dictionary:
 # recusado aqui (fila cheia, resultado incerto pendente ou host indisponível): nada é enviado.
 func send(message: Dictionary, tag: String, timeout := -1) -> bool:
 	if broken:
+		if obs != null:
+			obs.local_refusal(tag, "BROKEN")
 		return false
 	if bridge.submit(message, tag, timeout):
 		return true
@@ -191,6 +203,8 @@ func send(message: Dictionary, tag: String, timeout := -1) -> bool:
 
 func command(type: String, extra := {}) -> bool:
 	if broken or hero_id.is_empty():
+		if obs != null:
+			obs.local_refusal(type, "BROKEN")
 		return false
 	var body := {"type": type, "entity": hero_id}
 	body.merge(extra)

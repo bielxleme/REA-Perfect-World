@@ -224,6 +224,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func command(type: String, extra := {}) -> bool:
 	if broken or paused or background or not active or not bridge.ready() or actions.size() >= MAX_ACTIONS:
 		_note("Core ocupado ou indisponível: pedido recusado")
+		if obs != null:
+			obs.local_refusal(type)
 		return false
 	var body := {"type": type, "entity": hero_id}
 	body.merge(extra)

@@ -1,5 +1,40 @@
 # Changelog
 
+## LOTE062-B — CI integral aprovada e encerramento (`SRC-215`)
+
+- CI integral `20270101T214351Z-b3c25fcf`: 180/180, sem pulos, retomada ou reaproveitamento; CA13 concluído. Antes dela, uma tentativa interrompida por fator externo e uma reprovada por defeito do teste.
+- Reauditoria independente das correções até `SRC-213` registrada (`SRC-216`): favorável, sem bloqueante residual; não houve outra depois de `SRC-214`.
+- Referência padrão da CI não promovida; publicação aguarda autorização. [Registro](history/LOT-062-B-VALIDATION.md#aprovação-da-ci-integral-e-encerramento-src-215-01012027).
+
+## LOTE062-B — Falha em `godot-obs` na CI (`SRC-214`)
+
+- A suíte de observabilidade comparava caminhos com separadores diferentes (a CI passa `\`, o registro devolve `/`) e reprovava três conferências com o destino certo. Corrigida a comparação; o produto não mudou. CI integral segue `PENDING`.
+
+## LOTE062-B — Fechamento técnico (`SRC-213`)
+
+- **N5:** o encerramento conta em `errors` só os erros distintos gravados; repetições ficam nas linhas de erro e recusas, nas perdas.
+- **Teste de foco:** sem janela continua simulado; com janela usa uma janela do sistema e minimiza a do jogo, e o relatório informa o modo usado.
+
+## LOTE062-B — Correção final (`SRC-212`)
+
+- **A2:** o resumo mostra falha de gravação do registro mesmo com o encerramento gravado, sem tratá-la como queda do jogo.
+- **A3:** o encerramento declara só as marcas gravadas; o limite de marcas aparece na cobertura "marcas".
+- **N1:** `obs-godot-check` declara como insumo as fontes que lê; o plano segue com 180 etapas.
+
+## LOTE062-B — Correções da auditoria independente (`SRC-210`)
+
+- **B01:** erros descartados pela fila cheia ou pelo catálogo cheio passam a ser contados e informados (`loss`, motivos `queue_full` e `catalog_full`).
+- **B02:** a pasta do registro é resolvida (links, junções, unidade substituta, nome curto) e recusada se estiver no repositório; a rotação só remove arquivos reconhecidos pelo conteúdo.
+- **B03:** os registros que `obs-godot-check` lê vêm num pacote declarado como saída de `godot-obs`, selado pelo checkpoint.
+- **Resumo:** pedidos integralmente recusados separados dos comandos recusados dentro de pedidos aceitos.
+
+## LOTE062-B — Observabilidade essencial (`SRC-205` a `SRC-207`)
+
+- **Implementação local:** registro JSON Lines `rea.obs/1` no cliente (`user://obs/`, fora dos saves, sem rede), marcação por `F10`, rotação com teto, verificador e resumo (`game/tools/obs_report.py`), suíte `observability` e duas etapas de CI (178 → 180). Core, contratos, host, persistência e supervisor sem mudança.
+- **Estado:** validado sem janela e em janela real (suíte, contraprovas, regressões, intervalos e desempenho); aceite humano e CI integral `PENDING`; nada publicado.
+- **GOV-006:** aviso temporário do `F10` fora do histórico, com os estados do registro, e explicação na ajuda; o resumo não trata a saída normal como conexão perdida.
+- **Correções na verificação:** o resumo usa os 30 s aprovados; o contexto não repete o que já está no arquivo; direções fundidas deixam de ser contadas em dobro. [Decisões](decisions/LOT-062-B-DECISIONS.md) · [evidências](history/LOT-062-B-VALIDATION.md).
+
 ## Encerramento do LOTE062, referências audiovisuais e ecossistemas (`SRC-202` a `SRC-204`)
 
 - **Aprovação (`SRC-204`):** PA-ECO-01–04 e PA-RV-01–03 `APPROVED_CONCEPTUALLY`; 18 vídeos identificados como REF-VID-29–46 (amostragem visual feita pelo ChatGPT, sem validação técnica). Os `PROPOSED` e o `GAP-041` `PENDING` abaixo são históricos.

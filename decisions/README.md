@@ -18,6 +18,8 @@
 
 [Observabilidade do jogo (`SRC-189`, `SRC-190`)](OBSERVABILITY-DIRECTIONS.md): OBS-01–05, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`, com condições do proprietário.
 
+[LOTE062-B (`SRC-205` a `SRC-207`)](LOT-062-B-DECISIONS.md): observabilidade essencial no cliente, `AUTHORIZED`; implementada localmente e validada sem janela e em janela real; aceite humano combinado registrado com ressalvas, correções da auditoria independente (`SRC-210`), correção final (`SRC-212`) e fechamento técnico (`SRC-213`); reauditoria independente favorável até `SRC-213` (`SRC-216`); CI integral 180/180 aprovada e CA13 concluído (`SRC-215`), publicação `PENDING`. [Evidências](../history/LOT-062-B-VALIDATION.md)
+
 [REA Studio (`SRC-160`)](REA-STUDIO-DIRECTIONS.md): STU-01–15, `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` (STU-06 também `EXPERIMENTAL`); sete reafirmações e oito complementos, sem item inteiramente inédito. `SRC-161` aprova as leituras PA-STU-01–04, registra os vídeos como REF-VID-23–28 e mantém pendentes o conteúdo comunitário e os mods (PA-STU-05). [Matriz](../history/REA-STUDIO-TRACEABILITY.md).
 
 [LOTE061 (`SRC-170`)](LOT-061-DECISIONS.md): clique, seleção e identidade dos personagens, D61-01–D61-04 `APPROVED`, implementado localmente, com testes dirigidos aprovados. `SRC-171`: aceite geral `APPROVED` e D61-02 revisada (clique distante leva até o personagem), com D61-05–D61-08 `APPROVED`. `SRC-172`: aceite dessa parte `APPROVED`; `SRC-173`: P61-01–P61-08 `APPROVED`; `SRC-177`: CI reproduzível 177/177 aprovada e auditada, publicação pendente. O mesmo registro de fonte confirma a publicação do LOTE060-B (`1a1dcc1`, `v0.1.91-lot060b`), o que torna históricos os estados de não publicado abaixo.

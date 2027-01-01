@@ -108,6 +108,9 @@ POLICY_TABLE: tuple[tuple[str, StepPolicy], ...] = (
     ("validator-tests", StepPolicy(REUSE, ("data", "client-data"))),
     ("headless-*", StepPolicy(REUSE, ("data",), True)),
     ("interruption", StepPolicy(REUSE, ("data", "client-data"), True)),
+    # LOTE062-B: a conferência da observabilidade lê também os .gd do cliente (lista fechada contra bridge.gd e comandos) e as
+    # fontes .cs de game/src (lista fechada contra o Core), que o dominio "build" declara; a árvore bin/Release não basta.
+    ("obs-godot-check", StepPolicy(REUSE, ("build", "client"), True)),
     ("*-godot-check", StepPolicy(REUSE, ("data", "client-data"), True)),
     ("*-end-to-end", StepPolicy(REUSE, ("data", "client-data"), True)),
     ("godot-*", StepPolicy(REUSE, ("client", "data"), True)),

@@ -1596,6 +1596,102 @@
       "reviewedOn": "2026-12-31",
       "result": "Owner approved option D: resolutions for PA-ECO-01..04 and PA-RV-01..03, APPROVED_CONCEPTUALLY with technical viability PENDING, and the identification of the 18 videos of 30/12/2026, recorded as REF-VID-29..46 with their observed content and related RV. Evidence is a visual sampling analysis by ChatGPT, not a direct analysis by Claude; no acoustic, technical or performance validation, no third-party content imported; authorship, origin and license UNVERIFIED. Resolves the identification part of GAP-041. All implementation stays NOT_AUTHORIZED; publication PENDING. Documentation only.",
       "auditPath": "history/AUDIOVISUAL-REFERENCE-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-205",
+      "kind": "observability-stage-audit-and-plan-request",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner approved option D: plan an intermediate essential-observability stage before the LOTE063 collection work. Read-only audit of Core, client, IPC, supervisor and SimLab; numbered proposal for approval. No implementation, dependencies, tests, CI or Git operations.",
+      "auditPath": "decisions/LOT-062-B-DECISIONS.md"
+    },
+    {
+      "id": "SRC-206",
+      "kind": "lot-062-b-technical-scope-approval",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner approved conceptually the minimal client-side architecture, JSON Lines rea.obs/1, local storage separate from saves, independent verifier and session summary, manual problem marking, no new dependency, Core and contracts preserved, and OBS-B01..B08; GOV-005 research authorized. Replay, host/Core instrumentation, SimLab integration, supervisor and REA Studio out of the batch. Planning only.",
+      "auditPath": "decisions/LOT-062-B-DECISIONS.md"
+    },
+    {
+      "id": "SRC-207",
+      "kind": "lot-062-b-implementation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner authorized implementing LOTE062-B with twelve final decisions (configurable F10, on by default when windowed, user://obs/, host failures only through a non-blocking mechanism, 30 s EXPERIMENTAL, two new CI steps for 180, performance comparisons, controlled or per-session anonymized identifiers, defer stderr if it needs host/supervisor/communication changes, distinct session end states, safe rotation with counterproofs, inconclusive memory is not approval). No full CI, staging, commit, tag, push or reset.",
+      "auditPath": "decisions/LOT-062-B-DECISIONS.md"
+    },
+    {
+      "id": "SRC-208",
+      "kind": "lot-062-b-window-verification-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner authorized automated real-window checks of LOTE062-B with temporary saves and logs, preserving supervisor limits; clarify 30 s context versus 10 s shown by the summary without duplicating events; apply GOV-006. No full CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-209",
+      "kind": "lot-062-b-gov006-improvements-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2026-12-31",
+      "result": "Owner approved preserving window evidence with a SHA-256 manifest and implementing only GOV-062B-01 (temporary F10 confirmation independent of history and alerts, only for recorded marks, disabled/unavailable/failed states) and GOV-062B-03 (F1 help); mark timestamps reserved as future work. No full CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-210",
+      "kind": "lot-062-b-audit-corrections-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-01",
+      "result": "Owner authorized controlled correction of independent audit findings B01 (count and report error-queue and error-catalog discards), B02 (never write records inside the repository; rotation only over recognized own files), B03 (all records consumed by obs-godot-check covered by checkpoint integrity) and the report wording for refused requests versus refused commands; other findings evaluated only; record the combined human acceptance with caveats; verify the preexisting personal path without rewriting history. The audit report itself was not provided. No full CI, staging, commit, tag, push, reset or LOTE063.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-211",
+      "kind": "lot-062-b-audit-nonblocking-findings-and-acceptance-caveats",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-01",
+      "result": "Owner supplied the four non-blocking audit findings and the manager's caveats on the combined human acceptance (GOV-006: no P1/P2; P3 history transparency). Check findings against current requirements without new corrections; keep the preexisting personal path as a separate documentation cleanup without deleting backups or rewriting history; documentation, validation and evidence for re-audit only. The cited screenshot was not delivered. No full CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-212",
+      "kind": "lot-062-b-final-correction-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-01",
+      "result": "Owner authorized the final controlled correction of A2 (write-failure marker prevails over a recorded session end), A3 (declared marks equal recorded marks, refused or lost marks preserved) and N1 (complete input declaration for obs-godot-check within CI-RES-01-B, keeping the 180-step plan); A4 and N2-N4 preserved; targeted tests, counterproofs and automated real-window regression under supervisor limits without human participation; the owner's screenshot was evaluated by the manager and is not part of the executor's evidence set. No full CI, staging, commit, tag, push, reset or LOTE063 change.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-213",
+      "kind": "lot-062-b-technical-closure-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-01",
+      "result": "Owner authorized the technical closure of the SRC-212 inconsistencies: correct N5 so session-end counts distinguish records actually written, aggregated occurrences and losses; check the other session-end counters; adapt the focus test to headless (simulation) and windowed (real, controlled stimulus) modes, checking real focus loss and minimization without hiding divergences; counterproofs, targeted regressions and the windowed observability suite including obs-godot-check. A4 and N2-N4 preserved; Core, contracts, persistence and supervisor limits unchanged; combined human acceptance kept. No full CI, staging, commit, tag, push, reset or LOTE063 change.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-214",
+      "kind": "lot-062-b-ci-failure-investigation-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-01",
+      "result": "Owner asked to investigate the godot-obs failure of the second full CI run (171 of 180 steps passed): reproduce it under CI conditions, separate product defect from test inadequacy, fix only the confirmed cause, run targeted tests and counterproofs. Confirmed cause: the test compared paths with different separators; the product resolved and wrote to the correct folder. Only the test comparison changed. Previous runs, real saves, default reference and private evidence preserved; no new full CI, staging, commit, tag, push or reset. CA13 stays PENDING.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-215",
+      "kind": "lot-062-b-full-ci-approval-and-closure",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-01",
+      "result": "Owner reported the third full CI run 20270101T214351Z-b3c25fcf PASSED 180/180 with no skips, resume or reuse, and asked for a final check of evidence and validated-code integrity, recording of the approval and conclusion of CA13, distinguishing the three attempts (external interruption, test failure, approved run) and preserving caveats. Private evidence rechecked (3635 files, no divergence) and source tree hash equal to the validated one. Documentation only; no new CI, code change, default CI reference promotion, staging, commit, tag, push or reset. Publication PENDING owner authorization.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-216",
+      "kind": "lot-062-b-reaudit-confirmation-and-staging-authorization",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-01",
+      "result": "Manager confirmed the independent re-audit of 2027-01-01 by Codex (GPT-6.2 Sol, High reasoning) covering corrections up to SRC-213: favorable to the full CI, no residual blocker; 704/704 evidence hashes, 27/27 candidates, 3278/3278 files of the previous reference, 1366 documentation checks. No re-audit after SRC-214; that test fix was validated by targeted checks and the 180-step CI. The re-audit report and evidence were not checked by the executor. Owner authorized only the explicit staging of the 27 candidates after validation; no new CI, commit, tag, push, reset or reference promotion.",
+      "auditPath": "history/LOT-062-B-VALIDATION.md"
     }
   ],
   "provenance": {

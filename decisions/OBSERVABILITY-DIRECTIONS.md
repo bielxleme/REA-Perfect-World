@@ -2,6 +2,8 @@
 
 Fontes `SRC-189` (pedido de auditoria e plano) e `SRC-190` (aprovação conceitual), 30/12/2026. Estado: **`APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`**.
 
+**Atualização (`SRC-207`, 31/12/2026):** o proprietário autorizou a implementação do recorte no cliente (alternativa B) como [LOTE062-B](LOT-062-B-DECISIONS.md); [evidências](../history/LOT-062-B-VALIDATION.md). OBS-05 (supervisor) e a reprodução de sessões continuam sem autorização. O texto abaixo é o registro original.
+
 **Alcance:** não cria lote numerado, ferramenta, contrato, save nem dependência. É independente do [LOTE062](LOT-062-DECISIONS.md).
 
 ## Auditoria do que existe (leitura de código, base `7b0de6a` com as alterações locais do LOTE062)

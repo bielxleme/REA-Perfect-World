@@ -1,0 +1,43 @@
+{
+  "schema": "rea.obs/1",
+  "note": "Lista fechada do registro de observabilidade (LOTE062-B). O jogo e tools/obs_report.py leem este arquivo.",
+  "common": ["n", "t", "k"],
+  "kinds": {
+    "session.start": ["schema", "sid", "utc", "client", "godot", "scenario", "contract", "scenario_sha", "mode"],
+    "session.end": ["end", "marks", "errors"],
+    "conn": ["c", "status", "code"],
+    "req": ["r", "c", "q", "op", "cmds"],
+    "res": ["r", "c", "q", "op", "status", "code", "late", "ms", "rejected", "tick"],
+    "evt": ["seen_in", "tick", "type", "entity", "target", "by", "ref", "amount", "level", "stacks", "stage", "reason"],
+    "agg": ["from", "counts", "advance_empty", "moves_merged"],
+    "perf": ["frames", "frame_ms", "process_ms", "ipc_ms", "mem_static_mib", "self_ms"],
+    "state": ["flag", "value"],
+    "input.idle": ["value", "since"],
+    "mark": ["id", "tick", "hp", "energy", "window", "conn", "flags", "context", "cut"],
+    "ctx": ["for", "id", "items"],
+    "err": ["source", "type", "file", "line", "repeat"],
+    "loss": ["category", "dropped", "reason"]
+  },
+  "nested": {
+    "cmds": ["i", "type", "at", "target", "ref", "heading", "x", "y", "space", "quantity", "enabled"],
+    "rejected": ["i", "code", "type"],
+    "items": ["t", "type", "entity", "target", "by", "cmd", "heading"]
+  },
+  "ops": ["state", "advance", "command", "save", "load", "recover", "migrate", "restart", "result", "quit", "other"],
+  "statuses": ["accepted", "refused", "uncertain", "not_sent", "started", "ready", "unavailable"],
+  "command_types": ["abandon", "ability", "attack", "auto-pickup", "buy", "cancel", "cast", "choose", "claim", "collect", "collect-nearby", "craft", "equip", "fetch", "jump", "learn", "leave", "move", "move-item", "move-to", "resume-travel", "sell", "split-item", "steer", "stop", "talk", "target", "target-nearest", "unequip", "use", "other"],
+  "event_types": ["abilitylearned", "affected", "chose", "collected", "damaged", "defeated", "disengaged", "dropped", "equipped", "expired", "faded", "gained", "healed", "invoked", "itembought", "itemcrafted", "itemdivided", "itemequipped", "itemmerged", "itemmoved", "itemsold", "itemunequipped", "itemused", "leveledup", "questabandoned", "questaccepted", "questdelivered", "questprogressed", "questrewarded", "released", "respawned", "revived", "rewardwithheld", "spent", "swung", "talked", "talkended", "targeted", "travelended", "travelheld", "travelstarted", "unequipped", "used", "walked", "withheld", "moved", "leveled", "ability", "item-equipped", "item-unequipped", "item-used", "item-moved", "item-merged", "item-divided", "talk-ended", "quest-accepted", "quest-progressed", "quest-delivered", "quest-rewarded", "reward-withheld", "quest-abandoned", "ability-learned", "item-bought", "item-sold", "item-crafted", "travel-started", "travel-ended", "travel-held", "other"],
+  "stages": ["windup", "recovery", "impact", "miss", "cancelled", "other"],
+  "reasons": ["arrived", "away", "cancelled", "closed", "defeated", "full", "gone", "impact", "left", "limit", "miss", "retargeted", "stopped", "unreachable", "other"],
+  "core_codes": ["ABILITY_LIMIT", "ABILITY_NOT_KNOWN", "ALREADY_LEARNED", "ATTACK_NOT_KNOWN", "CONDITION_NOT_MET", "DESTINATION_BLOCKED", "DROP_UNREACHABLE", "DUPLICATE_ENTITY", "DUPLICATE_ITEM", "DUPLICATE_SKILL", "ENTITY_DEFEATED", "ENTITY_OUT_OF_BOUNDS", "ENTITY_OVERLAP", "GOLD_LIMIT", "INVALID_DEFINITION", "INVALID_ENTITY_COUNT", "INVALID_QUANTITY", "INVALID_REQUEST", "INVALID_SEED", "INVALID_SLOT", "INVALID_SPACE", "INVALID_STEP", "INVALID_TARGET", "INVALID_TICK", "INVALID_WORLD", "INVENTORY_FULL", "ITEM_BOUND", "ITEM_IS_EQUIPPED", "ITEM_NOT_ACCEPTED", "ITEM_NOT_IN_INVENTORY", "LEVEL_TOO_LOW", "MALFORMED_JSON", "MOVE_OUT_OF_BOUNDS", "NOTHING_TO_COLLECT", "NOTHING_TO_RESUME", "NOT_CONSUMABLE", "NOT_CONTROLLABLE", "NOT_ENOUGH_ENERGY", "NOT_ENOUGH_GOLD", "NOT_ENOUGH_ITEMS", "NOT_GROUNDED", "NOT_READY", "NO_CONVERSATION", "NO_EFFECT", "NO_LINE_OF_SIGHT", "NO_PENDING_REWARD", "NO_ROUTE", "NO_TARGET", "NUMERIC_OVERFLOW", "ON_COOLDOWN", "OUT_OF_RANGE", "OUT_OF_SYNC", "QUEST_INCOMPLETE", "QUEST_ITEM", "QUEST_NOT_ACTIVE", "QUEST_UNAVAILABLE", "ROUTE_BUDGET", "SCHEMA", "SAVES_UNAVAILABLE","SAVE_ALREADY_ABILITIES", "SAVE_ALREADY_BEHAVING", "SAVE_ALREADY_COMBAT", "SAVE_ALREADY_CRAFTING", "SAVE_ALREADY_DROPS", "SAVE_ALREADY_ITEMS", "SAVE_ALREADY_LONG_TRAVEL", "SAVE_ALREADY_LOOT", "SAVE_ALREADY_MERCHANT", "SAVE_ALREADY_QUESTS", "SAVE_ALREADY_TERRAIN", "SAVE_ALREADY_TRAINER", "SAVE_ALREADY_TRAVEL", "SAVE_ALREADY_VITALITY", "SAVE_ALREADY_WORLD", "SAVE_BUSY", "SAVE_CONFLICT", "SAVE_CORRUPTED", "SAVE_GROUND_FULL", "SAVE_INCOMPATIBLE", "SAVE_IO", "SAVE_ITEMS_DO_NOT_FIT", "SAVE_NEEDS_ABILITIES", "SAVE_NEEDS_BEHAVIOUR", "SAVE_NEEDS_COMBAT", "SAVE_NEEDS_ITEMS", "SAVE_NEEDS_MIGRATION", "SAVE_NEEDS_TERRAIN", "SAVE_NOT_A_SAVE_FILE", "SAVE_NOT_FOUND", "SAVE_NOT_PLACEABLE", "SAVE_OTHER_SCENARIO", "SAVE_PENDING_COMMANDS", "SAVE_PLACE_TAKEN", "SAVE_REPLAY_MISMATCH", "SAVE_TOO_LARGE", "SCENARIO_HAS_COMMANDS", "SEARCH_EXHAUSTED", "SKILL_NOT_KNOWN", "SLOT_EMPTY", "SPACE_OCCUPIED", "STACK_FULL", "STALE_REQUEST", "TOO_LARGE", "TOO_MANY_COMMANDS", "UNKNOWN_ABILITY", "UNKNOWN_ATTACK", "UNKNOWN_DROP", "UNKNOWN_ENTITY", "UNKNOWN_FORMULAS", "UNKNOWN_ITEM", "UNKNOWN_NPC", "UNKNOWN_OFFER", "UNKNOWN_OPTION", "UNKNOWN_QUEST", "UNKNOWN_RECIPE", "UNKNOWN_SKILL", "WRONG_SLOT"],
+  "client_codes": ["BUSY", "BROKEN", "DROPPED", "RECONNECT", "OTHER"],
+  "conn_codes": ["no_start", "scenario_refused", "ended_during_request", "protocol", "no_reply", "ended", "other"],
+  "flags": ["focus", "minimized", "paused", "sim", "window"],
+  "windows": ["none", "help", "technical", "alerts", "inventory", "restart", "region_map", "dialogue", "travel", "other"],
+  "errors": {"sources": ["engine"], "types": ["error", "warning", "script", "shader"]},
+  "bridge": ["stopped", "ready", "busy", "uncertain", "unavailable"],
+  "categories": ["agg", "perf", "evt", "req", "res", "state", "input.idle", "conn", "ctx", "err", "mark", "session", "field"],
+  "loss_reasons": ["session_cap", "pruned", "rejected_field", "mark_limit", "queue_full", "catalog_full"],
+  "ends": ["normal", "saturated"],
+  "modes": ["normal", "detail"]
+}

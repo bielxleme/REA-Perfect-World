@@ -39,6 +39,9 @@ var dropped := 0
 var refused := 0
 var late := 0
 var last_pid := -1
+# LOTE062-B: quem observa os pedidos (registro de observabilidade). Só recebe avisos; nada do que faça muda o canal.
+var observer := Callable()
+var _refs := 0
 
 var _channel: Channel
 var _thread: Thread
@@ -61,11 +64,16 @@ func start(dotnet: String, args: PackedStringArray, fault := "") -> bool:
 	dropped = 0
 	refused = 0
 	late = 0
+	if not _current.is_empty():
+		_tell("abandoned", {"ref": _current["ref"], "sent": true})
+	for waiting in _queue:
+		_tell("abandoned", {"ref": waiting["ref"], "sent": false})
 	_queue.clear()
 	_current = {}
 	if process.is_empty():
 		status = Status.UNAVAILABLE
 		reason = "o host não iniciou"
+		_tell("failed", {"code": "no_start"})
 		return false
 	_channel = Channel.new()
 	_channel.pipe = process["stdio"]
@@ -76,7 +84,16 @@ func start(dotnet: String, args: PackedStringArray, fault := "") -> bool:
 	status = Status.READY
 	reason = ""
 	_last_check = Time.get_ticks_msec()
+	_tell("started", {})
 	return true
+
+func next_ref() -> int:
+	_refs += 1
+	return _refs
+
+func _tell(what: String, data: Dictionary) -> void:
+	if observer.is_valid():
+		observer.call(what, data)
 
 static func _work(channel: Channel) -> void:
 	while true:
@@ -107,10 +124,13 @@ func pending() -> int:
 
 # Enfileira; false se recusada (host incerto ou indisponível, ou fila cheia). Nunca bloqueia.
 func submit(message: Dictionary, tag: String, timeout := -1) -> bool:
+	var ref := next_ref()
 	if not ready() or _queue.size() >= MAX_QUEUE:
 		refused += 1
+		_tell("refused", {"ref": ref, "message": message})
 		return false
-	_queue.append({"line": JSON.stringify(message), "tag": tag, "timeout": timeout if timeout > 0 else timeout_ms})
+	_queue.append({"line": JSON.stringify(message), "tag": tag, "timeout": timeout if timeout > 0 else timeout_ms, "ref": ref})
+	_tell("queued", {"ref": ref, "message": message})
 	_dispatch()
 	return true
 
@@ -119,12 +139,13 @@ func _dispatch() -> void:
 		return
 	var next: Dictionary = _queue.pop_front()
 	sent += 1
-	_current = {"tag": next["tag"], "seq": sent, "deadline": Time.get_ticks_msec() + int(next["timeout"]), "uncertain": false}
+	_current = {"tag": next["tag"], "seq": sent, "deadline": Time.get_ticks_msec() + int(next["timeout"]), "uncertain": false, "ref": next["ref"]}
 	status = Status.BUSY
 	_channel.mutex.lock()
 	_channel.outbox.append(next["line"])
 	_channel.mutex.unlock()
 	_channel.wake.post()
+	_tell("sent", {"ref": next["ref"], "seq": sent})
 
 # Chamado a cada quadro. Devolve o que aconteceu:
 # {kind: reply, tag, reply, late} | {kind: uncertain, tag} | {kind: dropped, tag} | {kind: unavailable, reason}
@@ -140,16 +161,18 @@ func poll() -> Array[Dictionary]:
 	for line: String in lines:
 		var reply := _parse(line)
 		if not reply.is_empty() and reply["seq"] == 0 and not reply["ok"]:  # cenário recusado na partida
-			_fail(out, "o Core recusou o cenário: %s" % reply.get("error", {}).get("code", "?"))
+			_fail(out, "o Core recusou o cenário: %s" % reply.get("error", {}).get("code", "?"), "scenario_refused")
 			return out
 		if _current.is_empty() or reply.is_empty() or reply["seq"] != _current["seq"]:
-			_fail(out, "o Core encerrou durante a requisição" if line.is_empty() else "resposta fora do protocolo")
+			_fail(out, "o Core encerrou durante a requisição" if line.is_empty() else "resposta fora do protocolo",
+				"ended_during_request" if line.is_empty() else "protocol")
 			return out
 		last_line = line
 		var was_late: bool = _current["uncertain"]
 		if was_late:
 			late += 1
 		out.append({"kind": "reply", "tag": _current["tag"], "reply": reply, "late": was_late})
+		_tell("reply", {"ref": _current["ref"], "reply": reply, "late": was_late})
 		_current = {}
 		status = Status.READY
 	var now := Time.get_ticks_msec()
@@ -159,13 +182,14 @@ func poll() -> Array[Dictionary]:
 		reason = "sem resposta no prazo; resultado incerto"
 		_drop(out)
 		out.append({"kind": "uncertain", "tag": _current["tag"]})
+		_tell("uncertain", {"ref": _current["ref"]})
 	elif status == Status.UNCERTAIN and now >= int(_current["deadline"]) + grace_ms:
-		_fail(out, "o Core não respondeu na tolerância")
+		_fail(out, "o Core não respondeu na tolerância", "no_reply")
 		return out
 	if status == Status.READY and now - _last_check >= ALIVE_CHECK_MS:
 		_last_check = now
 		if not OS.is_process_running(_pid):
-			_fail(out, "o Core encerrou")
+			_fail(out, "o Core encerrou", "ended")
 			return out
 	_dispatch()
 	return out
@@ -185,16 +209,19 @@ func _drop(out: Array[Dictionary]) -> void:
 	for waiting in _queue:
 		dropped += 1
 		out.append({"kind": "dropped", "tag": waiting["tag"]})
+		_tell("dropped", {"ref": waiting["ref"]})
 	_queue.clear()
 
-func _fail(out: Array[Dictionary], why: String) -> void:
+func _fail(out: Array[Dictionary], why: String, code := "other") -> void:
 	if not _current.is_empty() and not _current["uncertain"]:
 		out.append({"kind": "uncertain", "tag": _current["tag"]})
+		_tell("uncertain", {"ref": _current["ref"]})
 	_current = {}
 	_drop(out)
 	status = Status.UNAVAILABLE
 	reason = why
 	out.append({"kind": "unavailable", "reason": why})
+	_tell("failed", {"code": code})
 	_retire()
 
 # Encerra o processo e solta a thread sem esperar por ela: a coleta é feita em _reap().

@@ -236,6 +236,7 @@ class SelectiveTests(unittest.TestCase):
         self.assertEqual(modes["godot-crafting"], ci_selective.REUSE)  # LOTE060-B
         self.assertEqual(modes["godot-npc"], ci_selective.REUSE)  # LOTE061
         self.assertEqual(modes["godot-hud"], ci_selective.REUSE)  # LOTE062
+        self.assertEqual((modes["godot-obs"], modes["obs-godot-check"]), (ci_selective.REUSE, ci_selective.REUSE))  # LOTE062-B
         for step_id in ("travel-end-to-end", "headless-travel-fight-1", "headless-rejects-v16-move-too-far"):  # LOTE055-A
             self.assertEqual(modes[step_id], ci_selective.REUSE)
         for step_id in ("long-travel-end-to-end", "headless-long-travel-1", "headless-rejects-v17-move-exhausted"):  # LOTE058-A
@@ -342,6 +343,22 @@ class SelectiveTests(unittest.TestCase):
         self.assertEqual(code, ci_resume.EXIT_PASS)
         self.assertEqual([s for s in self.world.executed if s in REUSE_STEPS], ["build"])
         self.assertEqual(summary["reused"], len(REUSE_STEPS) - 1)
+
+    def test_observability_check_declares_the_sources_it_reads(self) -> None:
+        # LOTE062-B: obs-godot-check lê .cs de game/src; mudar a fonte invalida o reuso mesmo com a árvore de build igual.
+        source = self.repo / "game" / "src" / "Rea.ClientHost" / "Program.cs"
+
+        def fingerprint(text: str) -> str:
+            _write(source, text)
+            spec = self._spec("build")  # também repõe a DLL simulada, sempre com o mesmo conteúdo
+            check = ci_resume.StepSpec(2, "obs-godot-check", spec.args_fn, cwd=spec.cwd)
+            observation = self._ctx().begin_step(check, "10.0.405")
+            self.assertIsNotNone(observation.fingerprint, observation.reason)
+            return observation.fingerprint
+
+        first = fingerprint("class Program {}\n")
+        self.assertEqual(fingerprint("class Program {}\n"), first)
+        self.assertNotEqual(fingerprint("class Program { /* tipo novo */ }\n"), first)
 
     # --- corrupcao e integridade ---
 
