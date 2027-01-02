@@ -1692,6 +1692,30 @@
       "reviewedOn": "2027-01-01",
       "result": "Manager confirmed the independent re-audit of 2027-01-01 by Codex (GPT-6.2 Sol, High reasoning) covering corrections up to SRC-213: favorable to the full CI, no residual blocker; 704/704 evidence hashes, 27/27 candidates, 3278/3278 files of the previous reference, 1366 documentation checks. No re-audit after SRC-214; that test fix was validated by targeted checks and the 180-step CI. The re-audit report and evidence were not checked by the executor. Owner authorized only the explicit staging of the 27 candidates after validation; no new CI, commit, tag, push, reset or reference promotion.",
       "auditPath": "history/LOT-062-B-VALIDATION.md"
+    },
+    {
+      "id": "SRC-217",
+      "kind": "lot-062-b-closure-and-visual-quality-directions",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-02",
+      "result": "Owner asked to consolidate the LOTE062-B closure (v0.1.94-lot062b, commit 5ab60fcc, full CI 20270101T214351Z-b3c25fcf 180/180, CI reference promoted on 2027-01-02 after 13 checks, previous references and failed attempts preserved, no real selective run) and the approved strategic directions: VIS-01 to VIS-08 (provisional identifiers, cross-checked with existing decisions), REF-VID-47 to 52 (visual sampling by the manager; audio, authorship, licences, performance and AI claims not validated; not seen by the executor), Grand Chase as a broad conceptual reference, and the exclusion of religious, demonic, occult and spiritist content. Next-lot and selective-CI guidance recorded as PROPOSED only; gates and approved criteria unchanged. Documentation only: APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT; no game/ or toolkit/ change, CI, staging, commit, tag, push or reset.",
+      "auditPath": "history/VISUAL-QUALITY-TRACEABILITY.md"
+    },
+    {
+      "id": "SRC-218",
+      "kind": "next-lot-sequence-approval-and-selective-ci-trial",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-02",
+      "result": "Owner recorded the manager's clarifications PA-VIS-01 to 06 (APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT), UI/UX evaluation by the ChatGPT manager or another specialised AI with the owner deciding artistic preferences, and approved the sequence P-0 (reduced), LOTE063 and P-1 to P-5 conditioned on existing gates; no lot is authorised. A controlled selective CI trial in an isolated state passed 178/178 (14 run, 164 reused) as 20270102T040518Z-7cae34a2, with repository, previous CI states and real save unchanged; invalidation scenarios were planned on a temporary copy, not executed. Acceptance criteria and the default reference are unchanged. 'Option D approved' was cited without a definition in the repository.",
+      "auditPath": "governance/roadmap/NEXT-LOTS-AND-SELECTIVE-CI-PROPOSAL.md"
+    },
+    {
+      "id": "SRC-219",
+      "kind": "option-d-definition-and-documentation-staging",
+      "accessibility": "AVAILABLE_IN_CONVERSATION",
+      "reviewedOn": "2027-01-02",
+      "result": "Owner defined option D as the approval of the sequence (reduced P-0, LOTE063, P-1 to P-5), of PA-VIS-01 to 06 and of the controlled selective CI trial as an intermediate check, without authorising implementation. The 178 versus 180 step difference (clean-restore and clean-build, reproducible mode only) was confirmed from existing records. Authorised explicit staging of the 14 documents only; no commit, tag, push, new CI or game/ and toolkit/ change.",
+      "auditPath": "history/VISUAL-QUALITY-TRACEABILITY.md"
     }
   ],
   "provenance": {

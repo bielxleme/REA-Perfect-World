@@ -1,6 +1,6 @@
 # LOTE062-B — Evidências da observabilidade essencial
 
-Decisões: [LOT-062-B-DECISIONS.md](../decisions/LOT-062-B-DECISIONS.md). Base `f4a0b7b`, 31/12/2026. Estado atual (01/01/2027): **`IMPLEMENTED_LOCAL / CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED`** — [CI integral aprovada e CA13 concluído](#aprovação-da-ci-integral-e-encerramento-src-215-01012027). Os estados e os `PENDING` das seções abaixo são os da época de cada uma. Na entrega: Aceite humano combinado: [registrado com ressalvas](#aceite-humano-combinado-01012027), anterior às [correções da auditoria](#correções-da-auditoria-independente-src-210-01012027) à [correção final](#correção-final-src-212-01012027) e ao [fechamento técnico](#fechamento-técnico-src-213-01012027). Reauditoria e CI integral: `PENDING`.
+Decisões: [LOT-062-B-DECISIONS.md](../decisions/LOT-062-B-DECISIONS.md). Base `f4a0b7b`, 31/12/2026. Estado atual (02/01/2027): **`PUBLISHED / VERIFIED_WITH_CAVEATS`** — `5ab60fc`, `v0.1.94-lot062b`, [referência da CI promovida](#publicação-e-referência-da-ci-src-217-02012027). Estado anterior, de 01/01/2027: `IMPLEMENTED_LOCAL / CI_PASSED / VERIFIED_WITH_CAVEATS / NOT_COMMITTED` — [CI integral aprovada e CA13 concluído](#aprovação-da-ci-integral-e-encerramento-src-215-01012027). Os estados e os `PENDING` das seções abaixo são os da época de cada uma. Na entrega: Aceite humano combinado: [registrado com ressalvas](#aceite-humano-combinado-01012027), anterior às [correções da auditoria](#correções-da-auditoria-independente-src-210-01012027) à [correção final](#correção-final-src-212-01012027) e ao [fechamento técnico](#fechamento-técnico-src-213-01012027). Reauditoria e CI integral: `PENDING`.
 
 As seções até o roteiro descrevem o lote como foi entregue à auditoria; o que mudou depois está nas seguintes, em ordem.
 
@@ -462,3 +462,21 @@ Confirmada pelo gestor: reauditoria independente em 01/01/2027 por Codex (GPT-6.
 | Verificações documentais | 1366 |
 
 Registro pelo relato do gestor: o relatório e as evidências dessa reauditoria não foram conferidos pelo executor.
+
+## Publicação e referência da CI (`SRC-217`, 02/01/2027)
+
+Os `NOT_COMMITTED`, "publicação `PENDING`" e "referência não promovida" das seções anteriores são históricos.
+
+| Item | Registro |
+| --- | --- |
+| Versão e commit publicado | `v0.1.94-lot062b`, `5ab60fcc131ba8ee4ef2bcbe71e73f0e45b5d58a`; o objeto da tag no remoto (`8cfbdc3`) aponta para o commit |
+| CI integral aprovada | `20270101T214351Z-b3c25fcf`, `PASSED` 180/180; rodou antes do commit, sobre `f4a0b7b` com o lote local, e o `source_tree_hash` confere com o publicado |
+| Promoção da referência | 02/01/2027, autorizada pelo proprietário, após SHA-256 da ferramenta conferido e simulação com as 13 verificações aprovadas |
+| Reconhecimento | `ci.py --status` lê 180/180 e a busca de referência da CI seletiva encontra a nova execução |
+| CI seletiva | **nenhuma execução seletiva real** foi feita com a referência nova |
+| Referências anteriores | LOTE061 e LOTE062 conferidas com os manifestos das evidências; `20261229T224241Z-e4e9e37c` segue no estado padrão, sem conferência por manifesto |
+| Tentativas malsucedidas | `437c633b` e `1142dee0` preservadas e conferidas com os manifestos |
+| Reversão | cópia dos ponteiros e da execução do LOTE062 em `REA-private/lote062b-referencia-20270102-002813-662139`; a ferramenta de promoção desfaz a troca sem apagar nada |
+| Estado isolado | `ci-state-lote062b-20270101-184257` precisa continuar existindo |
+
+Permanecem todas as [ressalvas](#ressalvas-preservadas) e pendências: A4, N2, N3 e N4; `GOV-062B-02`; saneamento do caminho pessoal em `LAB-002`; numeração duplicada de `UX-16`.

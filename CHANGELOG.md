@@ -1,5 +1,18 @@
 # Changelog
 
+## Sequência dos próximos lotes e ensaio da CI seletiva (`SRC-218`)
+
+- **Sequência:** P-0 (avaliação reduzida), LOTE063 e P-1 a P-5 aprovados quanto à ordem, condicionados a gates e dependências; nenhum lote autorizado.
+- **PA-VIS-01–06:** esclarecimentos `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT`; **GOV-006:** avaliação de UI/UX pelo ChatGPT gestor ou outra IA especializada, com decisão artística final do proprietário.
+- **CI seletiva:** ensaio isolado `20270102T040518Z-7cae34a2`, `PASSED` 178/178 (14 executadas, 164 reaproveitadas); invalidações planejadas sobre cópia temporária. Critérios de aceite e referência padrão inalterados. [Detalhes](governance/roadmap/NEXT-LOTS-AND-SELECTIVE-CI-PROPOSAL.md#7-aprovação-da-sequência-e-ensaio-da-ci-seletiva-src-218).
+
+## Encerramento do LOTE062-B e diretrizes visuais (`SRC-217`)
+
+- **Publicação:** LOTE062-B em `5ab60fc`, `v0.1.94-lot062b`; referência padrão da CI promovida para `20270101T214351Z-b3c25fcf` (180/180) após 13 verificações, com as anteriores preservadas. Nenhuma CI seletiva real. Os "publicação aguarda autorização" abaixo são históricos. [Registro](history/LOT-062-B-VALIDATION.md#publicação-e-referência-da-ci-src-217-02012027).
+- **VIS-01–08:** `APPROVED_CONCEPTUALLY / NOT_AUTHORIZED_TO_IMPLEMENT` — três reafirmações, três complementos e duas diretrizes novas; exclusão de conteúdo religioso, demoníaco, ocultista e espírita detalhada. [Diretrizes](decisions/VISUAL-QUALITY-DIRECTIONS.md) · [matriz](history/VISUAL-QUALITY-TRACEABILITY.md).
+- **Referências:** REF-VID-47–52 e Grand Chase (conceitual), sem importar conteúdo. **GOV-006:** complemento sobre avaliação especializada de UI/UX.
+- **Proposta (`PROPOSED`):** próximos lotes e uso da CI seletiva; gates e critérios inalterados. [Proposta](governance/roadmap/NEXT-LOTS-AND-SELECTIVE-CI-PROPOSAL.md). Somente documentação.
+
 ## LOTE062-B — CI integral aprovada e encerramento (`SRC-215`)
 
 - CI integral `20270101T214351Z-b3c25fcf`: 180/180, sem pulos, retomada ou reaproveitamento; CA13 concluído. Antes dela, uma tentativa interrompida por fator externo e uma reprovada por defeito do teste.

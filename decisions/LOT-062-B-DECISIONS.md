@@ -1,6 +1,6 @@
 # LOTE062-B — Observabilidade essencial
 
-Fontes `SRC-205` (auditoria e plano), `SRC-206` (escopo técnico e OBS-B01–B08) e `SRC-207` (autorização), 31/12/2026. Base `f4a0b7b` (código funcional `v0.1.93-lot062`). Estado: **`AUTHORIZED`**; implementado localmente, CI integral 180/180 aprovada e CA13 concluído (`SRC-215`, 01/01/2027), publicação `PENDING`; resultados e ressalvas na [validação](../history/LOT-062-B-VALIDATION.md#aprovação-da-ci-integral-e-encerramento-src-215-01012027). Etapa intermediária entre o LOTE062 e o LOTE063 (coleta), que não muda de número nem de escopo.
+Fontes `SRC-205` (auditoria e plano), `SRC-206` (escopo técnico e OBS-B01–B08) e `SRC-207` (autorização), 31/12/2026. Base `f4a0b7b` (código funcional `v0.1.93-lot062`). Estado: **`AUTHORIZED`**; implementado localmente, CI integral 180/180 aprovada e CA13 concluído (`SRC-215`, 01/01/2027); **publicado** em `5ab60fc` / `v0.1.94-lot062b`, com a referência da CI promovida em 02/01/2027 (`SRC-217`, [registro](../history/LOT-062-B-VALIDATION.md#publicação-e-referência-da-ci-src-217-02012027); a publicação antes constava `PENDING`); resultados e ressalvas na [validação](../history/LOT-062-B-VALIDATION.md#aprovação-da-ci-integral-e-encerramento-src-215-01012027). Etapa intermediária entre o LOTE062 e o LOTE063 (coleta), que não muda de número nem de escopo.
 
 ## Autorizado
 

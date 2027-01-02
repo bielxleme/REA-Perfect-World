@@ -69,3 +69,24 @@ O proprietário informou que aprovou conceitualmente [RV-01 a RV-12](../../decis
 | REF-VID-46 | `WhatsApp Video 2026-12-30 at 20.13.34 (3).mp4` | Composição de VFX complexos | RV-10, RV-11, RV-12 |
 
 Os nomes e a data diferem dos de REF-VID-23–28 (29/12); a relação de conteúdo com REF-VID-01–28 é `UNVERIFIED`. Sem POC nem uso sem fonte identificada e autorização.
+
+## Seis vídeos de qualidade audiovisual (`SRC-217`, 02/01/2027)
+
+**Proveniência:** o proprietário enviou os seis vídeos; a análise é do **gestor, por amostragem visual**. O executor não os viu. Áudio, autoria, licenças, desempenho e afirmações de uso de IA **não foram validados**. Nenhum arquivo ou conteúdo de terceiros foi importado. Identificadores **provisórios**.
+
+**Duplicação:** conferida por nome de arquivo e número contra REF-VID-01–46, sem repetição; duplicação de conteúdo `UNVERIFIED` (arquivos fora do repositório).
+
+| ID | Arquivo informado | Conteúdo observado pelo gestor | Diretrizes relacionadas (associação deste registro) |
+| --- | --- | --- | --- |
+| REF-VID-47 | `69587.mp4` | Composição de efeitos em camadas, intensidade, partículas e dissipação | VIS-07, RV-04, RV-12 |
+| REF-VID-48 | `69595.mp4` | Combos, rastros de armas, ataques encadeados e finalizações cinematográficas | VIS-07, ANI-03, ATD-10 |
+| REF-VID-49 | `69596.mp4` | Identidade visual de habilidades, especializações e representação gráfica de progressão | VIS-04 (PA-VIS-03), ATD-11, RV-05 |
+| REF-VID-50 | `69692.mp4` | Cidades, arquitetura, vegetação, espaços públicos e pontos de referência | VIS-07, ART-05, ART-06 |
+| REF-VID-51 | `69693.mp4` | Velocidade, deslocamento, imagens residuais e efeitos geométricos de impacto | VIS-07, RV-12 |
+| REF-VID-52 | `69694.mp4` | Efeitos elementais, iluminação, ondas de choque, fragmentos e interação visual com o ambiente | VIS-07, ART-07, RV-07, ATD-14 |
+
+Efeito visual não cria consequência mecânica (RV-07, ATD-14). A restrição de conteúdo religioso, demoníaco, ocultista e espírita vale para qualquer técnica inspirada nesses vídeos.
+
+## Referência conceitual ampla: Grand Chase (`SRC-217`)
+
+Habilidades e combos de todo o elenco, especialmente execução, animação, fluidez, impacto e composição audiovisual. Não é biblioteca de assets nem lista de habilidades a recriar: sem nomes, personagens, habilidades específicas, arte ou áudio protegidos. Origem dos materiais observados: não informada. [Detalhe](../../decisions/VISUAL-QUALITY-DIRECTIONS.md#referência-conceitual-grand-chase).
